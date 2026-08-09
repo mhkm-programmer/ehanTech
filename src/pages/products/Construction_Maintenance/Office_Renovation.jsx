@@ -19,7 +19,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Office_Renovation = () => {
   return (
@@ -27,10 +27,39 @@ const Office_Renovation = () => {
       <PageTitle title="Office Renovation | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Office Renovation Services Qatar"
-        subTitle="Modern Workspaces. Professional Execution. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Office Renovation Specialists",
+            title: "Premium Office<br/><span class='text-[#fbe29f]'>Renovation</span> in Qatar",
+            subtitle: "Corporate fit-outs, open-plan offices, meeting rooms, reception areas, and complete workspace transformations across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Minimal Disruption • Maximum Impact",
+            title: "Modern Workspace<br/><span class='text-[#fbe29f]'>Redesign</span>",
+            subtitle: "We work around your schedule — evenings, weekends, or holidays — to deliver your dream office with zero business disruption.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Your Dream Office<br/><span class='text-[#fbe29f]'>Starts Here</span>",
+            subtitle: "Flooring, painting, gypsum ceilings, glass partitions, IT cabling, fire safety — we handle every detail of your office renovation.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -68,7 +97,7 @@ const Office_Renovation = () => {
       </section>
 
       {/* Services */}
-      <section className="py-20 px-6 bg-white">
+      <section id="services" className="py-20 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Our Services</span>

@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaTree,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Pergola_Works = () => {
   return (
@@ -24,10 +23,39 @@ const Pergola_Works = () => {
       <PageTitle title="Pergola Works | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Pergola Works Qatar"
-        subTitle="Beautiful Outdoor Living. Premium Craftsmanship. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Outdoor Living Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Pergolas</span> Qatar",
+            subtitle: "Wooden pergolas, aluminium pergolas, motorized louvered roofs & custom outdoor structures for villas, gardens, and commercial spaces across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Custom Design • Weather Resistant",
+            title: "Transform Your<br/><span class='text-[#fbe29f]'>Outdoor Space</span>",
+            subtitle: "Garden pergolas, poolside shading, patio covers & motorized louvered systems — built with premium materials to withstand Qatar's climate.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Elegant<br/><span class='text-[#fbe29f]'>Outdoor Living</span>",
+            subtitle: "Commercial pergolas for restaurants & hotels, villa garden structures, integrated LED lighting, custom fabrication & expert installation across Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Pergola_Works = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaTree size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Wooden Pergolas", desc: "Classic wooden pergolas for gardens & outdoor spaces." },
@@ -55,7 +83,7 @@ const Pergola_Works = () => {
             { icon: <FaDoorOpen size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Commercial Pergolas", desc: "Pergola systems for restaurants, cafes & hotels." },
             { icon: <FaHardHat size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Integrated Lighting", desc: "Pergolas with built-in LED lighting & fans." },
           ].map(({ icon, title, desc }, i) => (
-            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-100">
+            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100">
               {icon}
               <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
               <p className="text-gray-500 text-sm">{desc}</p>

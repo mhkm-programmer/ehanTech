@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaArrowUp,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Balustrades = () => {
   return (
@@ -24,10 +23,39 @@ const Balustrades = () => {
       <PageTitle title="Balustrades | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Balustrades Qatar"
-        subTitle="Elegant Barriers. Premium Safety. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Balustrade Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Balustrades</span> Qatar",
+            subtitle: "Glass balustrades, stainless steel balustrades, aluminium balustrades & custom railing systems for stairs, balconies, terraces and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Frameless Glass • Polished Steel",
+            title: "Elegant Safety<br/><span class='text-[#fbe29f]'>Railings</span>",
+            subtitle: "Frameless glass, polished stainless steel, lightweight aluminium & wire balustrades — precision-fabricated and professionally installed for stunning results.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Railing<br/><span class='text-[#fbe29f]'>Built to Last</span>",
+            subtitle: "Pool balustrades, roof railings, villa balconies, commercial handrails, stair railings, terrace systems & custom fabrication — complete balustrade solutions for Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Balustrades = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaGlassMartini size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Glass Balustrades", desc: "Frameless glass balustrades for modern, open views." },
@@ -55,7 +83,7 @@ const Balustrades = () => {
             { icon: <FaWindowRestore size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Pool Balustrades", desc: "Balustrade systems for swimming pool areas." },
             { icon: <FaHardHat size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Commercial Balustrades", desc: "Heavy-duty balustrades for malls, hotels & offices." },
           ].map(({ icon, title, desc }, i) => (
-            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-100">
+            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100">
               {icon}
               <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
               <p className="text-gray-500 text-sm">{desc}</p>

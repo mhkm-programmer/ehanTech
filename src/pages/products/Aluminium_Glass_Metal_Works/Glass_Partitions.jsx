@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaEye,
   FaBorderAll,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Glass_Partitions = () => {
   return (
@@ -24,10 +23,39 @@ const Glass_Partitions = () => {
       <PageTitle title="Glass Partitions | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Glass Partitions Qatar"
-        subTitle="Modern Partitions. Open Spaces. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Glass Partition Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Glass Partitions</span> Qatar",
+            subtitle: "Office glass partitions, room dividers, tempered glass walls, frameless systems & custom partition solutions for commercial and residential spaces across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Frameless • Tempered & Laminated Safety Glass",
+            title: "Modern Space<br/><span class='text-[#fbe29f]'>Division</span>",
+            subtitle: "Full-height glazing, soundproof partitions, meeting room dividers & fire-rated glass — precision-fabricated and professionally installed for premium results.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Elegant Glass<br/><span class='text-[#fbe29f]'>Solutions</span> Qatar",
+            subtitle: "Office partitions, hotel lobbies, commercial spaces, residential room dividers, curved glass, custom fabrication & complete partition installation services.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Glass_Partitions = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaBorderAll size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Office Partitions", desc: "Tempered glass partitions for modern open-plan offices." },
@@ -55,7 +83,7 @@ const Glass_Partitions = () => {
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Safety Glass", desc: "Tempered & laminated safety glass for all installations." },
             { icon: <FaWindowRestore size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Full Height Glazing", desc: "Floor-to-ceiling glass partition systems." },
           ].map(({ icon, title, desc }, i) => (
-            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-100">
+            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100">
               {icon}
               <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
               <p className="text-gray-500 text-sm">{desc}</p>

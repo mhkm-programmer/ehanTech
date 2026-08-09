@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaSun,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Aluminium_Windows = () => {
   return (
@@ -24,10 +23,39 @@ const Aluminium_Windows = () => {
       <PageTitle title="Aluminium Windows | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Aluminium Windows Qatar"
-        subTitle="Modern Windows. Maximum Comfort. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Aluminium Window Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Aluminium Windows</span> Qatar",
+            subtitle: "Sliding windows, casement windows, double-glazed windows, tinted glass & custom aluminium solutions for villas, offices and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Energy Efficient • Thermal Break Technology",
+            title: "Comfort &<br/><span class='text-[#fbe29f]'>Style Combined</span>",
+            subtitle: "Double-glazed, tinted, bay, awning & fixed windows — precision-made with premium aluminium profiles and expert installation.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Window<br/><span class='text-[#fbe29f]'>Built to Last</span>",
+            subtitle: "Security windows, thermal break systems, window repair, glass replacement, handle & lock services — complete aluminium window solutions for Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Aluminium_Windows = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaWindowRestore size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Sliding Windows", desc: "Smooth-glide aluminium sliding windows for modern homes." },

@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaShower,
   FaTint,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Shower_Glass = () => {
   return (
@@ -24,10 +23,39 @@ const Shower_Glass = () => {
       <PageTitle title="Shower Glass | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Shower Glass Qatar"
-        subTitle="Frameless Elegance. Premium Quality. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Shower Glass Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Shower Glass</span> Qatar",
+            subtitle: "Frameless shower enclosures, sliding shower doors, fixed screens & custom bathroom glass for villas, hotels, and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Tempered Safety Glass • Precision Fit",
+            title: "Elegant & Modern<br/><span class='text-[#fbe29f]'>Bathroom Solutions</span>",
+            subtitle: "Walk-in showers, corner enclosures, semi-frameless screens & water-repellent glass — custom made and expertly installed.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Shower<br/><span class='text-[#fbe29f]'>Built for Safety</span>",
+            subtitle: "Hotel shower glass, gym bathrooms, complete shower glass repair, seal replacement & hardware upgrades — premium glass with expert finishing.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Shower_Glass = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaShower size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Frameless Shower", desc: "Sleek frameless glass enclosures for modern bathrooms." },

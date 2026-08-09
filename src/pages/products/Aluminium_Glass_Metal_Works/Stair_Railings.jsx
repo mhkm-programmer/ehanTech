@@ -1,11 +1,9 @@
 import {
-  FaDoorOpen,
   FaBuilding,
   FaGlassMartini,
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaArrowUp,
   FaWhatsapp,
@@ -16,7 +14,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Stair_Railings = () => {
   return (
@@ -24,10 +22,39 @@ const Stair_Railings = () => {
       <PageTitle title="Stair Railings | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Stair Railings Qatar"
-        subTitle="Safe Steps. Elegant Design. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Stair Railing Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Stair Railings</span> Qatar",
+            subtitle: "Stainless steel railings, glass railings, wooden handrails, aluminium systems & custom balustrades for stairs, balconies and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Spiral • Curved • Straight Stairs",
+            title: "Elegant & Safe<br/><span class='text-[#fbe29f]'>Railing Solutions</span>",
+            subtitle: "Frameless glass, polished stainless steel, natural wood & lightweight aluminium — precision-fabricated and professionally installed for stunning staircases.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Staircase<br/><span class='text-[#fbe29f]'>Built for Safety</span>",
+            subtitle: "Spiral stair railings, curved staircases, mezzanine systems, balcony railings, commercial handrails & complete railing repair services across Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +69,7 @@ const Stair_Railings = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Stainless Steel Railings", desc: "Durable SS railings for modern staircases & balconies." },

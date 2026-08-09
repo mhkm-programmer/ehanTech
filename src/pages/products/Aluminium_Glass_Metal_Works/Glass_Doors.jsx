@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaEye,
   FaLock,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Glass_Doors = () => {
   return (
@@ -24,10 +23,39 @@ const Glass_Doors = () => {
       <PageTitle title="Glass Doors | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Glass Doors Qatar"
-        subTitle="Elegant Design. Premium Quality. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Glass Door Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Glass Doors</span> Qatar",
+            subtitle: "Sliding glass doors, swing doors, frameless systems, automatic doors & custom glass solutions for villas, offices, and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Tempered & Laminated Safety Glass",
+            title: "Elegant & Modern<br/><span class='text-[#fbe29f]'>Glass Solutions</span>",
+            subtitle: "Patio, entrance, balcony, shower & commercial glass doors — custom made with premium safety glass and expert precision installation.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Door<br/><span class='text-[#fbe29f]'>Built for Safety</span>",
+            subtitle: "Heavy-duty commercial glass doors, sensor-activated automatic doors, frameless designs & complete glass door repair and replacement services.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Glass_Doors = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaDoorOpen size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Sliding Glass Doors", desc: "Smooth-glide glass doors for patios, balconies & entrances." },

@@ -17,6 +17,7 @@ import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const QatarDivider = () => (
   <div className="h-1.5 bg-white relative overflow-hidden">
@@ -30,11 +31,33 @@ const Construction_Maintenance = () => {
 
       <PageTitle title="Construction & Maintenance Services | Ehan Tech Qatar" />
 
-      {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Construction & Maintenance Services Qatar"
-        subTitle="Quality Builds. Trusted Maintenance. Delivered Across Qatar."
+
+      <HeroSliderMultiPage
+       slides={[
+    {
+      tag: "Ehan Tech — Construction & Trading Services",
+      title: "Construction &<br/><span class='text-[#fbe29f]'>Maintenance</span> Qatar",
+      subtitle: "End-to-end civil construction, renovation, HVAC, plumbing, electrical, and preventive maintenance across Qatar.",
+      bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+      buttonText: "Get Free Quote",
+      buttonLink: "https://wa.me/97450755702",
+      secondButtonText: "About Us",
+      secondButtonLink: "/about-us",
+    },
+    {
+      tag: "MME Licensed • ISO Certified",
+      title: "Building the Future<br/>with Precision",
+      subtitle: "250+ projects completed. 15+ years of excellence. Government and private sector projects.",
+      bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+      buttonText: "View Projects",
+      buttonLink: "/gallery",
+      secondButtonText: "Contact Us",
+      secondButtonLink: "/contact",
+    },
+  ]}
+
+
+
       />
 
       {/* Intro */}

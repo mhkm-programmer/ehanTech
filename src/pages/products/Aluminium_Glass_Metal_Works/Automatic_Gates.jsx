@@ -1,11 +1,8 @@
 import {
-  FaDoorOpen,
   FaBuilding,
-  FaGlassMartini,
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaLock,
   FaWhatsapp,
@@ -13,11 +10,12 @@ import {
   FaHardHat,
   FaCar,
   FaWifi,
+  FaDoorOpen,
 } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Automatic_Gates = () => {
   return (
@@ -25,10 +23,39 @@ const Automatic_Gates = () => {
       <PageTitle title="Automatic Gates | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Automatic Gates Qatar"
-        subTitle="Smart Access. Maximum Security. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Automatic Gate Specialists",
+            title: "Smart<br/><span class='text-[#fbe29f]'>Automatic Gates</span> Qatar",
+            subtitle: "Motorized sliding gates, swing gates, barrier gates, access control systems & smart gate automation for villas, compounds and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Remote • Keypad • Fingerprint Access",
+            title: "Automated Entry<br/><span class='text-[#fbe29f]'>Solutions</span>",
+            subtitle: "BFT, FAAC, CAME & premium gate motors — sliding, swing, barrier & boom gates with remote, card, keypad & biometric access control.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Secure &<br/><span class='text-[#fbe29f]'>Convenient</span> Gates",
+            subtitle: "Villa gate automation, compound entry systems, parking barriers, CCTV integration, intercom systems & 24/7 emergency gate repair — complete gate solutions for Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -43,7 +70,7 @@ const Automatic_Gates = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaLock size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Auto Sliding Gates", desc: "Motorized sliding gates with remote & sensor access." },

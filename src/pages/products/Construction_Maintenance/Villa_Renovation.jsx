@@ -17,7 +17,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Villa_Renovation = () => {
   return (
@@ -25,10 +25,39 @@ const Villa_Renovation = () => {
       <PageTitle title="Villa Renovation | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Villa Renovation Services Qatar"
-        subTitle="Transform Your Villa. Premium Quality. Trusted Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Villa Renovation Experts",
+            title: "Premium Villa<br/><span class='text-[#fbe29f]'>Renovation</span> in Qatar",
+            subtitle: "Complete villa renovation, interior remodeling, exterior facades, flooring, painting, and MEP upgrades across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Transform Your Villa",
+            title: "From Old to<br/><span class='text-[#fbe29f]'>Stunning</span>",
+            subtitle: "250+ villas renovated. Modern designs, premium materials, and flawless craftsmanship across the State of Qatar.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Your Dream Villa<br/><span class='text-[#fbe29f]'>Starts Here</span>",
+            subtitle: "Kitchen, bathroom, flooring, painting, waterproofing — we handle every detail of your villa renovation.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -66,7 +95,7 @@ const Villa_Renovation = () => {
       </section>
 
       {/* Services */}
-      <section className="py-20 px-6 bg-white">
+      <section id="services" className="py-20 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Our Services</span>

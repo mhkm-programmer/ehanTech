@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaLock,
   FaArrowUp,
@@ -17,17 +16,46 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Aluminium_Glass_Metal_Works = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
       <PageTitle title="Aluminium, Glass & Metal Works | Ehan Tech Qatar" />
 
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Aluminium, Glass & Metal Works Qatar"
-        subTitle="Modern Design. Strong Structure. Perfect Finishing."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Fabrication Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Aluminium, Glass & Metal</span>",
+            subtitle: "Comprehensive fabrication services including aluminium doors, glass partitions, steel gates, pergolas, and custom metal structures for properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Custom Fabrication • Precision Engineering",
+            title: "Complete<br/><span class='text-[#fbe29f]'>Architectural Solutions</span>",
+            subtitle: "From frameless shower glass to heavy-duty steel gates and energy-efficient aluminium windows — expertly manufactured and installed to the highest standards.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Built for Strength<br/><span class='text-[#fbe29f]'>& Elegance</span>",
+            subtitle: "Providing robust metalworks, elegant glass installations, and reliable aluminium structures with full maintenance and repair services across Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       <section className="max-w-7xl mx-auto px-6 py-20 text-center">
@@ -40,7 +68,7 @@ const Aluminium_Glass_Metal_Works = () => {
         </p>
       </section>
 
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section id="services" className="bg-[#f9f5f0] py-16 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaDoorOpen size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Aluminium Doors & Windows", desc: "Strong, stylish and energy-efficient solutions." },

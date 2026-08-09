@@ -18,7 +18,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Tile_Marble_Works = () => {
   return (
@@ -26,10 +26,39 @@ const Tile_Marble_Works = () => {
       <PageTitle title="Tile & Marble Works | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Tile & Marble Works Qatar"
-        subTitle="Premium Flooring. Expert Installation. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Tile & Marble Specialists",
+            title: "Premium Tile &<br/><span class='text-[#fbe29f]'>Marble Works</span> in Qatar",
+            subtitle: "Expert ceramic, porcelain, marble & granite flooring, wall tiling, cladding, and stone works for villas, offices, hotels & commercial spaces.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Precision Crafting • Flawless Finishing",
+            title: "Luxury Marble &<br/><span class='text-[#fbe29f]'>Stone Flooring</span>",
+            subtitle: "From Italian marble to premium granite — we deliver precision-cut, professionally installed flooring that transforms any space.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Expert Installation<br/><span class='text-[#fbe29f]'>Every Detail Matters</span>",
+            subtitle: "Floor tiling, wall cladding, bathroom fitting, kitchen backsplash, waterproofing, polishing & restoration — complete tile & marble solutions.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -67,7 +96,7 @@ const Tile_Marble_Works = () => {
       </section>
 
       {/* Services */}
-      <section className="py-20 px-6 bg-white">
+      <section id="services" className="py-20 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Our Services</span>

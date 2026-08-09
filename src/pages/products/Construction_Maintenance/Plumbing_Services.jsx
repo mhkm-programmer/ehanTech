@@ -5,20 +5,16 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
-  FaBolt,
   FaTint,
   FaWhatsapp,
   FaCheckCircle,
   FaHome,
-  FaWater,
-  FaWrench as FaFaucet,
 } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Plumbing_Services = () => {
   return (
@@ -26,10 +22,39 @@ const Plumbing_Services = () => {
       <PageTitle title="Plumbing Services | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Plumbing Services Qatar"
-        subTitle="Expert Plumbing. Reliable Service. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Plumbing Specialists",
+            title: "Professional<br/><span class='text-[#fbe29f]'>Plumbing Services</span> Qatar",
+            subtitle: "Pipe installation, drainage systems, water supply, sanitary fixtures, leak detection & emergency plumbing repairs for homes and businesses across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "24/ Emergency Plumbing • Quick Response",
+            title: "Reliable Plumbing<br/><span class='text-[#fbe29f]'>You Can Trust</span>",
+            subtitle: "Grohe, Roca & premium brands — CPVC, PPR, UPVC pipe systems, bathroom plumbing, kitchen plumbing, water tanks & pump installation.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "Book Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Expert Leak<br/><span class='text-[#fbe29f]'>Detection & Repair</span>",
+            subtitle: "Advanced thermal & acoustic leak detection, pipe repair, drain cleaning, sewer line installation, water heater setup & commercial plumbing — 24/7 emergency service.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -44,16 +69,16 @@ const Plumbing_Services = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
-            { icon: <FaWater size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Pipe Installation", desc: "CPVC, PPR, UPVC & galvanized pipe installation for water supply." },
-            { icon: <FaTint size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Drainage Systems", desc: "Sewer line installation, drainage pipes & manhole construction." },
-            { icon: <FaFaucet size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Fixture Installation", desc: "Sinks, faucets, toilets, showers & water heater installation." },
-            { icon: <FaWrench size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Plumbing Repairs", desc: "Leak repair, pipe replacement & fixture troubleshooting." },
+            { icon: <FaTint size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Pipe Installation", desc: "CPVC, PPR, UPVC & galvanized pipe installation for water supply." },
+            { icon: <FaWrench size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Drainage Systems", desc: "Sewer line installation, drainage pipes & manhole construction." },
+            { icon: <FaHammer size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Fixture Installation", desc: "Sinks, faucets, toilets, showers & water heater installation." },
+            { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Plumbing Repairs", desc: "Leak repair, pipe replacement & fixture troubleshooting." },
             { icon: <FaHome size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Bathroom Plumbing", desc: "Complete bathroom plumbing for new builds & renovations." },
             { icon: <FaBuilding size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Commercial Plumbing", desc: "Plumbing systems for offices, hotels, restaurants & malls." },
-            { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Water Tank Installation", desc: "Overhead & underground water tank supply & installation." },
+            { icon: <FaRulerCombined size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Water Tank Installation", desc: "Overhead & underground water tank supply & installation." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Leak Detection", desc: "Advanced leak detection using thermal & acoustic technology." },
             { icon: <FaHardHat size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Emergency Plumbing", desc: "24/7 emergency plumbing services for urgent repairs." },
           ].map(({ icon, title, desc }, i) => (

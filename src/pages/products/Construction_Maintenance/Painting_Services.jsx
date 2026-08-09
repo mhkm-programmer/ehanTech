@@ -5,20 +5,16 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
-  FaBolt,
-  FaTint,
+  FaPaintRoller,
+  FaHome,
   FaWhatsapp,
   FaCheckCircle,
-  FaHome,
-  FaPaintRoller,
-  FaFill,
 } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Painting_Services = () => {
   return (
@@ -26,10 +22,39 @@ const Painting_Services = () => {
       <PageTitle title="Painting Services | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Painting Services Qatar"
-        subTitle="Premium Finishes. Professional Execution. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Painting Specialists",
+            title: "Professional<br/><span class='text-[#fbe29f]'>Painting Services</span> Qatar",
+            subtitle: "Interior, exterior, decorative finishes, waterproof coatings, wallpaper installation & industrial painting for villas, offices and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Premium Brands • Flawless Finishes",
+            title: "Transform Your<br/><span class='text-[#fbe29f]'>Space</span> Today",
+            subtitle: "Jotun, Caparol & premium paints — color consultation, texture walls, faux finishes, and expert surface preparation by skilled craftsmen.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Stroke<br/><span class='text-[#fbe29f]'>Perfection</span> Qatar",
+            subtitle: "Villa painting, office painting, facade coating, waterproof protection, wallpaper, plastering & crack repair — complete painting solutions under one roof.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -44,15 +69,15 @@ const Painting_Services = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section id="services" className="bg-[#f9f5f0] py-16 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaHome size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Interior Painting", desc: "Premium interior painting for villas, apartments, and offices." },
             { icon: <FaBuilding size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Exterior Painting", desc: "Durable exterior paints with UV protection for Qatar's climate." },
             { icon: <FaPaintRoller size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Decorative Finishes", desc: "Textured walls, faux finishes, and decorative painting techniques." },
-            { icon: <FaFill size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Waterproof Coatings", desc: "Elastomeric & waterproof coatings for roofs and external walls." },
-            { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Industrial Painting", desc: "Heavy-duty coatings for warehouses, factories & commercial facilities." },
+            { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Waterproof Coatings", desc: "Elastomeric & waterproof coatings for roofs and external walls." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Wood & Metal Painting", desc: "Specialized paints for wooden furniture, doors & metal structures." },
+            { icon: <FaWrench size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Industrial Painting", desc: "Heavy-duty coatings for warehouses, factories & commercial facilities." },
             { icon: <FaRulerCombined size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Wallpaper Installation", desc: "Premium wallpaper & wall covering installation with seamless finish." },
             { icon: <FaHammer size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Plastering & Patching", desc: "Wall plastering, crack repair & surface preparation before painting." },
             { icon: <FaHardHat size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Color Consultation", desc: "Professional color advice to match your style and vision." },

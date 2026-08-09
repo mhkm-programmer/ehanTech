@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
   FaBolt,
   FaTint,
@@ -19,7 +18,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const HVAC_Services = () => {
   return (
@@ -27,10 +26,39 @@ const HVAC_Services = () => {
       <PageTitle title="HVAC Services | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="HVAC Services Qatar"
-        subTitle="Climate Control. Expert Solutions. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — HVAC Solutions Specialists",
+            title: "Complete<br/><span class='text-[#fbe29f]'>HVAC Solutions</span> Qatar",
+            subtitle: "Expert AC installation, ventilation systems, heating solutions, ductwork, energy audits & maintenance for residential, commercial & industrial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Energy Efficient • Premium Brands",
+            title: "Engineered<br/><span class='text-[#fbe29f]'>Climate Control</span>",
+            subtitle: "Daikin, LG, Carrier, Trane — split, ducted, cassette & VRV/VRF systems designed, installed and maintained by certified HVAC engineers.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "Book Consultation",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Your Comfort<br/><span class='text-[#fbe29f]'>Is Our Mission</span>",
+            subtitle: "HVAC design, installation, maintenance, repair, ductwork fabrication, air quality testing & 24/7 emergency service — complete climate solutions for Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -45,7 +73,7 @@ const HVAC_Services = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section id="services" className="bg-[#f9f5f0] py-16 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaSnowflake size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "AC System Installation", desc: "Split, ducted, cassette & VRV/VRF system installation." },

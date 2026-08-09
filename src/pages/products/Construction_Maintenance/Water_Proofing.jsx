@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
   FaBolt,
   FaTint,
@@ -13,12 +12,12 @@ import {
   FaCheckCircle,
   FaHome,
   FaWater,
-  FaFill,
+  FaFillDrip,
 } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Water_Proofing = () => {
   return (
@@ -26,10 +25,39 @@ const Water_Proofing = () => {
       <PageTitle title="Waterproofing Services | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Waterproofing Services Qatar"
-        subTitle="Protect Your Property. Professional Solutions. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Waterproofing Specialists",
+            title: "Professional<br/><span class='text-[#fbe29f]'>Waterproofing</span> Solutions Qatar",
+            subtitle: "Terrace, bathroom, basement, roof, swimming pool & structural waterproofing — protecting your property from water damage across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Leak-Free Guaranteed • 10-Year Warranty",
+            title: "Complete Water<br/><span class='text-[#fbe29f]'>Protection Systems</span>",
+            subtitle: "Liquid membrane, sheet membrane, epoxy coating, crack injection & drainage systems — engineered for Qatar's harsh climate.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Emergency Leak<br/><span class='text-[#fbe29f]'>Repair Services</span>",
+            subtitle: "Swimming pools, balconies, water tanks, foundations, retaining walls — we detect, repair and prevent water ingress permanently.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -50,7 +78,7 @@ const Water_Proofing = () => {
             { icon: <FaHome size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Terrace Waterproofing", desc: "Complete terrace & rooftop waterproofing with UV-protected coatings." },
             { icon: <FaTint size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Bathroom Waterproofing", desc: "Liquid membrane & sheet membrane waterproofing for wet areas." },
             { icon: <FaBuilding size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Basement Waterproofing", desc: "Below-grade waterproofing for basements, parking & foundations." },
-            { icon: <FaFill size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Roof Coating", desc: "Elastomeric roof coatings for heat reflection & leak prevention." },
+            { icon: <FaFillDrip size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Roof Coating", desc: "Elastomeric roof coatings for heat reflection & leak prevention." },
             { icon: <FaWater size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Swimming Pool Waterproofing", desc: "Specialized pool waterproofing with ceramic & epoxy systems." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Crack Injection", desc: "Epoxy & polyurethane injection for structural crack repair." },
             { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Joint Sealants", desc: "Expansion joint sealing with high-performance sealants." },
@@ -67,7 +95,7 @@ const Water_Proofing = () => {
       </section>
 
       {/* Services */}
-      <section className="py-20 px-6 bg-white">
+      <section id="services" className="py-20 px-6 bg-white">
         <div className="max-w-7xl mx-auto">
           <div className="text-center mb-12">
             <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Our Services</span>

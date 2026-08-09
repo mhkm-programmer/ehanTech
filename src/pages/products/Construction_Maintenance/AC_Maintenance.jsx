@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
   FaBolt,
   FaTint,
@@ -18,7 +17,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const AC_Maintenance = () => {
   return (
@@ -26,10 +25,39 @@ const AC_Maintenance = () => {
       <PageTitle title="AC Maintenance | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="AC Maintenance Services Qatar"
-        subTitle="Stay Cool. Professional Service. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — AC Maintenance Specialists",
+            title: "Professional AC<br/><span class='text-[#fbe29f]'>Maintenance</span> in Qatar",
+            subtitle: "Expert AC servicing, repair, gas refill, coil cleaning, duct cleaning, installation & emergency fixes for homes and businesses across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Book AC Service",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "24/7 Emergency AC Repair",
+            title: "Beat the Qatar<br/><span class='text-[#fbe29f]'>Heat</span> Today",
+            subtitle: "Split, cassette, ducted, window — we service all AC brands including Daikin, LG, Carrier, and Gree with same-day response.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "Emergency Repair",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Certified AC<br/><span class='text-[#fbe29f]'>Technicians</span> Qatar",
+            subtitle: "Preventive maintenance plans, warranty repairs, energy-efficient solutions, and 24/7 emergency service — keeping Qatar cool since 2009.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -44,7 +72,7 @@ const AC_Maintenance = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaSnowflake size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "AC Servicing", desc: "Complete AC service — cleaning, gas check & performance test." },

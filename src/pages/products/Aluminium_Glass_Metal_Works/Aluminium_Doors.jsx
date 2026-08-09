@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaHammer,
   FaLock,
   FaWhatsapp,
@@ -16,7 +15,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Aluminium_Doors = () => {
   return (
@@ -24,10 +23,39 @@ const Aluminium_Doors = () => {
       <PageTitle title="Aluminium Doors | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Aluminium Doors Qatar"
-        subTitle="Strong. Stylish. Energy-Efficient. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Aluminium Door Specialists",
+            title: "Premium<br/><span class='text-[#fbe29f]'>Aluminium Doors</span> Qatar",
+            subtitle: "Sliding doors, hinged doors, folding doors, security doors & custom aluminium solutions for villas, offices, shops and commercial properties across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Custom Sizes • Thermal Break Technology",
+            title: "Strong & Stylish<br/><span class='text-[#fbe29f]'>Door Solutions</span>",
+            subtitle: "Bi-fold, patio, entrance, balcony & glass doors — made to measure with premium aluminium profiles and expert installation.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "View Our Work",
+            buttonLink: "/gallery",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Every Door<br/><span class='text-[#fbe29f]'>Built to Last</span>",
+            subtitle: "Security doors with multi-point locking, automatic doors, commercial heavy-duty doors & complete door repair & glass replacement services.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book Free Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -42,7 +70,7 @@ const Aluminium_Doors = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaDoorOpen size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Sliding Doors", desc: "Smooth-glide aluminium sliding doors for patios, balconies & rooms." },
@@ -55,7 +83,7 @@ const Aluminium_Doors = () => {
             { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Expert Installation", desc: "Professional installation by experienced technicians." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Thermal Break", desc: "Energy-efficient thermal break technology for insulation." },
           ].map(({ icon, title, desc }, i) => (
-            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-100">
+            <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100">
               {icon}
               <h3 className="text-lg font-bold text-gray-900 mb-2">{title}</h3>
               <p className="text-gray-500 text-sm">{desc}</p>
@@ -91,7 +119,16 @@ const Aluminium_Doors = () => {
           <h2 className="text-3xl md:text-4xl font-black text-gray-900 mt-4 mb-6">Why Choose Ehan Tech?</h2>
           <p className="text-gray-500 max-w-3xl mx-auto mb-10">Quality aluminium doors, modern designs and professional installation.</p>
           <div className="grid md:grid-cols-4 gap-6">
-            {[{title:"Free Inspection",desc:"No-cost assessment"},{title:"Custom Design",desc:"Made to your size"},{title:"Quality Materials",desc:"Premium aluminium"},{title:"Professional Team",desc:"Skilled installers"},{title:"On-Time Delivery",desc:"On schedule"},{title:"Fair Pricing",desc:"No hidden costs"},{title:"After-Service",desc:"Warranty support"},{title:"Fully Insured",desc:"Full coverage"}].map((item, i) => (
+            {[
+              {title:"Free Inspection",desc:"No-cost assessment"},
+              {title:"Custom Design",desc:"Made to your size"},
+              {title:"Quality Materials",desc:"Premium aluminium"},
+              {title:"Professional Team",desc:"Skilled installers"},
+              {title:"On-Time Delivery",desc:"On schedule"},
+              {title:"Fair Pricing",desc:"No hidden costs"},
+              {title:"After-Service",desc:"Warranty support"},
+              {title:"Fully Insured",desc:"Full coverage"},
+            ].map((item, i) => (
               <div key={i} className="bg-white p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow border border-gray-100">
                 <FaHardHat className="text-[#8A1538] text-2xl mx-auto mb-3" />
                 <h3 className="font-bold text-gray-900 mb-1">{item.title}</h3>

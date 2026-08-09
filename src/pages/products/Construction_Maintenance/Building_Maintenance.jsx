@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
   FaBolt,
   FaTint,
@@ -18,7 +17,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Building_Maintenance = () => {
   return (
@@ -26,10 +25,39 @@ const Building_Maintenance = () => {
       <PageTitle title="Building Maintenance | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Building Maintenance Services Qatar"
-        subTitle="Keep Your Property in Top Shape. Trusted Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Building Maintenance Experts",
+            title: "Professional<br/><span class='text-[#fbe29f]'>Building Maintenance</span> Qatar",
+            subtitle: "Preventive maintenance, repairs, painting, plumbing, electrical, AC servicing, facade care & facility management across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "24/7 Emergency Repairs Available",
+            title: "Keep Your Building<br/><span class='text-[#fbe29f]'>Running Smoothly</span>",
+            subtitle: "Scheduled preventive care, same-day emergency repairs, and comprehensive facility management for villas, offices, and commercial buildings.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "Book Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Trusted Facility<br/><span class='text-[#fbe29f]'>Management</span> Qatar",
+            subtitle: "One-stop building maintenance — painting, plumbing, electrical, AC, waterproofing, facade cleaning & emergency repairs under one roof.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -44,7 +72,7 @@ const Building_Maintenance = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section className="bg-[#f9f5f0] py-16 px-6" id="services">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaBuilding size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Preventive Maintenance", desc: "Scheduled inspections & maintenance to prevent costly repairs." },

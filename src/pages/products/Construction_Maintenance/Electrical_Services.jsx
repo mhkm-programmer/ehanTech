@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
   FaBolt,
   FaLightbulb,
@@ -18,7 +17,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Electrical_Services = () => {
   return (
@@ -26,10 +25,39 @@ const Electrical_Services = () => {
       <PageTitle title="Electrical Services | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Electrical Services Qatar"
-        subTitle="Safe Wiring. Smart Solutions. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Electrical Services Experts",
+            title: "Professional<br/><span class='text-[#fbe29f]'>Electrical Services</span> Qatar",
+            subtitle: "Expert wiring, installation, switchboards, lighting, CCTV, home automation & emergency electrical repairs for homes and businesses across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Licensed Electricians • Safety Certified",
+            title: "Powering Qatar<br/><span class='text-[#fbe29f]'>With Precision</span>",
+            subtitle: "From residential rewiring to commercial power distribution — Schneider, Legrand & premium components installed by certified electricians.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "Book Inspection",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Smart Electrical<br/><span class='text-[#fbe29f]'>Solutions</span> Qatar",
+            subtitle: "CCTV, access control, home automation, generator connection, UPS, data cabling & 24/7 emergency electrical repair — complete electrical solutions.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -44,7 +72,7 @@ const Electrical_Services = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section id="services" className="bg-[#f9f5f0] py-16 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaBolt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Electrical Installation", desc: "Complete wiring & installation for new builds and renovations." },

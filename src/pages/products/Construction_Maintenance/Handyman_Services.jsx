@@ -5,7 +5,6 @@ import {
   FaShieldAlt,
   FaTools,
   FaRulerCombined,
-  FaCertificate,
   FaWrench,
   FaBolt,
   FaTint,
@@ -18,7 +17,7 @@ import {
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
+import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const Handyman_Services = () => {
   return (
@@ -26,10 +25,39 @@ const Handyman_Services = () => {
       <PageTitle title="Handyman Services | Ehan Tech Construction & Trading Services Qatar" />
 
       {/* Hero */}
-      <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
-        title="Handyman Services Qatar"
-        subTitle="Fix It Right. Fast & Reliable. Delivered Across Qatar."
+      <HeroSliderMultiPage
+        slides={[
+          {
+            tag: "Ehan Tech — Professional Handyman Services",
+            title: "Reliable<br/><span class='text-[#fbe29f]'>Handyman Services</span> Qatar",
+            subtitle: "General repairs, furniture assembly, TV mounting, plumbing fixes, electrical work, painting touch-ups & same-day emergency solutions across Qatar.",
+            bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+            buttonText: "Book a Handyman",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Our Services",
+            secondButtonLink: "#services",
+          },
+          {
+            tag: "Same-Day Service • One Call Fixes All",
+            title: "Quick Fixes &<br/><span class='text-[#fbe29f]'>Expert Repairs</span>",
+            subtitle: "Door repairs, window fixes, furniture assembly, shelving, curtain rods, light fixtures, faucets, drains — all trades, one call, fast response.",
+            bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+            buttonText: "Get Free Quote",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "Contact Us",
+            secondButtonLink: "/contact",
+          },
+          {
+            tag: "MME Licensed • ISO Certified",
+            title: "Your Trusted<br/><span class='text-[#fbe29f]'>Handyman</span> in Qatar",
+            subtitle: "Villas, apartments, offices & commercial properties — multi-trade skilled handymen available 7 days a week across all areas of Qatar.",
+            bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+            buttonText: "Book a Handyman",
+            buttonLink: "https://wa.me/97450755702",
+            secondButtonText: "About Us",
+            secondButtonLink: "/about-us",
+          },
+        ]}
       />
 
       {/* Intro */}
@@ -44,7 +72,7 @@ const Handyman_Services = () => {
       </section>
 
       {/* Features */}
-      <section className="bg-[#f9f5f0] py-16 px-6">
+      <section id="services" className="bg-[#f9f5f0] py-16 px-6">
         <div className="max-w-6xl mx-auto grid md:grid-cols-3 gap-6 text-center">
           {[
             { icon: <FaWrench size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "General Repairs", desc: "Door, window, furniture & fixture repairs for any property." },
