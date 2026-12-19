@@ -1,6 +1,7 @@
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { basename } from "../i18n";
+import { toolPages } from "../data/tools";
 
 // Retail & business services (one shared page, content in retailServicesData.jsx)
 const RetailServicePage = lazy(() => import("../pages/products/Retail_Services/RetailServicePage"));
@@ -15,6 +16,7 @@ import ErrorPage from "../pages/errorPage/ErrorPage";
 // 01. CORE CORPORATE PAGES
 // ============================================================================
 import Home from "../pages/Home/Home";
+const ToolPage = lazy(() => import("../pages/tools/ToolPage"));
 const AboutMePage = lazy(() => import("../pages/about/AboutMePage"));
 const ContactPage = lazy(() => import("../pages/contact/ContactPage"));
 const ServicePage = lazy(() => import("../pages/service/ServicePage"));
@@ -171,6 +173,7 @@ const router = createBrowserRouter([
       // --- CORE PAGES ---
       { path: "/", element: <Home /> },
       { path: "/about-us", element: <AboutMePage /> },
+      ...toolPages.map(({ to }) => ({ path: to, element: <ToolPage /> })),
       { path: "/contact", element: <ContactPage /> },
       { path: "/service", element: <ServicePage /> },
       { path: "/portfolio", element: <PortfolioPage /> },

@@ -1,0 +1,363 @@
+// Cabinets, TV units, kitchens and wardrobes. One list of parts describes each
+// piece; the flat picture and the 3D model are both made from it, so they match.
+//
+// Sizes are in centimetres. x runs from the left, y from the top, and z from the
+// wall towards the viewer. A part is { k, x, y, w, h, z, d } plus:
+//   body    an open box the fronts sit on
+//   front   a door or drawer. `opens`: left, right, up, down, drawer or slide
+//           `look`: plain, shaker, fluted, glass, mirror
+//   block   a solid piece of `color` (worktop, plinth, shelf, back panel)
+//   tv, sink, hob, tap, oven   fittings
+//   run     parts turned a quarter, along the side wall
+
+import { across, dark, ellipse, fade, frame, grain, light, line, pane, random, rect, round } from "./paint";
+
+const columns = (w, target, min = 1) => Math.max(Math.round(w / target), min);
+const block = (color, x, y, w, h, z, d, extra) => ({ k: "block", color, x, y, w, h, z, d, ...extra });
+
+/** A carcass with shelves behind a row of fronts. */
+const cupboard = (parts, o, x, y, w, h, z, d, { n, opens, look, shelves = 0, double = true }) => {
+  parts.push({ k: "body", color: o.color, x, y, w, h, z, d: d - 2 });
+  for (let i = 1; i <= shelves; i++) parts.push(block(light(o.color, 0.12), x + 2, y + (i * h) / (shelves + 1) - 1, w - 4, 2, z + 1, d - 6));
+  const cw = w / n;
+  for (let i = 0; i < n; i++)
+    parts.push({
+      k: "front", color: o.color, look: look || o.fronts, handle: o.handle, x: x + i * cw, y, w: cw, h, z: z + d - 2, d: 2,
+      opens: opens || (double && n > 1 ? (i % 2 ? "right" : "left") : "left"), track: i % 2,
+    });
+};
+const drawers = (parts, o, x, y, w, h, z, d, rows) => {
+  parts.push({ k: "body", color: o.color, x, y, w, h, z, d: d - 2 });
+  for (let i = 0; i < rows; i++)
+    parts.push({ k: "front", opens: "drawer", deep: d - 8, color: o.color, look: o.fronts, handle: o.handle, x, y: y + (i * h) / rows, w, h: h / rows, z: z + d - 2, d: 2 });
+};
+/** Open shelves, with a few things on them. */
+const niche = (parts, o, x, y, w, h, z, d, rows, next) => {
+  parts.push({ k: "body", color: o.color, x, y, w, h, z, d });
+  const rh = h / rows;
+  for (let i = 0; i < rows; i++) {
+    const floor = y + (i + 1) * rh;
+    if (i < rows - 1) parts.push(block(o.color, x + 2, floor - 1, w - 4, 2, z + 1, d - 2));
+    let at = x + 5;
+    const kind = next();
+    const room = rh - 8;
+    if (kind < 0.55)
+      for (let b = 0; b < 7 && at < x + w - 12; b++) {
+        const [bw, bh] = [2.5 + next() * 2, Math.min(room, 18 + next() * 8)];
+        parts.push(block(["#8A1538", "#D9BE86", "#42566B", "#E9E3D6", "#6F7752"][Math.floor(next() * 5)], at, floor - 1 - bh, bw, bh, z + d * 0.3, 16, { prop: true }));
+        at += bw + 0.3;
+      }
+    else parts.push({ k: "vase", color: kind < 0.8 ? "#E9E3D6" : "#B08A5B", x: x + w / 2 - 7, y: floor - 1 - Math.min(room, 24), w: 14, h: Math.min(room, 24), z: z + d / 2 - 7, d: 14, prop: true });
+  }
+};
+const screen = (parts, cx, cy, maxW, maxH, z) => {
+  const w = Math.min(maxW, (maxH * 16) / 9);
+  parts.push({ k: "tv", x: cx - w / 2, y: cy - (w * 9) / 32, w, h: (w * 9) / 16, z, d: 4 });
+};
+
+const wardrobe = (w, h, d, o) => {
+  const parts = [block(dark(o.color, 0.5), 2, h - 7, w - 4, 7, 2, d - 8)];
+  const body = h - 7;
+  const sliding = o.style === "sliding";
+  const n = columns(w, sliding ? 100 : 50, 2);
+  const cw = w / n;
+  const open = o.style === "open" ? Math.floor(n / 2) : -1;
+  const next = random(5);
+  for (let i = 0; i < n; i++) {
+    if (i === open) {
+      niche(parts, o, i * cw, 0, cw, body, 0, d, 6, next);
+      continue;
+    }
+    parts.push({ k: "body", color: o.color, x: i * cw, y: 0, w: cw, h: body, z: 0, d: d - 4 });
+    parts.push(block(light(o.color, 0.12), i * cw + 2, 38, cw - 4, 2, 1, d - 10));
+    if (i % 2) for (let s = 1; s < 4; s++) parts.push(block(light(o.color, 0.12), i * cw + 2, 38 + (s * (body - 40)) / 4, cw - 4, 2, 1, d - 10));
+    else parts.push(block("#B4B9BE", i * cw + 2, 48, cw - 4, 2.5, d / 2 - 1, 2.5));
+    parts.push({
+      k: "front", color: o.color, look: sliding && i % 2 ? "mirror" : o.fronts, handle: sliding ? "none" : o.handle, opens: sliding ? "slide" : i % 2 ? "right" : "left",
+      track: i % 2, x: i * cw, y: 0, w: cw, h: body, z: d - (sliding && !(i % 2) ? 4 : 2), d: 2, tall: true,
+    });
+  }
+  return parts;
+};
+
+const cabinet = (w, h, d, o) => {
+  const parts = [];
+  const next = random(21);
+  const plinth = (p) => parts.push(block(dark(o.color, 0.5), 3, h - p, w - 6, p, 3, d - 10));
+  if (o.style === "bookcase") {
+    plinth(6);
+    const n = columns(w, 60);
+    for (let i = 0; i < n; i++) niche(parts, o, (i * w) / n, 0, w / n, h - 6, 0, d, columns(h, 34, 2), next);
+  } else if (o.style === "storage") {
+    plinth(8);
+    const n = columns(w, 50);
+    const upper = (h - 8) * 0.62;
+    cupboard(parts, o, 0, 0, w, upper, 0, d, { n, shelves: 3 });
+    cupboard(parts, o, 0, upper, w, h - 8 - upper, 0, d, { n, shelves: 1 });
+  } else if (o.style === "display") {
+    plinth(8);
+    const n = columns(w, 50);
+    const glass = (h - 8) * 0.74;
+    cupboard(parts, o, 0, 0, w, glass, 0, d, { n, look: "glass", shelves: 4 });
+    for (let i = 0; i < n; i++)
+      for (let s = 1; s < 6; s++) {
+        const size = Math.min(12, glass / 8);
+        parts.push({ k: "vase", color: ["#E9E3D6", "#B08A5B", "#8A1538"][(i + s) % 3], x: ((i + 0.5) * w) / n - size / 2, y: (s * glass) / 5 - size - (s < 5 ? 1 : 2), w: size, h: size, z: d / 2 - size / 2, d: size, prop: true });
+      }
+    for (let i = 0; i < n; i++) drawers(parts, o, (i * w) / n, glass, w / n, h - 8 - glass, 0, d, 2);
+  } else if (o.style === "shoe") {
+    plinth(6);
+    parts.push(block(o.color2, -0.5, 0, w + 1, 2.5, 0, d + 0.5));
+    const n = columns(w, 80);
+    const rows = columns(h - 8.5, 38);
+    for (let i = 0; i < n; i++) for (let r = 0; r < rows; r++) cupboard(parts, o, (i * w) / n, 2.5 + (r * (h - 8.5)) / rows, w / n, (h - 8.5) / rows, 0, d, { n: 1, opens: "down", shelves: 1 });
+  } else if (o.style === "vanity") {
+    // The tap and basin stand above the counter, which is hung on the wall.
+    const top = Math.min(26, h * 0.35);
+    parts.push(block(o.color2, 0, top, w, 4, 0, d + 1, { stone: true }));
+    parts.push({ k: "sink", round: true, x: w / 2 - Math.min(22, w * 0.3), y: top - 11, w: Math.min(44, w * 0.6), h: 11, z: d / 2 - 14, d: 32 });
+    parts.push({ k: "tap", x: w / 2 - 1.5, y: top - 25, w: 3, h: 25, z: 4, d: 3 });
+    const n = columns(w, 70);
+    for (let i = 0; i < n; i++) drawers(parts, o, (i * w) / n, top + 4, w / n, (h - top - 4) * 0.75, 0, d, 2);
+  } else {
+    for (const x of [4, w - 8]) for (const z of [3, d - 8]) parts.push(block(o.handle === "gold" ? "#B8965A" : "#2A2B2E", x, h - 14, 4, 14, z, 4));
+    parts.push(block(o.color2, -1, 0, w + 2, 3, 0, d + 1));
+    const n = columns(w, 45, 2);
+    const cw = w / n;
+    const middle = n >= 3 ? Math.floor(n / 2) : -1;
+    for (let i = 0; i < n; i++)
+      if (i === middle) drawers(parts, o, i * cw, 3, cw, h - 17, 0, d, 3);
+      else cupboard(parts, o, i * cw, 3, cw, h - 17, 0, d, { n: 1, opens: i < middle || (middle < 0 && i % 2 === 0) ? "left" : "right", shelves: 1 });
+  }
+  return parts;
+};
+
+const tvUnit = (w, h, d, o) => {
+  const parts = [];
+  const n = columns(w, 70, 2);
+  if (o.style === "stand") {
+    for (const x of [6, w - 10]) for (const z of [3, d - 7]) parts.push(block("#2A2B2E", x, h - 12, 4, 12, z, 4));
+    parts.push(block(o.color2, -1, 0, w + 2, 3, 0, d + 1));
+    const cw = w / n;
+    for (let i = 0; i < n; i++)
+      if (n > 2 && i === Math.floor(n / 2)) niche(parts, o, i * cw, 3, cw, h - 15, 0, d, 1, () => 0.9);
+      else drawers(parts, o, i * cw, 3, cw, h - 15, 0, d, h > 60 ? 2 : 1);
+    return parts;
+  }
+  const low = Math.min(h * 0.2, 45);
+  if (o.style === "floating") {
+    parts.push({ k: "panel", color: o.color2, x: 0, y: 0, w, h: h - 8, z: 0, d: 4 });
+    screen(parts, w / 2, h * 0.38, w * 0.62, h * 0.5, 4);
+    parts.push({ k: "glow", x: 6, y: h - 8, w: w - 12, h: 2, z: 5, d: d - 12 });
+    for (let i = 0; i < n; i++) drawers(parts, o, (i * w) / n, h - 8 - low, w / n, low, 4, d - 4, 1);
+    return parts;
+  }
+  // Full wall: towers either side, drawers below, a bridge above.
+  const tower = Math.min(w * 0.18, 60);
+  const bridge = Math.min(h * 0.16, 40);
+  const mid = w - 2 * tower;
+  const next = random(33);
+  parts.push({ k: "panel", color: o.color2, x: tower, y: bridge, w: mid, h: h - bridge - low, z: 0, d: 4 });
+  screen(parts, w / 2, bridge + (h - bridge - low) / 2, mid * 0.8, (h - bridge - low) * 0.8, 4);
+  parts.push({ k: "glow", x: tower + 2, y: bridge, w: mid - 4, h: 1.5, z: 6, d: d * 0.4 });
+  cupboard(parts, o, tower, 0, mid, bridge, 0, d * 0.8, { n: columns(mid, 70), opens: "up" });
+  const m = columns(mid, 80, 2);
+  for (let i = 0; i < m; i++) drawers(parts, o, tower + (i * mid) / m, h - low, mid / m, low, 0, d, 1);
+  for (const [x, opens] of [[0, "left"], [w - tower, "right"]]) {
+    niche(parts, o, x, 0, tower, h * 0.55, 0, d * 0.8, 3, next);
+    cupboard(parts, o, x, h * 0.55, tower, h * 0.45, 0, d, { n: 1, opens, shelves: 1 });
+  }
+  return parts;
+};
+
+/** Base units with a worktop. `fixtures` puts the sink and hob in. */
+const baseRun = (o, w, d, top, height, fixtures) => {
+  const parts = [];
+  const body = height - 14;
+  parts.push(block(dark(o.color, 0.55), 0, top + height - 10, w, 10, 2, d - 9));
+  parts.push(block(o.color2, 0, top, w, 4, 0, d + 2, { stone: true }));
+  const n = columns(w, 60);
+  const cw = w / n;
+  const [sink, hob] = fixtures ? [Math.floor(n * 0.3), n > 2 ? Math.floor(n * 0.75) : -1] : [-1, -1];
+  for (let i = 0; i < n; i++) {
+    const x = i * cw;
+    if (i === hob) {
+      parts.push({ k: "oven", x, y: top + 4, w: cw, h: body, z: 0, d });
+      parts.push({ k: "hob", x: x + cw * 0.08, y: top - 0.6, w: cw * 0.84, h: 0.6, z: d * 0.12, d: d * 0.76 });
+    } else if (i % 2 && i !== sink) drawers(parts, o, x, top + 4, cw, body, 0, d, 3);
+    else cupboard(parts, o, x, top + 4, cw, body, 0, d, { n: cw > 55 ? 2 : 1, shelves: 1 });
+    if (i === sink) {
+      parts.push({ k: "sink", x: x + cw * 0.12, y: top - 0.4, w: cw * 0.76, h: 0.8, z: d * 0.22, d: d * 0.55 });
+      parts.push({ k: "tap", x: x + cw / 2 - 1.5, y: top - 30, w: 3, h: 30, z: d * 0.1, d: 3 });
+    }
+  }
+  return { parts, hob: hob < 0 ? null : [hob * cw, cw] };
+};
+
+const kitchen = (w, h, depth, o) => {
+  const corner = o.style === "corner";
+  const d = corner ? 60 : depth;
+  const parts = [];
+  const base = Math.min(90, h * 0.45);
+  const upperH = Math.max(h - base - 55, h * 0.18);
+  const tall = o.style === "tall" ? Math.min(w * 0.3, 120) : 0;
+  const run = w - tall;
+  parts.push(block(light(o.color2, 0.45), tall, upperH, run, h - base - upperH, 0, 1.5, { stone: true }));
+  if (tall) {
+    const n = columns(tall, 60);
+    for (let i = 0; i < n; i++) {
+      const [x, cw] = [(i * tall) / n, tall / n];
+      parts.push(block(dark(o.color, 0.55), x, h - 10, cw, 10, 2, d - 9));
+      if (i === n - 1 && n > 1) {
+        cupboard(parts, o, x, 0, cw, h * 0.36, 0, d, { n: 1, shelves: 2 });
+        parts.push({ k: "oven", x, y: h * 0.36, w: cw, h: 60, z: 0, d });
+        drawers(parts, o, x, h * 0.36 + 60, cw, h * 0.64 - 70, 0, d, 2);
+      } else cupboard(parts, o, x, 0, cw, h - 10, 0, d, { n: 1, shelves: 5 });
+    }
+  }
+  const main = baseRun(o, run, d, h - base, base, true);
+  parts.push(...main.parts.map((p) => ({ ...p, x: p.x + tall })));
+  // Wall units, leaving room for the hood.
+  const ud = 35;
+  const side = corner ? ud : 0;
+  const [hx, hw] = main.hob || [run, 0];
+  for (const [x, uw] of [[0, hx], [hx + hw, run - hx - hw - side]])
+    if (uw > 20) cupboard(parts, o, tall + x, 0, uw, upperH, 0, ud, { n: columns(uw, 45), shelves: 1 });
+  if (hw) {
+    parts.push(block("#B4B9BE", tall + hx, upperH - 8, hw, 8, 0, 48, { metal: true }));
+    parts.push(block("#C3C7CB", tall + hx + hw * 0.32, 0, hw * 0.36, upperH - 8, 0, 28, { metal: true }));
+  }
+  parts.push({ k: "glow", x: tall + 4, y: upperH, w: hx - 8, h: 0.8, z: 6, d: 3 });
+  if (corner) {
+    const long = Math.max(depth - d, 40);
+    const along = baseRun(o, long, d, h - base, base, false).parts;
+    cupboard(along, o, 0, 0, long + d - ud, upperH, 0, ud, { n: columns(long, 45), shelves: 1 });
+    // The wall units start nearer the corner than the base units do.
+    const from = along.findIndex((p) => p.k === "body" && p.y === 0);
+    along.forEach((p, i) => { if (i >= from) p.x -= d - ud; });
+    parts.push(block(light(o.color2, 0.45), w - 1.5, upperH, 1.5, h - base - upperH, 0, depth, { stone: true }));
+    parts.push({ k: "run", x: w, z: d, parts: along, y: 0, w: 0, h: 0, d: 0 });
+  }
+  if (o.style === "island") {
+    const iw = Math.min(w * 0.6, 240);
+    const x = (w - iw) / 2;
+    const z = d + 110;
+    const top = h - base;
+    parts.push(block(dark(o.color, 0.55), x + 6, h - 10, iw - 12, 10, z + 6, 70));
+    parts.push({ k: "panel", color: o.color, x: x + 4, y: top + 4, w: iw - 8, h: base - 14, z: z + 4, d: 60, solid: true });
+    parts.push(block(o.color2, x, top, iw, 4, z, 95, { stone: true }));
+    for (let i = 0; i < 3; i++) parts.push({ k: "stool", x: x + iw * (0.2 + i * 0.3) - 18, y: h - 66, w: 36, h: 66, z: z + 78, d: 36, color: "#2A2B2E" });
+  }
+  return parts;
+};
+
+/** Every part of a piece. `o` holds style, color, color2, fronts and handle. */
+export const joinery = (name, w, h, d, o) => ({ wardrobe, cabinet, tv: tvUnit, kitchen }[name](w, h, d, o));
+
+export const handleColors = { gold: "#C8A464", black: "#232427", steel: "#B4B9BE" };
+
+/** Where a front's handle goes: [x, y, w, h], or null. */
+export const handleOf = ({ x, y, w, h, opens, handle, tall }) => {
+  if (!handleColors[handle] || opens === "slide") return null;
+  if (opens === "left" || opens === "right") {
+    const long = Math.min(h * 0.3, 32);
+    return [opens === "left" ? x + w - 5 : x + 3.6, tall ? y + h * 0.42 : y + (h - long) / 2, 1.4, long];
+  }
+  const long = Math.min(w * 0.4, 34);
+  return [x + (w - long) / 2, opens === "up" ? y + h - 5 : y + Math.min(h * 0.22, 7), long, 1.4];
+};
+
+/* ── The flat picture ─────────────────────────────────────── */
+
+const paintFront = (c, p, next) => {
+  const { x, y, w, h, color, look } = p;
+  rect(c, dark(color, 0.55), x, y, w, h);
+  const [fx, fy, fw, fh] = [x + 0.25, y + 0.25, w - 0.5, h - 0.5];
+  if (look === "glass") {
+    rect(c, "rgba(25,24,28,.2)", x, y, w, h);
+    return;
+  }
+  rect(c, across(c, x, x + w, light(color, 0.1), color, dark(color, 0.06)), fx, fy, fw, fh);
+  if (look === "mirror") {
+    rect(c, "#C9D5DA", x + 3, y + 3, w - 6, h - 6);
+    pane(c, x + 3, y + 3, w - 6, h - 6, 0.6);
+    return;
+  }
+  grain(c, fx, fy, fw, fh, color, next, true);
+  if (look === "shaker") {
+    const t = Math.min(w, h) * 0.14;
+    rect(c, dark(color, 0.1), x + t, y + t, w - 2 * t, h - 2 * t);
+    line(c, dark(color, 0.38), 0.6, [x + t, y + h - t], [x + t, y + t], [x + w - t, y + t]);
+    line(c, light(color, 0.35), 0.5, [x + t, y + h - t], [x + w - t, y + h - t], [x + w - t, y + t]);
+  }
+  if (look === "fluted") for (let i = fx; i < fx + fw - 0.5; i += 2.6) rect(c, across(c, i, i + 2.2, light(color, 0.2), color, dark(color, 0.35)), i, fy, Math.min(2.2, fx + fw - i), fh);
+};
+
+export const drawJoinery = (name) => (c, w, h, o) => {
+  const next = random(5);
+  const deep = o.depth || 60;
+  const paint = (p) => {
+    const { x, y, w: pw, h: ph, color } = p;
+    if (p.k === "body") {
+      rect(c, dark(color, 0.12), x, y, pw, ph);
+      rect(c, dark(color, 0.45), x + 2, y + 2, pw - 4, ph - 4);
+    } else if (p.k === "block") {
+      rect(c, p.prop || p.metal || ph > 6 ? across(c, x, x + pw, light(color, 0.15), color, dark(color, 0.15)) : color, x, y, pw, ph);
+      if (!p.prop) rect(c, fade("#000000", 0.2), x, y + ph - Math.min(ph * 0.2, 0.6), pw, Math.min(ph * 0.2, 0.6));
+    } else if (p.k === "panel") {
+      rect(c, across(c, x, x + pw, light(color, 0.06), color, dark(color, 0.08)), x, y, pw, ph);
+      for (let i = x; !p.solid && i < x + pw - 1; i += 6) rect(c, fade(dark(color, 0.6), 0.45), i, y, 1.4, ph);
+    } else if (p.k === "front") {
+      paintFront(c, p, next);
+      if (p.look === "glass") {
+        pane(c, x, y, pw, ph, 0.18);
+        frame(c, color, x, y, pw, ph, 3);
+      }
+      const at = handleOf(p);
+      if (at) round(c, handleColors[p.handle], ...at, 0.7);
+    } else if (p.k === "tv") {
+      rect(c, "#0E0F12", x, y, pw, ph);
+      const g = c.createLinearGradient(x, y, x + pw, y + ph);
+      g.addColorStop(0, "#39465A");
+      g.addColorStop(0.5, "#171B23");
+      g.addColorStop(1, "#262D3A");
+      rect(c, g, x + 1, y + 1, pw - 2, ph - 2.4);
+    } else if (p.k === "glow") {
+      const g = c.createLinearGradient(0, y, 0, y + 16);
+      g.addColorStop(0, "rgba(255,226,165,.75)");
+      g.addColorStop(1, "rgba(255,226,165,0)");
+      rect(c, g, x, y, pw, 16);
+    } else if (p.k === "vase") {
+      ellipse(c, across(c, x, x + pw, light(color, 0.3), color, dark(color, 0.35)), x + pw / 2, y + ph * 0.6, pw / 2, ph * 0.4);
+      rect(c, color, x + pw * 0.36, y, pw * 0.28, ph * 0.35);
+    } else if (p.k === "sink" && p.round) round(c, across(c, x, x + pw, "#DADCDE", "#FFFFFF", "#CFD2D5"), x, y, pw, ph, [1, 1, ph * 0.8, ph * 0.8]);
+    else if (p.k === "tap") {
+      c.lineCap = "round";
+      line(c, "#9BA1A7", 2.2, [x + 1.5, y + ph], [x + 1.5, y + 2], [x + 1.5, y + 1]);
+    } else if (p.k === "oven") {
+      rect(c, "#2B2D32", x + 0.4, y, pw - 0.8, ph);
+      const eh = Math.min(ph, 60);
+      rect(c, "#8E949B", x + 0.8, y + 0.6, pw - 1.6, eh * 0.16);
+      for (const t of [0.2, 0.35, 0.65, 0.8]) ellipse(c, "#24262A", x + pw * t, y + eh * 0.085, 1.6, 1.6);
+      rect(c, "#111216", x + 3, y + eh * 0.26, pw - 6, eh * 0.62);
+      pane(c, x + 3, y + eh * 0.26, pw - 6, eh * 0.62, 0.08);
+      round(c, "#C9CDD1", x + pw * 0.14, y + eh * 0.2, pw * 0.72, 1.6, 0.8);
+    } else if (p.k === "hob") rect(c, "#15161A", x, y - 0.6, pw, 1.2);
+    else if (p.k === "stool") {
+      for (const lx of [x + 5, x + pw - 7]) rect(c, color, lx, y + 4, 2, ph - 4);
+      round(c, dark("#8A5A3A", 0.1), x, y, pw, 5, 2.5);
+    } else if (p.k === "run") {
+      // Seen end-on: the last unit's side panel and the worktop's edge.
+      const ends = p.parts.filter((q) => q.k === "body" || q.stone);
+      for (const q of ends) {
+        const qd = q.d + (q.k === "body" ? 2 : 0);
+        rect(c, across(c, x - qd, x, light(q.color, 0.06), q.color, dark(q.color, 0.1)), x - qd, q.y, qd, q.h);
+      }
+    }
+  };
+  // Nearest parts last. A front is painted after the body it belongs to.
+  joinery(name, w, h, deep, o)
+    .map((p, i) => [p, p.k === "run" ? 1e4 : p.z + (p.k === "body" ? 0 : p.d), i])
+    .sort((a, b) => a[1] - b[1] || a[2] - b[2])
+    .forEach(([p]) => paint(p));
+};

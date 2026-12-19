@@ -6,7 +6,7 @@ import {
   FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaEnvelope, FaClock,
   FaFacebookF, FaInstagram, FaWhatsapp, FaBuilding, FaArrowRight,
 } from "react-icons/fa";
-import { navGroups, companyLinks, allLinks } from "../../../data/navigation";
+import { navGroups, companyLinks, toolLinks, allLinks } from "../../../data/navigation";
 import { site } from "../../../data/site";
 import { isArabic, pathIn, t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
@@ -223,14 +223,13 @@ const HeaderCurtainsFurniture = () => {
   const hoverClose = () => { closeTimer.current = setTimeout(() => setOpenMenu(null), 150); };
 
   const groupIsActive = (g) => g.divisions.some((d) => d.to === pathname || d.items.some((i) => i.to === pathname));
-  const companyIsActive = companyLinks.some((l) => l.to === pathname);
 
   const topLink = ({ isActive }) =>
     `relative flex items-center gap-1.5 px-3 xl:px-5 py-4 text-[13px] xl:text-sm font-semibold tracking-wide whitespace-nowrap transition-colors ${
       isActive ? "text-[#fbe29f]" : "text-white hover:text-[#fbe29f]"
     }`;
 
-  const menus = [...navGroups, { label: "Company", links: companyLinks }];
+  const menus = [...navGroups, { label: "Tools", links: toolLinks }, { label: "Company", links: companyLinks }];
 
   return (
     <header className="sticky top-0 z-50 bg-white text-gray-900 shadow-lg">
@@ -322,7 +321,7 @@ const HeaderCurtainsFurniture = () => {
           </li>
           {menus.map((m) => {
             const isOpen = openMenu === m.label;
-            const isActive = m.links ? companyIsActive : groupIsActive(m);
+            const isActive = m.links ? m.links.some((l) => l.to === pathname) : groupIsActive(m);
             return (
               <li key={m.label} className={m.links ? "relative" : ""} onMouseEnter={() => hoverOpen(m.label)}>
                 <button
@@ -470,9 +469,11 @@ const HeaderCurtainsFurniture = () => {
               );
             })}
 
-            <div className="px-5 pt-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400">{t("Company")}</div>
+            {[["Tools", toolLinks], ["Company", [...companyLinks, { label: "Contact Us", to: "/contact" }]]].map(([heading, links]) => (
+            <div key={heading}>
+            <div className="px-5 pt-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400">{t(heading)}</div>
             <div className="grid grid-cols-2 px-3 pb-4">
-              {[...companyLinks, { label: "Contact Us", to: "/contact" }].map((l) => (
+              {links.map((l) => (
                 <NavLink
                   key={l.to}
                   to={l.to}
@@ -483,6 +484,8 @@ const HeaderCurtainsFurniture = () => {
                 </NavLink>
               ))}
             </div>
+            </div>
+            ))}
           </nav>
 
           <div className="bg-[#0b0c10] px-5 py-5 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold uppercase tracking-wider">

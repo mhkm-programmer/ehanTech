@@ -1,6 +1,7 @@
 // Arabic text. Plain data only (no JSX): scripts/prerender.mjs imports it too.
 import { services } from "./servicesAr.js";
 import { navGroups } from "../data/navigation.js";
+import { toolPages } from "../data/tools.js";
 import { getArticleByPath } from "../data/articles.js";
 
 export { services };
@@ -16,6 +17,7 @@ export const words = {
   // Menus
   Home: "الرئيسية",
   Company: "الشركة",
+  Tools: "الأدوات",
   "About Us": "من نحن",
   "Our Services": "خدماتنا",
   Portfolio: "أعمالنا",
@@ -160,6 +162,11 @@ const companySeo = {
   "/terms": ["الشروط والأحكام", "شروط وأحكام استخدام موقع وخدمات إيهان تيك في قطر."],
   "/privacy-policy": ["سياسة الخصوصية", "كيف تجمع إيهان تيك معلوماتك الشخصية وتستخدمها وتحميها."],
 };
+
+for (const page of toolPages) {
+  words[page.label[0]] = page.label[1];
+  companySeo[page.to] = [page.title[1], page.description[1]];
+}
 
 const serviceLabels = {};
 for (const group of navGroups)

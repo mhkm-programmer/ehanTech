@@ -15,16 +15,27 @@ export const toolPages = [
   },
   {
     to: "/design-your-product-qatar",
+    steps: [
+      ["Upload a clear photo, or use the sample picture.", "ارفع صورة واضحة أو استخدم الصورة النموذجية."],
+      ["Add products, text or pictures. Drag them into place and bring them forward or send them back.", "أضف المنتجات والنصوص والصور، ثم اسحبها إلى مكانها وقدّمها أو أخّرها."],
+      ["Set the style, colour and size, then open the 3D view to turn the product round.", "حدد النوع واللون والمقاس، ثم افتح العرض ثلاثي الأبعاد لتدوير المنتج."],
+      ["Save the picture and send it to us on WhatsApp for a quote.", "احفظ الصورة وأرسلها إلينا عبر واتساب للحصول على عرض سعر."],
+    ],
     photoOf: "/wallpaper-installation-qatar",
     label: ["Product Designer", "مصمم المنتجات"],
     title: ["Design Your Product Online in Qatar", "صمم منتجك عبر الإنترنت في قطر"],
     description: [
-      "Upload a photo of your room, choose curtains, flooring, doors, furniture or printing, set the size and colour, and see the expected result.",
-      "ارفع صورة غرفتك واختر الستائر أو الأرضيات أو الأبواب أو الأثاث أو الطباعة، وحدد المقاس واللون وشاهد النتيجة المتوقعة.",
+      "Design kitchen cabinets, TV units, wardrobes, curtains, doors, furniture and printing on your own photo, then turn each product round in 3D.",
+      "صمم خزائن المطبخ والتلفزيون والملابس والستائر والأبواب والأثاث والمطبوعات على صورتك، ثم شاهد كل منتج من جميع الجهات بعرض ثلاثي الأبعاد.",
     ],
   },
   {
     to: "/material-calculator-qatar",
+    steps: [
+      ["Measure the length, width and height of each room.", "قِس طول كل غرفة وعرضها وارتفاعها."],
+      ["Enter the sizes to see areas and quantities.", "أدخل المقاسات لعرض المساحات والكميات."],
+      ["Add your own prices for a total, or ask us for a quote.", "أضف أسعارك لعرض المجموع أو اطلب منا عرض سعر."],
+    ],
     photoOf: "/painting-services-qatar",
     label: ["Material Calculators", "حاسبات المواد"],
     title: ["Building Material Calculators Qatar", "حاسبات مواد البناء في قطر"],
@@ -35,6 +46,11 @@ export const toolPages = [
   },
   {
     to: "/measuring-tools-qatar",
+    steps: [
+      ["Place an object of known length in the photo, such as an A4 sheet.", "ضع في الصورة جسماً معروف الطول مثل ورقة A4."],
+      ["Take the photo straight on, not from an angle.", "التقط الصورة من الأمام مباشرة وليس بزاوية."],
+      ["Set the known length and drag the lines over what you need to measure.", "حدد الطول المعروف واسحب الخطوط فوق ما تريد قياسه."],
+    ],
     photoOf: "/carpenters-qatar",
     label: ["Measuring Tools", "أدوات القياس"],
     title: ["Online Measuring Tape, Ruler and Scale", "شريط قياس ومسطرة ومقياس رسم"],
@@ -45,7 +61,12 @@ export const toolPages = [
   },
   {
     to: "/floor-plan-drawing-qatar",
-    photoOf: "/construction-work-qatar",
+    steps: [
+      ["Choose the room tool and drag on the grid, or add a room by size.", "اختر أداة الغرفة واسحب على الشبكة أو أضف غرفة بالمقاس."],
+      ["Add walls, doors and notes. Lengths and areas appear by themselves.", "أضف الجدران والأبواب والملاحظات، وتظهر الأطوال والمساحات تلقائياً."],
+      ["Save the picture, or send the rooms to the material calculator.", "احفظ الصورة أو أرسل الغرف إلى حاسبة المواد."],
+    ],
+    photoOf: "/blog",
     label: ["Drawing Notepad", "لوحة الرسم"],
     title: ["Draw a Floor Plan Online", "ارسم مخطط الغرفة عبر الإنترنت"],
     description: [
@@ -55,7 +76,8 @@ export const toolPages = [
   },
 ];
 
-export const toolLinks = toolPages.map(({ to, label }) => ({ to, label }));
+/** Menu entries. Labels are in English; ar.js adds the Arabic ones. */
+export const toolLinks = toolPages.map(({ to, label }) => ({ to, label: label[0] }));
 export const getToolPage = (path) => toolPages.find((p) => p.to === path) || null;
 
 /**
@@ -126,7 +148,7 @@ export const serviceTools = {
   "/venetian-blinds-qatar": ["blind", "curtain", "venetian"],
   // Furniture
   "/furniture-qatar": ["fit", "sofa", "straight"],
-  "/home-furniture-qatar": ["fit", "sofa", "straight"],
+  "/home-furniture-qatar": ["fit", "tv", "wall"],
   "/sofa-sets-qatar": ["fit", "sofa", "straight"],
   "/custom-beds-qatar": ["fit", "bed", "panel"],
   "/wardrobes-cabinets-qatar": ["fit", "wardrobe", "hinged"],
@@ -143,7 +165,7 @@ export const serviceTools = {
   "/manpower-supply-qatar": ["manpower"],
   "/general-labor-supply-qatar": ["manpower"],
   "/skilled-workers-qatar": ["manpower"],
-  "/carpenters-qatar": ["manpower"],
+  "/carpenters-qatar": ["manpower", "kitchen", "straight"],
   "/electricians-qatar": ["electric"],
   "/plumbers-qatar": ["water"],
   "/painters-qatar": ["paint", "wall", "paint"],

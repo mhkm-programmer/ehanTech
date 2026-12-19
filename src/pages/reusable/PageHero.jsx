@@ -84,11 +84,11 @@ const PageHero = ({
               <p className="mt-4 text-base sm:text-lg text-white/85 leading-relaxed max-w-lg">{subtitle}</p>
             )}
 
-            <div className="mt-8 flex flex-col sm:flex-row gap-3">
+            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <a
                 href={quoteLink}
                 {...(isExternal(quoteLink) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className="inline-flex items-center justify-center gap-2.5 bg-white text-maroon px-5 py-3 rounded-md font-semibold hover:bg-limestone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
+                className="inline-flex whitespace-nowrap items-center justify-center gap-2.5 bg-white text-maroon px-5 py-3 rounded-md font-semibold hover:bg-limestone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
               >
                 {quoteLink.includes("wa.me") && <FaWhatsapp size={19} className="text-[#1DA851]" />}
                 {t(primaryText)}
@@ -98,7 +98,7 @@ const PageHero = ({
                 {...(secondaryLink && isExternal(secondaryLink) && !secondaryLink.startsWith("tel:")
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
-                className="inline-flex items-center justify-center gap-2.5 border border-white/50 px-5 py-3 rounded-md font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
+                className="inline-flex whitespace-nowrap items-center justify-center gap-2.5 border border-white/50 px-5 py-3 rounded-md font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
               >
                 {(!secondaryLink || secondaryLink.startsWith("tel:")) && <FaPhoneAlt size={14} />}
                 {t(secondaryText) || <span className="whitespace-nowrap">{t(["Call", "اتصل"])} <Phone /></span>}

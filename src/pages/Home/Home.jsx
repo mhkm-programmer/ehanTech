@@ -6,6 +6,7 @@ import OfficeMap from "../reusable/OfficeMap";
 import KeyFigures from "../reusable/KeyFigures";
 import HomeHero from "./HomeHero";
 import HomeServices from "./HomeServices";
+import ToolList from "../reusable/ToolList";
 import CustomerReviews from "./CustomerReviews";
 import { site } from "../../data/site";
 import { areasServed } from "../../data/navigation";
@@ -39,6 +40,22 @@ const Home = () => (
     </section>
 
     <HomeServices />
+
+    {/* Free planning tools */}
+    <section className="bg-white pb-20 md:pb-28" aria-labelledby="tools-heading">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <h2 id="tools-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+          {t(["Plan it yourself, free", "خطط بنفسك مجاناً"])}
+        </h2>
+        <p className="mt-4 mb-10 text-lg text-gray-600 leading-relaxed max-w-2xl">
+          {t([
+            "See a product on your own photo, work out quantities, measure and draw, all in your browser.",
+            "شاهد المنتج على صورتك واحسب الكميات وقِس وارسم، وكل ذلك في متصفحك.",
+          ])}
+        </p>
+        <ToolList />
+      </div>
+    </section>
 
     <ProcessSteps />
 

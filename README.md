@@ -53,16 +53,29 @@ src/
   routes/Routes.jsx       All routes; pages are lazy-loaded
   layouts/Main.jsx        Shared layout: header, footer, contact bubble
   pages/
+    tools/                Product designer, calculators, measuring and drawing pages
     Home/                 Home page and its sections
     products/<Division>/  One folder per service division, one file per service
     reusable/             Shared building blocks (hero slider, FAQ, page title…)
     share/                Header, footer, contact bubble
     about/ contact/ blogs/ FAQ/ portfolio/ service/ terms/ errorPage/
+  tools/                  The tools themselves (product drawings, calculators, floor plan)
   data/                   Menus, SEO text, banner photos and page content
   i18n/                   Arabic text and the language helpers
   hooks/                  Custom hooks
 public/                   Static files copied as-is (data.json, redirects)
 ```
+
+### The product designer
+
+- `tools/ProductDesigner.jsx` is the editor; `DesignerPanels.jsx` holds its side panel.
+- `tools/layers.js` draws, moves and orders the layers; `render.js` fits a drawing to the photo.
+- `tools/products.js` lists every product with its styles, sizes and colours, and draws it flat.
+- `tools/models.js` builds the same products in 3D and `Viewer3D.jsx` shows them. three.js loads
+  only when a visitor opens the 3D view.
+- `tools/joinery.js` describes wardrobes, cabinets, TV units and kitchens once, for both views.
+
+A new product needs an entry in `products.js` and a builder in `models.js`.
 
 ### Adding a service page
 
@@ -73,6 +86,11 @@ public/                   Static files copied as-is (data.json, redirects)
    `src/data/seo.js`, and its banner photo in `src/data/media.js`.
 4. Add the Arabic menu label in `src/i18n/ar.js` and the Arabic text in
    `src/i18n/servicesAr.js`. The build stops if a page has no Arabic title.
+
+5. Choose its tools in `serviceTools` in `src/data/tools.js`:
+   `[calculator, product, style]`. Products are drawn in `src/tools/products.js`
+   and calculators are in `src/tools/calculators.js`. Customer photos stay in the
+   browser; nothing is uploaded.
 
 ### Languages
 
@@ -87,5 +105,5 @@ npm run build
 firebase deploy --only hosting
 ```
 
-`firebase.json` serves `dist/` and rewrites every path to `index.html`, so
-client-side routes work on refresh.
+`firebase.json` serves `dist/`, where the build has written one HTML file per page.
+Unknown addresses get `404.html` with a "not found" status.

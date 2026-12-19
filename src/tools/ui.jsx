@@ -114,21 +114,6 @@ export function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
-/**
- * Opens the phone's share sheet with the picture attached (WhatsApp is one of
- * the choices). Returns false where the browser cannot share files.
- */
-export async function shareImage(blob, name, text) {
-  const files = [new File([blob], name, { type: "image/png" })];
-  if (!navigator.canShare?.({ files })) return false;
-  try {
-    await navigator.share({ files, text });
-  } catch (error) {
-    if (error.name !== "AbortError") return false;
-  }
-  return true;
-}
-
 /** Values kept in this browser only. */
 export const remember = {
   get(key, fallback) {

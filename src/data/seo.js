@@ -6,6 +6,7 @@
 // under ~160.
 
 import { articles } from "./articles.js";
+import { toolPages } from "./tools.js";
 
 export const seoPages = {
   "/": {
@@ -448,6 +449,10 @@ export const seoPages = {
 
 for (const a of articles) {
   seoPages[`/blog/${a.slug}`] = { title: a.title[0], description: a.summary[0] };
+}
+
+for (const p of toolPages) {
+  seoPages[p.to] = { title: p.title[0], description: p.description[0] };
 }
 
 export const TITLE_SUFFIX = " | Ehan Tech Qatar";

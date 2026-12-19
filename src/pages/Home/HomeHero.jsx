@@ -47,19 +47,19 @@ const HomeHero = () => {
               ])}
             </p>
 
-            <div className="mt-9 flex flex-col sm:flex-row gap-3">
+            <div className="mt-9 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <a
                 href={`https://wa.me/${site.whatsapp}?text=${quoteText}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2.5 bg-white text-maroon px-6 py-3.5 rounded-md font-semibold hover:bg-limestone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
+                className="inline-flex whitespace-nowrap items-center justify-center gap-2.5 bg-white text-maroon px-6 py-3.5 rounded-md font-semibold hover:bg-limestone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
               >
                 <FaWhatsapp size={20} className="text-[#1DA851]" />
                 {t(["Get a free quote", "عرض سعر مجاني"])}
               </a>
               <a
                 href={`tel:${site.phone}`}
-                className="inline-flex items-center justify-center gap-2.5 border border-white/50 px-6 py-3.5 rounded-md font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
+                className="inline-flex whitespace-nowrap items-center justify-center gap-2.5 border border-white/50 px-6 py-3.5 rounded-md font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
               >
                 <FaPhoneAlt size={15} />
                 <span className="whitespace-nowrap">{t(["Call", "اتصل"])} <Phone /></span>

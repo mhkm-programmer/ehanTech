@@ -10,7 +10,7 @@ import {
 } from "react-icons/fa";
 import Serration from "../../reusable/Serration";
 import { site } from "../../../data/site";
-import { navGroups, companyLinks, areasServed } from "../../../data/navigation";
+import { navGroups, companyLinks, toolLinks, areasServed } from "../../../data/navigation";
 import { t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
 
@@ -119,7 +119,7 @@ const Footer = () => {
         </div>
 
         {/* Link columns */}
-        <nav aria-label="Footer" className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 py-12">
+        <nav aria-label="Footer" className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-10 py-12">
           {navGroups.map((group) => (
             <div key={group.label}>
               <h3 className="font-semibold text-white">{t(group.label)}</h3>
@@ -134,6 +134,16 @@ const Footer = () => {
               </ul>
             </div>
           ))}
+          <div>
+            <h3 className="font-semibold text-white">{t("Tools")}</h3>
+            <ul className="mt-4 space-y-2.5 text-sm">
+              {toolLinks.map((l) => (
+                <li key={l.to}>
+                  <Link to={l.to} className={linkClass}>{t(l.label)}</Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div>
             <h3 className="font-semibold text-white">{t("Company")}</h3>
             <ul className="mt-4 space-y-2.5 text-sm">

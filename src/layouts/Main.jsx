@@ -3,17 +3,17 @@ import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { getArabicService } from "../i18n";
 import { normalizePath } from "../data/seo";
 import { serviceTools } from "../data/tools";
+import ServiceTools, { ServiceToolsLink } from "../tools/ServiceTools";
 
 // Lazy-loaded layout components
 const Header = lazy(() => import("../pages/share/header/HeaderCurtainsFurniture"));
 const Footer = lazy(() => import("../pages/share/footer/Footer"));
 const ArabicServicePage = lazy(() => import("../pages/reusable/ArabicServicePage"));
-const ServiceTools = lazy(() => import("../tools/ServiceTools"));
 const ContactBubble = lazy(() => import("../pages/share/ContactBubble"));
 
 const Main = () => {
   const { pathname } = useLocation();
-  const [calculator] = serviceTools[normalizePath(pathname)] || [];
+  const tools = serviceTools[normalizePath(pathname)];
 
   return (
     <div className="min-h-screen flex flex-col bg-white text-ink antialiased">
@@ -33,8 +33,9 @@ const Main = () => {
             </div>
           }
         >
+          {tools && <ServiceToolsLink product={tools[1]} />}
           {getArabicService(pathname) ? <ArabicServicePage /> : <Outlet />}
-          {calculator && <ServiceTools name={calculator} />}
+          {tools && <ServiceTools key={pathname} tools={tools} />}
         </Suspense>
       </main>
 

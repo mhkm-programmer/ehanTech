@@ -12,7 +12,11 @@
  *   dist/ar/index.html           -> /ar                (Arabic, right to left)
  *   dist/ar/furniture-qatar.html -> /ar/furniture-qatar
  *
- * It also writes dist/sitemap.xml and dist/robots.txt.
+ * The body gets the page heading, text and links too, so search engines can
+ * read every page before any JavaScript runs; React replaces it on load.
+ *
+ * It also writes dist/sitemap.xml, dist/robots.txt and dist/404.html (sent
+ * with a real "not found" status for unknown addresses).
  * Route text lives in src/data/seo.js (English) and src/i18n (Arabic);
  * banner photos in src/data/media.js.
  */
@@ -21,9 +25,13 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seoPages, fullTitle } from "../src/data/seo.js";
 import { getPageMedia } from "../src/data/media.js";
-import { navGroups, companyLinks, areasServed } from "../src/data/navigation.js";
+import { navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
-import { words, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
+import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
+import { faqs } from "../src/data/faqs.js";
+import { articles, getArticleByPath } from "../src/data/articles.js";
+import { bodies } from "../src/pages/blogs/articleBodies.js";
+import { getToolPage } from "../src/data/tools.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
@@ -54,8 +62,9 @@ for (const group of navGroups) {
     }
   }
 }
-for (const link of companyLinks) trail[link.to] = [{ name: link.label, path: link.to }];
-const isService = (path) => Boolean(trail[path]) && !companyLinks.some((l) => l.to === path);
+const otherLinks = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }];
+for (const link of otherLinks) trail[link.to] = [{ name: link.label, path: link.to }];
+const isService = (path) => Boolean(trail[path]) && !otherLinks.some((l) => l.to === path);
 
 const business = {
   "@type": ["LocalBusiness", "GeneralContractor"],
@@ -91,8 +100,19 @@ const business = {
   sameAs: Object.values(site.social).filter(Boolean),
 };
 
+const website = {
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  url: `${site.url}/`,
+  name: site.shortName,
+  alternateName: site.name,
+  inLanguage: ["en", "ar"],
+  publisher: { "@id": business["@id"] },
+};
+
 function structuredData(path, seo, media, lang) {
-  const graph = [business];
+  const graph = [business, website];
+  const i = lang === "ar" ? 1 : 0;
   const pageUrl = urlFor(path, lang);
   graph.push({
     "@type": "WebPage",
@@ -101,7 +121,7 @@ function structuredData(path, seo, media, lang) {
     name: titleFor(seo, lang),
     description: seo.description,
     primaryImageOfPage: { "@type": "ImageObject", url: media.share },
-    isPartOf: { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.shortName },
+    isPartOf: { "@id": website["@id"] },
     about: { "@id": business["@id"] },
     inLanguage: lang,
   });
@@ -128,6 +148,41 @@ function structuredData(path, seo, media, lang) {
         areaServed: { "@type": "Country", name: "Qatar" },
       });
     }
+  }
+  if (path === "/faq") {
+    graph.push({
+      "@type": "FAQPage",
+      "@id": `${pageUrl}#faq`,
+      inLanguage: lang,
+      mainEntity: faqs.flatMap((topic) =>
+        topic.items.map(({ q, a }) => ({ "@type": "Question", name: q[i], acceptedAnswer: { "@type": "Answer", text: a[i] } }))
+      ),
+    });
+  }
+  if (getArticleByPath(path)) {
+    graph.push({
+      "@type": "Article",
+      headline: seo.title,
+      description: seo.description,
+      image: media.share,
+      inLanguage: lang,
+      mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
+      author: { "@id": business["@id"] },
+      publisher: { "@id": business["@id"] },
+    });
+  }
+  if (getToolPage(path) && path !== "/tools") {
+    graph.push({
+      "@type": "WebApplication",
+      name: seo.title,
+      description: seo.description,
+      url: pageUrl,
+      applicationCategory: "UtilitiesApplication",
+      operatingSystem: "Any",
+      inLanguage: lang,
+      offers: { "@type": "Offer", price: 0, priceCurrency: "QAR" },
+      provider: { "@id": business["@id"] },
+    });
   }
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
@@ -170,6 +225,41 @@ function headFor(path, seo, lang) {
   return `${START}\n    ${tags.join("\n    ")}\n    ${END}`;
 }
 
+// Plain content for the empty page, styled inline to match the real banner.
+function bodyFor(path, seo, lang) {
+  const i = lang === "ar" ? 1 : 0;
+  const href = (p) => (lang === "ar" ? `/ar${p === "/" ? "" : p}` : p);
+  const links = (list) =>
+    `<ul>${list.map((l) => `<li><a href="${href(l.to)}">${esc(word(l.label, lang))}</a></li>`).join("")}</ul>`;
+  const section = (title, html) => `<h2>${esc(title)}</h2>${html}`;
+  const p = (text) => `<p>${esc(text)}</p>`;
+  const parts = [];
+
+  const divisions = navGroups.flatMap((g) => g.divisions);
+  const division = divisions.find((d) => d.to === path || d.items.some((item) => item.to === path));
+  const arabic = lang === "ar" && services[path];
+  if (arabic) parts.push(arabic.flat(Infinity).filter((text) => typeof text === "string" && text !== seo.description).map(p).join(""));
+  if (division) parts.push(section(word(division.label, lang), links([division, ...division.items].filter((l) => l.to !== path))));
+  if (path === "/" || path === "/service") for (const d of divisions) parts.push(section(word(d.label, lang), links([d, ...d.items])));
+  if (path === "/faq") for (const topic of faqs) parts.push(section(topic.topic[i], topic.items.map(({ q, a }) => `<h3>${esc(q[i])}</h3>${p(a[i])}`).join("")));
+  if (path === "/blog") parts.push(links(articles.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] }))));
+  const article = getArticleByPath(path);
+  if (article) for (const part of bodies[article.slug]) parts.push(section(part.heading[i], part.text.map((text) => p(text[i])).join("")));
+  const tool = getToolPage(path);
+  if (tool?.steps) parts.push(`<ol>${tool.steps.map((s) => `<li>${esc(s[i])}</li>`).join("")}</ol>`);
+
+  return `<div id="root"><main>
+      <div style="background:#8A1538;color:#fff;min-height:440px;padding:140px 8% 60px">
+        <h1 style="font-size:2.4rem;font-weight:700;line-height:1.15;max-width:34rem">${esc(seo.title)}</h1>
+        <p style="margin-top:1rem;font-size:1.1rem;max-width:34rem">${esc(seo.description)}</p>
+        <p style="margin-top:1rem"><a href="tel:${site.phone}" dir="ltr">${site.phone}</a></p>
+      </div>
+      <div style="padding:40px 8%">${parts.join("")}${links([{ label: "Home", to: "/" }, ...otherLinks])}</div>
+    </main></div>`;
+}
+const emptyRoot = '<div id="root"></div>';
+if (!template.includes(emptyRoot)) throw new Error("dist/index.html has no empty #root element");
+
 const blockRe = new RegExp(`${START}[\\s\\S]*?${END}`);
 let written = 0;
 const arabicTemplate = template.replace(/<html[^>]*>/, '<html lang="ar-QA" dir="rtl">');
@@ -182,10 +272,18 @@ for (const [path, english] of Object.entries(seoPages)) {
     [resolve(dist, "ar", file), arabicTemplate, arabic, "ar"],
   ]) {
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, page.replace(blockRe, () => headFor(path, seo, lang)));
+    writeFileSync(target, page.replace(blockRe, () => headFor(path, seo, lang)).replace(emptyRoot, () => bodyFor(path, seo, lang)));
     written++;
   }
 }
+
+// Unknown addresses
+writeFileSync(
+  resolve(dist, "404.html"),
+  template
+    .replace(blockRe, () => `${START}\n    <title>Page not found | Ehan Tech Qatar</title>\n    ${END}`)
+    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />')
+);
 
 // Sitemap and robots
 const today = new Date().toISOString().slice(0, 10);
@@ -200,6 +298,7 @@ ${Object.keys(seoPages)
     <loc>${esc(urlFor(p, lang))}</loc>
     <xhtml:link rel="alternate" hreflang="en-qa" href="${esc(urlFor(p))}"/>
     <xhtml:link rel="alternate" hreflang="ar-qa" href="${esc(urlFor(p, "ar"))}"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="${esc(urlFor(p))}"/>
     <lastmod>${today}</lastmod>
     <changefreq>${p === "/" ? "weekly" : "monthly"}</changefreq>
     <priority>${priority(p)}</priority>

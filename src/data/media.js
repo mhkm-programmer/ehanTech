@@ -3,6 +3,7 @@
 // Swap any entry for a real project photo when one is available.
 
 import { getArticleByPath } from "./articles.js";
+import { getToolPage } from "./tools.js";
 
 const u = (id, w = 1920) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;
@@ -121,7 +122,7 @@ const photos = {
 
 export function getPageMedia(pathname) {
   const key = pathname.replace(/\/+$/, "") || "/";
-  const entry = photos[key] || photos[getArticleByPath(key)?.photoOf] || photos["/"];
+  const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key))?.photoOf] || photos["/"];
   return {
     image: u(entry[0]),
     thumb: `${u(entry[0], 800)}&h=600`,

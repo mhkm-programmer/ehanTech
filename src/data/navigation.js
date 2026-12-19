@@ -4,6 +4,10 @@
  * Plain data only (no JSX) so Node can import it at build time.
  */
 
+import { toolLinks } from "./tools.js";
+
+export { toolLinks };
+
 /** Service menus, grouped into the header mega menus. */
 export const navGroups = [
   {
@@ -205,6 +209,7 @@ export const allLinks = [
       ...d.items.map((i) => ({ ...i, group: d.label })),
     ])
   ),
+  ...toolLinks.map((l) => ({ ...l, group: "Tools" })),
   ...companyLinks.map((l) => ({ ...l, group: "Company" })),
   { label: "Contact Us", to: "/contact", group: "Company" },
 ];
@@ -229,6 +234,6 @@ export function getTrail(pathname) {
       if (item) return [{ label: div.label, to: div.to }, { label: item.label, to: item.to }];
     }
   }
-  const company = [...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
+  const company = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
   return company ? [{ label: company.label, to: company.to }] : [];
 }
