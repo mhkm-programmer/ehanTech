@@ -1,4 +1,3 @@
-import React from "react";
 import {
   FaBuilding, FaHardHat, FaHospital, FaUniversity,
   FaHotel, FaIndustry, FaOilCan, FaShoppingCart,

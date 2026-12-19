@@ -4,7 +4,7 @@ import { Transition } from "react-transition-group";
 import { useState } from "react";
 
 const Blog = () => {
-  const [articles, setArticles] = useState([
+  const [articles] = useState([
     {
       id: 1,
       title:
@@ -141,17 +141,17 @@ const Blog = () => {
                     </span>
                   </div>
                 </div>
-                <p className="text-gray-700 leading-relaxed text-left text-justify">
+                <div className="text-gray-700 leading-relaxed text-left text-justify">
                   <ul>
                     {selectedArticle.content.map((item, index) => (
                       <li key={index}>{item}</li>
                     ))}
                   </ul>
-                </p>
+                </div>
               </div>
-              <div class="flex justify-center mt-8">
-  <button class="flex items-center btn" onClick={handleCloseArticle}>
-    <FaArrowLeft class="mr-2" size={16} /> Back to Blogs
+              <div className="flex justify-center mt-8">
+  <button className="flex items-center btn" onClick={handleCloseArticle}>
+    <FaArrowLeft className="mr-2" size={16} /> Back to Blogs
   </button>
 </div>
             </div>
@@ -201,14 +201,14 @@ const Blog = () => {
                       />
                     </div>
                    
-                    <p className="text-gray-700 leading-relaxed text-justify mb-16">
+                    <div className="text-gray-700 leading-relaxed text-justify mb-16">
                       {article.content.map((paragraph, index) => (
                         <p key={index}>
                           {paragraph.substring(0, 40)}
                           {paragraph.length > 100 ? "..." : ""}
                         </p>
                       ))}
-                    </p>
+                    </div>
                   
                     <div
                       style={{

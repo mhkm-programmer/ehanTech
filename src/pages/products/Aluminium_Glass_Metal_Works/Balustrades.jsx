@@ -1,17 +1,4 @@
-import {
-  FaDoorOpen,
-  FaBuilding,
-  FaGlassMartini,
-  FaShieldAlt,
-  FaTools,
-  FaRulerCombined,
-  FaHammer,
-  FaArrowUp,
-  FaWhatsapp,
-  FaCheckCircle,
-  FaHardHat,
-  FaWindowRestore,
-} from "react-icons/fa";
+import { FaBuilding, FaGlassMartini, FaShieldAlt, FaTools, FaRulerCombined, FaHammer, FaArrowUp, FaWhatsapp, FaCheckCircle, FaHardHat, FaWindowRestore } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";

@@ -1,9 +1,5 @@
-import React, { memo } from "react";
-import {
-  FaHardHat, FaTrophy, FaUsers, FaHandshake,
-  FaBuilding, FaWhatsapp,
-} from "react-icons/fa";
-import { NavLink } from "react-router-dom";
+import { memo } from "react";
+import { FaHardHat, FaTrophy, FaUsers, FaHandshake } from "react-icons/fa";
 
 // Components
 import PageTitle from "../reusable/PageTitle";

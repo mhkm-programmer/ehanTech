@@ -1,25 +1,10 @@
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 
-import {
-  FaArrowLeft,
-  FaArrowRight,
-  FaWhatsapp,
-  FaStar,
-  FaStarHalfAlt,
-  FaRegStar,
-  FaDoorOpen,
-  FaWindowMaximize,
-  FaBorderAll,
-  FaShower,
-  FaEye,
-  FaLock,
-  FaBuilding,
-  FaStairs,
-} from "react-icons/fa";
+import { FaArrowLeft, FaArrowRight, FaWhatsapp, FaStar, FaStarHalfAlt, FaRegStar, FaDoorOpen, FaWindowMaximize, FaBorderAll, FaShower, FaEye, FaLock, FaStairs } from "react-icons/fa";
 
 import { Link } from "react-router-dom";
-import React, { useState } from "react";
+import { useState } from "react";
 import Slider from "react-slick";
 import Modal from "react-modal";
 

@@ -1,21 +1,5 @@
-import React, { useState } from "react";
-import {
-  FaBuilding,
-  FaHardHat,
-  FaWhatsapp,
-  FaMapMarkerAlt,
-  FaSearch,
-  FaTimes,
-  FaHammer,
-  FaPencilRuler,
-  FaWarehouse,
-  FaGlassCheers,
-  FaTrophy,
-  FaUsers,
-  FaHandshake,
-  FaArrowRight,
-  FaLayerGroup,
-} from "react-icons/fa";
+import { useState } from "react";
+import { FaBuilding, FaHardHat, FaWhatsapp, FaMapMarkerAlt, FaSearch, FaTimes, FaHammer, FaPencilRuler, FaWarehouse, FaGlassCheers, FaTrophy, FaUsers, FaHandshake, FaLayerGroup } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import PageTitle from "../reusable/PageTitle";
 

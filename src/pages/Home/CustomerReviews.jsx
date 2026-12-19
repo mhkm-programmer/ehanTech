@@ -1,6 +1,5 @@
 import "react-alice-carousel/lib/alice-carousel.css";
 import AliceCarousel from "react-alice-carousel";
-import React from "react";
 import { FaStar, FaStarHalfAlt, FaRegStar, FaQuoteLeft, FaUserTie } from "react-icons/fa";
 
 const StarRating = ({ rating }) => {

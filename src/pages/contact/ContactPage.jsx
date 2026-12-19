@@ -1,7 +1,6 @@
 import Contact from './Contact';
 import PageTitle from '../reusable/PageTitle';
 import ParallaxSection from '../reusable/Parallax';
-import React from 'react';
 
 const ContactPage = () => {
     return (

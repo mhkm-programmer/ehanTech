@@ -1,6 +1,5 @@
 import AboutMe from "./AboutMe";
 import PageTitle from "../reusable/PageTitle";
-import React from "react";
 
 const AboutMePage = () => {
   return (

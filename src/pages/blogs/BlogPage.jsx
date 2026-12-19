@@ -1,12 +1,11 @@
 import Blog from './Blog';
 import PageTitle from '../reusable/PageTitle';
 import ParallaxSection from '../reusable/Parallax';
-import React from 'react';
 
 const BlogPage = () => {
     return (
         <div>
-         <PageTitle title="Al-FWZ Furniture Trading & Contracting | Blog" />
+         <PageTitle title="Ehan Tech Construction and Trading Services | Blog" />
               <ParallaxSection
       
         imagePath="https://i.ibb.co/tq8h1Hm/personal-blog.jpg"

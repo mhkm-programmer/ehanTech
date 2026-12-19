@@ -1,18 +1,4 @@
-import {
-  FaDoorOpen,
-  FaBuilding,
-  FaGlassMartini,
-  FaShieldAlt,
-  FaTools,
-  FaRulerCombined,
-  FaHammer,
-  FaLock,
-  FaArrowUp,
-  FaWhatsapp,
-  FaCheckCircle,
-  FaHardHat,
-  FaWindowRestore,
-} from "react-icons/fa";
+import { FaDoorOpen, FaBuilding, FaGlassMartini, FaShieldAlt, FaTools, FaRulerCombined, FaLock, FaArrowUp, FaWhatsapp, FaCheckCircle, FaHardHat, FaWindowRestore } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
@@ -54,7 +40,7 @@ const Aluminium_Glass_Metal_Works = () => {
             buttonLink: "https://wa.me/97450755702",
             secondButtonText: "About Us",
             secondButtonLink: "/about-us",
-          },
+          }
         ]}
       />
 

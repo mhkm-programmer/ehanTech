@@ -1,4 +1,4 @@
-import React, { lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 // Lazy-loaded layout components
@@ -16,7 +16,15 @@ const Main = () => {
 
       {/* Main Content */}
       <main className="flex-grow">
-        <Outlet />
+        <Suspense
+          fallback={
+            <div className="flex min-h-[60vh] items-center justify-center">
+              <div className="h-10 w-10 animate-spin rounded-full border-4 border-gray-200 border-t-[#8A1538]" />
+            </div>
+          }
+        >
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Footer */}

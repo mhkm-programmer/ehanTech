@@ -1,22 +1,7 @@
-import {
-  FaHammer,
-  FaBuilding,
-  FaHardHat,
-  FaShieldAlt,
-  FaTools,
-  FaRulerCombined,
-  FaCertificate,
-  FaWrench,
-  FaBolt,
-  FaTint,
-  FaWhatsapp,
-  FaCheckCircle,
-  FaHome,
-} from "react-icons/fa";
+import { FaHammer, FaHardHat, FaShieldAlt, FaTools, FaRulerCombined, FaWrench, FaBolt, FaTint, FaWhatsapp, FaCheckCircle, FaHome } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";
-import ParallaxSection from "../../reusable/Parallax";
 import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
 const QatarDivider = () => (

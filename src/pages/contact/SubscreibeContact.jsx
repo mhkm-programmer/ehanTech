@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FaFacebook, FaInstagram, FaPhoneAlt, FaWhatsapp, FaBuilding, FaMapMarkerAlt, FaEnvelope, FaClock, FaLinkedinIn } from 'react-icons/fa';
 import { motion } from 'framer-motion';
 import emailjs from 'emailjs-com';

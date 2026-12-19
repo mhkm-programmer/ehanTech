@@ -1,4 +1,3 @@
-import React from "react";
 import FAQSection from "../reusable/FAQSection";
 import PageTitle from "../reusable/PageTitle";
 import ParallaxSection from "../reusable/Parallax";

@@ -1,21 +1,4 @@
-import {
-  FaBullhorn,
-  FaChartLine,
-  FaGlobe,
-  FaShieldAlt,
-  FaTools,
-  FaRulerCombined,
-  FaCertificate,
-  FaFacebook,
-  FaInstagram,
-  FaTwitter,
-  FaSearch,
-  FaMousePointer,
-  FaEnvelope,
-  FaCamera,
-  FaWhatsapp,
-  FaCheckCircle,
-} from "react-icons/fa";
+import { FaBullhorn, FaChartLine, FaCertificate, FaFacebook, FaInstagram, FaTwitter, FaSearch, FaMousePointer, FaEnvelope, FaCamera, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";

@@ -1,18 +1,5 @@
-import React, { useState } from "react";
-import {
-  FaFacebookF,
-  FaInstagram,
-  FaWhatsapp,
-  FaPhoneAlt,
-  FaEnvelope,
-  FaMapMarkerAlt,
-  FaChevronDown,
-  FaChevronUp,
-  FaAngleRight,
-  FaBuilding,
-  FaLinkedinIn,
-  FaArrowRight,
-} from "react-icons/fa";
+import { useState } from "react";
+import { FaFacebookF, FaInstagram, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaChevronDown, FaChevronUp, FaAngleRight, FaBuilding, FaLinkedinIn } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 
 const Footer = () => {
@@ -264,7 +251,12 @@ const Footer = () => {
             <NavLink to="/contact" onClick={scrollToTop} className="hover:text-white transition-colors">
               Contact
             </NavLink>
-            <span className="cursor-pointer hover:text-white transition-colors">Privacy Policy</span>
+            <NavLink to="/privacy-policy" onClick={scrollToTop} className="hover:text-white transition-colors">
+              Privacy Policy
+            </NavLink>
+            <NavLink to="/terms" onClick={scrollToTop} className="hover:text-white transition-colors">
+              Terms
+            </NavLink>
           </div>
         </div>
       </div>

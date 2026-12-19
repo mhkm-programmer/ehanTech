@@ -1,14 +1,7 @@
 import { Link } from "react-router-dom";
 import PageTitle from "../reusable/PageTitle";
-import React from "react";
 import { motion } from "framer-motion";
-import {
-  FaHardHat,
-  FaHome,
-  FaBuilding,
-  FaWhatsapp,
-  FaArrowLeft,
-} from "react-icons/fa";
+import { FaHardHat, FaHome, FaBuilding, FaWhatsapp } from "react-icons/fa";
 
 const ErrorPage = () => {
   return (

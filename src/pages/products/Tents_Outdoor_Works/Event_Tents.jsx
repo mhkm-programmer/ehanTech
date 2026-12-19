@@ -1,18 +1,4 @@
-import {
-  FaUmbrella,
-  FaBuilding,
-  FaChair,
-  FaShieldAlt,
-  FaTools,
-  FaRulerCombined,
-  FaCertificate,
-  FaMusic,
-  FaLightbulb,
-  FaWhatsapp,
-  FaCheckCircle,
-  FaHardHat,
-  FaGlassCheers,
-} from "react-icons/fa";
+import { FaUmbrella, FaBuilding, FaChair, FaShieldAlt, FaTools, FaMusic, FaLightbulb, FaWhatsapp, FaCheckCircle, FaHardHat, FaGlassCheers } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";

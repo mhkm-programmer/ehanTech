@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 
 const AnimatedCounter = ({ value, suffix = "+", duration = 2000 }) => {
   const [count, setCount] = useState(0);

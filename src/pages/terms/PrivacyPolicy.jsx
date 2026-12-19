@@ -1,7 +1,6 @@
 import { FaBuilding, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaUserSecret, FaCookieBite, FaDatabase, FaGavel } from "react-icons/fa";
 
 import PageTitle from "../reusable/PageTitle";
-import React from "react";
 import { motion } from "framer-motion";
 
 const PrivacyPolicy = () => {

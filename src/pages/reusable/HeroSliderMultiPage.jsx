@@ -1,6 +1,6 @@
-import React, { useRef, useMemo } from "react";
+import { useRef, useMemo } from "react";
 import Slider from "react-slick";
-import { FaWhatsapp, FaPhoneAlt, FaMapMarkerAlt, FaEnvelope, FaChevronLeft, FaChevronRight, FaBuilding } from "react-icons/fa";
+import { FaWhatsapp, FaPhoneAlt, FaChevronLeft, FaChevronRight, FaBuilding } from "react-icons/fa";
 
 /**
  * ══════════════════════════════════════════════════════════════
@@ -10,10 +10,6 @@ import { FaWhatsapp, FaPhoneAlt, FaMapMarkerAlt, FaEnvelope, FaChevronLeft, FaCh
  *
  *  Props:
  *    slides        — array of slide objects (required)
- *    phone         — WhatsApp / phone number
- *    email         — email address
- *    mapUrl        — Google Maps URL
- *    showCtaStrip  — show bottom CTA bar
  *    showArrows    — show left/right navigation
  *    showDots      — show dot indicators
  *    autoPlay      — auto-rotate slides
@@ -37,49 +33,29 @@ import { FaWhatsapp, FaPhoneAlt, FaMapMarkerAlt, FaEnvelope, FaChevronLeft, FaCh
 }
 ─────────────────────────────────────────────────────────────── */
 
+const arrowClass =
+  "absolute top-1/2 -translate-y-1/2 z-20 w-12 h-12 md:w-14 md:h-14 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg";
+
+const PrevArrow = ({ onClick }) => (
+  <button onClick={onClick} aria-label="Previous slide" className={`${arrowClass} left-4 md:left-6`}>
+    <FaChevronLeft size={18} />
+  </button>
+);
+
+const NextArrow = ({ onClick }) => (
+  <button onClick={onClick} aria-label="Next slide" className={`${arrowClass} right-4 md:right-6`}>
+    <FaChevronRight size={18} />
+  </button>
+);
+
 const HeroSliderMultiPage = ({
   slides = [],
-  phone = "97450755702",
-  email = "info.etcts@gmail.com",
-  mapUrl = "https://g.co/kgs/s1RK9fh",
-  showCtaStrip = true,
   showArrows = true,
   showDots = true,
   autoPlay = true,
   interval = 5000,
 }) => {
   const sliderRef = useRef(null);
-
-  /* ── Arrow Components ─────────────────────────────────────── */
-  const PrevArrow = useMemo(
-    () =>
-      ({ onClick }) =>
-        (
-          <button
-            onClick={onClick}
-            aria-label="Previous slide"
-            className="absolute left-4 md:left-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 md:w-14 md:h-14 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg"
-          >
-            <FaChevronLeft size={18} />
-          </button>
-        ),
-    []
-  );
-
-  const NextArrow = useMemo(
-    () =>
-      ({ onClick }) =>
-        (
-          <button
-            onClick={onClick}
-            aria-label="Next slide"
-            className="absolute right-4 md:right-6 top-1/2 -translate-y-1/2 z-20 w-12 h-12 md:w-14 md:h-14 bg-white/10 backdrop-blur-md border border-white/20 rounded-full flex items-center justify-center text-white hover:bg-white/25 hover:scale-110 active:scale-95 transition-all duration-300 shadow-lg"
-          >
-            <FaChevronRight size={18} />
-          </button>
-        ),
-    []
-  );
 
   /* ── Slider Settings ──────────────────────────────────────── */
   const settings = useMemo(
@@ -113,7 +89,7 @@ const HeroSliderMultiPage = ({
         />
       ),
     }),
-    [showDots, autoPlay, interval, showArrows, NextArrow, PrevArrow]
+    [showDots, autoPlay, interval, showArrows]
   );
 
   /* ── Don't render if no slides ────────────────────────────── */

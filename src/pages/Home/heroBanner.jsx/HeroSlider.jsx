@@ -1,6 +1,6 @@
 import { FaWhatsapp, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Slider from "react-slick";
-import React, { useRef } from "react";
+import { useRef } from "react";
 
 const HeroSlider = () => {
   const sliderRef = useRef(null);
@@ -48,7 +48,7 @@ const HeroSlider = () => {
         <ul className="flex gap-3 m-0">{dots}</ul>
       </div>
     ),
-    customPaging: (i) => (
+    customPaging: () => (
       <div className="w-2.5 h-2.5 rounded-full bg-white/40 hover:bg-white/60 transition-all duration-300" />
     ),
   };

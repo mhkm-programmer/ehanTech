@@ -1,12 +1,7 @@
 import { NavLink } from "react-router-dom";
 import Typed from "react-typed";
 import { useState, useEffect } from "react";
-import {
-  FaTimes, FaSearch, FaBars, FaChevronDown, FaChevronRight,
-  FaPhoneAlt, FaEnvelope, FaClock, FaLinkedinIn, FaFacebookF,
-  FaInstagram, FaWhatsapp, FaBuilding, FaHome, FaImages,
-  FaInfoCircle, FaPhone, FaGlobe
-} from "react-icons/fa";
+import { FaTimes, FaSearch, FaBars, FaChevronDown, FaChevronRight, FaPhoneAlt, FaEnvelope, FaClock, FaLinkedinIn, FaFacebookF, FaInstagram, FaWhatsapp, FaBuilding, FaImages, FaInfoCircle, FaPhone } from "react-icons/fa";
 
 const menuItems = [
   { label: "Home", to: "/" },

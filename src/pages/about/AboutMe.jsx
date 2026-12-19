@@ -1,10 +1,4 @@
-import {
-  FaBuilding, FaHardHat, FaTools, FaEnvelope, FaFacebook,
-  FaInstagram, FaPhone, FaWhatsapp, FaHandshake, FaTrophy,
-  FaEye, FaBullseye, FaHammer, FaPencilRuler, FaUsers,
-  FaLinkedinIn, FaMapMarkerAlt, FaCheckCircle, FaCouch,
-  FaShieldAlt, FaQuoteLeft, FaStar, FaArrowRight, FaAward,
-} from "react-icons/fa";
+import { FaBuilding, FaHardHat, FaTools, FaEnvelope, FaFacebook, FaInstagram, FaPhone, FaWhatsapp, FaHandshake, FaTrophy, FaEye, FaBullseye, FaHammer, FaPencilRuler, FaUsers, FaLinkedinIn, FaMapMarkerAlt, FaCheckCircle, FaCouch, FaShieldAlt, FaQuoteLeft, FaArrowRight, FaAward } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";

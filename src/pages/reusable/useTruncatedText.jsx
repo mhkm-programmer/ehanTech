@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 
 // Function to handle truncated text and "Read More" toggle
 const useTruncatedText = (text, maxLength = 100) => {

@@ -3,16 +3,15 @@ import { useRef, useState } from "react";
 
 import { Transition } from "react-transition-group";
 import useThemeSwitcher from "../../hooks/useThemeSwitcher";
-import useTruncatedText from "../reusable/useTruncatedText";
 
 const MyServices = () => { 
 
-const [Services, setServices] = useState([
+const [Services] = useState([
   {
     id: 1,
     title: "Premium Cabinets: 2-Door, Multi-Door & Custom Kitchen Solutions",
     description:
-      "Al-FWZ Trading and Contracting offers premium-quality cabinets, including 2-door cabinets, multiple-door cabinets, and custom kitchen cabinets. Our designs prioritize functionality, durability, and aesthetics, ensuring a perfect fit for your space.",
+      "Ehan Tech offers premium-quality cabinets, including 2-door cabinets, multiple-door cabinets, and custom kitchen cabinets. Our designs prioritize functionality, durability, and aesthetics, ensuring a perfect fit for your space.",
     image: [
       "https://8upload.com/image/67a8c9926174a/Cabinet.jpg",
    
@@ -354,7 +353,6 @@ const [Services, setServices] = useState([
   const [activeTheme] = useThemeSwitcher();
   const [selectedProject, setSelectedProject] = useState(null); // Stores the currently selected project 
   const [previousScrollPosition, setPreviousScrollPosition] = useState(0); // Saves the previous scroll position
-  const [showAllServices, setShowAllServices] = useState(false); // Toggles between limited and full service list
 
   // Reference for the services section (used for scrolling back)
   const servicesRef = useRef(null);
@@ -416,26 +414,6 @@ const shortTextLength = 100; // Adjust the character limit
     });
   };
 
-  /**
-   * Toggles displaying all services.
-   */
-  const handleShowAllServices = () => {
-    setShowAllServices(true);
-  };
-
-  /**
-   * CSS transition styles for animating the project details.
-   */
-  const articleTransitionStyles = {
-    entering: "opacity-0 transform scale-75",
-    entered: "opacity-100 transform scale-100",
-    exiting: "opacity-0 transform scale-75",
-    exited: "opacity-0 transform scale-0",
-  };
-
-  // Display limited or all services based on the `showAllServices` state
-  const displayedServices = showAllServices ? Services : Services.slice(0, 15);
-
   return (
     <div className="  px-6 py-8 lg:py-10 bg-[#F5F5DC] dark:bg-gray-800 dark:text-gray-100">
       {/* Header Section */}
@@ -450,7 +428,7 @@ const shortTextLength = 100; // Adjust the character limit
       {/* Display Project Details or Services */}
       {selectedProject ? (
         <Transition in={true} timeout={300} mountOnEnter unmountOnExit>
-          {(state) => (
+          {() => (
             <div
       ref={detailsRef} // Attach ref for scrolling to details section
       className="max-w-4xl mx-auto bg-white rounded-lg shadow-lg p-6 transition-all duration-300"
@@ -583,7 +561,7 @@ const shortTextLength = 100; // Adjust the character limit
         </Transition>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6 mb-10">
-      {displayedServices.map((project) => (
+      {Services.map((project) => (
         <Transition key={project.id} in={true} timeout={300} mountOnEnter unmountOnExit>
           {(state) => (
             <div

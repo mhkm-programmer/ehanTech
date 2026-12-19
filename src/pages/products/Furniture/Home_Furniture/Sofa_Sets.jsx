@@ -1,18 +1,4 @@
-import {
-  FaCouch,
-  FaBuilding,
-  FaTools,
-  FaShieldAlt,
-  FaRulerCombined,
-  FaCertificate,
-  FaChair,
-  FaBoxOpen,
-  FaLock,
-  FaWhatsapp,
-  FaCheckCircle,
-  FaHardHat,
-  FaStar,
-} from "react-icons/fa";
+import { FaCouch, FaBuilding, FaRulerCombined, FaChair, FaBoxOpen, FaLock, FaWhatsapp, FaCheckCircle, FaHardHat, FaStar } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import PageTitle from "../../../reusable/PageTitle";
 import ParallaxSection from "../../../reusable/Parallax";

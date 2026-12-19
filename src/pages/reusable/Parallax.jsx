@@ -1,5 +1,4 @@
 import { Parallax } from "react-parallax";
-import React from "react";
 import { FaBuilding } from "react-icons/fa";
 
 const ParallaxSection = ({ imagePath, title, subTitle }) => {

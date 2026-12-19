@@ -19,7 +19,7 @@ import {
 } from "react-icons/fa";
 
 import { Link } from "react-router-dom";
-import React, { useState } from "react";
+import { useState } from "react";
 import Slider from "react-slick";
 import Modal from "react-modal";
 

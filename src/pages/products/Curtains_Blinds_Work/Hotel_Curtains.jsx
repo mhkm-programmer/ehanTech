@@ -1,18 +1,4 @@
-import {
-  FaHotel,
-  FaBuilding,
-  FaTools,
-  FaShieldAlt,
-  FaRulerCombined,
-  FaCertificate,
-  FaBed,
-  FaFire,
-  FaWhatsapp,
-  FaCheckCircle,
-  FaHardHat,
-  FaWindowRestore,
-  FaMoon,
-} from "react-icons/fa";
+import { FaHotel, FaBuilding, FaTools, FaRulerCombined, FaBed, FaFire, FaWhatsapp, FaCheckCircle, FaHardHat, FaWindowRestore, FaMoon } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import CustomerReviews from "../../Home/CustomerReviews";
 import PageTitle from "../../reusable/PageTitle";

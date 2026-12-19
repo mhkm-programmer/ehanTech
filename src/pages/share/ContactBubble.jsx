@@ -7,7 +7,7 @@ import {
   FaPhoneAlt,
   FaWhatsapp,
 } from "react-icons/fa";
-import React, { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 const ContactBubble = () => {
   const [isMobile, setIsMobile] = useState(false);
