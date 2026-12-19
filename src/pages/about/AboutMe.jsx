@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import PageTitle from "../reusable/PageTitle";
+import PageBackdrop from "../reusable/PageBackdrop";
 
 // ─── ANIMATED COUNTER HOOK ──────────────────────────────────────────
 
@@ -117,6 +118,7 @@ const AboutMe = () => {
 
       {/* HERO BANNER */}
       <div className="bg-gradient-to-br from-[#8A1538] to-[#3d0917] py-20 md:py-28 relative overflow-hidden">
+        <PageBackdrop />
         <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_50%,_white_0%,_transparent_60%)]" />
         <div className="max-w-6xl mx-auto px-4 text-center relative z-10">
           <div className="inline-flex items-center justify-center w-20 h-20 bg-white/10 rounded-2xl mb-6 backdrop-blur-sm border border-white/20">

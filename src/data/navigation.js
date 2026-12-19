@@ -1,0 +1,210 @@
+/**
+ * Site navigation — the single source for the header menus, the footer,
+ * the site search and the sitemap/SEO build script (scripts/prerender.mjs).
+ * Plain data only (no JSX) so Node can import it at build time.
+ */
+
+/** Service menus, grouped into the header mega menus. */
+export const navGroups = [
+  {
+    label: "Construction & Interiors",
+    divisions: [
+      {
+        label: "Construction & Maintenance",
+        to: "/construction-maintenance-qatar",
+        items: [
+          { label: "Construction Work", to: "/construction-work-qatar" },
+          { label: "Villa Renovation", to: "/villa-renovation-qatar" },
+          { label: "Office Renovation", to: "/office-renovation-qatar" },
+          { label: "Tile & Marble Works", to: "/tile-marble-works-qatar" },
+          { label: "Waterproofing", to: "/waterproofing-qatar" },
+          { label: "Building Maintenance", to: "/building-maintenance-qatar" },
+          { label: "Painting Services", to: "/painting-services-qatar" },
+          { label: "Plumbing Services", to: "/plumbing-services-qatar" },
+          { label: "Electrical Services", to: "/electrical-services-qatar" },
+          { label: "Handyman Services", to: "/handyman-services-qatar" },
+          { label: "AC Maintenance", to: "/ac-maintenance-qatar" },
+          { label: "HVAC Services", to: "/hvac-services-qatar" },
+        ],
+      },
+      {
+        label: "Aluminium, Glass & Metal Works",
+        to: "/aluminium-glass-metal-works-qatar",
+        items: [
+          { label: "Aluminium Doors", to: "/aluminium-doors-qatar" },
+          { label: "Aluminium Windows", to: "/aluminium-windows-qatar" },
+          { label: "Glass Partitions", to: "/glass-partitions-qatar" },
+          { label: "Glass Doors", to: "/glass-doors-qatar" },
+          { label: "Shower Glass", to: "/shower-glass-qatar" },
+          { label: "Mirror Works", to: "/mirror-installation-qatar" },
+          { label: "Steel Gates", to: "/steel-gates-qatar" },
+          { label: "Sliding Gates", to: "/sliding-gates-qatar" },
+          { label: "Automatic Gates", to: "/automatic-gates-qatar" },
+          { label: "Stair Railings", to: "/stair-railings-qatar" },
+          { label: "Balustrades", to: "/balustrades-qatar" },
+          { label: "Pergola Works", to: "/pergola-works-qatar" },
+          { label: "Car Parking Shades", to: "/car-parking-shades-qatar" },
+        ],
+      },
+      {
+        label: "Tents & Outdoor Works",
+        to: "/tents-outdoor-works-qatar",
+        items: [
+          { label: "Tent Making & Installation", to: "/tent-making-installation-qatar" },
+          { label: "Majlis Tents", to: "/majlis-tents-qatar" },
+          { label: "Event Tents", to: "/event-tents-qatar" },
+          { label: "Warehouse Tents", to: "/warehouse-tents-qatar" },
+          { label: "Parking Shades", to: "/parking-shades-qatar" },
+          { label: "Pergola Installation", to: "/pergola-installation-qatar" },
+          { label: "Outdoor Seating", to: "/outdoor-seating-qatar" },
+        ],
+      },
+      {
+        label: "Flooring & Interior",
+        to: "/flooring-interior-qatar",
+        items: [
+          { label: "SPC Flooring", to: "/spc-flooring-qatar" },
+          { label: "Vinyl Flooring", to: "/vinyl-flooring-qatar" },
+          { label: "Parquet Flooring", to: "/parquet-flooring-qatar" },
+          { label: "Carpet Installation", to: "/carpet-installation-qatar" },
+          { label: "Wallpaper Installation", to: "/wallpaper-installation-qatar" },
+          { label: "Gypsum Ceiling", to: "/gypsum-ceiling-qatar" },
+          { label: "Gypsum Partition", to: "/gypsum-partition-qatar" },
+          { label: "False Ceiling", to: "/false-ceiling-qatar" },
+          { label: "Wall Panels", to: "/wall-panels-qatar" },
+        ],
+      },
+      {
+        label: "Curtains & Blinds",
+        to: "/curtains-blinds-qatar",
+        items: [
+          { label: "Blackout Curtains", to: "/blackout-curtains-qatar" },
+          { label: "Bedroom Curtains", to: "/bedroom-curtains-qatar" },
+          { label: "Living Room Curtains", to: "/living-room-curtains-qatar" },
+          { label: "Office Curtains", to: "/office-curtains-qatar" },
+          { label: "Hotel Curtains", to: "/hotel-curtains-qatar" },
+          { label: "Wave Curtains", to: "/wave-curtains-qatar" },
+          { label: "Roller Blinds", to: "/roller-blinds-qatar" },
+          { label: "Vertical Blinds", to: "/vertical-blinds-qatar" },
+          { label: "Venetian Blinds", to: "/venetian-blinds-qatar" },
+        ],
+      },
+      {
+        label: "Furniture",
+        to: "/furniture-qatar",
+        items: [
+          { label: "Home Furniture", to: "/home-furniture-qatar" },
+          { label: "Sofa Sets", to: "/sofa-sets-qatar" },
+          { label: "Custom Beds", to: "/custom-beds-qatar" },
+          { label: "Wardrobes & Cabinets", to: "/wardrobes-cabinets-qatar" },
+          { label: "Office Furniture", to: "/office-furniture-qatar" },
+          { label: "Office Tables", to: "/office-tables-qatar" },
+          { label: "Office Chairs", to: "/office-chairs-qatar" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Business Services",
+    divisions: [
+      {
+        label: "Hospitality & Cleaning",
+        to: "/hospitality-cleaning-qatar",
+        items: [
+          { label: "Housekeeping Services", to: "/housekeeping-services-qatar" },
+          { label: "Office Cleaning", to: "/office-cleaning-qatar" },
+          { label: "Deep Cleaning", to: "/deep-cleaning-qatar" },
+          { label: "Villa Cleaning", to: "/villa-cleaning-qatar" },
+        ],
+      },
+      {
+        label: "Manpower Supply",
+        to: "/manpower-supply-qatar",
+        items: [
+          { label: "General Labor Supply", to: "/general-labor-supply-qatar" },
+          { label: "Skilled Workers", to: "/skilled-workers-qatar" },
+          { label: "Carpenters", to: "/carpenters-qatar" },
+          { label: "Electricians", to: "/electricians-qatar" },
+          { label: "Plumbers", to: "/plumbers-qatar" },
+          { label: "Painters", to: "/painters-qatar" },
+        ],
+      },
+      {
+        label: "Events & Exhibitions",
+        to: "/events-exhibitions-qatar",
+        items: [
+          { label: "Exhibition Booth Design", to: "/exhibition-booth-design-qatar" },
+          { label: "Exhibition Stall Fabrication", to: "/exhibition-stall-fabrication-qatar" },
+          { label: "Kiosk Fabrication", to: "/kiosk-fabrication-qatar" },
+          { label: "Wedding Decoration", to: "/wedding-decoration-qatar" },
+          { label: "Stage Setup", to: "/stage-setup-qatar" },
+        ],
+      },
+      {
+        label: "Digital Services",
+        to: "/digital-services-qatar",
+        items: [
+          { label: "Website Development", to: "/website-development-qatar" },
+          { label: "Digital Marketing", to: "/digital-marketing-qatar" },
+          { label: "SEO Services", to: "/seo-services-qatar" },
+          { label: "Online Ads Services", to: "/online-ads-services-qatar" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Shops & Retail",
+    divisions: [
+      {
+        label: "Mobile & Computer",
+        to: "/mobile-computer-qatar",
+        items: [
+          { label: "Mobile & Accessories Shop", to: "/mobile-accessories-shop-qatar" },
+          { label: "Computer & Accessories Shop", to: "/computer-accessories-shop-qatar" },
+          { label: "Mobile and Computer Repairing", to: "/mobile-computer-repair-qatar" },
+        ],
+      },
+      {
+        label: "Typing & Printing",
+        to: "/typing-printing-studio-qatar",
+        items: [
+          { label: "Typing Center Services", to: "/typing-center-qatar" },
+          { label: "Printing Services", to: "/printing-services-qatar" },
+          { label: "Photo Studio", to: "/photo-studio-qatar" },
+        ],
+      },
+      {
+        label: "Lifestyle",
+        to: "/lifestyle-accessories-qatar",
+        items: [
+          { label: "Perfume & Attar", to: "/perfume-attar-qatar" },
+          { label: "Watch", to: "/watches-qatar" },
+          { label: "Wallets & Leather", to: "/wallets-leather-qatar" },
+          { label: "Sunglass", to: "/sunglasses-qatar" },
+        ],
+      },
+    ],
+  },
+];
+
+/** Company pages, shown in the header "Company" menu. */
+export const companyLinks = [
+  { label: "About Us", to: "/about-us" },
+  { label: "Our Services", to: "/service" },
+  { label: "Portfolio", to: "/portfolio" },
+  { label: "Gallery", to: "/gallery" },
+  { label: "Blog", to: "/blog" },
+  { label: "FAQ", to: "/faq" },
+];
+
+/** Every service and company link as one flat list (used by search). */
+export const allLinks = [
+  ...navGroups.flatMap((g) =>
+    g.divisions.flatMap((d) => [
+      { label: d.label, to: d.to, group: g.label },
+      ...d.items.map((i) => ({ ...i, group: d.label })),
+    ])
+  ),
+  ...companyLinks.map((l) => ({ ...l, group: "Company" })),
+  { label: "Contact Us", to: "/contact", group: "Company" },
+];

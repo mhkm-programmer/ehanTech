@@ -1,0 +1,12 @@
+{
+  "name": "Ehan Tech Construction and Trading Services",
+  "short_name": "Ehan Tech",
+  "description": "Construction, interiors, manpower, events and retail services in Qatar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8A1538",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

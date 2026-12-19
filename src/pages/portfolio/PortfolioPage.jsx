@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FaBuilding, FaHardHat, FaWhatsapp, FaMapMarkerAlt, FaSearch, FaTimes, FaHammer, FaPencilRuler, FaWarehouse, FaGlassCheers, FaTrophy, FaUsers, FaHandshake, FaLayerGroup } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import PageTitle from "../reusable/PageTitle";
+import PageBackdrop from "../reusable/PageBackdrop";
 
 // ─── DATA ───────────────────────────────────────────────────────────
 
@@ -175,6 +176,7 @@ const PortfolioPage = () => {
       {/*  HERO                                   */}
       {/* ════════════════════════════════════════ */}
       <div className="bg-gradient-to-br from-[#8A1538] to-[#3d0917] py-20 md:py-28 relative overflow-hidden">
+        <PageBackdrop />
         <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_50%,_white_0%,_transparent_60%)]" />
         <div className="max-w-6xl mx-auto px-4 text-center relative z-10">
           <span className="inline-block bg-white/10 backdrop-blur-sm border border-white/20 text-[#fbe29f] text-xs font-bold uppercase tracking-[0.25em] px-5 py-2 rounded-full mb-6">

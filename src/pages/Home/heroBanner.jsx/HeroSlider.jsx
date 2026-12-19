@@ -1,13 +1,16 @@
 import { FaWhatsapp, FaMapMarkerAlt, FaPhoneAlt, FaEnvelope, FaChevronLeft, FaChevronRight } from "react-icons/fa";
 import Slider from "react-slick";
 import { useRef } from "react";
+import BackgroundVideo from "../../reusable/BackgroundVideo";
+import { getPageMedia, getPageVideo } from "../../../data/media";
 
 const HeroSlider = () => {
   const sliderRef = useRef(null);
+  const media = getPageMedia("/");
 
   const slides = [
     {
-      bg: "bg-gradient-to-br from-[#8A1538] to-[#3d0917]",
+      bg: "bg-gradient-to-br from-[#8A1538]/85 to-[#3d0917]/90",
       tag: "Qatar's Trusted Contractor",
       title: "Engineering & Construction Excellence",
       subtitle: "Civil works | Interior Fit-outs | Aluminium & Glass | Tents & Outdoor | Furniture | Cleaning | Manpower | Events",
@@ -15,7 +18,7 @@ const HeroSlider = () => {
       link: "https://wa.me/97450755702",
     },
     {
-      bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
+      bg: "bg-gradient-to-br from-[#0b0c10]/85 to-[#1a1c23]/80",
       tag: "Premium Interior Solutions",
       title: "Interior Fit-outs & Furnishing",
       subtitle: "Gypsum Ceilings | SPC Flooring | Wallpaper | Curtains & Blinds | Custom Furniture",
@@ -23,7 +26,7 @@ const HeroSlider = () => {
       link: "/furniture-qatar",
     },
     {
-      bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
+      bg: "bg-gradient-to-br from-[#5a0e24]/90 to-[#8A1538]/80",
       tag: "End-to-End Contracting",
       title: "From Foundation to Finishing",
       subtitle: "One contractor. Zero compromises. Quality craftsmanship across the State of Qatar.",
@@ -55,6 +58,10 @@ const HeroSlider = () => {
 
   return (
     <div className="w-full relative">
+      {/* Shared background clip behind every slide */}
+      <div className="absolute inset-x-0 top-0 h-[70vh] md:h-[85vh] bg-[#3d0917]">
+        <BackgroundVideo src={getPageVideo("/")} poster={media.image} alt={media.alt} />
+      </div>
       <Slider ref={sliderRef} {...sliderSettings}>
         {slides.map((slide, index) => (
           <div key={index} className="relative min-h-[70vh] md:min-h-[85vh] w-full">
@@ -77,9 +84,11 @@ const HeroSlider = () => {
                   </span>
 
                   {/* Title */}
-                  <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight mb-6">
-                    {slide.title}
-                  </h1>
+                  {index === 0 ? (
+                    <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight mb-6">{slide.title}</h1>
+                    ) : (
+                    <h2 className="text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight mb-6">{slide.title}</h2>
+                    )}
 
                   {/* Subtitle */}
                   <p className="text-gray-300 text-lg md:text-xl max-w-2xl mb-10 leading-relaxed">

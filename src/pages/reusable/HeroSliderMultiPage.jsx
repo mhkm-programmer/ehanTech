@@ -1,6 +1,9 @@
 import { useRef, useMemo } from "react";
 import Slider from "react-slick";
+import { useLocation } from "react-router-dom";
 import { FaWhatsapp, FaPhoneAlt, FaChevronLeft, FaChevronRight, FaBuilding } from "react-icons/fa";
+import BackgroundVideo from "./BackgroundVideo";
+import { getPageMedia, getPageVideo } from "../../data/media";
 
 /**
  * ══════════════════════════════════════════════════════════════
@@ -56,6 +59,9 @@ const HeroSliderMultiPage = ({
   interval = 5000,
 }) => {
   const sliderRef = useRef(null);
+  const { pathname } = useLocation();
+  const media = getPageMedia(pathname);
+  const clip = getPageVideo(pathname);
 
   /* ── Slider Settings ──────────────────────────────────────── */
   const settings = useMemo(
@@ -97,12 +103,17 @@ const HeroSliderMultiPage = ({
 
   return (
     <div className="w-full relative overflow-hidden">
+      <div className="relative">
+      {/* Page photo (or clip) shared by every slide, under the brand gradients */}
+      <div className="absolute inset-0 bg-[#3d0917]">
+        <BackgroundVideo src={clip} poster={media.image} alt={media.alt} />
+      </div>
       <Slider ref={sliderRef} {...settings}>
         {slides.map((slide, i) => (
           <div key={i} className="relative min-h-[65vh] md:min-h-[80vh] lg:min-h-[85vh] w-full outline-none">
             {/* ── BACKGROUND ─────────────────────────────────── */}
             <div
-              className={`absolute inset-0 ${slide.bg || "bg-gradient-to-br from-[#8A1538] to-[#3d0917]"}`}
+              className={`absolute inset-0 opacity-[0.82] ${slide.bg || "bg-gradient-to-br from-[#8A1538] to-[#3d0917]"}`}
             >
               {/* Radial glow */}
               <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_50%,_white_0%,_transparent_60%)]" />
@@ -135,12 +146,16 @@ const HeroSliderMultiPage = ({
                   )}
 
                   {/* Title */}
-                  {slide.title && (
-                    <h1
-                      className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.1] mb-5 md:mb-6"
-                      dangerouslySetInnerHTML={{ __html: slide.title }}
-                    />
-                  )}
+                  {slide.title && (() => {
+                    // One h1 per page: later slides use h2 with the same look.
+                    const Heading = i === 0 ? "h1" : "h2";
+                    return (
+                      <Heading
+                        className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.1] mb-5 md:mb-6"
+                        dangerouslySetInnerHTML={{ __html: slide.title }}
+                      />
+                    );
+                  })()}
 
                   {/* Accent Line */}
                   {slide.title && (
@@ -196,6 +211,7 @@ const HeroSliderMultiPage = ({
           </div>
         ))}
       </Slider>
+      </div>
 
       {/* ── BOTTOM CTA STRIP ────────────────────────────────── */}
       {/* {showCtaStrip && (

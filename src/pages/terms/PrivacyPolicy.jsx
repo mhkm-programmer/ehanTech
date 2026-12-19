@@ -1,6 +1,7 @@
 import { FaBuilding, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaUserSecret, FaCookieBite, FaDatabase, FaGavel } from "react-icons/fa";
 
 import PageTitle from "../reusable/PageTitle";
+import PageBackdrop from "../reusable/PageBackdrop";
 import { motion } from "framer-motion";
 
 const PrivacyPolicy = () => {
@@ -129,6 +130,7 @@ const PrivacyPolicy = () => {
       {/*  HERO BANNER                                              */}
       {/* ══════════════════════════════════════════════════════════ */}
       <div className="bg-gradient-to-br from-[#8A1538] to-[#5a0e24] py-16 md:py-20 relative overflow-hidden">
+        <PageBackdrop />
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
         <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
           <div className="inline-flex items-center justify-center w-16 h-16 bg-white/10 rounded-2xl mb-6 backdrop-blur-sm border border-white/20">
