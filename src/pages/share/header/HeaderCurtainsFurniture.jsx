@@ -256,6 +256,53 @@ const menuItems = [
     ],
   },
 
+  {
+    label: "Mobile & Computer",
+    to: "/mobile-computer-qatar",
+    submenu: [
+      {
+        label: "Shops & Repairs",
+        to: "#",
+        submenu: [
+          { label: "Mobile & Accessories Shop", to: "/mobile-accessories-shop-qatar" },
+          { label: "Computer & Accessories Shop", to: "/computer-accessories-shop-qatar" },
+          { label: "Mobile and Computer Repairing", to: "/mobile-computer-repair-qatar" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Typing & Printing",
+    to: "/typing-printing-studio-qatar",
+    submenu: [
+      {
+        label: "Business Services",
+        to: "#",
+        submenu: [
+          { label: "Typing Center Services", to: "/typing-center-qatar" },
+          { label: "Printing Services", to: "/printing-services-qatar" },
+          { label: "Photo Studio", to: "/photo-studio-qatar" },
+        ],
+      },
+    ],
+  },
+  {
+    label: "Lifestyle",
+    to: "/lifestyle-accessories-qatar",
+    submenu: [
+      {
+        label: "Lifestyle & Accessories",
+        to: "#",
+        submenu: [
+          { label: "Perfume & Attar", to: "/perfume-attar-qatar" },
+          { label: "Watch", to: "/watches-qatar" },
+          { label: "Wallets & Leather", to: "/wallets-leather-qatar" },
+          { label: "Sunglass", to: "/sunglasses-qatar" },
+        ],
+      },
+    ],
+  },
+
   { label: "About Us", to: "/about-us" },
   { label: "Contact Us", to: "/contact" },
 ];

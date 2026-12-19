@@ -1,6 +1,9 @@
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 
+// Retail & business services (one shared page, content in retailServicesData.jsx)
+const RetailServicePage = lazy(() => import("../pages/products/Retail_Services/RetailServicePage"));
+
 // ============================================================================
 // 00. LAYOUTS & ERROR HANDLING
 // ============================================================================
@@ -281,6 +284,21 @@ const router = createBrowserRouter([
       { path: "/digital-marketing-qatar", element: <Digital_Marketing /> },
       { path: "/online-ads-services-qatar", element: <Online_Ads_Services /> },
       { path: "/seo-services-qatar", element: <SEO_Services /> },
+
+      // Retail & business services
+      { path: "/mobile-computer-qatar", element: <RetailServicePage slug="mobile-computer-qatar" /> },
+      { path: "/mobile-accessories-shop-qatar", element: <RetailServicePage slug="mobile-accessories-shop-qatar" /> },
+      { path: "/computer-accessories-shop-qatar", element: <RetailServicePage slug="computer-accessories-shop-qatar" /> },
+      { path: "/mobile-computer-repair-qatar", element: <RetailServicePage slug="mobile-computer-repair-qatar" /> },
+      { path: "/typing-printing-studio-qatar", element: <RetailServicePage slug="typing-printing-studio-qatar" /> },
+      { path: "/typing-center-qatar", element: <RetailServicePage slug="typing-center-qatar" /> },
+      { path: "/printing-services-qatar", element: <RetailServicePage slug="printing-services-qatar" /> },
+      { path: "/photo-studio-qatar", element: <RetailServicePage slug="photo-studio-qatar" /> },
+      { path: "/lifestyle-accessories-qatar", element: <RetailServicePage slug="lifestyle-accessories-qatar" /> },
+      { path: "/perfume-attar-qatar", element: <RetailServicePage slug="perfume-attar-qatar" /> },
+      { path: "/watches-qatar", element: <RetailServicePage slug="watches-qatar" /> },
+      { path: "/wallets-leather-qatar", element: <RetailServicePage slug="wallets-leather-qatar" /> },
+      { path: "/sunglasses-qatar", element: <RetailServicePage slug="sunglasses-qatar" /> },
     ],
   },
 
