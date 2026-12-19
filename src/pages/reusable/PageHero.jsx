@@ -38,7 +38,7 @@ const PageHero = ({
   const quoteLink =
     primaryLink ||
     `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(
-      t([`Hello Ehan Tech, I would like a quote for ${title}.`, `مرحباً إيهان تك، أرغب في عرض سعر بخصوص: ${title}`])
+      t([`Hello Ehan Tech, I would like a quote for ${title}.`, `مرحباً إيهان تيك، أرغب في عرض سعر بخصوص: ${title}`])
     )}`;
   const isExternal = (href) => /^(https?:|tel:|mailto:)/.test(href);
 

@@ -3,7 +3,7 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import KeyFigures from "../reusable/KeyFigures";
 import ContactCta from "../reusable/ContactCta";
-import { history, credentials, leadership } from "../../data/company";
+import { registration, credentials, leadership } from "../../data/company";
 import { gallery } from "../../data/gallery";
 import { navGroups } from "../../data/navigation";
 import { site } from "../../data/site";
@@ -43,10 +43,10 @@ const AboutMePage = () => (
   <>
     <PageTitle />
     <PageHero
-      title={["About Ehan Tech", "عن إيهان تك"]}
+      title={["About Ehan Tech", "عن إيهان تيك"]}
       subtitle={[
-        "A Doha company delivering construction, interiors, business services and retail across Qatar since 2009.",
-        "شركة في الدوحة تقدم خدمات البناء والديكور وخدمات الأعمال والمتاجر في أنحاء قطر منذ 2009.",
+        "A Doha company delivering construction, interiors, business services and retail across Qatar, established in February 2025.",
+        "شركة في الدوحة تقدم خدمات البناء والديكور وخدمات الأعمال والمتاجر في أنحاء قطر، تأسست في فبراير 2025.",
       ]}
     />
 
@@ -61,7 +61,7 @@ const AboutMePage = () => (
             <p>
               {t([
                 `${site.name} brings civil works, interior fit-outs, aluminium and glass, tents, furniture, cleaning, manpower, events and digital services together in one Doha team.`,
-                "تجمع إيهان تك للإنشاءات والخدمات التجارية ذ.م.م أعمال البناء والديكور والألمنيوم والزجاج والخيام والأثاث والتنظيف والعمالة والفعاليات والخدمات الرقمية في فريق واحد بالدوحة.",
+                "تجمع إيهان تيك كونستركشن آند تريدينغ سيرفيسز أعمال البناء والديكور والألمنيوم والزجاج والخيام والأثاث والتنظيف والعمالة والفعاليات والخدمات الرقمية في فريق واحد بالدوحة.",
               ])}
             </p>
             <p>
@@ -91,19 +91,18 @@ const AboutMePage = () => (
       </div>
     </section>
 
-    {/* History */}
+    {/* Registration */}
     <section className="bg-maroon-deep text-white py-20 md:py-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t(["Our history", "مسيرتنا"])}</h2>
-        <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-10 gap-y-12">
-          {history.map((h) => (
-            <li key={h.year} className="border-t border-pearl/50 pt-5">
-              <span className="text-3xl font-bold text-pearl">{h.year}</span>
-              <h3 className="mt-2 text-xl font-semibold">{t(h.title)}</h3>
-              <p className="mt-2 text-white/75 leading-relaxed">{t(h.text)}</p>
-            </li>
+        <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t(["Company registration", "بيانات الشركة"])}</h2>
+        <dl className="mt-12 grid md:grid-cols-2 gap-x-12">
+          {registration.map((r) => (
+            <div key={r.label[0]} className="border-t border-pearl/50 py-6">
+              <dt className="text-pearl">{t(r.label)}</dt>
+              <dd className="mt-2 text-xl font-semibold leading-snug"><bdi>{t(r.value)}</bdi></dd>
+            </div>
           ))}
-        </ol>
+        </dl>
       </div>
     </section>
 

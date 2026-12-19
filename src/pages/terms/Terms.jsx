@@ -166,7 +166,7 @@ const PrivacyPolicy = () => {
             </div>
 
             <p className="text-gray-700 leading-relaxed mb-4">
-              <strong>Ehan Tech Construction and Trading Services W.L.L.</strong> ("we," "our," or "us")
+              <strong>Ehan Tech Construction and Trading Services</strong> ("we," "our," or "us")
               is committed to protecting the privacy and confidentiality of your personal information.
               This Privacy Policy outlines how we collect, use, disclose, and safeguard your data when
               you visit our website or engage our services.
@@ -248,7 +248,7 @@ const PrivacyPolicy = () => {
                 </div>
                 <div className="flex items-center gap-3">
                   <FaBuilding className="text-[#8A1538] shrink-0" />
-                  <span className="text-gray-300 text-sm">Ehan Tech Construction & Trading Services W.L.L.</span>
+                  <span className="text-gray-300 text-sm">Ehan Tech Construction & Trading Services</span>
                 </div>
               </div>
             </div>
@@ -268,7 +268,7 @@ const PrivacyPolicy = () => {
           >
             <span className="inline-flex items-center gap-2">
               <FaShieldAlt className="text-[#8A1538]" />
-              © {new Date().getFullYear()} Ehan Tech Construction and Trading Services W.L.L. — All Rights Reserved.
+              © {new Date().getFullYear()} Ehan Tech Construction and Trading Services — All Rights Reserved.
             </span>
           </motion.div>
         </motion.div>

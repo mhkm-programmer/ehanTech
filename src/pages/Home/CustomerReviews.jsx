@@ -41,7 +41,7 @@ const CustomerReviews = () => {
     {
       quote: [
         "Ehan Tech delivered our villa renovation on time and exceeded all expectations. Their attention to detail and project management was outstanding.",
-        "أنجزت إيهان تك تجديد فيلتنا في الموعد وفاقت توقعاتنا. كان الاهتمام بالتفاصيل وإدارة المشروع ممتازين.",
+        "أنجزت إيهان تيك تجديد فيلتنا في الموعد وفاقت توقعاتنا. كان الاهتمام بالتفاصيل وإدارة المشروع ممتازين.",
       ],
       name: ["Abdullah Al-Sulaiti", "عبدالله السليطي"],
       title: ["Property Owner, The Pearl – Doha", "مالك عقار، اللؤلؤة - الدوحة"],
@@ -50,19 +50,10 @@ const CustomerReviews = () => {
     {
       quote: [
         "We hired Ehan Tech for our corporate office fit-out. The team was professional, efficient, and the quality of work was exceptional. Highly recommended.",
-        "استعنا بإيهان تك لتجهيز مكتب الشركة. كان الفريق محترفاً وسريعاً وجودة العمل استثنائية. أنصح بهم بشدة.",
+        "استعنا بإيهان تيك لتجهيز مكتب الشركة. كان الفريق محترفاً وسريعاً وجودة العمل استثنائية. أنصح بهم بشدة.",
       ],
       name: ["Faisal Al-Kuwari", "فيصل الكواري"],
       title: ["CEO, Al Faisal Holding", "الرئيس التنفيذي، الفيصل القابضة"],
-      rating: 5,
-    },
-    {
-      quote: [
-        "The exhibition booth they designed for us at QIF 2024 was stunning. Creative, well-built, and delivered on time. Our best booth yet!",
-        "كان جناح المعرض الذي صمموه لنا في QIF 2024 رائعاً ومتقناً وسُلّم في الموعد. أفضل جناح لنا حتى الآن!",
-      ],
-      name: ["Noora Al-Sayed", "نورة السيد"],
-      title: ["Marketing Director, Qatar Events", "مديرة التسويق، قطر للفعاليات"],
       rating: 5,
     },
     {
@@ -136,7 +127,7 @@ const CustomerReviews = () => {
           <p className="text-gray-500 max-w-2xl mx-auto">
             {t([
               "Hear from our clients across Qatar about their experience working with Ehan Tech.",
-              "تجارب عملائنا في أنحاء قطر مع إيهان تك.",
+              "تجارب عملائنا في أنحاء قطر مع إيهان تيك.",
             ])}
           </p>
         </div>

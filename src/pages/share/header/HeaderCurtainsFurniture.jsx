@@ -259,7 +259,7 @@ const HeaderCurtainsFurniture = () => {
       {/* ── 2. Brand bar ── */}
       <div className="bg-white">
         <div className={`max-w-[1400px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${isScrolled ? "py-2.5" : "py-3 md:py-4"}`}>
-          <Link to="/" onClick={afterNavigate} className="flex items-center gap-2 sm:gap-3 shrink-0 group" aria-label={t(["Ehan Tech home", "إيهان تك - الرئيسية"])}>
+          <Link to="/" onClick={afterNavigate} className="flex items-center gap-2 sm:gap-3 shrink-0 group" aria-label={t(["Ehan Tech home", "إيهان تيك - الرئيسية"])}>
             <div className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
               <FaBuilding className="text-white text-lg md:text-2xl" />
             </div>

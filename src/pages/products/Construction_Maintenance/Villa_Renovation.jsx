@@ -25,7 +25,7 @@ const Villa_Renovation = () => {
           {
             tag: "Transform Your Villa",
             title: "From Old to<br/><span class='text-[#fbe29f]'>Stunning</span>",
-            subtitle: "250+ villas renovated. Modern designs, premium materials, and flawless craftsmanship across the State of Qatar.",
+            subtitle: "Modern designs, premium materials, and flawless craftsmanship across the State of Qatar.",
             bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
             buttonText: "View Our Work",
             buttonLink: "/gallery",

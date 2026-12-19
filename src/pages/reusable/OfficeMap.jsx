@@ -6,7 +6,7 @@ const query = encodeURIComponent(`${site.address.street}, ${site.address.city}, 
 const OfficeMap = ({ className = "" }) => (
   <div className={`min-h-[320px] rounded overflow-hidden bg-limestone ${className}`}>
     <iframe
-      title={t(["Ehan Tech office location on Google Maps", "موقع مكتب إيهان تك على خرائط جوجل"])}
+      title={t(["Ehan Tech office location on Google Maps", "موقع مكتب إيهان تيك على خرائط جوجل"])}
       src={`https://www.google.com/maps?q=${query}&hl=${lang}&output=embed`}
       className="w-full h-full min-h-[320px] border-0"
       loading="lazy"

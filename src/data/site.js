@@ -3,11 +3,18 @@
  * build-time prerender script. Plain data only (no JSX).
  */
 export const site = {
-  name: "Ehan Tech Construction and Trading Services W.L.L.",
+  // As on the commercial registration.
+  name: "Ehan Tech Construction and Trading Services",
+  arabicName: "إيهان تيك كونستركشن آند تريدينغ سيرفيسز",
+  founded: "2025-02-23",
   shortName: "Ehan Tech",
   tagline: "Trading & Contracting",
-  // Live domain, used for canonical links, sitemap and social previews.
-  url: "https://ehantechqatar.com",
+  // The live address, used for canonical links, sitemap and social previews.
+  // It must be where the site really opens, or Google will not index it.
+  // Change it here when a custom domain is connected.
+  url: "https://mhkm-programmer.web.app",
+  // Paste the code from Google Search Console > HTML tag here.
+  googleVerification: "",
   phone: "+97450755702",
   phoneDisplay: "+974 5075 5702",
   whatsapp: "97450755702",

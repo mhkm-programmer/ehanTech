@@ -24,7 +24,7 @@ const Construction_Work = () => {
           {
             tag: "MME Licensed • ISO Certified",
             title: "Building the Future<br/>with Precision",
-            subtitle: "250+ projects completed. 15+ years of excellence. Government and private sector projects.",
+            subtitle: "Civil works, finishing and maintenance for homes, offices and shops across Qatar.",
             bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
             buttonText: "View Projects",
             buttonLink: "/gallery",

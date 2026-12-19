@@ -10,7 +10,7 @@ import { articles } from "./articles.js";
 export const seoPages = {
   "/": {
     title: "Construction, Interiors & Trading Company in Doha, Qatar",
-    description: "Ehan Tech Construction and Trading Services W.L.L. in Doha: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events and retail.",
+    description: "Ehan Tech Construction and Trading Services in Doha: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events and retail.",
   },
   "/about-us": {
     title: "About Us",

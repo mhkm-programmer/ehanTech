@@ -1,6 +1,6 @@
 # Ehan Tech — Company Website
 
-Marketing website for **Ehan Tech Construction and Trading Services W.L.L.** (Qatar).
+Marketing website for **Ehan Tech Construction and Trading Services** (Qatar).
 It presents the company's service divisions, each with its own landing page:
 
 - Construction & Maintenance

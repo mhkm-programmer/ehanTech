@@ -11,7 +11,7 @@ import Phone from "../reusable/Phone";
 const HomeHero = () => {
   const media = getPageMedia("/");
   const quoteText = encodeURIComponent(
-    t(["Hello Ehan Tech, I would like a quote for:", "مرحباً إيهان تك، أرغب في عرض سعر بخصوص:"])
+    t(["Hello Ehan Tech, I would like a quote for:", "مرحباً إيهان تيك، أرغب في عرض سعر بخصوص:"])
   );
 
   return (
@@ -33,7 +33,7 @@ const HomeHero = () => {
 
           <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-6 py-16 md:py-20">
             <p className="text-pearl font-medium text-sm sm:text-base mb-5">
-              {t(["Contracting and trading in Doha since 2009", "مقاولات وتجارة في الدوحة منذ 2009"])}
+              {t(["Contracting and trading company in Doha, Qatar", "شركة مقاولات وتجارة في الدوحة، قطر"])}
             </p>
 
             <h1 className="text-[2.1rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight max-w-xl">

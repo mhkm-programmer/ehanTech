@@ -48,7 +48,7 @@ const Footer = () => {
             <p className="mt-5 text-white/70 leading-relaxed max-w-md">
               {t([
                 `${site.name} delivers construction, interiors, business services and retail across the State of Qatar from our base in Al Mansoura, Doha.`,
-                "تقدم إيهان تك خدمات البناء والديكور وخدمات الأعمال والمتاجر في جميع أنحاء دولة قطر من مقرها في المنصورة بالدوحة.",
+                "تقدم إيهان تيك خدمات البناء والديكور وخدمات الأعمال والمتاجر في جميع أنحاء دولة قطر من مقرها في المنصورة بالدوحة.",
               ])}
             </p>
             <div className="mt-6 flex gap-3">

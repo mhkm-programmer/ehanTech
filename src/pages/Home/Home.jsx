@@ -29,8 +29,8 @@ const Home = () => (
           </h2>
           <p className="mt-5 text-lg text-gray-600 leading-relaxed">
             {t([
-              "Ehan Tech Construction and Trading Services W.L.L. works for homeowners, landlords, offices, shops and event organisers across the State of Qatar. Our office and team are based in Al Mansoura, Doha.",
-              "تعمل إيهان تك مع أصحاب المنازل والملاك والمكاتب والمتاجر ومنظمي الفعاليات في جميع أنحاء دولة قطر. يقع مكتبنا وفريقنا في المنصورة بالدوحة.",
+              "Ehan Tech Construction and Trading Services works for homeowners, landlords, offices, shops and event organisers across the State of Qatar. Our office and team are based in Al Mansoura, Doha.",
+              "تعمل إيهان تيك مع أصحاب المنازل والملاك والمكاتب والمتاجر ومنظمي الفعاليات في جميع أنحاء دولة قطر. يقع مكتبنا وفريقنا في المنصورة بالدوحة.",
             ])}
           </p>
         </div>

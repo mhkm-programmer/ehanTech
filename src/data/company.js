@@ -1,9 +1,14 @@
+import { navGroups } from "./navigation.js";
+import { site } from "./site.js";
+
 // Company facts shared by Home, About and the Arabic service pages.
 // Every text is an [english, arabic] pair; show it with t().
+const divisions = navGroups.flatMap((g) => g.divisions);
+
 export const figures = [
-  { value: "250+", label: ["projects completed in Qatar", "مشروع منجز في قطر"] },
-  { value: "15+", label: ["years in Doha", "عاماً في الدوحة"] },
-  { value: "120+", label: ["skilled staff and technicians", "موظف وفني ماهر"] },
+  { value: site.founded.slice(0, 4), label: ["registered in Doha, 23 February", "سنة التسجيل في الدوحة، 23 فبراير"] },
+  { value: String(divisions.length), label: ["divisions in one company", "قسماً في شركة واحدة"] },
+  { value: String(divisions.reduce((n, d) => n + d.items.length, 0)), label: ["services across Qatar", "خدمة في أنحاء قطر"] },
 ];
 
 export const steps = [
@@ -13,13 +18,11 @@ export const steps = [
   { title: ["Delivery and handover", "التنفيذ والتسليم"], text: ["Our team carries out the work, cleans up and walks you through it.", "ينفذ فريقنا العمل وينظف الموقع ويراجع معك النتيجة."] },
 ];
 
-export const history = [
-  { year: "2009", title: ["Founded in Doha", "التأسيس في الدوحة"], text: ["Ehan Tech is established to deliver contracting services in Qatar.", "تأسست إيهان تك لتقديم خدمات المقاولات في قطر."] },
-  { year: "2012", title: ["Contracting licence", "رخصة المقاولات"], text: ["Licensed by the Ministry of Municipality & Environment for civil contracting.", "الحصول على ترخيص وزارة البلدية والبيئة لأعمال المقاولات."] },
-  { year: "2015", title: ["Eight divisions", "ثمانية أقسام"], text: ["Growth from construction into interiors, aluminium, tents and furniture.", "التوسع من البناء إلى الديكور والألمنيوم والخيام والأثاث."] },
-  { year: "2018", title: ["ISO certification", "شهادات الآيزو"], text: ["ISO 9001:2015 and ISO 45001:2018 certifications achieved.", "الحصول على شهادتي ISO 9001:2015 وISO 45001:2018."] },
-  { year: "2021", title: ["250 projects", "250 مشروعاً"], text: ["Over 250 projects completed for government and private clients.", "إنجاز أكثر من 250 مشروعاً لعملاء من القطاعين الحكومي والخاص."] },
-  { year: "2025", title: ["A team of 120+", "فريق يتجاوز 120"], text: ["More than 120 people serving homes and businesses across Qatar.", "أكثر من 120 شخصاً يخدمون المنازل والشركات في أنحاء قطر."] },
+export const registration = [
+  { label: ["Commercial name", "الاسم التجاري"], value: [site.name, site.arabicName] },
+  { label: ["Arabic name", "الاسم بالإنجليزية"], value: [site.arabicName, site.name] },
+  { label: ["Established", "تاريخ التأسيس"], value: ["23 February 2025", "23 فبراير 2025"] },
+  { label: ["Head office", "المقر الرئيسي"], value: ["Al Mansoura, Doha, Qatar", "المنصورة، الدوحة، قطر"] },
 ];
 
 export const credentials = [

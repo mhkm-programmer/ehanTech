@@ -35,7 +35,7 @@ const AC_Maintenance = () => {
           {
             tag: "MME Licensed • ISO Certified",
             title: "Certified AC<br/><span class='text-[#fbe29f]'>Technicians</span> Qatar",
-            subtitle: "Preventive maintenance plans, warranty repairs, energy-efficient solutions, and 24/7 emergency service — keeping Qatar cool since 2009.",
+            subtitle: "Preventive maintenance plans, warranty repairs, energy-efficient solutions, and 24/7 emergency service — for homes and offices across Qatar.",
             bg: "bg-gradient-to-br from-[#5a0e24] to-[#8A1538]",
             buttonText: "Get Free Quote",
             buttonLink: "https://wa.me/97450755702",

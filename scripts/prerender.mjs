@@ -61,7 +61,9 @@ const business = {
   "@type": ["LocalBusiness", "GeneralContractor"],
   "@id": `${site.url}/#business`,
   name: site.name,
-  alternateName: site.shortName,
+  legalName: site.name,
+  alternateName: [site.shortName, site.arabicName],
+  foundingDate: site.founded,
   url: `${site.url}/`,
   logo: site.logo,
   image: site.defaultImage,
@@ -161,6 +163,7 @@ function headFor(path, seo, lang) {
     `<meta name="twitter:image" content="${esc(media.share)}" />`,
     `<meta name="twitter:image:alt" content="${esc(media.alt)}" />`,
   ];
+  if (site.googleVerification) tags.push(`<meta name="google-site-verification" content="${esc(site.googleVerification)}" />`);
   if (site.twitterHandle) tags.push(`<meta name="twitter:site" content="${esc(site.twitterHandle)}" />`);
   if (site.social.facebookAppId) tags.push(`<meta property="fb:app_id" content="${esc(site.social.facebookAppId)}" />`);
   tags.push(`<script type="application/ld+json">${structuredData(path, seo, media, lang)}</script>`);
