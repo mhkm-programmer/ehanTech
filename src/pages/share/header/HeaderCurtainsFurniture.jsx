@@ -8,7 +8,46 @@ import {
 } from "react-icons/fa";
 import { navGroups, companyLinks, allLinks } from "../../../data/navigation";
 import { site } from "../../../data/site";
+import { isArabic, pathIn, t } from "../../../i18n";
+import Phone from "../../reusable/Phone";
 
+
+/* ────────────────────────── Language ────────────────────────── */
+// Opens the same page in the other language. Arabic pages live under /ar and
+// read right to left. Plain links, because the whole page has to reload.
+const languages = [
+  { code: "en", name: "English", short: "EN", active: !isArabic },
+  { code: "ar", name: "العربية", short: "ع", active: isArabic },
+];
+
+const LanguageSwitch = () => {
+  const { pathname } = useLocation();
+  return (
+    <div
+      role="group"
+      aria-label={t(["Language", "اللغة"])}
+      dir="ltr"
+      className="flex shrink-0 p-0.5 rounded-md border border-gray-300 text-sm font-semibold"
+    >
+      {languages.map((l) => (
+        <a
+          key={l.code}
+          href={pathIn(l.code, pathname)}
+          lang={l.code}
+          hrefLang={l.code}
+          aria-label={l.name}
+          aria-current={l.active ? "true" : undefined}
+          className={`min-w-[2rem] h-9 px-1.5 sm:px-2 lg:px-3 flex items-center justify-center rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-maroon ${
+            l.active ? "bg-maroon text-white" : "text-gray-700 hover:text-maroon"
+          }`}
+        >
+          <span className="lg:hidden">{l.short}</span>
+          <span className="hidden lg:inline">{l.name}</span>
+        </a>
+      ))}
+    </div>
+  );
+};
 
 /* ─────────────────────────── Search ─────────────────────────── */
 // Searches every service and company page, not just the current one.
@@ -24,7 +63,7 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
     if (!q) return [];
     const words = q.split(/\s+/);
     return allLinks
-      .filter((l) => words.every((w) => `${l.label} ${l.group}`.toLowerCase().includes(w)))
+      .filter((l) => words.every((w) => `${l.label} ${l.group} ${t(l.label)} ${t(l.group)}`.toLowerCase().includes(w)))
       .slice(0, 8);
   }, [query]);
 
@@ -52,7 +91,7 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
 
   return (
     <div ref={boxRef} className={`relative ${className}`}>
-      <label htmlFor={autoFocus ? "search-mobile" : "search-desktop"} className="sr-only">Search services</label>
+      <label htmlFor={autoFocus ? "search-mobile" : "search-desktop"} className="sr-only">{t(["Search services", "ابحث عن خدمة"])}</label>
       <input
         id={autoFocus ? "search-mobile" : "search-desktop"}
         type="search"
@@ -61,14 +100,14 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
         onChange={(e) => { setQuery(e.target.value); setActive(0); setOpen(true); }}
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
-        placeholder="Search services..."
-        className="w-full pl-4 pr-11 py-2.5 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-[#8A1538] focus:ring-2 focus:ring-[#8A1538]/20 focus:bg-white transition-all"
+        placeholder={t(["Search services...", "ابحث عن خدمة..."])}
+        className="w-full ps-4 pe-11 py-2.5 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-[#8A1538] focus:ring-2 focus:ring-[#8A1538]/20 focus:bg-white transition-all"
       />
       <button
         type="button"
-        aria-label="Search"
+        aria-label={t(["Search", "بحث"])}
         onClick={() => go(results[active])}
-        className="absolute right-1 top-1 bottom-1 w-9 bg-[#8A1538] hover:bg-[#6b102b] rounded-full text-white flex items-center justify-center transition-colors"
+        className="absolute end-1 top-1 bottom-1 w-9 bg-[#8A1538] hover:bg-[#6b102b] rounded-full text-white flex items-center justify-center transition-colors"
       >
         <FaSearch size={13} />
       </button>
@@ -82,18 +121,18 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r)}
-                  className={`w-full text-left px-4 py-2.5 flex items-center justify-between gap-3 transition-colors ${i === active ? "bg-[#8A1538]/5" : ""}`}
+                  className={`w-full text-start px-4 py-2.5 flex items-center justify-between gap-3 transition-colors ${i === active ? "bg-[#8A1538]/5" : ""}`}
                 >
                   <span>
-                    <span className="block text-sm font-semibold text-gray-800">{r.label}</span>
-                    <span className="block text-[11px] text-gray-400 uppercase tracking-wider">{r.group}</span>
+                    <span className="block text-sm font-semibold text-gray-800">{t(r.label)}</span>
+                    <span className="block text-[11px] text-gray-400 uppercase tracking-wider">{t(r.group)}</span>
                   </span>
-                  <FaArrowRight size={10} className="text-[#8A1538] shrink-0" />
+                  <FaArrowRight size={10} className="text-[#8A1538] shrink-0 rtl:rotate-180" />
                 </button>
               </li>
             ))
           ) : (
-            <li className="px-4 py-3 text-sm text-gray-500">No matching services. Try another word.</li>
+            <li className="px-4 py-3 text-sm text-gray-500">{t(["No matching services. Try another word.", "لا توجد خدمة مطابقة. جرّب كلمة أخرى."])}</li>
           )}
         </ul>
       )}
@@ -115,8 +154,8 @@ const MegaMenu = ({ group, onNavigate }) => {
               onClick={onNavigate}
               className="group/title flex items-center gap-2 text-[13px] font-bold uppercase tracking-wider text-[#8A1538] pb-3 mb-3 border-b-2 border-[#8A1538]/15 hover:border-[#8A1538] transition-colors"
             >
-              {d.label}
-              <FaArrowRight size={9} className="opacity-0 -translate-x-1 group-hover/title:opacity-100 group-hover/title:translate-x-0 transition-all" />
+              {t(d.label)}
+              <FaArrowRight size={9} className="opacity-0 group-hover/title:opacity-100 rtl:rotate-180 transition-opacity" />
             </Link>
             <ul className="space-y-0.5">
               {d.items.map((item) => (
@@ -125,10 +164,10 @@ const MegaMenu = ({ group, onNavigate }) => {
                     to={item.to}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `block py-1.5 text-[13.5px] transition-colors ${isActive ? "text-[#8A1538] font-semibold" : "text-gray-600 hover:text-[#8A1538] hover:translate-x-0.5"}`
+                      `block py-1.5 text-[13.5px] transition-colors ${isActive ? "text-[#8A1538] font-semibold" : "text-gray-600 hover:text-[#8A1538]"}`
                     }
                   >
-                    {item.label}
+                    {t(item.label)}
                   </NavLink>
                 </li>
               ))}
@@ -200,17 +239,17 @@ const HeaderCurtainsFurniture = () => {
         <div className="max-w-[1400px] mx-auto px-6 py-2 flex justify-between items-center">
           <div className="flex gap-6">
             <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-[#fbe29f] transition-colors">
-              <FaPhoneAlt className="text-[#8A1538]" /> {site.phoneDisplay}
+              <FaPhoneAlt className="text-[#8A1538]" /> <Phone />
             </a>
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 normal-case hover:text-[#fbe29f] transition-colors">
               <FaEnvelope className="text-[#8A1538]" /> {site.email}
             </a>
             <span className="hidden xl:flex items-center gap-2">
-              <FaClock className="text-[#8A1538]" /> {site.hours}
+              <FaClock className="text-[#8A1538]" /> {t(site.hours)}
             </span>
           </div>
           <div className="flex items-center gap-4">
-            <span className="text-gray-600">Follow us</span>
+            <span className="text-gray-600">{t(["Follow us", "تابعنا"])}</span>
             <a href={site.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="hover:text-white transition-colors"><FaFacebookF size={13} /></a>
             <a href={site.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="hover:text-white transition-colors"><FaInstagram size={14} /></a>
           </div>
@@ -219,30 +258,30 @@ const HeaderCurtainsFurniture = () => {
 
       {/* ── 2. Brand bar ── */}
       <div className="bg-white">
-        <div className={`max-w-[1400px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 transition-all duration-300 ${isScrolled ? "py-2.5" : "py-3 md:py-4"}`}>
-          <Link to="/" onClick={afterNavigate} className="flex items-center gap-3 shrink-0 group" aria-label="Ehan Tech home">
-            <div className="w-11 h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
+        <div className={`max-w-[1400px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${isScrolled ? "py-2.5" : "py-3 md:py-4"}`}>
+          <Link to="/" onClick={afterNavigate} className="flex items-center gap-2 sm:gap-3 shrink-0 group" aria-label={t(["Ehan Tech home", "إيهان تك - الرئيسية"])}>
+            <div className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
               <FaBuilding className="text-white text-lg md:text-2xl" />
             </div>
             <div>
-              <span className="block text-lg sm:text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none uppercase">
-                {site.shortName}
+              <span className="block text-base sm:text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none uppercase">
+                {t(site.shortName)}
               </span>
-              <span className="block text-[#8A1538] text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.15em] mt-0.5">
-                {site.tagline}
+              <span className="block text-[#8A1538] text-[9px] sm:text-[10px] font-bold uppercase tracking-normal sm:tracking-[0.15em] mt-0.5 whitespace-nowrap">
+                {t(site.tagline)}
               </span>
             </div>
           </Link>
 
           <div className="hidden 2xl:flex flex-col items-center flex-1 px-6 text-center">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Delivering Excellence</span>
+            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t(["Delivering Excellence", "نلتزم بالتميز"])}</span>
             <div className="text-sm font-bold text-[#8A1538] h-5">
               <Typed
                 strings={[
-                  "Civil Engineering & General Contracting",
-                  "Premium Interior Fit-outs & Furnishing",
-                  "Facility Management & Manpower Supply",
-                  "Mobile, Printing & Lifestyle Shops",
+                  t(["Civil Engineering & General Contracting", "الهندسة المدنية والمقاولات العامة"]),
+                  t(["Premium Interior Fit-outs & Furnishing", "تجهيزات داخلية وأثاث فاخر"]),
+                  t(["Facility Management & Manpower Supply", "إدارة المرافق وتوريد العمالة"]),
+                  t(["Mobile, Printing & Lifestyle Shops", "متاجر الهواتف والطباعة والعطور"]),
                 ]}
                 typeSpeed={40}
                 backSpeed={20}
@@ -252,27 +291,19 @@ const HeaderCurtainsFurniture = () => {
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
-            <SiteSearch className="hidden md:block w-56 lg:w-64 xl:w-72" />
+            <LanguageSwitch />
+            <SiteSearch className="hidden md:block w-44 lg:w-64 xl:w-72" />
             <a
               href={`https://wa.me/${site.whatsapp}`}
               target="_blank"
               rel="noreferrer"
-              className="hidden sm:flex items-center gap-2 bg-gray-900 text-white px-4 lg:px-6 py-2.5 rounded-full font-bold uppercase text-[11px] lg:text-xs tracking-wider hover:bg-[#8A1538] transition-all shadow-md"
+              className="hidden md:flex items-center gap-2 whitespace-nowrap bg-gray-900 text-white px-4 lg:px-6 py-2.5 rounded-full font-bold uppercase text-[11px] lg:text-xs tracking-wider hover:bg-[#8A1538] transition-all shadow-md"
             >
-              <FaWhatsapp className="text-[#25D366] text-base" /> Get Quote
-            </a>
-            <a
-              href={`https://wa.me/${site.whatsapp}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Chat on WhatsApp"
-              className="sm:hidden w-11 h-11 flex items-center justify-center rounded-lg bg-[#25D366] text-white"
-            >
-              <FaWhatsapp size={20} />
+              <FaWhatsapp className="text-[#25D366] text-base" /> {t(["Get Quote", "اطلب عرض سعر"])}
             </a>
             <button
               type="button"
-              aria-label="Open menu"
+              aria-label={t(["Open menu", "فتح القائمة"])}
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
               className="lg:hidden w-11 h-11 flex items-center justify-center rounded-lg bg-gray-50 text-[#8A1538] border border-gray-200 hover:bg-gray-100 transition-colors"
@@ -284,10 +315,10 @@ const HeaderCurtainsFurniture = () => {
       </div>
 
       {/* ── 3. Desktop navigation (large screens) ── */}
-      <nav aria-label="Main" className="hidden lg:block relative bg-[#8A1538]" onMouseLeave={hoverClose}>
+      <nav aria-label={t(["Main", "القائمة الرئيسية"])} className="hidden lg:block relative bg-[#8A1538]" onMouseLeave={hoverClose}>
         <ul className="max-w-[1400px] mx-auto px-6 flex justify-center">
           <li>
-            <NavLink to="/" end onClick={afterNavigate} className={topLink}>Home</NavLink>
+            <NavLink to="/" end onClick={afterNavigate} className={topLink}>{t("Home")}</NavLink>
           </li>
           {menus.map((m) => {
             const isOpen = openMenu === m.label;
@@ -301,14 +332,14 @@ const HeaderCurtainsFurniture = () => {
                   onClick={() => setOpenMenu(isOpen ? null : m.label)}
                   className={`${topLink({ isActive })} ${isOpen ? "bg-[#6b102b]" : ""}`}
                 >
-                  {m.label}
+                  {t(m.label)}
                   <FaChevronDown className={`text-[9px] opacity-80 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                   {isActive && <span className="absolute left-3 right-3 xl:left-5 xl:right-5 bottom-2 h-0.5 bg-[#fbe29f] rounded-full" />}
                 </button>
 
                 {/* Company: small dropdown */}
                 {m.links && isOpen && (
-                  <ul className="absolute right-0 top-full w-56 bg-white shadow-2xl border-t-[3px] border-[#8A1538] rounded-b-lg overflow-hidden py-1 z-50">
+                  <ul className="absolute end-0 top-full w-56 bg-white shadow-2xl border-t-[3px] border-[#8A1538] rounded-b-lg overflow-hidden py-1 z-50">
                     {m.links.map((l) => (
                       <li key={l.to}>
                         <NavLink
@@ -316,7 +347,7 @@ const HeaderCurtainsFurniture = () => {
                           onClick={afterNavigate}
                           className={({ isActive: a }) => `block px-5 py-2.5 text-sm transition-colors ${a ? "text-[#8A1538] font-semibold bg-gray-50" : "text-gray-700 hover:bg-gray-50 hover:text-[#8A1538]"}`}
                         >
-                          {l.label}
+                          {t(l.label)}
                         </NavLink>
                       </li>
                     ))}
@@ -326,7 +357,7 @@ const HeaderCurtainsFurniture = () => {
             );
           })}
           <li>
-            <NavLink to="/contact" onClick={afterNavigate} className={topLink}>Contact Us</NavLink>
+            <NavLink to="/contact" onClick={afterNavigate} className={topLink}>{t("Contact Us")}</NavLink>
           </li>
         </ul>
 
@@ -355,13 +386,13 @@ const HeaderCurtainsFurniture = () => {
         <aside
           role="dialog"
           aria-label="Menu"
-          className={`absolute right-0 top-0 h-full w-full max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ${drawerOpen ? "translate-x-0" : "translate-x-full"}`}
+          className={`absolute end-0 top-0 h-full w-full max-w-sm bg-white shadow-2xl flex flex-col transition-transform duration-300 ${drawerOpen ? "translate-x-0" : "ltr:translate-x-full rtl:-translate-x-full"}`}
         >
           <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
-            <span className="font-black uppercase tracking-tight text-lg">{site.shortName}</span>
+            <span className="font-black uppercase tracking-tight text-lg">{t(site.shortName)}</span>
             <button
               type="button"
-              aria-label="Close menu"
+              aria-label={t(["Close menu", "إغلاق القائمة"])}
               onClick={() => setDrawerOpen(false)}
               className="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-50 text-gray-600 hover:text-[#8A1538]"
             >
@@ -375,7 +406,7 @@ const HeaderCurtainsFurniture = () => {
 
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto">
             <NavLink to="/" end onClick={afterNavigate} className={({ isActive }) => `block px-5 py-4 font-bold text-sm border-b border-gray-100 ${isActive ? "text-[#8A1538]" : "text-gray-800"}`}>
-              Home
+              {t("Home")}
             </NavLink>
 
             {navGroups.map((g) => {
@@ -386,9 +417,9 @@ const HeaderCurtainsFurniture = () => {
                     type="button"
                     aria-expanded={gOpen}
                     onClick={() => { setOpenGroup(gOpen ? null : g.label); setOpenDivision(null); }}
-                    className={`w-full flex items-center justify-between px-5 py-4 font-bold text-sm text-left ${gOpen ? "text-[#8A1538]" : "text-gray-800"}`}
+                    className={`w-full flex items-center justify-between px-5 py-4 font-bold text-sm text-start ${gOpen ? "text-[#8A1538]" : "text-gray-800"}`}
                   >
-                    {g.label}
+                    {t(g.label)}
                     <FaChevronDown size={11} className={`transition-transform ${gOpen ? "rotate-180" : ""}`} />
                   </button>
                   {gOpen && (
@@ -401,13 +432,13 @@ const HeaderCurtainsFurniture = () => {
                               <NavLink
                                 to={d.to}
                                 onClick={afterNavigate}
-                                className={({ isActive }) => `flex-1 pl-8 pr-2 py-3 text-[13px] font-semibold ${isActive ? "text-[#8A1538]" : "text-gray-700"}`}
+                                className={({ isActive }) => `flex-1 ps-8 pe-2 py-3 text-[13px] font-semibold ${isActive ? "text-[#8A1538]" : "text-gray-700"}`}
                               >
-                                {d.label}
+                                {t(d.label)}
                               </NavLink>
                               <button
                                 type="button"
-                                aria-label={`Show ${d.label} services`}
+                                aria-label={t([`Show ${d.label} services`, `عرض خدمات ${t(d.label)}`])}
                                 aria-expanded={dOpen}
                                 onClick={() => setOpenDivision(dOpen ? null : d.to)}
                                 className="w-12 h-11 flex items-center justify-center text-gray-400 hover:text-[#8A1538]"
@@ -416,7 +447,7 @@ const HeaderCurtainsFurniture = () => {
                               </button>
                             </div>
                             {dOpen && (
-                              <ul className="ml-8 mr-5 mb-2 bg-white border-l-[3px] border-[#8A1538] rounded-r-md overflow-hidden">
+                              <ul className="ms-8 me-5 mb-2 bg-white border-s-[3px] border-[#8A1538] rounded-e-md overflow-hidden">
                                 {d.items.map((i) => (
                                   <li key={i.to}>
                                     <NavLink
@@ -424,7 +455,7 @@ const HeaderCurtainsFurniture = () => {
                                       onClick={afterNavigate}
                                       className={({ isActive }) => `block px-4 py-2.5 text-sm border-b border-gray-50 last:border-0 ${isActive ? "text-[#8A1538] font-semibold" : "text-gray-600"}`}
                                     >
-                                      {i.label}
+                                      {t(i.label)}
                                     </NavLink>
                                   </li>
                                 ))}
@@ -439,7 +470,7 @@ const HeaderCurtainsFurniture = () => {
               );
             })}
 
-            <div className="px-5 pt-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400">Company</div>
+            <div className="px-5 pt-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400">{t("Company")}</div>
             <div className="grid grid-cols-2 px-3 pb-4">
               {[...companyLinks, { label: "Contact Us", to: "/contact" }].map((l) => (
                 <NavLink
@@ -448,7 +479,7 @@ const HeaderCurtainsFurniture = () => {
                   onClick={afterNavigate}
                   className={({ isActive }) => `px-2 py-2.5 text-sm font-medium ${isActive ? "text-[#8A1538]" : "text-gray-700"}`}
                 >
-                  {l.label}
+                  {t(l.label)}
                 </NavLink>
               ))}
             </div>
@@ -456,13 +487,13 @@ const HeaderCurtainsFurniture = () => {
 
           <div className="bg-[#0b0c10] px-5 py-5 grid grid-cols-3 gap-2 text-center text-[11px] font-semibold uppercase tracking-wider">
             <a href={`tel:${site.phone}`} className="flex flex-col items-center gap-1.5 text-gray-300 hover:text-white">
-              <FaPhoneAlt className="text-[#fbe29f]" /> Call
+              <FaPhoneAlt className="text-[#fbe29f]" /> {t(["Call", "اتصل"])}
             </a>
             <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="flex flex-col items-center gap-1.5 text-gray-300 hover:text-white">
-              <FaWhatsapp className="text-[#25D366]" size={15} /> WhatsApp
+              <FaWhatsapp className="text-[#25D366]" size={15} /> {t(["WhatsApp", "واتساب"])}
             </a>
             <a href={`mailto:${site.email}`} className="flex flex-col items-center gap-1.5 text-gray-300 hover:text-white">
-              <FaEnvelope className="text-[#fbe29f]" /> Email
+              <FaEnvelope className="text-[#fbe29f]" /> {t(["Email", "البريد"])}
             </a>
           </div>
         </aside>

@@ -3,20 +3,23 @@ import BackgroundVideo from "../reusable/BackgroundVideo";
 import Serration from "../reusable/Serration";
 import { getPageMedia, getPageVideo } from "../../data/media";
 import { site } from "../../data/site";
-
-const quoteText = encodeURIComponent("Hello Ehan Tech, I would like a quote for:");
+import { isArabic, t } from "../../i18n";
+import Phone from "../reusable/Phone";
 
 // Split hero: a maroon panel with the flag's serrated edge over a live clip
 // of Doha. On phones the panel sits on top of the photo instead.
 const HomeHero = () => {
   const media = getPageMedia("/");
+  const quoteText = encodeURIComponent(
+    t(["Hello Ehan Tech, I would like a quote for:", "مرحباً إيهان تك، أرغب في عرض سعر بخصوص:"])
+  );
 
   return (
     <section className="relative bg-maroon-deep text-white overflow-hidden">
-      {/* Photo / clip: full-bleed on phones, right side from md */}
-      <div className="absolute inset-0 md:left-[42%] lg:left-[40%]">
-        <BackgroundVideo src={getPageVideo("/")} poster={media.image} alt={media.alt} />
-        <div className="absolute inset-0 bg-maroon-deep/70 md:bg-transparent md:bg-gradient-to-r md:from-maroon-deep/40 md:to-transparent" />
+      {/* Photo / clip: full-bleed on phones, beside the panel from md */}
+      <div className="absolute inset-0 md:start-[42%] lg:start-[40%]">
+        <BackgroundVideo src={getPageVideo("/")} poster={media.image} alt={isArabic ? "أبراج الدوحة نهاراً" : media.alt} />
+        <div className="absolute inset-0 bg-maroon-deep/70 md:bg-transparent md:bg-gradient-to-r md:rtl:bg-gradient-to-l md:from-maroon-deep/40 md:to-transparent" />
       </div>
 
       <div className="relative grid md:grid-cols-12 min-h-[78vh] lg:min-h-[82vh]">
@@ -25,21 +28,23 @@ const HomeHero = () => {
           <Serration
             side="right"
             color="#8A1538"
-            className="hidden md:block absolute top-0 -right-10 lg:-right-14 h-full w-10 lg:w-14"
+            className="hidden md:block absolute top-0 -end-10 lg:-end-14 h-full w-10 lg:w-14"
           />
 
-          <div className="w-full px-5 sm:px-8 lg:pl-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pr-6 py-16 md:py-20">
+          <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-6 py-16 md:py-20">
             <p className="text-pearl font-medium text-sm sm:text-base mb-5">
-              Contracting and trading in Doha since 2009
+              {t(["Contracting and trading in Doha since 2009", "مقاولات وتجارة في الدوحة منذ 2009"])}
             </p>
 
             <h1 className="text-[2.1rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight max-w-xl">
-              Construction, interiors and trading services across Qatar
+              {t(["Construction, interiors and trading services across Qatar", "البناء والديكور والخدمات التجارية في جميع أنحاء قطر"])}
             </h1>
 
             <p className="mt-6 text-base sm:text-lg text-white/85 leading-relaxed max-w-lg">
-              Villa renovation, aluminium and glass, tents, curtains, furniture, cleaning,
-              manpower and events, handled by one Doha team with one point of contact.
+              {t([
+                "Villa renovation, aluminium and glass, tents, curtains, furniture, cleaning, manpower and events, handled by one Doha team with one point of contact.",
+                "تجديد الفلل والألمنيوم والزجاج والخيام والستائر والأثاث والتنظيف والعمالة والفعاليات، مع فريق واحد في الدوحة وجهة تواصل واحدة.",
+              ])}
             </p>
 
             <div className="mt-9 flex flex-col sm:flex-row gap-3">
@@ -50,14 +55,14 @@ const HomeHero = () => {
                 className="inline-flex items-center justify-center gap-2.5 bg-white text-maroon px-6 py-3.5 rounded-md font-semibold hover:bg-limestone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
               >
                 <FaWhatsapp size={20} className="text-[#1DA851]" />
-                Get a free quote
+                {t(["Get a free quote", "عرض سعر مجاني"])}
               </a>
               <a
                 href={`tel:${site.phone}`}
                 className="inline-flex items-center justify-center gap-2.5 border border-white/50 px-6 py-3.5 rounded-md font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white transition-colors"
               >
                 <FaPhoneAlt size={15} />
-                Call {site.phoneDisplay}
+                <span className="whitespace-nowrap">{t(["Call", "اتصل"])} <Phone /></span>
               </a>
             </div>
 
@@ -65,15 +70,15 @@ const HomeHero = () => {
               <div className="flex gap-3">
                 <FaMapMarkerAlt className="text-pearl mt-0.5 shrink-0" />
                 <div>
-                  <dt className="sr-only">Office</dt>
-                  <dd>Al Mansoura, Zone 26, Doha</dd>
+                  <dt className="sr-only">{t(["Office", "المكتب"])}</dt>
+                  <dd>{t(["Al Mansoura, Zone 26, Doha", "المنصورة، منطقة 26، الدوحة"])}</dd>
                 </div>
               </div>
               <div className="flex gap-3">
                 <FaClock className="text-pearl mt-0.5 shrink-0" />
                 <div>
-                  <dt className="sr-only">Opening hours</dt>
-                  <dd>{site.hours}</dd>
+                  <dt className="sr-only">{t(["Opening hours", "ساعات العمل"])}</dt>
+                  <dd>{t(site.hours)}</dd>
                 </div>
               </div>
             </dl>

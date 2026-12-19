@@ -5,6 +5,8 @@
 // running JavaScript. Keep titles under ~60 characters and descriptions
 // under ~160.
 
+import { articles } from "./articles.js";
+
 export const seoPages = {
   "/": {
     title: "Construction, Interiors & Trading Company in Doha, Qatar",
@@ -28,11 +30,11 @@ export const seoPages = {
   },
   "/gallery": {
     title: "Gallery",
-    description: "Photo gallery of Ehan Tech work in Qatar: curtains, blinds, furniture, interiors, flooring and construction projects.",
+    description: "Photos of Ehan Tech work in Qatar: majlis seating, curtains, kitchens, wardrobes, doors, feature walls and office furniture.",
   },
   "/blog": {
     title: "Blog",
-    description: "Tips, guides and news from Ehan Tech on construction, interiors, curtains, furniture and maintenance in Qatar.",
+    description: "Practical guides from Ehan Tech on renovation, curtains, flooring and AC care for homes and businesses in Qatar.",
   },
   "/faq": {
     title: "FAQ",
@@ -443,6 +445,10 @@ export const seoPages = {
     description: "Protect your eyes from the Qatar sun in style. Choose from classic, sporty and fashion sunglasses for men, women and kids, with UV-protective lenses.",
   },
 };
+
+for (const a of articles) {
+  seoPages[`/blog/${a.slug}`] = { title: a.title[0], description: a.summary[0] };
+}
 
 export const TITLE_SUFFIX = " | Ehan Tech Qatar";
 

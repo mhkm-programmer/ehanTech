@@ -53,6 +53,11 @@
   }
 }
 
+/* Arabic letters join up, so letter-spacing must stay off */
+[dir="rtl"] * {
+  letter-spacing: 0 !important;
+}
+
 /* ===========================
    Layouts & Containers
 =========================== */

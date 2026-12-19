@@ -1,8 +1,9 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { site } from "../../data/site";
-import { getSeo, fullTitle, normalizePath } from "../../data/seo";
+import { normalizePath } from "../../data/seo";
 import { getPageMedia } from "../../data/media";
+import { getFullTitle, getLocalSeo, lang, pathIn } from "../../i18n";
 
 const DEFAULT_DESCRIPTION =
   "Ehan Tech Construction and Trading Services: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events, digital and retail services in Qatar.";
@@ -37,13 +38,13 @@ const PageTitle = ({ title, description, keywords = DEFAULT_KEYWORDS, image }) =
 
   useEffect(() => {
     const path = normalizePath(pathname);
-    const seo = getSeo(path);
+    const seo = getLocalSeo(path);
     const media = getPageMedia(path);
 
-    const pageTitle = fullTitle(seo?.title || title || site.shortName);
+    const pageTitle = getFullTitle(seo?.title || title || site.shortName);
     const pageDescription = seo?.description || description || DEFAULT_DESCRIPTION;
     const pageImage = image || media.share;
-    const pageUrl = `${site.url}${path === "/" ? "/" : path}`;
+    const pageUrl = `${site.url}${pathIn(lang, path)}`;
 
     document.title = pageTitle;
     setMeta("description", pageDescription);
@@ -54,6 +55,7 @@ const PageTitle = ({ title, description, keywords = DEFAULT_KEYWORDS, image }) =
     setMeta("og:image", pageImage, "property");
     setMeta("og:image:alt", media.alt, "property");
     setMeta("og:url", pageUrl, "property");
+    setMeta("og:locale", `${lang}_QA`, "property");
 
     setMeta("twitter:title", pageTitle);
     setMeta("twitter:description", pageDescription);

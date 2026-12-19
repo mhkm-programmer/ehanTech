@@ -1,12 +1,16 @@
 import { lazy, Suspense } from "react";
-import { Outlet, ScrollRestoration } from "react-router-dom";
+import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
+import { getArabicService } from "../i18n";
 
 // Lazy-loaded layout components
 const Header = lazy(() => import("../pages/share/header/HeaderCurtainsFurniture"));
 const Footer = lazy(() => import("../pages/share/footer/Footer"));
+const ArabicServicePage = lazy(() => import("../pages/reusable/ArabicServicePage"));
 const ContactBubble = lazy(() => import("../pages/share/ContactBubble"));
 
 const Main = () => {
+  const { pathname } = useLocation();
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-ink antialiased">
       {/* New pages open at the top; Back returns to where you were */}
@@ -25,7 +29,7 @@ const Main = () => {
             </div>
           }
         >
-          <Outlet />
+          {getArabicService(pathname) ? <ArabicServicePage /> : <Outlet />}
         </Suspense>
       </main>
 

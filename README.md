@@ -58,6 +58,8 @@ src/
     reusable/             Shared building blocks (hero slider, FAQ, page title…)
     share/                Header, footer, contact bubble
     about/ contact/ blogs/ FAQ/ portfolio/ service/ terms/ errorPage/
+  data/                   Menus, SEO text, banner photos and page content
+  i18n/                   Arabic text and the language helpers
   hooks/                  Custom hooks
 public/                   Static files copied as-is (data.json, redirects)
 ```
@@ -67,8 +69,16 @@ public/                   Static files copied as-is (data.json, redirects)
 1. Copy an existing page in the matching `src/pages/products/<Division>/` folder.
 2. Add a lazy import and a route in `src/routes/Routes.jsx`, e.g.
    `{ path: "/my-service-qatar", element: <My_Service /> }`.
-3. Link to it from the header menu (`src/pages/share/header/HeaderCurtainsFurniture.jsx`)
-   and the division's landing page.
+3. Add it to the menu in `src/data/navigation.js`, its title and description in
+   `src/data/seo.js`, and its banner photo in `src/data/media.js`.
+4. Add the Arabic menu label in `src/i18n/ar.js` and the Arabic text in
+   `src/i18n/servicesAr.js`. The build stops if a page has no Arabic title.
+
+### Languages
+
+English pages are at `/...` and Arabic pages at `/ar/...` (right to left).
+Write page text as `t(["English", "العربية"])`, and use Tailwind's `ms-`, `me-`,
+`ps-`, `pe-`, `start-` and `end-` classes instead of left and right.
 
 ## Deploying
 

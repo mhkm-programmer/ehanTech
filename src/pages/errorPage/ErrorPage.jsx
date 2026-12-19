@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import PageTitle from "../reusable/PageTitle";
+import { t } from "../../i18n";
 import { motion } from "framer-motion";
 import { FaHardHat, FaHome, FaBuilding, FaWhatsapp } from "react-icons/fa";
 
@@ -35,21 +36,22 @@ const ErrorPage = () => {
           </div>
 
           {/* Text Content */}
-          <div className="w-full md:w-1/2 text-center md:text-left space-y-6">
+          <div className="w-full md:w-1/2 text-center md:text-start space-y-6">
             <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
 
             <div className="inline-block bg-[#8A1538]/5 text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em] px-4 py-1.5 rounded-full">
-              Error 404
+              {t(["Error 404", "خطأ 404"])}
             </div>
 
             <h1 className="text-gray-900 text-3xl md:text-5xl font-black leading-tight">
-              Page Not <span className="text-[#8A1538]">Found</span>
+              {t(["Page not found", "الصفحة غير موجودة"])}
             </h1>
 
             <p className="text-gray-500 text-base md:text-lg leading-relaxed">
-              The page you're looking for doesn't exist or has been moved.
-              But don't worry — Ehan Tech is always ready to help you find
-              what you need.
+              {t([
+                "This page does not exist or has moved. Go back to the homepage, or message us and we will point you to the right place.",
+                "هذه الصفحة غير موجودة أو تم نقلها. عد إلى الصفحة الرئيسية أو راسلنا وسنرشدك إلى المكان الصحيح.",
+              ])}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3">
@@ -58,7 +60,7 @@ const ErrorPage = () => {
                 className="inline-flex items-center justify-center gap-2 text-white bg-[#8A1538] hover:bg-[#6b102b] px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-all duration-300 shadow-lg"
               >
                 <FaHome size={16} />
-                Return to Homepage
+                {t(["Go to homepage", "الصفحة الرئيسية"])}
               </Link>
               <a
                 href="https://wa.me/97450755702"
@@ -67,14 +69,14 @@ const ErrorPage = () => {
                 className="inline-flex items-center justify-center gap-2 text-white bg-[#0b0c10] hover:bg-gray-800 px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-all duration-300"
               >
                 <FaWhatsapp size={16} className="text-[#25D366]" />
-                Get Help
+                {t(["Message us", "راسلنا"])}
               </a>
             </div>
 
             <div className="pt-4 flex items-center gap-2 justify-center md:justify-start">
               <FaBuilding className="text-[#8A1538] text-sm" />
               <span className="text-gray-400 text-xs">
-                Serving all of Qatar &bull; MME Licensed &bull; ISO Certified
+                {t(["Serving all of Qatar", "نخدم جميع أنحاء قطر"])}
               </span>
             </div>
           </div>

@@ -11,6 +11,8 @@ import {
 import Serration from "../../reusable/Serration";
 import { site } from "../../../data/site";
 import { navGroups, companyLinks, areasServed } from "../../../data/navigation";
+import { t } from "../../../i18n";
+import Phone from "../../reusable/Phone";
 
 const socialIcons = { facebook: FaFacebookF, instagram: FaInstagram };
 const socialNames = { facebook: "Facebook", instagram: "Instagram" };
@@ -23,7 +25,7 @@ const Footer = () => {
 
   return (
     <footer className="relative bg-maroon-deep text-white mt-24" aria-labelledby="footer-heading">
-      <h2 id="footer-heading" className="sr-only">Site footer</h2>
+      <h2 id="footer-heading" className="sr-only">{t(["Site footer", "تذييل الموقع"])}</h2>
       {/* Serrated top edge, as on the national flag */}
       <Serration side="top" color="#4E0D22" className="absolute -top-6 left-0 w-full h-6" />
 
@@ -39,13 +41,15 @@ const Footer = () => {
                 loading="lazy"
               />
               <span>
-                <span className="block text-xl font-bold">{site.shortName}</span>
-                <span className="block text-sm text-pearl">{site.tagline}, Qatar</span>
+                <span className="block text-xl font-bold">{t(site.shortName)}</span>
+                <span className="block text-sm text-pearl">{t(site.tagline)}{t([", Qatar", "، قطر"])}</span>
               </span>
             </Link>
             <p className="mt-5 text-white/70 leading-relaxed max-w-md">
-              {site.name} delivers construction, interiors, business services and retail
-              across the State of Qatar from our base in Al Mansoura, Doha.
+              {t([
+                `${site.name} delivers construction, interiors, business services and retail across the State of Qatar from our base in Al Mansoura, Doha.`,
+                "تقدم إيهان تك خدمات البناء والديكور وخدمات الأعمال والمتاجر في جميع أنحاء دولة قطر من مقرها في المنصورة بالدوحة.",
+              ])}
             </p>
             <div className="mt-6 flex gap-3">
               {Object.entries(site.social)
@@ -81,14 +85,14 @@ const Footer = () => {
             <a href={`tel:${site.phone}`} className="flex gap-3 hover:text-white">
               <FaPhoneAlt className="text-pearl mt-1 shrink-0" />
               <span>
-                <span className="block text-sm text-white/55">Call</span>
-                {site.phoneDisplay}
+                <span className="block text-sm text-white/55">{t(["Call", "اتصل"])}</span>
+                <Phone />
               </span>
             </a>
             <a href={`mailto:${site.email}`} className="flex gap-3 hover:text-white">
               <FaEnvelope className="text-pearl mt-1 shrink-0" />
               <span>
-                <span className="block text-sm text-white/55">Email</span>
+                <span className="block text-sm text-white/55">{t(["Email", "البريد الإلكتروني"])}</span>
                 {site.email}
               </span>
             </a>
@@ -100,15 +104,15 @@ const Footer = () => {
             >
               <FaMapMarkerAlt className="text-pearl mt-1 shrink-0" />
               <span>
-                <span className="block text-sm text-white/55">Office</span>
-                {site.address.street}, {site.address.city}, Qatar
+                <span className="block text-sm text-white/55">{t(["Office", "المكتب"])}</span>
+                {t(site.address.street)}{t([", Doha, Qatar", "، الدوحة، قطر"])}
               </span>
             </a>
             <div className="flex gap-3">
               <FaClock className="text-pearl mt-1 shrink-0" />
               <span>
-                <span className="block text-sm text-white/55">Opening hours</span>
-                {site.hours}
+                <span className="block text-sm text-white/55">{t(["Opening hours", "ساعات العمل"])}</span>
+                {t(site.hours)}
               </span>
             </div>
           </address>
@@ -118,12 +122,12 @@ const Footer = () => {
         <nav aria-label="Footer" className="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-10 py-12">
           {navGroups.map((group) => (
             <div key={group.label}>
-              <h3 className="font-semibold text-white">{group.label}</h3>
+              <h3 className="font-semibold text-white">{t(group.label)}</h3>
               <ul className="mt-4 space-y-2.5 text-sm">
                 {group.divisions.map((d) => (
                   <li key={d.to}>
                     <Link to={d.to} className={linkClass}>
-                      {d.label}
+                      {t(d.label)}
                     </Link>
                   </li>
                 ))}
@@ -131,18 +135,18 @@ const Footer = () => {
             </div>
           ))}
           <div>
-            <h3 className="font-semibold text-white">Company</h3>
+            <h3 className="font-semibold text-white">{t("Company")}</h3>
             <ul className="mt-4 space-y-2.5 text-sm">
               {companyLinks.map((l) => (
                 <li key={l.to}>
                   <Link to={l.to} className={linkClass}>
-                    {l.label}
+                    {t(l.label)}
                   </Link>
                 </li>
               ))}
               <li>
                 <Link to="/contact" className={linkClass}>
-                  Contact Us
+                  {t("Contact Us")}
                 </Link>
               </li>
             </ul>
@@ -151,23 +155,26 @@ const Footer = () => {
 
         {/* Areas served: plain text helps local search */}
         <div className="pb-10 border-b border-white/15">
-          <h3 className="font-semibold text-white">Areas we serve</h3>
-          <p className="mt-3 text-sm text-white/65 leading-relaxed">{areasServed.join(", ")} and across the State of Qatar.</p>
+          <h3 className="font-semibold text-white">{t(["Areas we serve", "المناطق التي نخدمها"])}</h3>
+          <p className="mt-3 text-sm text-white/65 leading-relaxed">
+            {areasServed.map((a) => t(a)).join(t([", ", "، "]))}
+            {t([" and across the State of Qatar.", " وجميع أنحاء دولة قطر."])}
+          </p>
         </div>
 
         <div className="pt-8 flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-sm text-white/55">
           <p>
-            © {year} {site.name}. All rights reserved.
+            © {year} {t(site.name)}. {t(["All rights reserved.", "جميع الحقوق محفوظة."])}
           </p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li>
-              <Link to="/privacy-policy" className={linkClass}>Privacy Policy</Link>
+              <Link to="/privacy-policy" className={linkClass}>{t(["Privacy Policy", "سياسة الخصوصية"])}</Link>
             </li>
             <li>
-              <Link to="/terms" className={linkClass}>Terms &amp; Conditions</Link>
+              <Link to="/terms" className={linkClass}>{t(["Terms & Conditions", "الشروط والأحكام"])}</Link>
             </li>
             <li>
-              <a href="/sitemap.xml" className={linkClass}>Sitemap</a>
+              <a href="/sitemap.xml" className={linkClass}>{t(["Sitemap", "خريطة الموقع"])}</a>
             </li>
           </ul>
         </div>

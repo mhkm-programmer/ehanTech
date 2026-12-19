@@ -9,17 +9,21 @@
  *   dist/index.html              -> /
  *   dist/furniture-qatar.html    -> /furniture-qatar   (Firebase cleanUrls,
  *                                                       Netlify pretty URLs)
+ *   dist/ar/index.html           -> /ar                (Arabic, right to left)
+ *   dist/ar/furniture-qatar.html -> /ar/furniture-qatar
  *
  * It also writes dist/sitemap.xml and dist/robots.txt.
- * Route text lives in src/data/seo.js; banner photos in src/data/media.js.
+ * Route text lives in src/data/seo.js (English) and src/i18n (Arabic);
+ * banner photos in src/data/media.js.
  */
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seoPages, fullTitle } from "../src/data/seo.js";
 import { getPageMedia } from "../src/data/media.js";
 import { navGroups, companyLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
+import { words, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
@@ -33,7 +37,9 @@ if (!template.includes(START) || !template.includes(END)) {
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const urlFor = (path) => `${site.url}${path === "/" ? "/" : path}`;
+const urlFor = (path, lang = "en") =>
+  lang === "ar" ? `${site.url}/ar${path === "/" ? "" : path}` : `${site.url}${path}`;
+const word = (text, lang) => (lang === "ar" && words[text]) || text;
 
 // Where each route sits in the menus, for breadcrumbs.
 const trail = {};
@@ -49,6 +55,7 @@ for (const group of navGroups) {
   }
 }
 for (const link of companyLinks) trail[link.to] = [{ name: link.label, path: link.to }];
+const isService = (path) => Boolean(trail[path]) && !companyLinks.some((l) => l.to === path);
 
 const business = {
   "@type": ["LocalBusiness", "GeneralContractor"],
@@ -82,32 +89,33 @@ const business = {
   sameAs: Object.values(site.social).filter(Boolean),
 };
 
-function structuredData(path, seo, media) {
+function structuredData(path, seo, media, lang) {
   const graph = [business];
-  const pageUrl = urlFor(path);
+  const pageUrl = urlFor(path, lang);
   graph.push({
     "@type": "WebPage",
     "@id": `${pageUrl}#webpage`,
     url: pageUrl,
-    name: fullTitle(seo.title),
+    name: titleFor(seo, lang),
     description: seo.description,
     primaryImageOfPage: { "@type": "ImageObject", url: media.share },
     isPartOf: { "@type": "WebSite", "@id": `${site.url}/#website`, url: `${site.url}/`, name: site.shortName },
     about: { "@id": business["@id"] },
-    inLanguage: "en",
+    inLanguage: lang,
   });
   if (path !== "/") {
-    const crumbs = [{ name: "Home", path: "/" }, ...(trail[path] || [{ name: seo.title, path }])];
+    const here = [...(path.startsWith("/blog/") ? trail["/blog"] : []), { name: seo.title, path }];
+    const crumbs = [{ name: "Home", path: "/" }, ...(trail[path] || here)];
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: crumbs.map((c, i) => ({
         "@type": "ListItem",
         position: i + 1,
-        name: c.name,
-        item: urlFor(c.path),
+        name: word(c.name, lang),
+        item: urlFor(c.path, lang),
       })),
     });
-    if (trail[path] && !companyLinks.some((l) => l.to === path)) {
+    if (isService(path)) {
       graph.push({
         "@type": "Service",
         name: seo.title,
@@ -122,19 +130,23 @@ function structuredData(path, seo, media) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
 }
 
-function headFor(path, seo) {
+const titleFor = (seo, lang) => (lang === "ar" ? fullArabicTitle(seo.title) : fullTitle(seo.title));
+
+function headFor(path, seo, lang) {
   const media = getPageMedia(path);
-  const title = fullTitle(seo.title);
-  const url = urlFor(path);
+  const title = titleFor(seo, lang);
+  const url = urlFor(path, lang);
   const tags = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
-    `<link rel="alternate" hreflang="en-qa" href="${esc(url)}" />`,
-    `<link rel="alternate" hreflang="x-default" href="${esc(url)}" />`,
+    `<link rel="alternate" hreflang="en-qa" href="${esc(urlFor(path))}" />`,
+    `<link rel="alternate" hreflang="ar-qa" href="${esc(urlFor(path, "ar"))}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${esc(urlFor(path))}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Ehan Tech Qatar" />`,
-    `<meta property="og:locale" content="en_QA" />`,
+    `<meta property="og:locale" content="${lang}_QA" />`,
+    `<meta property="og:locale:alternate" content="${lang === "ar" ? "en" : "ar"}_QA" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(seo.description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
@@ -151,29 +163,40 @@ function headFor(path, seo) {
   ];
   if (site.twitterHandle) tags.push(`<meta name="twitter:site" content="${esc(site.twitterHandle)}" />`);
   if (site.social.facebookAppId) tags.push(`<meta property="fb:app_id" content="${esc(site.social.facebookAppId)}" />`);
-  tags.push(`<script type="application/ld+json">${structuredData(path, seo, media)}</script>`);
+  tags.push(`<script type="application/ld+json">${structuredData(path, seo, media, lang)}</script>`);
   return `${START}\n    ${tags.join("\n    ")}\n    ${END}`;
 }
 
 const blockRe = new RegExp(`${START}[\\s\\S]*?${END}`);
 let written = 0;
-for (const [path, seo] of Object.entries(seoPages)) {
-  const html = template.replace(blockRe, headFor(path, seo));
+const arabicTemplate = template.replace(/<html[^>]*>/, '<html lang="ar-QA" dir="rtl">');
+for (const [path, english] of Object.entries(seoPages)) {
+  const arabic = getArabicSeo(path);
+  if (!arabic) throw new Error(`No Arabic title and description for ${path} (see src/i18n)`);
   const file = path === "/" ? "index.html" : `${path.slice(1)}.html`;
-  writeFileSync(resolve(dist, file), html);
-  written++;
+  for (const [target, page, seo, lang] of [
+    [resolve(dist, file), template, english, "en"],
+    [resolve(dist, "ar", file), arabicTemplate, arabic, "ar"],
+  ]) {
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, page.replace(blockRe, () => headFor(path, seo, lang)));
+    written++;
+  }
 }
 
 // Sitemap and robots
 const today = new Date().toISOString().slice(0, 10);
 const priority = (p) => (p === "/" ? "1.0" : navGroups.some((g) => g.divisions.some((d) => d.to === p)) ? "0.9" : "0.7");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
 ${Object.keys(seoPages)
-  .map((p) => {
+  .flatMap((p) => [[p, "en"], [p, "ar"]])
+  .map(([p, lang]) => {
     const m = getPageMedia(p);
     return `  <url>
-    <loc>${esc(urlFor(p))}</loc>
+    <loc>${esc(urlFor(p, lang))}</loc>
+    <xhtml:link rel="alternate" hreflang="en-qa" href="${esc(urlFor(p))}"/>
+    <xhtml:link rel="alternate" hreflang="ar-qa" href="${esc(urlFor(p, "ar"))}"/>
     <lastmod>${today}</lastmod>
     <changefreq>${p === "/" ? "weekly" : "monthly"}</changefreq>
     <priority>${priority(p)}</priority>
@@ -189,4 +212,4 @@ if (!existsSync(resolve(root, "public", "robots.txt"))) {
   writeFileSync(resolve(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 }
 
-console.log(`prerender: wrote ${written} pages, sitemap.xml (${Object.keys(seoPages).length} URLs) and robots.txt`);
+console.log(`prerender: wrote ${written} pages, sitemap.xml (${written} URLs) and robots.txt`);

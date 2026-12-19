@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
+import { basename } from "../i18n";
 
 // Retail & business services (one shared page, content in retailServicesData.jsx)
 const RetailServicePage = lazy(() => import("../pages/products/Retail_Services/RetailServicePage"));
@@ -20,6 +21,7 @@ const ServicePage = lazy(() => import("../pages/service/ServicePage"));
 const PortfolioPage = lazy(() => import("../pages/portfolio/PortfolioPage"));
 const Gallery = lazy(() => import("../pages/Gallery"));
 const BlogPage = lazy(() => import("../pages/blogs/BlogPage"));
+const ArticlePage = lazy(() => import("../pages/blogs/ArticlePage"));
 const FaqPage = lazy(() => import("../pages/FAQ/FaqPage"));
 const Terms = lazy(() => import("../pages/terms/Terms"));
 const PrivacyPolicy = lazy(() => import("../pages/terms/PrivacyPolicy"));
@@ -174,6 +176,7 @@ const router = createBrowserRouter([
       { path: "/portfolio", element: <PortfolioPage /> },
       { path: "/gallery", element: <Gallery /> },
       { path: "/blog", element: <BlogPage /> },
+      { path: "/blog/:slug", element: <ArticlePage /> },
       { path: "/faq", element: <FaqPage /> },
       { path: "/terms", element: <Terms /> },
       { path: "/privacy-policy", element: <PrivacyPolicy /> },
@@ -307,6 +310,6 @@ const router = createBrowserRouter([
     path: "*",
     element: <ErrorPage />,
   },
-]);
+], { basename });
 
 export default router;

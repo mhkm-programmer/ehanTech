@@ -1,6 +1,9 @@
+import { isArabic } from "../../i18n";
+
 // The nine-point serrated edge from Qatar's flag, used as the site's
 // signature divider. `side` is the edge the points face.
 //   vertical:   side="right" | "left"  (fills the full height of its parent)
+//               (mirrored automatically on right-to-left pages)
 //   horizontal: side="top"   | "bottom" (fills the full width)
 const POINTS = 9;
 
@@ -30,6 +33,8 @@ const zigzag = (side) => {
   return side === "top" ? ["0,100", ...shape, "100,100"] : ["0,0", ...shape, "100,0"];
 };
 
+const mirrored = { right: "left", left: "right" };
+
 const Serration = ({ side = "right", className = "", color = "currentColor" }) => (
   <svg
     className={className}
@@ -38,7 +43,7 @@ const Serration = ({ side = "right", className = "", color = "currentColor" }) =
     aria-hidden="true"
     focusable="false"
   >
-    <polygon points={zigzag(side).join(" ")} fill={color} />
+    <polygon points={zigzag((isArabic && mirrored[side]) || side).join(" ")} fill={color} />
   </svg>
 );
 

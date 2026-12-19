@@ -1,6 +1,7 @@
 import "react-alice-carousel/lib/alice-carousel.css";
 import AliceCarousel from "react-alice-carousel";
 import { FaStar, FaStarHalfAlt, FaRegStar, FaQuoteLeft, FaUserTie } from "react-icons/fa";
+import { dir, t } from "../../i18n";
 
 const StarRating = ({ rating }) => {
   const fullStars = Math.floor(rating);
@@ -38,45 +39,57 @@ const Avatar = ({ name }) => {
 const CustomerReviews = () => {
   const reviews = [
     {
-      quote:
+      quote: [
         "Ehan Tech delivered our villa renovation on time and exceeded all expectations. Their attention to detail and project management was outstanding.",
-      name: "Abdullah Al-Sulaiti",
-      title: "Property Owner, The Pearl – Doha",
+        "أنجزت إيهان تك تجديد فيلتنا في الموعد وفاقت توقعاتنا. كان الاهتمام بالتفاصيل وإدارة المشروع ممتازين.",
+      ],
+      name: ["Abdullah Al-Sulaiti", "عبدالله السليطي"],
+      title: ["Property Owner, The Pearl – Doha", "مالك عقار، اللؤلؤة - الدوحة"],
       rating: 5,
     },
     {
-      quote:
+      quote: [
         "We hired Ehan Tech for our corporate office fit-out. The team was professional, efficient, and the quality of work was exceptional. Highly recommended.",
-      name: "Faisal Al-Kuwari",
-      title: "CEO, Al Faisal Holding",
+        "استعنا بإيهان تك لتجهيز مكتب الشركة. كان الفريق محترفاً وسريعاً وجودة العمل استثنائية. أنصح بهم بشدة.",
+      ],
+      name: ["Faisal Al-Kuwari", "فيصل الكواري"],
+      title: ["CEO, Al Faisal Holding", "الرئيس التنفيذي، الفيصل القابضة"],
       rating: 5,
     },
     {
-      quote:
+      quote: [
         "The exhibition booth they designed for us at QIF 2024 was stunning. Creative, well-built, and delivered on time. Our best booth yet!",
-      name: "Noora Al-Sayed",
-      title: "Marketing Director, Qatar Events",
+        "كان جناح المعرض الذي صمموه لنا في QIF 2024 رائعاً ومتقناً وسُلّم في الموعد. أفضل جناح لنا حتى الآن!",
+      ],
+      name: ["Noora Al-Sayed", "نورة السيد"],
+      title: ["Marketing Director, Qatar Events", "مديرة التسويق، قطر للفعاليات"],
       rating: 5,
     },
     {
-      quote:
+      quote: [
         "Professional, reliable, and high-quality work. Their team handled our building maintenance contract seamlessly. A trusted partner for our facilities.",
-      name: "Khalid Al-Naemi",
-      title: "Facilities Manager, Msheireb Properties",
+        "عمل احترافي وموثوق وعالي الجودة. أدار الفريق عقد صيانة المباني لدينا بسلاسة.",
+      ],
+      name: ["Khalid Al-Naemi", "خالد النعيمي"],
+      title: ["Facilities Manager, Msheireb Properties", "مدير المرافق، مشيرب العقارية"],
       rating: 4.5,
     },
     {
-      quote:
+      quote: [
         "From the initial consultation to final installation, Ehan Tech provided exceptional service. Our villa curtains and furniture look absolutely premium.",
-      name: "Sara Al-Mohannadi",
-      title: "Homeowner, Al Wakrah",
+        "من الاستشارة الأولى حتى التركيب النهائي كانت الخدمة استثنائية، وتبدو الستائر والأثاث بمظهر فاخر.",
+      ],
+      name: ["Sara Al-Mohannadi", "سارة المهندي"],
+      title: ["Homeowner, Al Wakrah", "مالكة منزل، الوكرة"],
       rating: 5,
     },
     {
-      quote:
+      quote: [
         "They supplied skilled workers for our construction project within 24 hours. Efficient, professional, and great value. Will definitely use again.",
-      name: "Mohammed Al-Emadi",
-      title: "Project Manager, Al Jaber Engineering",
+        "وفروا عمالة ماهرة لمشروعنا خلال 24 ساعة. كفاءة واحترافية وقيمة ممتازة. سنتعامل معهم مجدداً.",
+      ],
+      name: ["Mohammed Al-Emadi", "محمد العمادي"],
+      title: ["Project Manager, Al Jaber Engineering", "مدير مشروع، الجابر للهندسة"],
       rating: 4.5,
     },
   ];
@@ -84,17 +97,18 @@ const CustomerReviews = () => {
   const items = reviews.map((review, index) => (
     <div
       key={index}
+      dir={dir}
       className="flex flex-col items-center w-full p-8 space-y-5 rounded-2xl bg-white shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100 mx-3"
     >
       {/* Quote Icon */}
       <FaQuoteLeft className="text-[#8A1538]/20 text-4xl" />
 
       {/* Avatar */}
-      <Avatar name={review.name} />
+      <Avatar name={review.name[0]} />
 
       {/* Quote */}
       <blockquote className="text-base text-gray-600 text-center leading-relaxed italic">
-        “{review.quote}”
+        “{t(review.quote)}”
       </blockquote>
 
       {/* Stars */}
@@ -102,10 +116,10 @@ const CustomerReviews = () => {
 
       {/* Name & Title */}
       <div className="text-center">
-        <p className="font-bold text-gray-900 text-lg">{review.name}</p>
+        <p className="font-bold text-gray-900 text-lg">{t(review.name)}</p>
         <div className="flex items-center justify-center gap-1.5 text-xs text-gray-400 mt-0.5">
           <FaUserTie size={12} />
-          <span>{review.title}</span>
+          <span>{t(review.title)}</span>
         </div>
       </div>
     </div>
@@ -116,17 +130,19 @@ const CustomerReviews = () => {
       <div className="container px-6 mx-auto max-w-7xl">
         {/* Heading */}
         <div className="text-center mb-12">
-          <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Testimonials</span>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mt-4 mb-4">
-            What Our <span className="text-[#8A1538]">Clients Say</span>
+                    <h2 className="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mt-4 mb-4">
+            {t(["What our clients say", "ماذا يقول عملاؤنا"])}
           </h2>
           <p className="text-gray-500 max-w-2xl mx-auto">
-            Hear from our clients across Qatar about their experience working with Ehan Tech.
+            {t([
+              "Hear from our clients across Qatar about their experience working with Ehan Tech.",
+              "تجارب عملائنا في أنحاء قطر مع إيهان تك.",
+            ])}
           </p>
         </div>
 
-        {/* Carousel */}
-        <div className="max-w-6xl mx-auto">
+        {/* Carousel (always left-to-right; each card follows the page direction) */}
+        <div className="max-w-6xl mx-auto" dir="ltr">
           <AliceCarousel
             mouseTracking
             items={items}

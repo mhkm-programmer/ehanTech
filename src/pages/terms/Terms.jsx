@@ -2,6 +2,7 @@ import { FaBuilding, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaUser
 
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
+import { isArabic } from "../../i18n";
 import { motion } from "framer-motion";
 
 const PrivacyPolicy = () => {
@@ -134,7 +135,10 @@ const PrivacyPolicy = () => {
       {/* ══════════════════════════════════════════════════════════ */}
       {/*  MAIN CONTENT                                             */}
       {/* ══════════════════════════════════════════════════════════ */}
-      <div className="container mx-auto px-4 py-12 md:py-16">
+      {isArabic && (
+        <p className="max-w-4xl mx-auto px-4 pt-12 text-lg text-gray-700">هذا النص متوفر حالياً باللغة الإنجليزية فقط.</p>
+      )}
+      <div dir="ltr" lang="en" className="container mx-auto px-4 py-12 md:py-16">
         <motion.div
           className="max-w-4xl mx-auto"
           variants={containerVariants}
