@@ -1,17 +1,22 @@
 import { Suspense, lazy, useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { FaArrowDown, FaArrowUp, FaCamera, FaClone, FaCut, FaDownload, FaExchangeAlt, FaRedo, FaSyncAlt, FaTrash, FaUndo } from "react-icons/fa";
+import { FaArrowDown, FaArrowUp, FaCamera, FaClone, FaCut, FaDownload, FaExchangeAlt, FaExpand, FaFolderOpen, FaMinus, FaPlus, FaRedo, FaSave, FaSyncAlt, FaThLarge, FaTrash, FaUndo } from "react-icons/fa";
 import { products } from "./products";
 import {
-  angleOf, centre, cutoutLayer, editText, imageLayer, layerName, moveCorner, moveQuad, newId, onNewPhoto, paintDesign, productLayer,
+  alignQuad, angleOf, centre, cutoutLayer, editText, imageLayer, layerName, moveCorner, moveQuad, newId, onNewPhoto, paintDesign, photoLayer, productLayer,
   rotateQuad, scaleQuad, shapeLayer, stretchQuad, styleDefaults, textLayer, touches,
 } from "./layers";
-import { resizeQuad, startQuad } from "./render";
+import { fullSize, resizeQuad, startQuad } from "./render";
+import { correctedPhoto, cropQuad, imageCanvas } from "./picture";
+import { describe } from "./describe";
+import { openDesign, packDesign } from "./designFile";
+import { PictureButton } from "./controls";
 import { AddPanel, EditPanel, LayersPanel, ScenePanel, sceneCanvas } from "./DesignerPanels";
 import { FileButton, WhatsappButton, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
 import { format } from "./calculators";
 import { t } from "../i18n";
 
 const Viewer3D = lazy(() => import("./Viewer3D"));
+const Preview = lazy(() => import("./Preview"));
 
 const cornerNames = [["top left", "أعلى اليسار"], ["top right", "أعلى اليمين"], ["bottom right", "أسفل اليمين"], ["bottom left", "أسفل اليسار"]];
 const sideNames = [["top", "العلوي"], ["right", "الأيمن"], ["bottom", "السفلي"], ["left", "الأيسر"]];
@@ -19,7 +24,15 @@ const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], Arrow
 const tabs = [["edit", ["Edit", "تعديل"]], ["add", ["Add", "إضافة"]], ["layers", ["Layers", "الطبقات"]], ["scene", ["Background", "الخلفية"]]];
 const cutModes = [["outline", ["Draw round it", "ارسم حوله"]], ["add", ["Brush", "فرشاة"]], ["erase", ["Erase", "ممحاة"]]];
 
-const baseOf = (doc) => doc.photo || sceneCanvas(doc.scene);
+const baseOf = (doc) => correctedPhoto(doc.photo || sceneCanvas(doc.scene), doc.look);
+const emptyLike = ({ width, height }) => {
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [width, height];
+  const c = canvas.getContext("2d");
+  c.fillStyle = "#F3F1EC";
+  c.fillRect(0, 0, width, height);
+  return canvas;
+};
 
 /** Undo and redo. Edits in a row with the same `key` (one drag, one word) count as one. */
 const historyReducer = (state, action) => {
@@ -53,7 +66,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   const [moving, setMoving] = useState(false);
   const [cut, setCut] = useState(null); // { mode, layer } while cutting a piece out of the photo
   const [stroke, setStroke] = useState(null);
-  const [photoProblem, setPhotoProblem] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const [zoom, setZoom] = useState(1);
+  const [preview, setPreview] = useState(null); // { before, after, items } while it is open
   const [fontsReady, setFontsReady] = useState(false);
 
   const canvasRef = useRef(null);
@@ -112,7 +127,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     setSelectedId(copy.id);
   };
   /** Moves a layer by `steps` towards the front (or the back, when negative). */
-  const reorder = (id, steps) =>
+  const reorder = (id, steps, key) =>
     edit((d) => {
       const from = d.layers.findIndex((l) => l.id === id);
       const to = Math.min(Math.max(from + steps, 0), d.layers.length - 1);
@@ -120,7 +135,26 @@ const ProductDesigner = ({ product = "curtain", style }) => {
       const next = d.layers.filter((l) => l.id !== id);
       next.splice(to, 0, d.layers[from]);
       return { ...d, layers: next };
+    }, key);
+  /** Makes the background photo a picture of its own, one place up, with a plain background behind. */
+  const liftPhoto = () => {
+    const layer = photoLayer(base);
+    edit((d) => {
+      // Pieces cut from the photo become pictures too, as the photo behind them goes.
+      const others = d.layers.map((l) => (l.type === "cutout" ? { ...l, strokes: undefined, type: "image", image: cache.current.get(l.id)?.picture?.canvas || base, free: false, quad: layer.quad } : l));
+      return { ...d, photo: emptyLike(base), plain: true, original: base, look: undefined, layers: [...others.slice(0, 1), layer, ...others.slice(1)] };
     });
+    setSelectedId(layer.id);
+  };
+  /** Puts a picture behind everything, in place of the background. */
+  const pictureToBackground = () => {
+    const picture = correctedPhoto(imageCanvas(selected), selected.look);
+    edit((d) => {
+      const next = { ...d, photo: picture, plain: false, original: undefined, look: undefined };
+      return { ...next, layers: onNewPhoto(d.layers.filter((l) => l.id !== selected.id), baseOf(d), picture) };
+    });
+    setSelectedId(null);
+  };
 
   const inPicture = (quad) =>
     quad.every(([x, y]) => x > -0.2 && x < 1.2 && y > -0.2 && y < 1.2) && Math.abs(quad[1][0] - quad[0][0]) > 0.02 && Math.abs(quad[3][1] - quad[0][1]) > 0.02;
@@ -135,22 +169,38 @@ const ProductDesigner = ({ product = "curtain", style }) => {
         if (was.depth !== will.depth) next.depth = will.depth;
         if (was.color !== will.color) next.color = will.color;
       }
-      if (next.size !== l.size && p.kind !== "surface") {
-        const quad = resizeQuad(l.quad, next.size[0] / l.size[0], next.size[1] / l.size[1]);
-        next.quad = inPicture(quad) ? quad : startQuad(p, ...next.size, photo.width, photo.height);
+      const [was, will] = [fullSize(l), fullSize(next)];
+      if ((was[0] !== will[0] || was[1] !== will[1]) && p.kind !== "surface") {
+        const quad = resizeQuad(l.quad, will[0] / was[0], will[1] / was[1]);
+        next.quad = inPicture(quad) ? quad : startQuad(p, ...will, photo.width, photo.height);
       }
       return next;
     }, key);
 
   const setBackground = (photo, scene) => {
     edit((d) => {
-      const next = { ...d, photo, scene: scene || d.scene };
+      const next = { ...d, photo, plain: false, original: undefined, look: undefined, scene: scene || d.scene };
       return { ...next, layers: onNewPhoto(d.layers, baseOf(d), baseOf(next)) };
     });
     setCut(null);
   };
   const openPhoto = (file) =>
-    photoToCanvas(file, 1200).then((photo) => { setBackground(photo); setView("photo"); setPhotoProblem(false); }, () => setPhotoProblem(true));
+    photoToCanvas(file, 1200).then((photo) => { setBackground(photo); setView("photo"); setProblem(null); }, () => setProblem(photoError));
+  const saveDesign = () => download(new Blob([packDesign(doc)], { type: "application/json" }), "ehan-tech-design.json");
+  const reopen = (file) =>
+    openDesign(file, sceneCanvas).then((next) => { edit(() => next); setSelectedId(next.layers.at(-1)?.id || null); setCut(null); setView("photo"); setProblem(null); },
+      () => setProblem(["This is not a saved design. Choose the .json file you saved from this page.", "هذا الملف ليس تصميماً محفوظاً. اختر ملف ‎.json الذي حفظته من هذه الصفحة."]));
+
+  const showGrid = () => {
+    setTab("edit");
+    // After the panel is on the page.
+    requestAnimationFrame(() => {
+      const section = document.getElementById("rows-and-columns");
+      if (!section) return;
+      section.open = true;
+      section.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  };
 
   /* Dragging on the picture */
   const pointOf = (e) => {
@@ -174,7 +224,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     if (from.type !== "product") return { quad };
     // Stretching a product changes its real size, so doors and panels are added rather than widened.
     const i = index % 2 ? 0 : 1;
-    const long = from.size[i] * ratio;
+    // With copies beside it, only the copies' own share of the length changes.
+    const [copies, whole] = [(i ? from.up : from.across) || 1, fullSize(from)[i]];
+    const long = (whole * ratio - (whole - from.size[i] * copies)) / copies;
     const size = [...from.size];
     size[i] = Math.min(Math.max(from.size[i] >= 50 ? Math.round(long) : Math.round(long * 10) / 10, 0.5), 5000);
     return { quad, size };
@@ -279,37 +331,20 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   };
 
   /* What the customer sends */
-  const save = async () => {
+  const finished = () => {
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = [base.width, base.height];
     paintDesign(canvas.getContext("2d"), base, layers, cache.current, { fontsReady });
-    download(await toBlob(canvas), "ehan-tech-design.png");
+    return canvas;
   };
+  const save = async () => download(await toBlob(finished()), "ehan-tech-design.png");
   const items = layers.filter((l) => l.type === "product" && (!l.hidden || l === model));
-  const cm = t(["cm", "سم"]);
-  const colorName = (list, value) => {
-    const found = list.find(([c]) => c.toLowerCase() === value.toLowerCase());
-    return found ? t(found[1]) : value;
-  };
-  const describe = (l) => {
-    const p = products[l.name];
-    const sizes = [...l.size, ...(l.depth >= 20 ? [l.depth] : [])].join(" x ");
-    return [
-      `${t(p.label)}: ${t(layerName(l))}`,
-      `${t(["Size", "المقاس"])}: ${sizes} ${cm}`,
-      `${t(["Colour", "اللون"])}: ${colorName(p.colors, l.color)}`,
-      p.second && `${t(p.second.label)}: ${colorName(p.second.colors, l.color2)}`,
-      ...(p.choices || []).map(({ key, label, options }) => `${t(label)}: ${t(options.find(([k]) => k === l[key])[1])}`),
-      `${t(["Quantity", "الكمية"])}: ${l.qty}`,
-      l.text && `${t(["Text", "النص"])}: ${l.text}`,
-    ].filter(Boolean).join("\n");
-  };
   const message = [
     t(["Hello Ehan Tech, I designed this on your website:", "مرحباً إيهان تيك، صممت هذا في موقعكم:"]),
     ...items.map(describe),
     t(["I will attach the picture. Please send me a quote.", "سأرفق الصورة. أرجو إرسال عرض سعر."]),
   ].join("\n\n");
-  const area = selected?.type === "product" ? (selected.size[0] * selected.size[1] * selected.qty) / 10000 : 0;
+  const area = selected?.type === "product" ? (selected.size[0] * selected.size[1] * selected.qty * (selected.across || 1) * (selected.up || 1)) / 10000 : 0;
 
   /* Handles, as fractions of the picture */
   const spot = ([x, y]) => ({ left: `${Math.min(Math.max(x, 0.015), 0.985) * 100}%`, top: `${Math.min(Math.max(y, 0.02), 0.98) * 100}%` });
@@ -332,6 +367,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   const middle = moving === "move" && quad ? centre(quad) : [];
   const svgPoints = (points) => points.map(([x, y]) => `${x * 100},${y * 100}`).join(" ");
   const small = `${plainButton} !px-3 text-sm whitespace-nowrap`;
+  const zoomButton = "w-11 h-[42px] inline-flex items-center justify-center text-gray-600 hover:text-maroon disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon";
   const chosenClass = "!border-maroon !text-maroon";
 
   return (
@@ -345,13 +381,24 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               </button>
             ))}
           </div>
+          <button type="button" onClick={() => setPreview({ before: doc.original || base, after: finished(), items })} className={plainButton}>
+            <FaExpand size={14} aria-hidden="true" /> {t(["Preview", "معاينة"])}
+          </button>
           <FileButton onFile={openPhoto} className={plainButton}>
             <FaCamera size={15} aria-hidden="true" /> {doc.photo ? t(["Change photo", "تغيير الصورة"]) : t(["Upload your photo", "ارفع صورتك"])}
           </FileButton>
+          <PictureButton onPicture={(image) => add(imageLayer(image, base))}>{t(["Add a picture on top", "أضف صورة فوقها"])}</PictureButton>
           <button type="button" aria-label={t(["Undo", "تراجع"])} title={t(["Undo", "تراجع"])} disabled={!history.past.length} onClick={() => dispatch({ type: "undo" })} className={plainButton}><FaUndo size={14} aria-hidden="true" /></button>
           <button type="button" aria-label={t(["Redo", "إعادة"])} title={t(["Redo", "إعادة"])} disabled={!history.future.length} onClick={() => dispatch({ type: "redo" })} className={plainButton}><FaRedo size={14} aria-hidden="true" /></button>
+          {!in3D && (
+            <div role="group" aria-label={t(["Zoom", "التكبير"])} className="inline-flex items-center rounded-md border border-gray-300 bg-white">
+              <button type="button" aria-label={t(["Zoom out", "تصغير"])} disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)} className={zoomButton}><FaMinus size={11} aria-hidden="true" /></button>
+              <output aria-live="polite" className="w-12 text-center text-sm font-medium text-ink"><bdi dir="ltr">{zoom * 100}%</bdi></output>
+              <button type="button" aria-label={t(["Zoom in", "تكبير"])} disabled={zoom >= 3} onClick={() => setZoom(zoom + 0.5)} className={zoomButton}><FaPlus size={11} aria-hidden="true" /></button>
+            </div>
+          )}
         </div>
-        {photoProblem && <p role="alert" className="mb-3 text-red-700">{t(photoError)}</p>}
+        {problem && <p role="alert" className="mb-3 text-red-700">{t(problem)}</p>}
 
         {in3D ? (
           <Suspense fallback={<div className="w-full aspect-[4/5] sm:aspect-[3/2] max-h-[72vh] grid place-items-center text-gray-600">{t(["Loading the 3D view…", "جارٍ تحميل العرض ثلاثي الأبعاد…"])}</div>}>
@@ -384,12 +431,13 @@ const ProductDesigner = ({ product = "curtain", style }) => {
                 <>
                   {selected && (
                     <>
-                      <button type="button" disabled={selected === layers.at(-1)} onClick={() => reorder(selected.id, 1)} className={small}><FaArrowUp size={12} aria-hidden="true" /> {t(["Bring forward", "تقديم"])}</button>
-                      <button type="button" disabled={selected === layers[0]} onClick={() => reorder(selected.id, -1)} className={small}><FaArrowDown size={12} aria-hidden="true" /> {t(["Send back", "تأخير"])}</button>
+                      <button type="button" disabled={selected === layers.at(-1)} onClick={() => reorder(selected.id, 1)} className={small}><FaArrowUp size={12} aria-hidden="true" /> {t(["Move up", "للأعلى"])}</button>
+                      <button type="button" disabled={selected === layers[0]} onClick={() => reorder(selected.id, -1)} className={small}><FaArrowDown size={12} aria-hidden="true" /> {t(["Move down", "للأسفل"])}</button>
                       <button type="button" disabled={selected === layers.at(-1)} onClick={() => reorder(selected.id, layers.length)} className={small}>{t(["To the front", "إلى الأمام"])}</button>
                       <button type="button" disabled={selected === layers[0]} onClick={() => reorder(selected.id, -layers.length)} className={small}>{t(["To the back", "إلى الخلف"])}</button>
                     </>
                   )}
+                  {products[selected?.name]?.grid && <button type="button" onClick={showGrid} className={small}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>}
                   <button type="button" onClick={() => startCut()} className={small}><FaCut size={13} aria-hidden="true" /> {t(["Cut out from photo", "قص من الصورة"])}</button>
                   {selected && (
                     <>
@@ -402,47 +450,49 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               )}
             </div>
 
-            {/* Positions are measured from the left in both languages. */}
-            <div
-              ref={boxRef}
-              dir="ltr"
-              role="group"
-              tabIndex={0}
-              aria-label={t(["Design area. Use the arrow keys to move the chosen item.", "منطقة التصميم. استخدم مفاتيح الأسهم لتحريك العنصر المحدد."])}
-              onKeyDown={onKeyDown}
-              onPointerDown={onPointerDown}
-              onPointerMove={onPointerMove}
-              onPointerUp={onPointerUp}
-              onPointerCancel={onPointerUp}
-              className={`relative mx-auto select-none overflow-hidden rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${cut ? "touch-none cursor-crosshair" : ""}`}
-              style={{ maxWidth: `calc(72vh * ${aspect})` }}
-            >
-              <canvas ref={canvasRef} width={base.width} height={base.height} role="img" aria-label={layers.filter((l) => !l.hidden).map((l) => t(layerName(l))).join(", ")} className="block w-full h-auto" />
-              <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none">
-                {quad && !cut && !selected.hidden && (
-                  <polygon points={svgPoints(quad)} fill="transparent" stroke="#8A1538" strokeWidth="2" strokeDasharray={selected.locked ? "5 5" : undefined} vectorEffect="non-scaling-stroke" className={selected.locked ? "" : "pointer-events-auto touch-none cursor-move"} />
+            <div className={zoom > 1 ? "overflow-auto max-h-[72vh]" : ""}>
+              {/* Positions are measured from the left in both languages. */}
+              <div
+                ref={boxRef}
+                dir="ltr"
+                role="group"
+                tabIndex={0}
+                aria-label={t(["Design area. Use the arrow keys to move the chosen item.", "منطقة التصميم. استخدم مفاتيح الأسهم لتحريك العنصر المحدد."])}
+                onKeyDown={onKeyDown}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                className={`relative mx-auto select-none overflow-hidden rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${cut ? "touch-none cursor-crosshair" : ""}`}
+                style={{ width: `${zoom * 100}%`, maxWidth: `calc(72vh * ${aspect * zoom})` }}
+              >
+                <canvas ref={canvasRef} width={base.width} height={base.height} role="img" aria-label={layers.filter((l) => !l.hidden).map((l) => t(layerName(l))).join(", ")} className="block w-full h-auto" />
+                <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none">
+                  {quad && !cut && !selected.hidden && (
+                    <polygon points={svgPoints(quad)} fill="transparent" stroke="#8A1538" strokeWidth="2" strokeDasharray={selected.locked ? "5 5" : undefined} vectorEffect="non-scaling-stroke" className={selected.locked ? "" : "pointer-events-auto touch-none cursor-move"} />
+                  )}
+                  {middle[0] === 0.5 && <line x1="50" x2="50" y1="0" y2="100" stroke="#C8A464" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+                  {middle[1] === 0.5 && <line y1="50" y2="50" x1="0" x2="100" stroke="#C8A464" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
+                  {stroke && (
+                    <polyline points={svgPoints(stroke)} fill={cut.mode === "outline" ? "rgba(138,21,56,.2)" : "none"} stroke="#8A1538" strokeOpacity={cut.mode === "outline" ? 1 : 0.4} strokeWidth={cut.mode === "outline" ? 2 : 0.035 * (boxRef.current?.clientWidth || 600)} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+                  )}
+                </svg>
+                {stretchable && [0, 1, 2, 3].map((i) => (
+                  <button key={i} type="button" aria-label={t([`Stretch the ${sideNames[i][0]} side`, `تمديد الجانب ${sideNames[i][1]}`])} className={`${handleClass} cursor-pointer`} style={spot(sideSpot(i))} {...handleProps("side", i)}>
+                    <span className={`rounded-full bg-white border-2 border-maroon shadow ${i % 2 ? "w-2.5 h-6" : "w-6 h-2.5"}`} />
+                  </button>
+                ))}
+                {showHandles && quad.map((corner, i) => (
+                  <button key={i} type="button" aria-label={t([`Move the ${cornerNames[i][0]} corner`, `تحريك الزاوية ${cornerNames[i][1]}`])} className={`${handleClass} ${selected.free ? "cursor-move" : i % 2 ? "cursor-nesw-resize" : "cursor-nwse-resize"}`} style={spot(corner)} {...handleProps("corner", i)}>
+                    <span className={`w-4 h-4 bg-white border-[3px] border-maroon shadow ${selected.free ? "rounded-full" : "rounded-sm"}`} />
+                  </button>
+                ))}
+                {showHandles && !selected.free && (
+                  <button type="button" aria-label={t(["Turn", "تدوير"])} className={`${handleClass} cursor-grab`} style={spot(rotateSpot())} {...handleProps("rotate")}>
+                    <span className="w-7 h-7 rounded-full bg-maroon text-white shadow flex items-center justify-center"><FaSyncAlt size={12} aria-hidden="true" /></span>
+                  </button>
                 )}
-                {middle[0] === 0.5 && <line x1="50" x2="50" y1="0" y2="100" stroke="#C8A464" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
-                {middle[1] === 0.5 && <line y1="50" y2="50" x1="0" x2="100" stroke="#C8A464" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
-                {stroke && (
-                  <polyline points={svgPoints(stroke)} fill={cut.mode === "outline" ? "rgba(138,21,56,.2)" : "none"} stroke="#8A1538" strokeOpacity={cut.mode === "outline" ? 1 : 0.4} strokeWidth={cut.mode === "outline" ? 2 : 0.035 * (boxRef.current?.clientWidth || 600)} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
-                )}
-              </svg>
-              {stretchable && [0, 1, 2, 3].map((i) => (
-                <button key={i} type="button" aria-label={t([`Stretch the ${sideNames[i][0]} side`, `تمديد الجانب ${sideNames[i][1]}`])} className={`${handleClass} cursor-pointer`} style={spot(sideSpot(i))} {...handleProps("side", i)}>
-                  <span className={`rounded-full bg-white border-2 border-maroon shadow ${i % 2 ? "w-2.5 h-6" : "w-6 h-2.5"}`} />
-                </button>
-              ))}
-              {showHandles && quad.map((corner, i) => (
-                <button key={i} type="button" aria-label={t([`Move the ${cornerNames[i][0]} corner`, `تحريك الزاوية ${cornerNames[i][1]}`])} className={`${handleClass} ${selected.free ? "cursor-move" : i % 2 ? "cursor-nesw-resize" : "cursor-nwse-resize"}`} style={spot(corner)} {...handleProps("corner", i)}>
-                  <span className={`w-4 h-4 bg-white border-[3px] border-maroon shadow ${selected.free ? "rounded-full" : "rounded-sm"}`} />
-                </button>
-              ))}
-              {showHandles && !selected.free && (
-                <button type="button" aria-label={t(["Turn", "تدوير"])} className={`${handleClass} cursor-grab`} style={spot(rotateSpot())} {...handleProps("rotate")}>
-                  <span className="w-7 h-7 rounded-full bg-maroon text-white shadow flex items-center justify-center"><FaSyncAlt size={12} aria-hidden="true" /></span>
-                </button>
-              )}
+              </div>
             </div>
             <p className="mt-4 text-sm text-gray-600" aria-live="polite">
               {cut
@@ -471,6 +521,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               changeText={(values, key) => editLayer(selectedId, (l, photo) => editText(l, values, photo), key)}
               resize={resize}
               swap={swap}
+              cropTo={(crop) => editLayer(selectedId, (l) => ({ crop, quad: cropQuad(l.quad, l.crop, crop) }), "crop")}
+              onAlign={(where) => change({ quad: alignQuad(selected.quad, where) })}
+              onBackground={pictureToBackground}
               onCutMore={() => startCut(selectedId)}
             />
           )}
@@ -482,8 +535,8 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               onShape={(kind) => add(shapeLayer(kind, base))}
             />
           )}
-          {tab === "layers" && <LayersPanel layers={layers} selected={selectedId} onSelect={setSelectedId} onMove={reorder} onChange={(id, values) => editLayer(id, values)} />}
-          {tab === "scene" && <ScenePanel scene={doc.scene} photo={doc.photo} onScene={(scene) => setBackground(null, scene)} />}
+          {tab === "layers" && <LayersPanel layers={layers} selected={selectedId} photo={base} plain={Boolean(doc.plain)} onSelect={setSelectedId} onMove={reorder} onChange={editLayer} onLift={liftPhoto} />}
+          {tab === "scene" && <ScenePanel scene={doc.scene} photo={doc.photo} look={doc.look} onScene={(scene) => setBackground(null, scene)} onLook={(look) => edit((d) => ({ ...d, look }), "photo look")} />}
           {tab === "edit" && area >= 0.5 && (
             <p className="text-ink">
               {t(["Area", "المساحة"])}: <strong className="text-maroon"><bdi dir="ltr">{format(area, 2)}</bdi> {t(["m²", "م²"])}</strong>
@@ -495,11 +548,20 @@ const ProductDesigner = ({ product = "curtain", style }) => {
             <FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "حفظ الصورة"])}
           </button>
           <WhatsappButton text={message} className={plainButton}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={saveDesign} className={`${small} flex-1`}><FaSave size={14} aria-hidden="true" /> {t(["Save to continue later", "حفظ للمتابعة لاحقاً"])}</button>
+            <FileButton accept=".json,application/json" onFile={reopen} className={`${small} flex-1`}><FaFolderOpen size={14} aria-hidden="true" /> {t(["Open a saved design", "فتح تصميم محفوظ"])}</FileButton>
+          </div>
           <p className="text-sm text-gray-600">
             {t(["Save the picture first, then attach it in WhatsApp. This is an approximate preview; we confirm sizes and colours with you before making anything.", "احفظ الصورة أولاً ثم أرفقها في واتساب. هذه معاينة تقريبية، ونؤكد المقاسات والألوان معك قبل التنفيذ."])}
           </p>
         </div>
       </div>
+      {preview && (
+        <Suspense fallback={null}>
+          <Preview {...preview} message={message} onClose={() => setPreview(null)} />
+        </Suspense>
+      )}
     </div>
   );
 };

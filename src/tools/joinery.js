@@ -9,7 +9,11 @@
 //   block   a solid piece of `color` (worktop, plinth, shelf, back panel)
 //   tv, sink, hob, tap, oven   fittings
 //   run     parts turned a quarter, along the side wall
+//
+// A piece with its own rows and columns (`o.grid`, see grid.js) is put together
+// cell by cell in `gridded`; the functions before it make the standard layouts.
 
+import { boxes, gridArea, kitchenHeights, usualCount } from "./grid";
 import { across, dark, ellipse, fade, frame, grain, light, line, pane, random, rect, round } from "./paint";
 
 const columns = (w, target, min = 1) => Math.max(Math.round(w / target), min);
@@ -198,8 +202,7 @@ const kitchen = (w, h, depth, o) => {
   const corner = o.style === "corner";
   const d = corner ? 60 : depth;
   const parts = [];
-  const base = Math.min(90, h * 0.45);
-  const upperH = Math.max(h - base - 55, h * 0.18);
+  const { base, upper: upperH } = kitchenHeights(h);
   const tall = o.style === "tall" ? Math.min(w * 0.3, 120) : 0;
   const run = w - tall;
   parts.push(block(light(o.color2, 0.45), tall, upperH, run, h - base - upperH, 0, 1.5, { stone: true }));
@@ -228,7 +231,15 @@ const kitchen = (w, h, depth, o) => {
     parts.push(block("#C3C7CB", tall + hx + hw * 0.32, 0, hw * 0.36, upperH - 8, 0, 28, { metal: true }));
   }
   parts.push({ k: "glow", x: tall + 4, y: upperH, w: hx - 8, h: 0.8, z: 6, d: 3 });
-  if (corner) {
+  beyondTheWall(parts, w, h, d, depth, o);
+  return parts;
+};
+
+/** The side run of an L-shaped kitchen, or the island. */
+const beyondTheWall = (parts, w, h, d, depth, o) => {
+  const { base, upper: upperH } = kitchenHeights(h);
+  const ud = 35;
+  if (o.style === "corner") {
     const long = Math.max(depth - d, 40);
     const along = baseRun(o, long, d, h - base, base, false).parts;
     cupboard(along, o, 0, 0, long + d - ud, upperH, 0, ud, { n: columns(long, 45), shelves: 1 });
@@ -248,11 +259,108 @@ const kitchen = (w, h, depth, o) => {
     parts.push(block(o.color2, x, top, iw, 4, z, 95, { stone: true }));
     for (let i = 0; i < 3; i++) parts.push({ k: "stool", x: x + iw * (0.2 + i * 0.3) - 18, y: h - 66, w: 36, h: 66, z: z + 78, d: 36, color: "#2A2B2E" });
   }
+};
+
+/* ── Rows and columns chosen by the customer ──────────────── */
+
+const CLOTHES = ["#8A1538", "#42566B", "#E9E3D6", "#2E2D31", "#B9A78E", "#6F7752"];
+
+/** Fills one cell with a door, drawers, shelves and so on. */
+const fillCell = (parts, o, q, z, d, next) => {
+  const { x, y, w, h, type } = q;
+  const p = { ...o, color: q.color || o.color };
+  const n = q.n ?? usualCount(type, w, h);
+  const first = parts.length;
+  const doors = {
+    left: { n: 1, opens: "left" }, right: { n: 1, opens: "right" }, doors: { n: 2 }, flap: { n: 1, opens: "up" }, tilt: { n: 1, opens: "down" },
+    glass: { n: w > 70 ? 2 : 1, look: "glass" }, mirror: { n: w > 90 ? 2 : 1, look: "mirror" },
+  }[type];
+  if (doors) cupboard(parts, p, x, y, w, h, z, d, { ...doors, shelves: type === "tilt" ? 1 : n });
+  else if (type === "drawers") drawers(parts, p, x, y, w, h, z, d, Math.max(n, 1));
+  else if (type === "shelves") niche(parts, p, x, y, w, h, z, d, Math.max(n, 1), next);
+  else if (type === "slide") {
+    const m = Math.max(n, 2);
+    parts.push({ k: "body", color: p.color, x, y, w, h, z, d: d - 4 });
+    for (let i = 1; i < 4; i++) parts.push(block(light(p.color, 0.12), x + 2, y + (i * h) / 4, w - 4, 2, z + 1, d - 10));
+    for (let i = 0; i < m; i++)
+      parts.push({
+        k: "front", color: p.color, look: i % 2 ? "mirror" : p.fronts, handle: "none", opens: "slide", track: i % 2, way: i + 1 < m ? 1 : -1,
+        x: x + (i * w) / m, y, w: w / m, h, z: z + d - (i % 2 ? 2 : 4), d: 2,
+      });
+  } else if (type === "rail") {
+    parts.push({ k: "body", color: p.color, x, y, w, h, z, d });
+    parts.push(block("#B4B9BE", x + 2, y + 7, w - 4, 2.5, z + d / 2 - 1, 2.5));
+    for (let at = x + 8; at < x + w - 12; at += 6 + next() * 4)
+      parts.push(block(CLOTHES[Math.floor(next() * 6)], at, y + 11, 3.5, Math.max(Math.min(h - 18, 60 + next() * 40), 4), z + d * 0.15, d * 0.7, { prop: true }));
+  } else if (type === "panel" || type === "tv") {
+    parts.push({ k: "panel", color: q.color || o.color2, x, y, w, h, z, d: 4 });
+    if (type === "tv") screen(parts, x + w / 2, y + h / 2, w * 0.86, h * 0.86, z + 4);
+  } else if (type === "splash") {
+    const top = Math.max(h - 4, 0);
+    parts.push(block(q.color || light(o.color2, 0.45), x, y, w, top, 0, 1.5, { stone: true }));
+    parts.push(block(o.color2, x, y + top, w, 4, 0, d + 2, { stone: true }));
+    parts.push({ k: "glow", x: x + 4, y, w: w - 8, h: 0.8, z: 6, d: 3 });
+  } else if (type === "sink") {
+    cupboard(parts, p, x, y, w, h, z, d, { n: w > 55 ? 2 : 1 });
+    parts.push({ k: "sink", x: x + w * 0.12, y: y - 4.4, w: w * 0.76, h: 0.8, z: d * 0.22, d: d * 0.55 });
+    parts.push({ k: "tap", x: x + w / 2 - 1.5, y: y - 34, w: 3, h: 30, z: d * 0.1, d: 3 });
+  } else if (type === "hob") {
+    parts.push({ k: "oven", x, y, w, h, z, d });
+    parts.push({ k: "hob", x: x + w * 0.08, y: y - 4.6, w: w * 0.84, h: 0.6, z: d * 0.12, d: d * 0.76 });
+  } else if (type === "hood") {
+    parts.push(block("#B4B9BE", x, y + h - 8, w, 8, 0, 48, { metal: true }));
+    parts.push(block("#C3C7CB", x + w * 0.32, y, w * 0.36, Math.max(h - 8, 1), 0, 28, { metal: true }));
+  } else if (type === "tower") {
+    const [above, below] = [h * 0.38, h * 0.62 - 60];
+    if (below < 15) parts.push({ k: "oven", x, y, w, h, z, d });
+    else {
+      cupboard(parts, p, x, y, w, above, z, d, { n: 1, shelves: 2 });
+      parts.push({ k: "oven", x, y: y + above, w, h: 60, z, d });
+      drawers(parts, p, x, y + above + 60, w, below, z, d, 2);
+    }
+  }
+  if (h > 150) for (const part of parts.slice(first)) if (part.k === "front") part.tall = true;
+};
+
+const gridded = (name, w, h, d, o) => {
+  const parts = [];
+  const { style } = o;
+  const area = gridArea(name, style, w, h);
+  const bottom = area[1] + area[3];
+  const cells = boxes(o.grid, area);
+  const next = random(21);
+  const legs = (tall, color) => {
+    for (const x of [4, w - 8]) for (const z of [3, d - 8]) parts.push(block(color, x, h - tall, 4, tall, z, 4));
+    parts.push(block(o.color2, -1, 0, w + 2, 3, 0, d + 1));
+  };
+  // What the cells stand on, hang from or carry.
+  let plinth = name !== "tv";
+  if (name === "tv" && style === "stand") legs(12, "#2A2B2E");
+  else if (name === "tv" && style === "floating") parts.push({ k: "glow", x: 6, y: bottom, w: w - 12, h: 2, z: 5, d: d - 12 });
+  else if (name === "cabinet" && style === "shoe") parts.push(block(o.color2, -0.5, 0, w + 1, 2.5, 0, d + 0.5));
+  else if (name === "cabinet" && style === "sideboard") {
+    plinth = false;
+    legs(14, o.handle === "gold" ? "#B8965A" : "#2A2B2E");
+  } else if (name === "cabinet" && style === "vanity") {
+    plinth = false;
+    const top = area[1] - 4;
+    parts.push(block(o.color2, 0, top, w, 4, 0, d + 1, { stone: true }));
+    parts.push({ k: "sink", round: true, x: w / 2 - Math.min(22, w * 0.3), y: top - 11, w: Math.min(44, w * 0.6), h: 11, z: d / 2 - 14, d: 32 });
+    parts.push({ k: "tap", x: w / 2 - 1.5, y: top - 25, w: 3, h: 25, z: 4, d: 3 });
+  }
+  const deep = name === "kitchen" && style === "corner" ? 60 : d;
+  for (const q of cells) {
+    // Units above a worktop are shallower than those below it.
+    const overWorktop = name === "kitchen" && cells.some((s) => s.type === "splash" && s.r >= q.r + q.rs && s.c < q.c + q.cs && q.c < s.c + s.cs);
+    fillCell(parts, o, q, 0, overWorktop ? 35 : deep, next);
+    if (plinth && q.type !== "space" && q.r + q.rs === o.grid.rows.length) parts.push(block(dark(o.color, 0.55), q.x, bottom, q.w, h - bottom, 2, deep - 9));
+  }
+  if (name === "kitchen") beyondTheWall(parts, w, h, deep, d, o);
   return parts;
 };
 
-/** Every part of a piece. `o` holds style, color, color2, fronts and handle. */
-export const joinery = (name, w, h, d, o) => ({ wardrobe, cabinet, tv: tvUnit, kitchen }[name](w, h, d, o));
+/** Every part of a piece. `o` holds style, color, color2, fronts, handle and grid. */
+export const joinery = (name, w, h, d, o) => (o.grid ? gridded(name, w, h, d, o) : { wardrobe, cabinet, tv: tvUnit, kitchen }[name](w, h, d, o));
 
 export const handleColors = { gold: "#C8A464", black: "#232427", steel: "#B4B9BE" };
 

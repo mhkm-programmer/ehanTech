@@ -5,7 +5,8 @@
 
 import { products } from "./products";
 import { FONT } from "./paint";
-import { drawFlat, groundShadow, isValidQuad, startQuad, warp } from "./render";
+import { clearBackground, imageCanvas, isPlainLook, tune } from "./picture";
+import { drawFlat, fullSize, groundShadow, isValidQuad, startQuad, warp } from "./render";
 
 export const fonts = {
   site: { label: ["Modern", "حديث"], css: FONT },
@@ -49,6 +50,9 @@ export const textLayer = (text, base) =>
 export const imageLayer = (image, base, share = 0.35) => ({
   ...common, id: newId(), type: "image", image, free: false, quad: boxQuad(image.width / image.height, base, share),
 });
+/** The photo itself as a layer that can be moved, filling the whole picture. */
+export const photoLayer = (image) => ({ ...imageLayer(image, image), quad: wholeQuad });
+export const wholeQuad = [[0, 0], [1, 0], [1, 1], [0, 1]];
 export const shapeLayer = (kind, base) => ({
   ...common, id: newId(), type: "shape", kind, color: "#C8A464", opacity: 0.9, free: false, quad: boxQuad(kind === "line" ? 14 : kind === "arrow" ? 3 : 1.4, base, 0.25),
 });
@@ -111,23 +115,23 @@ const shapeCanvas = ({ kind, color }) => {
   return canvas;
 };
 
-const choiceKeys = (layer) => (products[layer.name].choices || []).map(({ key }) => layer[key]);
+// Fields that place a product or describe the order, but do not change how it looks.
+const placing = new Set(["id", "type", "title", "quad", "free", "opacity", "flip", "hidden", "locked", "light", "look", "shadow", "qty"]);
 /** What a layer's flat picture depends on. It is redrawn only when one changes. */
-const flatKey = (l) => {
-  if (l.type === "product") return [l.name, l.style, l.color, l.color2, ...l.size, l.depth, l.text, l.art, ...choiceKeys(l)];
+export const flatKey = (l) => {
+  if (l.type === "product") return Object.entries(l).flatMap(([key, value]) => (placing.has(key) || value === undefined ? [] : [key, ...(key === "size" ? value : [value])]));
   if (l.type === "text") return [l.text, l.font, l.bold, l.color, l.back];
   if (l.type === "shape") return [l.kind, l.color];
-  return [l.image];
+  return [l.image, l.crop, l.mask, l.clear];
 };
 const pixels = (canvas) => canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
 const makeFlat = (l) => {
   if (l.type === "product") return pixels(drawFlat(products[l.name], ...l.size, l));
   if (l.type === "text") return pixels(textCanvas(l));
   if (l.type === "shape") return pixels(shapeCanvas(l));
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = [l.image.width, l.image.height];
-  canvas.getContext("2d").drawImage(l.image, 0, 0);
-  return pixels(canvas);
+  const flat = pixels(imageCanvas(l));
+  if (l.clear) clearBackground(flat, l.clear);
+  return flat;
 };
 
 /** The painted area of a cut-out, as a canvas the size of the photo. */
@@ -150,7 +154,7 @@ const maskCanvas = (strokes, base) => {
   return canvas;
 };
 
-const same = (a, b) => a && a.length === b.length && a.every((v, i) => v === b[i]);
+export const same = (a, b) => a && a.length === b.length && a.every((v, i) => v === b[i]);
 const orderQuad = ({ quad, flip }) => (flip ? [quad[1], quad[0], quad[3], quad[2]] : quad);
 
 /**
@@ -177,7 +181,8 @@ export function paintDesign(c, base, layers, cache, { draft, fontsReady, cutting
       }
     } else {
       const key = [...flatKey(layer), fontsReady];
-      if (!same(entry.flatKey, key)) Object.assign(entry, { flatKey: key, flat: makeFlat(layer), key: null });
+      if (!same(entry.flatKey, key)) Object.assign(entry, { flatKey: key, plain: makeFlat(layer), flat: null });
+      if (!entry.flat || entry.look !== layer.look) Object.assign(entry, { look: layer.look, flat: isPlainLook(layer.look) ? entry.plain : tune(entry.plain, layer.look), key: null });
       const placed = [layer.quad, layer.flip, layer.light, base];
       if (!same(entry.key, placed) || (entry.draft && !draft)) {
         const quad = orderQuad(layer).map(([x, y]) => [x * base.width, y * base.height]);
@@ -188,9 +193,16 @@ export function paintDesign(c, base, layers, cache, { draft, fontsReady, cutting
         groundShadow(c, layer.quad.map(([x, y]) => [x * base.width, y * base.height]), layer.opacity * (cutting ? 0.3 : 1));
     }
     if (!entry.picture || (cutting && layer.type === "cutout")) continue;
+    c.save();
     c.globalAlpha = layer.opacity * (cutting ? 0.3 : 1);
+    if (layer.shadow) {
+      c.shadowColor = `rgba(15,10,5,${0.75 * layer.shadow})`;
+      c.shadowBlur = base.width * 0.018;
+      c.shadowOffsetX = base.width * 0.004;
+      c.shadowOffsetY = base.width * 0.008;
+    }
     c.drawImage(entry.picture.canvas, entry.picture.x, entry.picture.y);
-    c.globalAlpha = 1;
+    c.restore();
   }
   if (!cutting) return;
   c.fillStyle = "rgba(255,255,255,.45)";
@@ -222,6 +234,21 @@ export const touches = (layer, point, cache, base) => {
 const usable = (quad) => {
   const [x, y] = centre(quad);
   return isValidQuad(quad) && x > 0 && x < 1 && y > 0 && y < 1;
+};
+/** The corners for another picture in the same place: as wide as before, in its own proportions. */
+export const refitQuad = (quad, was, will) => {
+  const k = will.height / will.width / (was.height / was.width) / 2;
+  const mid = (i, j) => [(quad[i][0] + quad[j][0]) / 2, (quad[i][1] + quad[j][1]) / 2];
+  const move = ([mx, my], i, j) => [mx + (quad[i][0] - quad[j][0]) * k, my + (quad[i][1] - quad[j][1]) * k];
+  const [left, right] = [mid(0, 3), mid(1, 2)];
+  return [move(left, 0, 3), move(right, 1, 2), move(right, 2, 1), move(left, 3, 0)];
+};
+/** Moves a layer against a side of the picture, or to its middle. */
+export const alignQuad = (quad, where) => {
+  const [xs, ys] = [0, 1].map((k) => quad.map((p) => p[k]));
+  const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+  const [dx, dy] = { left: [-l, 0], centre: [0.5 - (l + r) / 2, 0], right: [1 - r, 0], top: [0, -t], middle: [0, 0.5 - (t + b) / 2], bottom: [0, 1 - b] }[where];
+  return quad.map(([x, y]) => [x + dx, y + dy]);
 };
 /** Moves a layer. Its middle snaps to the middle of the photo when close. */
 export const moveQuad = (quad, dx, dy, snap) => {
@@ -269,15 +296,20 @@ export const angleOf = (quad, aspect) => {
 /** Keeps a design when the photo behind it changes. Cut-outs belong to the old photo. */
 export const onNewPhoto = (layers, from, to) =>
   layers.filter((l) => l.type !== "cutout").map((l) => {
-    if (l.type === "product") return { ...l, quad: startQuad(products[l.name], ...l.size, to.width, to.height) };
+    if (from.width === to.width && from.height === to.height) return l;
+    if (l.type === "product") return { ...l, quad: startQuad(products[l.name], ...fullSize(l), to.width, to.height) };
     const cy = centre(l.quad)[1];
     const k = (from.height / from.width) * (to.width / to.height);
     return { ...l, quad: l.quad.map(([x, y]) => [x, cy + (y - cy) * k]) };
   });
 
-
 /** A layer's name for the list. */
 export const layerName = (l) => {
+  if (l.title) return [l.title, l.title];
+  return kindName(l);
+};
+/** What a layer is, whatever the customer called it. */
+export const kindName = (l) => {
   if (l.type === "product") return products[l.name].styles.find(([key]) => key === l.style)[1];
   if (l.type === "text") return [l.text, l.text];
   if (l.type === "image") return ["Picture", "صورة"];

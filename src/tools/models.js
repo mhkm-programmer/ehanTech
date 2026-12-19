@@ -3,10 +3,11 @@
 
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { products } from "./products";
+import { howMany, products } from "./products";
+import { boxes, startGrid, usualCount } from "./grid";
 import { handleColors, handleOf, joinery } from "./joinery";
 import { across, brand, dark, grain, ink, light, random, rect } from "./paint";
-import { drawFlat } from "./render";
+import { copiesOf, drawFlat } from "./render";
 
 const { PI } = Math;
 const GOLD = "#C8A464";
@@ -148,7 +149,7 @@ const frontModel = (root, p, W, H, moves, once) => {
     leaf.box(tw, th, 1.2, tray, 0, 2, -p.deep);
   }
   const g = leaf.group;
-  const way = p.x + 2 * w <= W + 1 ? 1 : -1;
+  const way = p.way || (p.x + 2 * w <= W + 1 ? 1 : -1);
   moves.push((t) => {
     if (opens === "left") g.rotation.y = -t * PI * 0.58;
     else if (opens === "right") g.rotation.y = t * PI * 0.58;
@@ -230,14 +231,15 @@ const surfaceModel = (g, name, w, h, o, flat) => {
   const skirting = matt("#FBFAF7");
   if (name === "wall") {
     const d = Math.min(w * 0.7, 350);
-    if (o.style === "slats") {
+    const slats = o.style === "slats" && !o.grid;
+    if (slats) {
       g.box(w, h, 1, matt(dark(o.color, 0.7)), 0, 0, -0.5);
       const m = woody(o.color);
       for (let x = 2.8; x < w; x += 8) g.box(5.6, h, 3, m, x - w / 2, 0, 1.5);
     } else g.sheet(w, h, map);
     g.sheet(d, h, plaster, -w / 2, 0, d / 2).rotation.y = PI / 2;
     g.box(w, 2, d, woody("#B99A74"), 0, -2, d / 2);
-    g.box(w, 8, 1.5, skirting, 0, 0, o.style === "slats" ? 3.8 : 0.8);
+    g.box(w, 8, 1.5, skirting, 0, 0, slats ? 3.8 : 0.8);
     return;
   }
   const high = name === "ceiling" ? 280 : 250;
@@ -251,7 +253,7 @@ const surfaceModel = (g, name, w, h, o, flat) => {
   // The drawn picture faces down. Its middle is raised to make the cove.
   const panel = (x0, y0, x1, y1, up) =>
     g.add(crop(new THREE.PlaneGeometry((x1 - x0) * w, (y1 - y0) * h), x0, y0, x1, y1), map, ((x0 + x1) / 2 - 0.5) * w, high + up, ((y0 + y1) / 2 - 0.5) * -h).rotation.x = PI / 2;
-  if (o.style === "grid") {
+  if (o.style === "grid" || o.grid) {
     panel(0, 0, 1, 1, 0);
     return;
   }
@@ -293,7 +295,11 @@ const pleats = (g, w, h, color, { x = 0, y = 0, z = 0, tie, opacity } = {}) => {
   return g.add(geometry, cloth(color, opacity ? { transparent: true, opacity, depthWrite: false } : {}), x, y + h / 2, z);
 };
 
-const curtainModel = (g, w, h, d, { style, color, open }) => {
+const curtainModel = (g, w, h, d, { style, color, open, grid }) => {
+  if (grid) {
+    for (const q of cellSpots(grid, w, h)) curtainModel(g.inner(q.x, q.y, 0), q.w, q.h, d, { style: q.type, color: q.color || color, open });
+    return;
+  }
   const half = open === "half";
   if (["wave", "sheer", "tied"].includes(style)) {
     const rod = metal("#4A4A4E");
@@ -339,11 +345,61 @@ const glazing = (g, w, h, n, t, d, color, opacity) => {
   });
 };
 
-const doorModel = (g, w, h, d, { style, color }, flat, moves) => {
+/** Every cell of a grid, with its middle and bottom measured as the 3D shapes are. */
+const cellSpots = (grid, w, h) => boxes(grid, [0, 0, w, h]).filter((q) => q.type !== "space").map((q) => ({ ...q, x: q.x + q.w / 2 - w / 2, y: h - q.y - q.h }));
+
+/** One pane or panel of a door, window or glass wall. `t` is the width of its frame. */
+const openingModel = (g, { c, x, y, w, h, type, n }, d, color, t, moves) => {
+  const m = coat(color);
+  const side = { left: -1, right: 1 }[type] || 0;
+  const leaf = g.inner(x + (side * w) / 2, y, 0);
+  const cx = (-side * w) / 2;
+  const deep = Math.max(d * 0.4, 1.4);
+  for (const s of [-1, 1]) leaf.box(t, h, deep, m, cx + s * (w / 2 - t / 2));
+  for (const at of [0, h - t]) leaf.box(w - 2 * t, t, deep, m, cx, at);
+  const [iw, ih] = [w - 2 * t, h - 2 * t];
+  if (type === "solid") {
+    leaf.box(iw, ih, deep * 0.7, m, cx, t);
+    const edge = Math.min(14, iw * 0.14, ih * 0.14);
+    for (const s of [-1, 1]) leaf.box(iw - 2 * edge, ih - 2 * edge, deep * 0.3, coat(dark(color, 0.12)), cx, t + edge, s * deep * 0.35);
+  } else if (type === "louvre") for (let at = t + 3; at < h - t - 3; at += 6) leaf.box(iw, 0.8, Math.max(deep, 5), m, cx, at).rotation.x = 0.7;
+  else {
+    const material = type === "mirror" ? mirror() : type === "frosted" ? clear(0.85, "#F2F6F7") : clear(0.24);
+    leaf.box(iw, ih, 0.8, material, cx, t);
+  }
+  if (type === "panes") {
+    const cols = n || usualCount("panes", w, h);
+    const rows = Math.max(Math.round(h / (w / cols) / 1.2), 1);
+    for (let i = 1; i < cols; i++) leaf.box(2.4, ih, deep * 0.8, m, cx - w / 2 + (i * w) / cols, t);
+    for (let i = 1; i < rows; i++) leaf.box(iw, 2.4, deep * 0.8, m, cx, (i * h) / rows);
+  }
+  const steel = metal(STEEL);
+  const long = Math.min(h * 0.22, 40);
+  const { group } = leaf;
+  if (side) {
+    for (const s of [-1, 1]) leaf.box(2.4, long, 2.4, steel, cx - side * (w / 2 - t - 3), (h - long) / 2, s * (deep / 2 + 2));
+    moves.push((k) => { group.rotation.y = side * k * 1.4; });
+  } else if (type === "top") {
+    leaf.box(Math.min(w * 0.3, 14), 2, 2, steel, 0, h - t - 3, deep / 2 + 1);
+    moves.push((k) => { group.rotation.x = k * 0.35; });
+  } else if (type === "slide") {
+    // Slides towards its neighbour, on a track of its own.
+    const odd = c % 2;
+    leaf.box(2, long, 2, steel, (odd ? 1 : -1) * (w / 2 - t - 3), (h - long) / 2, deep / 2 + 1);
+    group.position.z = (odd ? -1 : 1) * deep * 0.55;
+    if (!odd) moves.push((k) => { group.position.x = x + k * w * 0.9; });
+  }
+};
+
+const doorModel = (g, w, h, d, { style, color, grid }, flat, moves) => {
   const outer = coat(color);
   const steel = metal(STEEL);
   for (const s of [-1, 1]) g.box(6, h + 6, d + 4, outer, s * (w / 2 + 3));
   g.box(w, 6, d + 4, outer, 0, h);
+  if (grid) {
+    for (const q of cellSpots(grid, w, h)) openingModel(g, q, d, q.color || color, 5, moves);
+    return;
+  }
   if (style === "window" || style === "glazed") {
     const n = Math.max(Math.round(w / (style === "window" ? 75 : 95)), 1);
     if (style === "window") g.box(w + 20, 4, d + 14, matt("#E9E5DC"), 0, -4, 4);
@@ -379,8 +435,13 @@ const doorModel = (g, w, h, d, { style, color }, flat, moves) => {
   }
 };
 
-const glassModel = (g, w, h, d, { style, color }, flat, moves) => {
+const glassModel = (g, w, h, d, { style, color, grid }, flat, moves) => {
   const m = coat(color);
+  if (grid) {
+    const framed = style === "framed" || style === "mirror";
+    for (const q of cellSpots(grid, w, h)) openingModel(g, q, d, q.color || color, framed ? 4 : 1, moves);
+    return;
+  }
   if (style === "mirror") {
     g.box(w, h, 2, matt(dark(color, 0.3)));
     g.box(w - 6, h - 6, 0.6, mirror(), 0, 3, 1.1);
@@ -417,48 +478,78 @@ const glassModel = (g, w, h, d, { style, color }, flat, moves) => {
   }
 };
 
-const gateModel = (g, w, h, d, { style, color }, flat, moves) => {
-  const [m, gold] = [coat(color), metal(GOLD)];
+/** Crossed wires filling w by h. */
+const wires = (g, w, h, m, x, y) => {
+  for (let i = -h; i < w; i += 9)
+    for (const up of [true, false]) {
+      // Each wire is cut where it meets the sides.
+      const [from, to] = [Math.max(i, 0), Math.min(i + h, w)];
+      if (to - from < 1) continue;
+      const at = (v) => y + (up ? v - i : h - (v - i));
+      g.rod([x - w / 2 + from, at(from), 0], [x - w / 2 + to, at(to), 0], 0.35, m);
+    }
+};
+
+const gatePanel = (leaf, { x, y, w, h, type }, d, color, gold) => {
+  const m = coat(color);
+  for (const s of [-1, 1]) leaf.box(5, h, d, m, x + s * (w / 2 - 2.5), y);
+  for (const at of [0, h - 5]) leaf.box(w - 10, 5, d, m, x, y + at);
+  const [iw, ih] = [w - 10, h - 10];
+  if (type === "bars") {
+    const n = Math.max(Math.round(w / 13), 2);
+    const bar = new THREE.CylinderGeometry(1.2, 1.2, h, 10);
+    const spike = new THREE.ConeGeometry(2.4, 9, 10);
+    const hoop = new THREE.TorusGeometry(4, 0.6, 8, 24);
+    for (let i = 1; i < n; i++) {
+      const at = x - w / 2 + (i * w) / n;
+      leaf.add(bar, m, at, y + h / 2, 0);
+      leaf.add(spike, m, at, y + h + 4, 0);
+      leaf.add(hoop, m, at, y + h / 2, 0);
+    }
+  } else if (type === "slats") {
+    const n = Math.max(Math.round(ih / 14), 1);
+    for (let i = 0; i < n; i++) leaf.box(iw, (ih / n) * 0.82, d / 2, m, x, y + 5 + (i * ih) / n);
+  } else if (type === "mesh") wires(leaf, iw, ih, m, x, y + 5);
+  else {
+    leaf.box(iw, ih, 1.2, m, x, y + 5);
+    const raised = coat(dark(color, 0.2));
+    const panels = h > 120 ? [[0.06, 0.42], [0.54, 0.38]] : [[0.12, 0.76]];
+    for (const side of [1, -1])
+      for (const [at, ph] of panels) {
+        leaf.box(iw - 24, h * ph, 1.2, raised, x, y + h * at, side * 1.2);
+        leaf.add(new THREE.TorusGeometry(Math.min(iw, h * ph) * 0.24, 1, 10, 40), gold, x, y + h * (at + ph / 2), side * 2.4);
+      }
+  }
+};
+
+const gateModel = (g, w, h, d, { style, color, grid }, flat, moves) => {
+  const gold = metal(GOLD);
   for (const s of [-1, 1]) {
     g.box(30, h + 25, 30, matt("#E6D9C0"), s * (w / 2 + 16));
     g.box(36, 6, 36, matt("#C9B997"), s * (w / 2 + 16), h + 25);
   }
-  const leaves = w > 220 ? 2 : 1;
-  const lw = w / leaves;
-  for (let l = 0; l < leaves; l++) {
-    const s = l ? -1 : 1;
-    const leaf = g.inner((-s * w) / 2, 0, 0);
-    for (const x of [2.5, lw - 2.5]) leaf.box(5, h - 8, d, m, s * x);
-    for (const y of [2, h - 13]) leaf.box(lw - 10, 5, d, m, (s * lw) / 2, y);
-    if (style === "bars") {
-      const n = Math.max(Math.round(lw / 13), 2);
-      const bar = new THREE.CylinderGeometry(1.2, 1.2, h - 8, 10);
-      const spike = new THREE.ConeGeometry(2.4, 9, 10);
-      const hoop = new THREE.TorusGeometry(4, 0.6, 8, 24);
-      for (let i = 1; i < n; i++) {
-        const x = (s * i * lw) / n;
-        leaf.add(bar, m, x, (h - 8) / 2, 0);
-        leaf.add(spike, m, x, h - 4, 0);
-        leaf.add(hoop, m, x, h / 2, 0);
-      }
-    } else if (style === "slats") for (let y = 9; y < h - 22; y += 14) leaf.box(lw - 10, 11.5, d / 2, m, (s * lw) / 2, y);
-    else {
-      leaf.box(lw - 10, h - 20, 1.2, m, (s * lw) / 2, 6);
-      const raised = coat(dark(color, 0.2));
-      for (const side of [1, -1])
-        for (const [y, ph] of [[14, h * 0.5 - 14], [h * 0.55, h * 0.36]]) {
-          leaf.box(lw - 38, ph, 1.2, raised, (s * lw) / 2, y, side * 1.2);
-          leaf.add(new THREE.TorusGeometry(Math.min(lw, ph) * 0.24, 1, 10, 40), gold, (s * lw) / 2, y + ph / 2, side * 2.4);
-        }
-    }
-    leaf.box(2.4, 22, 5, gold, s * (lw - 12), h * 0.42, d / 2 + 2);
-    moves.push((t) => { leaf.group.rotation.y = -s * t * 1.45; });
+  const cells = cellSpots(grid || startGrid("gate", style, w, h), w, h);
+  // It opens in two where a join runs from top to bottom near the middle.
+  const joins = cells.map((q) => q.x + q.w / 2).filter((x) => Math.abs(x) < w * 0.3 && cells.every((q) => x <= q.x - q.w / 2 + 0.1 || x >= q.x + q.w / 2 - 0.1));
+  const join = joins.sort((a, b) => Math.abs(a) - Math.abs(b))[0];
+  const leaves = join === undefined ? [[-1, w / 2]] : [[-1, join], [1, join]];
+  for (const [side, edge] of leaves) {
+    const hinge = (side * w) / 2;
+    const leaf = g.inner(hinge, 2, 0);
+    for (const q of cells)
+      if (leaves.length === 1 || (q.x - join) * side > 0) gatePanel(leaf, { ...q, x: q.x - hinge, h: q.h - (q.y + q.h > h - 1 ? 10 : 0) }, d, q.color || color, gold);
+    leaf.box(2.4, 22, 5, gold, edge - hinge + side * 12, h * 0.42, d / 2 + 2);
+    moves.push((t) => { leaf.group.rotation.y = side * t * 1.45; });
   }
 };
 
-const railingModel = (g, w, h, d, { style, color }) => {
+const railingModel = (g, w, h, d, { style, color, grid, cell }) => {
+  if (grid) {
+    for (const q of cellSpots(grid, w, h)) railingModel(g.inner(q.x, q.y, 0), q.w, q.h, d, { style: q.type, color: q.color || color, cell: true });
+    return;
+  }
   const [m, steel] = [coat(color), metal(STEEL)];
-  const posts = Math.max(Math.round(w / 110), 1);
+  const posts = cell ? 1 : Math.max(Math.round(w / 110), 1);
   for (let i = 0; i <= posts; i++) {
     const x = Math.min(Math.max((i * w) / posts - w / 2, -w / 2 + 2.5), w / 2 - 2.5);
     g.box(5, h - 4, d, m, x);
@@ -466,6 +557,9 @@ const railingModel = (g, w, h, d, { style, color }) => {
     if (style === "glass" && i < posts) g.box(w / posts - 8, h - 18, 1.2, clear(0.28), x + w / posts / 2, 8);
   }
   g.soft(w + 4, 4.5, d + 2, style === "glass" ? steel : m, 0, h - 4.5, 0, 2);
+  if (style === "slats") for (let y = 8; y < h - 14; y += 13) g.box(w, 9, 2, m, 0, y);
+  if (style === "solid") g.box(w, h - 8, 1.6, m, 0, 4);
+  if (style === "mesh") wires(g, w, h - 9, m, 0, 5);
   if (style === "cable") for (let y = 12; y < h - 8; y += 11) g.rod([-w / 2, y, 0], [w / 2, y, 0], 0.4, steel);
   if (style === "bars") {
     g.box(w, 3, d * 0.7, m, 0, 6);
@@ -475,22 +569,24 @@ const railingModel = (g, w, h, d, { style, color }) => {
 
 /* ── Furniture ────────────────────────────────────────────── */
 
-const sofaModel = (g, w, h, d, { style, color }) => {
+const sofaModel = (g, w, h, d, o) => {
+  const { style, color } = o;
+  const loose = howMany(o, "cushions", w, h);
   const [m, pale, deeper] = [cloth(color), cloth(light(color, 0.08)), cloth(dark(color, 0.14))];
   if (style === "majlis") {
-    const n = Math.max(Math.round(w / 80), 1);
+    const n = howMany(o, "seats", w, h);
     const deep = Math.min(d, 90);
     const gold = cloth("#D9BE86");
     g.soft(w, h * 0.18, deep, deeper, 0, 0, 0, 4);
     g.soft(w, h * 0.26, deep, pale, 0, h * 0.18, 0, 6);
     for (let i = 0; i < n; i++) g.soft(w / n - 1, h * 0.58, 20, m, -w / 2 + ((i + 0.5) * w) / n, h * 0.42, -deep / 2 + 10, 6);
-    for (let i = 1; i < n; i++) g.soft(24, 24, 22, gold, -w / 2 + (i * w) / n, h * 0.44, -deep / 2 + 32, 5);
+    for (let i = 1; i <= loose; i++) g.soft(24, 24, 22, gold, -w / 2 + (i * w) / (loose + 1), h * 0.44, -deep / 2 + 32, 5);
     return;
   }
   const corner = style === "corner";
   const arm = Math.min(w * 0.09, 22);
   const deep = corner ? Math.min(d, 95) : d;
-  const seats = Math.max(Math.round((w - 2 * arm) / 70), 1);
+  const seats = howMany(o, "seats", w, h);
   const sw = (w - 2 * arm) / seats;
   const back = -d / 2;
   const feet = woody("#3A2A20");
@@ -507,17 +603,24 @@ const sofaModel = (g, w, h, d, { style, color }) => {
   }
   for (const s of corner ? [-1] : [-1, 1]) g.soft(arm, h * 0.62, deep, m, s * (w / 2 - arm / 2), 7, back + deep / 2, 8);
   const pillow = cloth(light(color, 0.45));
-  for (const s of [-1, 1]) g.soft(38, 38, 13, pillow, s * (w / 2 - arm - 24), 7 + h * 0.47, back + 44, 6).rotation.set(-0.3, s * -0.25, 0);
+  const reach = w / 2 - arm - 24;
+  for (let i = 0; i < loose; i++) {
+    const s = loose > 1 ? (2 * i) / (loose - 1) - 1 : -1;
+    g.soft(38, 38, 13, pillow, s * reach, 7 + h * 0.47, back + 44, 6).rotation.set(-0.3, s * -0.25, 0);
+  }
 };
 
-const bedModel = (g, w, h, d, { style, color }) => {
+const bedModel = (g, w, h, d, o) => {
+  const { style, color } = o;
+  const [cols, rows, pillows] = ["headCols", "headRows", "pillows"].map((key) => howMany(o, key, w, h));
   const m = cloth(color);
   const back = -d / 2;
   g.soft(w, h, 12, m, 0, 0, back + 6, 5);
-  if (style === "panel") for (let i = 0; i < 4; i++) g.soft(w / 4 - 1.5, h - 34, 7, m, -w / 2 + ((i + 0.5) * w) / 4, 30, back + 13, 3);
+  if (style === "panel")
+    for (let i = 0; i < cols; i++) for (let r = 0; r < rows; r++) g.soft(w / cols - 1.5, (h - 34) / rows - 1, 7, m, -w / 2 + ((i + 0.5) * w) / cols, 30 + (r * (h - 34)) / rows, back + 13, 3);
   if (style === "tufted") {
     const button = new THREE.SphereGeometry(1, 20, 14);
-    for (let r = 0; r < 4; r++) for (let x = r % 2 ? 22 : 11; x < w - 5; x += 22) g.add(button, m, x - w / 2, h - 14 - r * 13, back + 11).scale.set(12, 8.5, 5);
+    for (let r = 0; r < rows; r++) for (let x = r % 2 ? 22 : 11; x < w - 5; x += 22) g.add(button, m, x - w / 2, h - 14 - r * 13, back + 11).scale.set(12, 8.5, 5);
   }
   const feet = woody("#2F231B");
   for (const s of [-1, 1]) for (const z of [back + 22, d / 2 - 12]) g.box(7, 10, 7, feet, s * (w / 2 - 10), 0, z);
@@ -527,13 +630,17 @@ const bedModel = (g, w, h, d, { style, color }) => {
   g.soft(w - 2, 12, d * 0.62, cloth(light(color, 0.28)), 0, 46.5, d / 2 - d * 0.31 - 2, 5);
   g.soft(w - 1, 5, 24, white, 0, 54.5, d / 2 - d * 0.62 + 10, 2.4);
   const pillow = cloth(light(color, 0.35));
-  for (const s of [-1, 1]) {
-    g.soft(w * 0.42, 14, 46, white, s * w * 0.235, 56, back + 42, 7).rotation.x = 0.35;
-    g.soft(w * 0.3, 11, 34, pillow, s * w * 0.22, 62, back + 60, 5).rotation.x = 0.55;
+  const room = (w * 0.94) / Math.max(pillows, 1);
+  const pw = Math.min(room * 0.9, w * 0.45);
+  for (let i = 0; i < pillows; i++) {
+    const x = w * -0.47 + (i + 0.5) * room;
+    g.soft(pw, 14, 46, white, x, 56, back + 42, 7).rotation.x = 0.35;
+    g.soft(pw * 0.7, 11, 34, pillow, x, 62, back + 60, 5).rotation.x = 0.55;
   }
 };
 
-const deskModel = (g, w, h, d, { style, color }, flat, moves) => {
+const deskModel = (g, w, h, d, o, flat, moves) => {
+  const { style, color } = o;
   const steel = metal("#3C3F44");
   if (style === "chair") {
     const m = cloth(color);
@@ -557,7 +664,8 @@ const deskModel = (g, w, h, d, { style, color }, flat, moves) => {
   const m = woody(color);
   g.box(w, 4, d, m, 0, h - 4);
   if (style === "meeting") {
-    for (const s of [-1, 1]) g.box(8, h - 4, d * 0.6, m, s * w * 0.34);
+    const legs = Math.max(howMany(o, "legs", w, h), 2);
+    for (let i = 0; i < legs; i++) g.box(8, h - 4, d * 0.6, m, w * ((i * 0.68) / (legs - 1) - 0.34));
     g.box(w * 0.68, 14, 4, m, 0, h * 0.4);
     g.box(26, 0.8, 12, matt(BLACK), 0, h);
     return;
@@ -567,17 +675,21 @@ const deskModel = (g, w, h, d, { style, color }, flat, moves) => {
     g.box(3.9, 4, d - 8, steel, s * (w / 2 - 4));
   }
   g.box(w - 12, h * 0.45, 1.8, m, 0, h * 0.48, -d / 2 + 5);
+  const rows = howMany(o, "drawers", w, h);
+  if (!rows) return;
   const uw = Math.min(w * 0.27, 45);
   const uh = h * 0.75;
-  const x = w / 2 - 8 - uw / 2;
   const front = d / 2 - 9;
-  g.box(uw, uh, d - 16, matt(dark(color, 0.35)), x, h - 4 - uh, -1.5);
-  for (let i = 0; i < 3; i++) {
-    const drawer = g.inner(x, h - 4 - ((i + 1) * uh) / 3, front);
-    drawer.box(uw - 0.6, uh / 3 - 0.6, 2, m, 0, 0.3, 1);
-    drawer.box(uw * 0.4, 1.2, 1.2, metal(STEEL), 0, uh / 6, 3);
-    drawer.box(uw - 5, uh / 6, d - 24, matt(light(color, 0.2)), 0, 2, -(d - 24) / 2);
-    moves.push((t) => { drawer.group.position.z = front + (t * (i + 1) * d) / 6; });
+  for (const side of [1, -1].slice(0, howMany(o, "units", w, h))) {
+    const x = side * (w / 2 - 8 - uw / 2);
+    g.box(uw, uh, d - 16, matt(dark(color, 0.35)), x, h - 4 - uh, -1.5);
+    for (let i = 0; i < rows; i++) {
+      const drawer = g.inner(x, h - 4 - ((i + 1) * uh) / rows, front);
+      drawer.box(uw - 0.6, uh / rows - 0.6, 2, m, 0, 0.3, 1);
+      drawer.box(uw * 0.4, 1.2, 1.2, metal(STEEL), 0, uh / rows / 2, 3);
+      drawer.box(uw - 5, uh / rows / 2, d - 24, matt(light(color, 0.2)), 0, 2, -(d - 24) / 2);
+      moves.push((t) => { drawer.group.position.z = front + (t * (i + 1) * d) / (2 * rows); });
+    }
   }
 };
 
@@ -594,17 +706,18 @@ const tentRoof = (g, tw, d, wall, high, x, color) => {
   g.add(roof, cloth(color), x, wall, 0).scale.set(tw, 1, d);
 };
 
-const shadeModel = (g, w, h, d, { style, color }) => {
+const shadeModel = (g, w, h, d, o) => {
+  const { style, color } = o;
   if (style === "pergola") {
     const m = woody(color);
     for (const x of [-1, 1]) for (const z of [-1, 1]) g.box(14, h - 18, 14, m, x * (w / 2 - 20), 0, z * (d / 2 - 20));
     for (const z of [-1, 1]) g.box(w, 18, 7, m, 0, h - 30, z * (d / 2 - 20));
-    const n = Math.max(Math.round(w / 40), 3);
+    const n = Math.max(howMany(o, "beams", w, h), 1);
     for (let i = 0; i <= n; i++) g.box(5, 12, d, m, -w / 2 + 6 + (i * (w - 12)) / n, h - 12);
     return;
   }
   if (style === "canopy") {
-    const n = Math.max(Math.round(w / 250), 1);
+    const n = howMany(o, "bays", w, h);
     const cw = w / n;
     const m = metal("#8F959B");
     for (let i = 0; i <= n; i++) {
@@ -627,7 +740,7 @@ const shadeModel = (g, w, h, d, { style, color }) => {
     return;
   }
   const majlis = style === "majlis";
-  const n = majlis ? 1 : Math.max(Math.round(w / 300), 1);
+  const n = majlis ? 1 : howMany(o, "bays", w, h);
   const tw = w / n;
   const wall = h * 0.66;
   const [pole, gold] = [metal("#D8D9DB"), metal(GOLD)];
@@ -696,7 +809,8 @@ const stageModel = (g, w, h, d, o) => {
       g.rod([s * w * 0.48, 0, d / 2 - 12], [s * w * 0.48, h, d / 2 - 12], 4, truss);
     }
     g.rod([-w * 0.48, h, d / 2 - 12], [w * 0.48, h, d / 2 - 12], 4, truss);
-    for (let i = 0; i < 5; i++) g.tube(8, 16, box, w * (-0.36 + i * 0.18), h - 20, d / 2 - 12);
+    const lights = howMany(o, "lights", w, h);
+    for (let i = 0; i < lights; i++) g.tube(8, 16, box, w * (((i + 0.5) / lights - 0.5) * 0.9), h - 20, d / 2 - 12);
     return;
   }
   const r = h * 0.33;
@@ -729,13 +843,14 @@ const boothModel = (g, w, h, d, o) => {
   const paper = matt(light(color, 0.9));
   const label = { back: color, color: ink(color), fallback: "Your brand" };
   const back = -d / 2;
+  const shelves = howMany(o, "shelves", w, h);
   const head = h * 0.18;
   g.box(w, 4, d, matt(kiosk ? "#B9B2A6" : light(color, 0.6)));
   if (kiosk) {
     const post = coat(dark(color, 0.35));
     for (const s of [-1, 1]) for (const z of [-1, 1]) g.box(9, h - head - 4, 9, post, s * (w / 2 - 8), 4, z * (d / 2 - 8));
     g.box(w - 16, h - head - 4, 3, paper, 0, 4, back + 8);
-    for (let i = 0; i < 2; i++) g.box(w * 0.7, 3, 25, woody("#C9A97C"), 0, h * (0.45 + i * 0.15), back + 22);
+    for (let i = 1; i <= shelves; i++) g.box(w * 0.7, 3, 25, woody("#C9A97C"), 0, h * (0.36 + (i * 0.42) / (shelves + 1)), back + 22);
     g.box(w, head, d, m, 0, h - head);
   } else {
     g.box(w, h - 4, 8, paper, 0, 4, back + 4);
@@ -748,7 +863,7 @@ const boothModel = (g, w, h, d, o) => {
     }
     g.box(w * 0.26, w * 0.15, 5, matt("#15171C"), w * 0.25, h * 0.42, back + 11);
     g.sheet(w * 0.25, w * 0.14, sign(o, 50, 28, { back: "#1F2A3D", color: "#FFFFFF", fallback: "Your video", fill: true }), w * 0.25, h * 0.42 + w * 0.005, back + 13.8);
-    for (let i = 0; i < 3; i++) g.box(w * 0.28, 2.5, 22, m, -w * 0.08, h * (0.3 + i * 0.16), back + 20);
+    for (let i = 1; i <= shelves; i++) g.box(w * 0.28, 2.5, 22, m, -w * 0.08, h * (0.16 + (i * 0.6) / (shelves + 1)), back + 20);
   }
   g.sheet(w * 0.9, head * 0.85, sign(o, w * 0.9, head * 0.85, label), 0, h - head * 0.92, d / 2 + 0.3);
   const [cw, cx, cd, cz] = kiosk ? [w * 0.96, 0, 45, d / 2 - 22] : [w * 0.36, w * 0.05, 50, d / 2 - 70];
@@ -800,7 +915,7 @@ const printModel = (g, w, h, d, o, flat) => {
     g.add(new THREE.CircleGeometry(r * 0.91, 40), matt("#4A2C1C", { roughness: 0.2 }), 0, h * 0.86, 0).rotation.x = -PI / 2;
   } else {
     // A T-shirt as if worn: two bulging halves cut to the drawing's outline.
-    const back = drawFlat(products.print, w, h, { ...o, art: null, text: " " });
+    const back = drawFlat(products.print, w, h, { ...o, across: 1, up: 1, art: null, text: " " });
     for (const s of [1, -1]) {
       const geometry = new THREE.PlaneGeometry(w, h, 48, 48);
       const at = geometry.attributes.position;
@@ -930,6 +1045,32 @@ const builders = {
   sofa: sofaModel, bed: bedModel, desk: deskModel, booth: boothModel, print: printModel, digital: digitalModel, gift: giftModel,
 };
 
+/** Copies side by side and on top of each other. They share shapes with the first, and open with it. */
+const repeat = (group, [w, h], { across, up, gap }, moves) => {
+  const all = new THREE.Group();
+  const parts = (root) => { const list = []; root.traverse((part) => list.push(part)); return list; };
+  const first = parts(group);
+  const copies = [];
+  for (let r = 0; r < up; r++)
+    for (let i = 0; i < across; i++) {
+      const one = r || i ? group.clone() : group;
+      const holder = new THREE.Group();
+      holder.position.set((i - (across - 1) / 2) * (w + gap), r * (h + gap), 0);
+      holder.add(one);
+      all.add(holder);
+      if (one !== group) copies.push(parts(one));
+    }
+  if (moves.length)
+    moves.push(() => {
+      for (const copy of copies)
+        copy.forEach((part, k) => {
+          part.position.copy(first[k].position);
+          part.quaternion.copy(first[k].quaternion);
+        });
+    });
+  return all;
+};
+
 /**
  * The model of a product layer: { name, style, size, depth, color, ... }.
  * Returns { group, open }. open(0 to 1) moves doors and drawers; null if none do.
@@ -939,16 +1080,18 @@ export function buildModel(layer) {
   const group = new THREE.Group();
   const g = into(group);
   const moves = [];
-  const flat = () => drawFlat(products[name], w, h, layer);
+  const flat = () => drawFlat(products[name], w, h, { ...layer, across: 1, up: 1 });
   if (builders[name]) builders[name](g, w, h, depth, layer, flat, moves);
   else if (products[name].kind === "surface") surfaceModel(g, name, w, h, layer, flat);
   else {
     const shared = {};
     joineryModel(g.inner(-w / 2, 0, -depth / 2), joinery(name, w, h, depth, layer), w, h, moves, (key, make) => (shared[key] ||= make()));
   }
+  const copies = copiesOf(layer);
+  const whole = copies.across * copies.up > 1 ? repeat(group, [w, h], copies, moves) : group;
   const open = moves.length ? (t) => moves.forEach((move) => move(t)) : null;
   open?.(0);
-  return { group, open };
+  return { group: whole, open };
 }
 
 /** Frees the graphics memory of a model. */

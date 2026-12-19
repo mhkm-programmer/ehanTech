@@ -10,7 +10,8 @@ export const plainButton = `inline-flex items-center justify-center gap-2 min-h-
 const input =
   "mt-1.5 w-full min-h-[44px] px-3 bg-white border border-gray-300 rounded-md text-ink focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20";
 
-export const NumberField = ({ label, unit, value, onChange, invalid, placeholder }) => {
+/** `onDone`, when given, is called on leaving the field and on Enter. */
+export const NumberField = ({ label, unit, value, onChange, onDone, invalid, placeholder }) => {
   const id = useId();
   return (
     <div className="min-w-0">
@@ -26,6 +27,8 @@ export const NumberField = ({ label, unit, value, onChange, invalid, placeholder
           value={value}
           placeholder={placeholder}
           aria-invalid={invalid || undefined}
+          onBlur={onDone}
+          onKeyDown={onDone && ((e) => { if (e.key === "Enter") onDone(); })}
           onChange={(e) => onChange(e.target.value)}
           className={`${input} pr-16 text-left ${invalid ? "border-red-600" : ""}`}
         />
@@ -62,12 +65,12 @@ export const TextField = ({ label, value, onChange, maxLength = 60 }) => {
 };
 
 /** A button that opens the file picker. */
-export const FileButton = ({ children, onFile, className = plainButton }) => (
+export const FileButton = ({ children, onFile, accept = "image/*", className = plainButton }) => (
   <label className={`${className} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-maroon`}>
     {children}
     <input
       type="file"
-      accept="image/*"
+      accept={accept}
       className="sr-only"
       onChange={(e) => {
         const file = e.target.files[0];

@@ -68,11 +68,18 @@ public/                   Static files copied as-is (data.json, redirects)
 
 ### The product designer
 
-- `tools/ProductDesigner.jsx` is the editor; `DesignerPanels.jsx` holds its side panel.
+- `tools/ProductDesigner.jsx` is the editor; `DesignerPanels.jsx` holds its side panel and
+  `controls.jsx` the small form controls.
 - `tools/layers.js` draws, moves and orders the layers; `render.js` fits a drawing to the photo.
 - `tools/products.js` lists every product with its styles, sizes and colours, and draws it flat.
-- `tools/models.js` builds the same products in 3D and `Viewer3D.jsx` shows them. three.js loads
-  only when a visitor opens the 3D view.
+- `tools/grid.js` holds rows and columns (add, remove, merge, split, resize); `GridEditor.jsx`
+  edits them. A product gets them by listing its cell types under `grid` in `products.js`.
+- `tools/picture.js` crops, recolours and clears the background of pictures.
+- `tools/models.js` builds the same products in 3D, `stage3d.js` sets up the scene and
+  `Viewer3D.jsx` shows it. three.js loads only for the 3D view and the preview.
+- `tools/Preview.jsx` is the full-screen preview; `sheet.js` draws its printable pages and
+  `describe.js` writes the details used there and in the WhatsApp message.
+- `tools/designFile.js` saves a design to a file and checks it when it is opened again.
 - `tools/joinery.js` describes wardrobes, cabinets, TV units and kitchens once, for both views.
 
 A new product needs an entry in `products.js` and a builder in `models.js`.

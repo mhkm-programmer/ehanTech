@@ -1,17 +1,50 @@
 // Fits a flat product drawing onto a photo in perspective. Corners are always
 // in the order top left, top right, bottom right, bottom left.
 
+import { boxes } from "./grid";
+import { inside } from "./paint";
+
 const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 
+/** Draws one product, cell by cell when it has rows and columns of its own. */
+const drawOne = (product, c, w, h, o) => {
+  if (!o.grid || product.cellsInside) {
+    product.draw(c, w, h, o);
+    return;
+  }
+  for (const q of boxes(o.grid, [0, 0, w, h]))
+    if (q.type !== "space")
+      inside(c, q.x, q.y, q.w, q.h, 0, () => {
+        c.translate(q.x, q.y);
+        (product.cell || product.draw)(c, q.w, q.h, { ...o, grid: null, cell: q, layout: o.style, style: q.type, n: q.n, color: q.color || o.color });
+      });
+};
+
+/** Copies side by side (`across`) and on top of each other (`up`), `gap` centimetres apart. */
+export const copiesOf = ({ across = 1, up = 1, gap = 0 }) => ({ across, up, gap });
+export const fullSize = (layer) => {
+  const { across, up, gap } = copiesOf(layer);
+  const [w, h] = layer.size;
+  return [w * across + gap * (across - 1), h * up + gap * (up - 1)];
+};
+
 /** Paints a product flat, on a canvas of its own. Sizes are in centimetres. */
-export function drawFlat(product, w, h, options, detail = 1300) {
+export function drawFlat(product, oneW, oneH, options, detail = 1300) {
+  const { across, up, gap } = copiesOf(options);
+  const [w, h] = fullSize({ ...options, size: [oneW, oneH] });
   const scale = detail / Math.max(w, h);
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(Math.round(w * scale), 2);
   canvas.height = Math.max(Math.round(h * scale), 2);
   const c = canvas.getContext("2d", { willReadFrequently: true });
   c.scale(canvas.width / w, canvas.height / h);
-  product.draw(c, w, h, options);
+  for (let r = 0; r < up; r++)
+    for (let i = 0; i < across; i++) {
+      c.save();
+      c.translate(i * (oneW + gap), r * (oneH + gap));
+      drawOne(product, c, oneW, oneH, options);
+      c.restore();
+    }
   return canvas;
 }
 

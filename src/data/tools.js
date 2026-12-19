@@ -17,9 +17,9 @@ export const toolPages = [
     to: "/design-your-product-qatar",
     steps: [
       ["Upload a clear photo, or use the sample picture.", "ارفع صورة واضحة أو استخدم الصورة النموذجية."],
-      ["Add products, text or pictures. Drag them into place and bring them forward or send them back.", "أضف المنتجات والنصوص والصور، ثم اسحبها إلى مكانها وقدّمها أو أخّرها."],
-      ["Set the style, colour and size, then open the 3D view to turn the product round.", "حدد النوع واللون والمقاس، ثم افتح العرض ثلاثي الأبعاد لتدوير المنتج."],
-      ["Save the picture and send it to us on WhatsApp for a quote.", "احفظ الصورة وأرسلها إلينا عبر واتساب للحصول على عرض سعر."],
+      ["Add products, text or pictures. Drag them into place and move them up or down in Layers.", "أضف المنتجات والنصوص والصور، ثم اسحبها إلى مكانها وحركها للأعلى أو للأسفل من الطبقات."],
+      ["Set the style, colour and size, then add, merge or split rows and columns. Open the 3D view to turn the product round.", "حدد النوع واللون والمقاس، ثم أضف الصفوف والأعمدة أو ادمجها أو قسّمها. افتح العرض ثلاثي الأبعاد لتدوير المنتج."],
+      ["Open the preview to print the drawings with sizes, or send them to us on WhatsApp for a quote.", "افتح المعاينة لطباعة الرسومات مع المقاسات، أو أرسلها إلينا عبر واتساب للحصول على عرض سعر."],
     ],
     photoOf: "/wallpaper-installation-qatar",
     label: ["Product Designer", "مصمم المنتجات"],
