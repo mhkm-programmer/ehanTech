@@ -1,7 +1,7 @@
 import { FaBuilding, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaUserSecret, FaCookieBite, FaDatabase, FaGavel } from "react-icons/fa";
 
 import PageTitle from "../reusable/PageTitle";
-import PageBackdrop from "../reusable/PageBackdrop";
+import PageHero from "../reusable/PageHero";
 import { motion } from "framer-motion";
 
 const PrivacyPolicy = () => {
@@ -129,27 +129,7 @@ const PrivacyPolicy = () => {
       {/* ══════════════════════════════════════════════════════════ */}
       {/*  HERO BANNER                                              */}
       {/* ══════════════════════════════════════════════════════════ */}
-      <div className="bg-gradient-to-br from-[#8A1538] to-[#5a0e24] py-16 md:py-20 relative overflow-hidden">
-        <PageBackdrop />
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white via-transparent to-transparent"></div>
-        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/10 rounded-2xl mb-6 backdrop-blur-sm border border-white/20">
-            <FaShieldAlt className="text-white text-3xl" />
-          </div>
-          <h1 className="text-3xl md:text-5xl font-black text-white mb-4 tracking-tight">
-            Privacy Policy
-          </h1>
-          <p className="text-[#fbe29f] text-sm md:text-base font-medium max-w-2xl mx-auto">
-            Ehan Tech Construction and Trading Services W.L.L. — Protecting your privacy and
-            safeguarding your personal data in compliance with the laws of the State of Qatar.
-          </p>
-          <div className="mt-6 inline-block bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-6 py-2">
-            <span className="text-white text-xs font-semibold tracking-wider">
-              Last Updated: January 2025
-            </span>
-          </div>
-        </div>
-      </div>
+      <PageHero />
 
       {/* ══════════════════════════════════════════════════════════ */}
       {/*  MAIN CONTENT                                             */}

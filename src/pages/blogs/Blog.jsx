@@ -91,13 +91,13 @@ const Blog = () => {
 
   return (
     <div className="container mx-auto px-4 py-10">
-      <h1 className="text-center text-3xl font-bold mb-6">
+      <h2 className="text-center text-3xl font-bold mb-6">
         Exploring the World of Development
-      </h1>
-      <h1 className="text-center text-lg font-semibold mb-10">
+      </h2>
+      <h2 className="text-center text-lg font-semibold mb-10">
         Discover the Latest Trends, Tips, and Techniques in Frontend, Backend,
         and MERN Development
-      </h1>
+      </h2>
       {selectedArticle ? (
         <Transition in={true} timeout={300} mountOnEnter unmountOnExit>
           {(state) => (

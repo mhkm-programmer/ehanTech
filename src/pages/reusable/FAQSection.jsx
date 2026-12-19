@@ -126,9 +126,9 @@ const FAQSection = () => {
     <section className="max-w-screen-xl mx-auto px-4 md:px-8 py-16 md:py-20">
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="text-center mb-12">
         <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
-        <h1 className="text-3xl md:text-4xl font-black text-gray-900 mt-4 mb-3">
+        <h2 className="text-3xl md:text-4xl font-black text-gray-900 mt-4 mb-3">
           Frequently Asked <span className="text-[#8A1538]">Questions</span>
-        </h1>
+        </h2>
         <p className="text-gray-500 text-base max-w-2xl mx-auto">
           Get answers about our construction, furniture, cleaning, manpower, events, and digital services across Qatar.
         </p>

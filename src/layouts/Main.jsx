@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, ScrollRestoration } from "react-router-dom";
 
 // Lazy-loaded layout components
 const Header = lazy(() => import("../pages/share/header/HeaderCurtainsFurniture"));
@@ -8,7 +8,9 @@ const ContactBubble = lazy(() => import("../pages/share/ContactBubble"));
 
 const Main = () => {
   return (
-    <div className="min-h-screen flex flex-col bg-white text-gray-800">
+    <div className="min-h-screen flex flex-col bg-white text-ink antialiased">
+      {/* New pages open at the top; Back returns to where you were */}
+      <ScrollRestoration />
       {/* Header */}
       <Suspense fallback={<div className="text-center py-6 text-gray-400">Loading...</div>}>
         <Header />

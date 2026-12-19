@@ -120,7 +120,12 @@ const photos = {
 export function getPageMedia(pathname) {
   const key = pathname.replace(/\/+$/, "") || "/";
   const entry = photos[key] || photos["/"];
-  return { image: u(entry[0]), share: `${u(entry[0], 1200)}&h=630`, alt: entry[1] };
+  return {
+    image: u(entry[0]),
+    thumb: `${u(entry[0], 800)}&h=600`,
+    share: `${u(entry[0], 1200)}&h=630`,
+    alt: entry[1],
+  };
 }
 
 export const mediaPaths = Object.keys(photos);

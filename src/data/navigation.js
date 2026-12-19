@@ -208,3 +208,27 @@ export const allLinks = [
   ...companyLinks.map((l) => ({ ...l, group: "Company" })),
   { label: "Contact Us", to: "/contact", group: "Company" },
 ];
+
+/** Towns and districts served, shown in the footer and used for local SEO. */
+export const areasServed = [
+  "Doha", "Lusail", "Al Rayyan", "Al Wakrah", "The Pearl", "West Bay",
+  "Al Sadd", "Umm Salal", "Al Khor", "Mesaieed", "Al Daayen", "Industrial Area",
+];
+
+/**
+ * Where a route sits in the menus, as breadcrumb steps after Home:
+ * division pages give [division], item pages give [division, item].
+ */
+export function getTrail(pathname) {
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (path === "/") return [];
+  for (const group of navGroups) {
+    for (const div of group.divisions) {
+      if (div.to === path) return [{ label: div.label, to: div.to }];
+      const item = div.items.find((i) => i.to === path);
+      if (item) return [{ label: div.label, to: div.to }, { label: item.label, to: item.to }];
+    }
+  }
+  const company = [...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
+  return company ? [{ label: company.label, to: company.to }] : [];
+}

@@ -3,7 +3,7 @@ import { NavLink } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import PageTitle from "../reusable/PageTitle";
-import PageBackdrop from "../reusable/PageBackdrop";
+import PageHero from "../reusable/PageHero";
 
 // ─── ANIMATED COUNTER HOOK ──────────────────────────────────────────
 
@@ -117,29 +117,10 @@ const AboutMe = () => {
       <PageTitle title="About Us | Ehan Tech Construction & Trading Services" />
 
       {/* HERO BANNER */}
-      <div className="bg-gradient-to-br from-[#8A1538] to-[#3d0917] py-20 md:py-28 relative overflow-hidden">
-        <PageBackdrop />
-        <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_50%,_white_0%,_transparent_60%)]" />
-        <div className="max-w-6xl mx-auto px-4 text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-20 h-20 bg-white/10 rounded-2xl mb-6 backdrop-blur-sm border border-white/20">
-            <FaBuilding className="text-white text-4xl" />
-          </div>
-          <h1 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tight">
-            Corporate <span className="text-[#fbe29f]">Portfolio</span>
-          </h1>
-          <p className="text-gray-200 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-            Ehan Tech Construction and Trading Services — a premier Qatari enterprise delivering excellence across 8 specialized divisions since 2009.
-          </p>
-          <div className="flex gap-4 justify-center mt-8 flex-wrap">
-            <a href="https://wa.me/97450755702" className="bg-white text-[#8A1538] px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider hover:bg-[#fbe29f] transition-all shadow-xl">
-              Download Portfolio PDF
-            </a>
-            <NavLink to="/contact" className="border-2 border-white text-white px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider hover:bg-white hover:text-[#8A1538] transition-all">
-              Contact Us
-            </NavLink>
-          </div>
-        </div>
-      </div>
+      <PageHero
+        title="About Ehan Tech Construction and Trading Services"
+        subtitle="A Doha-based company delivering construction, interiors, business services and retail across Qatar since 2009."
+      />
 
       {/* STATS COUNTER — AUTO ANIMATED */}
       <div className="relative z-20 -mt-12 md:-mt-16">

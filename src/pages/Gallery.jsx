@@ -110,9 +110,9 @@ const Gallery = () => {
         <div className="max-w-7xl mx-auto px-6 pt-20 pb-8">
           <div className="text-center max-w-3xl mx-auto mb-4">
             <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Our Portfolio</span>
-            <h1 className="text-4xl md:text-5xl font-black text-gray-900 mt-4 mb-4">
+            <h2 className="text-4xl md:text-5xl font-black text-gray-900 mt-4 mb-4">
               Project <span className="text-[#8A1538]">Gallery</span>
-            </h1>
+            </h2>
             <p className="text-gray-500 text-lg leading-relaxed">
               A comprehensive showcase of our work across all 8 divisions — from construction and interiors to events and manpower. Delivered with quality and precision across Qatar.
             </p>

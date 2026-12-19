@@ -1,124 +1,154 @@
 import { memo } from "react";
-import { FaHardHat, FaTrophy, FaUsers, FaHandshake } from "react-icons/fa";
-
-// Components
+import { FaWhatsapp, FaPhoneAlt, FaEnvelope } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
-import HeroSlider from "./heroBanner.jsx/HeroSlider";
-import PopularServices from "./PopularServices";
-import NewServices from "./newServices";
-import WhyChoose from "./WhyChoose";
-import OurClient from "./OurClient";
+import HomeHero from "./HomeHero";
+import HomeServices from "./HomeServices";
 import CustomerReviews from "./CustomerReviews";
-import SubscribeContact from "../contact/SubscreibeContact";
-import AnimatedCounter from "../reusable/AnimatedCounter";
+import { site } from "../../data/site";
+import { areasServed } from "../../data/navigation";
 
+const figures = [
+  { value: "250+", label: "projects completed in Qatar" },
+  { value: "15+", label: "years in Doha" },
+  { value: "120+", label: "skilled staff and technicians" },
+];
 
-const Home = () => {
-  return (
-    <>
-      <PageTitle title="Ehan Tech Construction and Trading Services | Home" />
+// A real sequence, so it is numbered.
+const steps = [
+  { title: "Tell us what you need", text: "Call, WhatsApp or email with photos, a drawing or a short description." },
+  { title: "Site visit", text: "We visit anywhere in Qatar to measure, check the site and agree the scope." },
+  { title: "Clear written quote", text: "You get an itemised quotation with materials and timeline." },
+  { title: "Delivery and handover", text: "Our team carries out the work, cleans up and walks you through it." },
+];
 
-      {/* ════════════════════════════════════════ */}
-      {/*  1. HERO                                */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <HeroSlider />
-      </section>
+const mapQuery = encodeURIComponent(`${site.address.street}, ${site.address.city}, Qatar`);
 
-      {/* ════════════════════════════════════════ */}
-      {/*  2. LIVE STATS COUNTER                  */}
-      {/* ════════════════════════════════════════ */}
-      <section className="relative z-20 -mt-12 md:-mt-16 mb-12 md:mb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 bg-white rounded-xl md:rounded-2xl shadow-xl md:shadow-2xl border border-gray-100 overflow-hidden">
-            <div className="p-5 sm:p-6 md:p-8 text-center border-b md:border-b-0 md:border-r border-gray-100">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaHardHat size={24} /></div>
-              <AnimatedCounter value="250" suffix="+" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Projects Completed</div>
-            </div>
-            <div className="p-5 sm:p-6 md:p-8 text-center border-b md:border-b-0 md:border-r border-gray-100">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaTrophy size={24} /></div>
-              <AnimatedCounter value="15" suffix="+" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Years of Excellence</div>
-            </div>
-            <div className="p-5 sm:p-6 md:p-8 text-center border-b md:border-b-0 md:border-r border-gray-100 md:border-r-0">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaUsers size={24} /></div>
-              <AnimatedCounter value="120" suffix="+" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Skilled Workforce</div>
-            </div>
-            <div className="p-5 sm:p-6 md:p-8 text-center">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaHandshake size={24} /></div>
-              <AnimatedCounter value="98" suffix="%" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Client Satisfaction</div>
-            </div>
-          </div>
+const Home = () => (
+  <>
+    <PageTitle title="Construction, Interiors & Trading Company in Doha, Qatar" />
+
+    <HomeHero />
+
+    {/* Introduction and key figures */}
+    <section className="bg-limestone py-16 md:py-20">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 items-center">
+        <div className="lg:col-span-6">
+          <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">
+            A Qatari contracting and trading company you can reach directly
+          </h2>
+          <p className="mt-5 text-lg text-gray-600 leading-relaxed">
+            Ehan Tech Construction and Trading Services W.L.L. works for homeowners, landlords,
+            offices, shops and event organisers across the State of Qatar. Our office and
+            team are based in Al Mansoura, Doha.
+          </p>
         </div>
-      </section>
+        <dl className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-3 gap-px bg-gray-300/70 rounded overflow-hidden">
+          {figures.map((f) => (
+            <div key={f.label} className="bg-white p-6 sm:p-7">
+              <dt className="sr-only">{f.label}</dt>
+              <dd>
+                <span className="block text-4xl font-bold text-maroon tracking-tight">{f.value}</span>
+                <span className="block mt-2 text-sm text-gray-600 leading-snug">{f.label}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
 
-      {/* ════════════════════════════════════════ */}
-      {/*  3. ABOUT BRIEF                         */}
-      {/* ════════════════════════════════════════ */}
-      <section className="py-8 md:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="text-[#8A1538] text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">About Ehan Tech</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mt-3 md:mt-4 mb-3 md:mb-4 leading-tight">
-              Premier Contracting & Trading <span className="text-[#8A1538]">Enterprise in Qatar</span>
-            </h2>
-            <p className="text-sm sm:text-base text-gray-500 leading-relaxed px-2">
-              A Doha-based multi-disciplinary company delivering end-to-end solutions across civil engineering,
-              interior fit-outs, aluminium & glass works, tentage, furniture, cleaning, manpower supply,
-              events, and digital services. Licensed by <strong className="text-gray-700">MME</strong>, Qatar Civil Defence, and ISO certified.
-            </p>
-          </div>
+    <HomeServices />
+
+    {/* How a job runs */}
+    <section className="bg-maroon-deep text-white py-20 md:py-24" aria-labelledby="process-heading">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <h2 id="process-heading" className="text-3xl sm:text-4xl font-bold tracking-tight max-w-xl">
+          How a job runs with us
+        </h2>
+        <ol className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-10">
+          {steps.map((s, i) => (
+            <li key={s.title} className="border-t border-pearl/50 pt-6">
+              <span className="text-pearl font-semibold text-lg" aria-hidden="true">
+                {String(i + 1).padStart(2, "0")}
+              </span>
+              <h3 className="mt-3 text-xl font-semibold">{s.title}</h3>
+              <p className="mt-2 text-white/75 leading-relaxed">{s.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    {/* Where we work */}
+    <section className="bg-white py-20 md:py-24" aria-labelledby="areas-heading">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10">
+        <div className="lg:col-span-5">
+          <h2 id="areas-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+            Serving all of Qatar from Doha
+          </h2>
+          <p className="mt-5 text-lg text-gray-600 leading-relaxed">
+            Our teams travel daily to homes, offices and sites across the country, including:
+          </p>
+          <ul className="mt-6 flex flex-wrap gap-2">
+            {areasServed.map((a) => (
+              <li key={a} className="px-3.5 py-1.5 rounded-full bg-limestone text-ink text-sm">
+                {a}
+              </li>
+            ))}
+          </ul>
+          <address className="not-italic mt-8 text-gray-700 leading-relaxed">
+            <strong className="block text-ink">{site.name}</strong>
+            {site.address.street}, {site.address.city}, Qatar
+          </address>
         </div>
-      </section>
+        <div className="lg:col-span-7 min-h-[320px] rounded overflow-hidden bg-limestone">
+          <iframe
+            title="Ehan Tech office location on Google Maps"
+            src={`https://www.google.com/maps?q=${mapQuery}&output=embed`}
+            className="w-full h-full min-h-[320px] border-0"
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
+        </div>
+      </div>
+    </section>
 
-      {/* ════════════════════════════════════════ */}
-      {/*  4. POPULAR SERVICES                    */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <PopularServices />
-      </section>
+    <CustomerReviews />
 
-      {/* ════════════════════════════════════════ */}
-      {/*  5. NEW SERVICES                        */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <NewServices />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  6. WHY CHOOSE US                       */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <WhyChoose />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  7. OUR CLIENTS                         */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <OurClient />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  8. CUSTOMER REVIEWS                    */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <CustomerReviews />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  9. CONTACT / SUBSCRIBE                 */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <SubscribeContact />
-      </section>
-
-
-    </>
-  );
-};
+    {/* Closing call to action */}
+    <section className="bg-maroon text-white">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20 grid lg:grid-cols-12 gap-8 items-center">
+        <div className="lg:col-span-7">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">Planning work in Qatar?</h2>
+          <p className="mt-4 text-lg text-white/85 max-w-xl">
+            Send us the details and we will get back to you with next steps and a
+            time for a site visit.
+          </p>
+        </div>
+        <div className="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row gap-3 lg:justify-end">
+          <a
+            href={`https://wa.me/${site.whatsapp}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center justify-center gap-2.5 bg-white text-maroon px-6 py-3.5 rounded-md font-semibold hover:bg-limestone transition-colors"
+          >
+            <FaWhatsapp size={20} className="text-[#1DA851]" /> WhatsApp us
+          </a>
+          <a
+            href={`tel:${site.phone}`}
+            className="inline-flex items-center justify-center gap-2.5 border border-white/50 px-6 py-3.5 rounded-md font-semibold hover:bg-white/10 transition-colors"
+          >
+            <FaPhoneAlt size={15} /> {site.phoneDisplay}
+          </a>
+          <a
+            href={`mailto:${site.email}`}
+            className="inline-flex items-center justify-center gap-2.5 border border-white/50 px-6 py-3.5 rounded-md font-semibold hover:bg-white/10 transition-colors"
+          >
+            <FaEnvelope size={15} /> Email
+          </a>
+        </div>
+      </div>
+    </section>
+  </>
+);
 
 export default memo(Home);

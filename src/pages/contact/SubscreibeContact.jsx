@@ -41,9 +41,9 @@ const SubscribeContact = () => {
         className="text-center mb-12"
       >
         <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Get In Touch</span>
-        <h1 className="text-3xl md:text-5xl font-black text-gray-900 mt-4 mb-4">
+        <h2 className="text-3xl md:text-5xl font-black text-gray-900 mt-4 mb-4">
           Let’s Discuss Your <span className="text-[#8A1538]">Project</span>
-        </h1>
+        </h2>
         <p className="text-lg text-gray-500 max-w-3xl mx-auto">
           From civil construction and interior fit-outs to manpower supply and event solutions —
           <strong className="text-[#8A1538]"> Ehan Tech</strong> is your trusted partner across Qatar.

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { FaBuilding, FaHardHat, FaWhatsapp, FaMapMarkerAlt, FaSearch, FaTimes, FaHammer, FaPencilRuler, FaWarehouse, FaGlassCheers, FaTrophy, FaUsers, FaHandshake, FaLayerGroup } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
 import PageTitle from "../reusable/PageTitle";
-import PageBackdrop from "../reusable/PageBackdrop";
+import PageHero from "../reusable/PageHero";
 
 // ─── DATA ───────────────────────────────────────────────────────────
 
@@ -175,21 +175,7 @@ const PortfolioPage = () => {
       {/* ════════════════════════════════════════ */}
       {/*  HERO                                   */}
       {/* ════════════════════════════════════════ */}
-      <div className="bg-gradient-to-br from-[#8A1538] to-[#3d0917] py-20 md:py-28 relative overflow-hidden">
-        <PageBackdrop />
-        <div className="absolute inset-0 opacity-[0.07] bg-[radial-gradient(circle_at_20%_50%,_white_0%,_transparent_60%)]" />
-        <div className="max-w-6xl mx-auto px-4 text-center relative z-10">
-          <span className="inline-block bg-white/10 backdrop-blur-sm border border-white/20 text-[#fbe29f] text-xs font-bold uppercase tracking-[0.25em] px-5 py-2 rounded-full mb-6">
-            Our Portfolio
-          </span>
-          <h1 className="text-4xl md:text-6xl font-black text-white mb-4 tracking-tight">
-            Featured <span className="text-[#fbe29f]">Projects</span>
-          </h1>
-          <p className="text-gray-200 text-lg md:text-xl max-w-3xl mx-auto leading-relaxed">
-            A curated showcase of our finest work across Qatar — from luxury villas and commercial towers to exhibitions and events.
-          </p>
-        </div>
-      </div>
+      <PageHero />
 
       {/* ════════════════════════════════════════ */}
       {/*  STATS                                  */}

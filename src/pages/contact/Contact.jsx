@@ -39,20 +39,7 @@ const Contact = () => {
       {/* ════════════════════════════════════════ */}
       {/*  HERO BANNER                            */}
       {/* ════════════════════════════════════════ */}
-      <div className="bg-gradient-to-br from-[#8A1538] to-[#5a0e24] py-16 md:py-20 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_20%_50%,_white_0%,_transparent_60%)]" />
-        <div className="max-w-4xl mx-auto px-4 text-center relative z-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-white/10 rounded-2xl mb-6 backdrop-blur-sm border border-white/20">
-            <FaBuilding className="text-white text-3xl" />
-          </div>
-          <h1 className="text-3xl md:text-5xl font-black text-white mb-4 tracking-tight">
-            Contact <span className="text-[#fbe29f]">Us</span>
-          </h1>
-          <p className="text-gray-200 text-base md:text-lg max-w-2xl mx-auto">
-            Have a project in mind? Reach out to Ehan Tech — we're ready to serve you across Qatar.
-          </p>
-        </div>
-      </div>
+      
 
       {/* ════════════════════════════════════════ */}
       {/*  MAIN CONTENT                           */}

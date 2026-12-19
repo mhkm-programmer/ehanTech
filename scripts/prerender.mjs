@@ -18,7 +18,7 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seoPages, fullTitle } from "../src/data/seo.js";
 import { getPageMedia } from "../src/data/media.js";
-import { navGroups, companyLinks } from "../src/data/navigation.js";
+import { navGroups, companyLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -67,7 +67,12 @@ const business = {
     addressLocality: site.address.city,
     addressCountry: site.address.country,
   },
-  areaServed: { "@type": "Country", name: "Qatar" },
+  areaServed: [
+    { "@type": "Country", name: "Qatar" },
+    ...areasServed.map((name) => ({ "@type": "Place", name: `${name}, Qatar` })),
+  ],
+  currenciesAccepted: "QAR",
+  knowsLanguage: ["en", "ar"],
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
@@ -125,9 +130,11 @@ function headFor(path, seo) {
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
+    `<link rel="alternate" hreflang="en-qa" href="${esc(url)}" />`,
+    `<link rel="alternate" hreflang="x-default" href="${esc(url)}" />`,
     `<meta property="og:type" content="website" />`,
     `<meta property="og:site_name" content="Ehan Tech Qatar" />`,
-    `<meta property="og:locale" content="en_US" />`,
+    `<meta property="og:locale" content="en_QA" />`,
     `<meta property="og:title" content="${esc(title)}" />`,
     `<meta property="og:description" content="${esc(seo.description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,

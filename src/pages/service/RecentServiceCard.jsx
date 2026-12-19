@@ -417,7 +417,7 @@ const shortTextLength = 100; // Adjust the character limit
   return (
     <div className="  px-6 py-8 lg:py-10 bg-[#F5F5DC] dark:bg-gray-800 dark:text-gray-100">
       {/* Header Section */}
-      <h1 className="text-center text-3xl font-bold mb-4">Our <span className="text-[#6B4226]">Services</span></h1>
+      <h2 className="text-center text-3xl font-bold mb-4">Our <span className="text-[#6B4226]">Services</span></h2>
       <h2 className="text-center text-lg font-semibold mb-12">
         Delivering High-Quality Solutions to Meet Your Needs
       </h2>
@@ -477,9 +477,9 @@ const shortTextLength = 100; // Adjust the character limit
       {/* Work Gallery Section */}
       {selectedProject.galleryImage?.length > 0 && (
         <div className="mt-8">
-          <h1 className="text-center text-3xl font-bold text-gray-800 mb-4">
+          <h2 className="text-center text-3xl font-bold text-gray-800 mb-4">
             Work Gallery of {selectedProject.title}
-          </h1>
+          </h2>
         
 
           <div className="flex flex-wrap -m-1">
