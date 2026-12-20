@@ -1,16 +1,19 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { FaFilePdf } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import FilterBar from "../reusable/FilterBar";
 import ContactCta from "../reusable/ContactCta";
 import RoomsPlanner from "../../tools/RoomsPlanner";
 import { categories, projects } from "../../data/projects";
+import { plainButton } from "../../tools/ui";
+import { profiles } from "../../data/profiles";
 import { gallery } from "../../data/gallery";
 import { t } from "../../i18n";
 
-const strip = ["Project_2.jpg", "Door1-min.jpg", "Mojlish1-min.jpg"].map((name) =>
-  gallery.find((p) => p.src.endsWith(name))
+const strip = ["project-2", "door1", "majlis1"].map((name) =>
+  gallery.find((p) => p.src === `/photos/${name}.webp`)
 );
 
 // Kinds of project, each linked to its service page, and the project calculator.
@@ -62,6 +65,34 @@ const PortfolioPage = () => {
         </div>
       </section>
 
+      <section id="profiles" className="py-20 md:py-24 border-t border-gray-200 scroll-mt-28">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Company profiles to download", "ملفات الشركة للتحميل"])}</h2>
+            <p className="mt-4 text-lg text-gray-600 leading-relaxed">
+              {t(["PDF files for your tender, your manager or your records, in English and Arabic.", "ملفات PDF لمناقصتك أو إدارتك أو سجلاتك، بالعربية والإنجليزية."])}
+            </p>
+          </div>
+          <ul className="lg:col-span-8 border-b border-gray-200">
+            {profiles.map((p) => (
+              <li key={p.file.en} className="py-6 border-t border-gray-200 flex flex-wrap items-center justify-between gap-5">
+                <div className="flex-1 basis-72">
+                  <h3 className="text-xl font-semibold text-maroon">{t(p.title)}</h3>
+                  <p className="mt-1 text-gray-700">{t(p.text)}</p>
+                </div>
+                <div className="flex gap-3">
+                  {[["en", "English"], ["ar", "العربية"]].map(([key, label]) => (
+                    <a key={key} href={p.file[key]} download hrefLang={key} aria-label={`${t(p.title)}, PDF, ${label}`} className={plainButton}>
+                      <FaFilePdf size={15} aria-hidden="true" className="text-maroon" /> <span lang={key}>{label}</span>
+                    </a>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       <section className="bg-limestone py-20 md:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="flex flex-wrap items-end justify-between gap-4">
@@ -74,7 +105,7 @@ const PortfolioPage = () => {
             {strip.map((p) => (
               <li key={p.src}>
                 <figure>
-                  <img src={p.src} alt={t(p.caption)} loading="lazy" className="w-full aspect-[4/3] object-cover rounded" />
+                  <img src={p.thumb} alt={t(p.caption)} loading="lazy" className="w-full aspect-[4/3] object-cover rounded" />
                   <figcaption className="mt-3 text-gray-600">{t(p.caption)}</figcaption>
                 </figure>
               </li>

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import emailjs from "emailjs-com";
 import { FaWhatsapp, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
@@ -53,8 +54,8 @@ const ContactPage = () => {
       <PageHero
         title={["Contact us", "اتصل بنا"]}
         subtitle={[
-          "Call, WhatsApp, write or visit our office in Al Mansoura, Doha.",
-          "اتصل بنا أو راسلنا أو زر مكتبنا في المنصورة بالدوحة.",
+          "Call, WhatsApp, write or visit our office in Souq Al Haraz, Najma, Doha.",
+          "اتصل بنا أو راسلنا أو زر مكتبنا في سوق الحراج بمنطقة نجمة في الدوحة.",
         ]}
       />
 
@@ -91,6 +92,11 @@ const ContactPage = () => {
             <h2 className="text-3xl font-bold text-ink tracking-tight">{t(["Send a message", "أرسل رسالة"])}</h2>
             <p className="mt-3 text-gray-600">
               {t(["Tell us about the job and we will reply within 24 hours.", "أخبرنا عن العمل المطلوب وسنرد خلال 24 ساعة."])}
+            </p>
+
+            <p className="mt-2 text-gray-600">
+              {t(["Need a price?", "تحتاج إلى سعر؟"])}{" "}
+              <Link to="/get-quotation-qatar" className="font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["Make a quotation now", "أنشئ عرض سعر الآن"])}</Link>
             </p>
 
             <form onSubmit={onSubmit} className="mt-8 space-y-6">

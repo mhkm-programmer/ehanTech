@@ -1,24 +1,19 @@
 import { Link } from "react-router-dom";
 import PageTitle from "../reusable/PageTitle";
+import { Ready } from "../reusable/Loader";
 import { t } from "../../i18n";
-import { motion } from "framer-motion";
 import { FaHardHat, FaHome, FaBuilding, FaWhatsapp } from "react-icons/fa";
 
 const ErrorPage = () => {
   return (
-    <motion.main
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
+    <main
       className="bg-white"
     >
+      <Ready />
       <PageTitle title="404 Page Not Found | Ehan Tech Qatar" />
 
-      <motion.div
+      <div
         className="max-w-screen-xl mx-auto px-4 flex items-center justify-start min-h-screen md:px-8"
-        initial={{ x: -100, opacity: 0 }}
-        animate={{ x: 0, opacity: 1 }}
-        exit={{ x: -100, opacity: 0 }}
       >
         <div className="max-w-6xl mx-auto w-full flex flex-col-reverse md:flex-row items-center gap-12">
           {/* Image / Icon Section */}
@@ -81,8 +76,8 @@ const ErrorPage = () => {
             </div>
           </div>
         </div>
-      </motion.div>
-    </motion.main>
+      </div>
+    </main>
   );
 };
 

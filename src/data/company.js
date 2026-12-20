@@ -22,7 +22,7 @@ export const registration = [
   { label: ["Commercial name", "الاسم التجاري"], value: [site.name, site.arabicName] },
   { label: ["Arabic name", "الاسم بالإنجليزية"], value: [site.arabicName, site.name] },
   { label: ["Established", "تاريخ التأسيس"], value: ["23 February 2025", "23 فبراير 2025"] },
-  { label: ["Head office", "المقر الرئيسي"], value: ["Al Mansoura, Doha, Qatar", "المنصورة، الدوحة، قطر"] },
+  { label: ["Head office", "المقر الرئيسي"], value: ["Souq Al Haraz, Najma, Doha, Qatar", "سوق الحراج، نجمة، الدوحة، قطر"] },
 ];
 
 export const credentials = [

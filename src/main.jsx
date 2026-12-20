@@ -1,11 +1,10 @@
-import '@smastrom/react-rating/style.css'
 import "./index.css";
-import 'tailwindcss/tailwind.css';
 
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { RouterProvider } from "react-router-dom";
 import router from "./routes/Routes.jsx";
+import { prefetchOnHover } from "./routes/prefetch.js";
 import { loadLanguage } from "./i18n";
 
 // Arabic text is fetched before the first render; if that fails the site still opens.
@@ -17,4 +16,5 @@ loadLanguage()
         <RouterProvider router={router} />
       </React.StrictMode>
     );
+    prefetchOnHover(router);
   });

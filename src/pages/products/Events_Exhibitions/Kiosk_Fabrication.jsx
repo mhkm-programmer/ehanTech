@@ -1,6 +1,6 @@
 import { FaStore, FaBuilding, FaTools, FaRulerCombined, FaCertificate, FaCog, FaPaintBrush, FaCut, FaHammer, FaWhatsapp, FaCheckCircle, FaHardHat } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -10,7 +10,6 @@ const Kiosk_Fabrication = () => {
       <PageTitle title="Kiosk Fabrication | Ehan Tech Qatar" />
 
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Kiosk Fabrication Qatar"
         subTitle="Custom Kiosks. Quality Build. Delivered Across Qatar."
       />
@@ -85,7 +84,7 @@ const Kiosk_Fabrication = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       <section className="bg-[#f9f5f0] py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">

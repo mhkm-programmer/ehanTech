@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import ToolList from "../pages/reusable/ToolList";
 import { t } from "../i18n";
 
 const ProductDesigner = lazy(() => import("./ProductDesigner"));
@@ -23,7 +24,7 @@ export const ServiceToolsLink = ({ product }) => (
  * src/data/tools.js: [calculator, product, style]. They load only when the
  * visitor comes near them, so they never slow the page down.
  */
-const ServiceTools = ({ tools: [calculator, product, style] }) => {
+const ServiceTools = ({ tools: [calculator, product, style], related }) => {
   const [near, setNear] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -35,6 +36,15 @@ const ServiceTools = ({ tools: [calculator, product, style] }) => {
   return (
     <section id="planner" ref={ref} className="py-20 md:py-24 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
+        {related && (
+          <div>
+            <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Do it yourself, free", "أنجزها بنفسك مجاناً"])}</h2>
+            <p className="mt-4 mb-8 text-lg text-gray-600 leading-relaxed max-w-2xl">
+              {t(["Make it here, then print it or send it. Or visit us and we will do it for you.", "أنشئها هنا ثم اطبعها أو أرسلها، أو زرنا وسنقوم بها نيابة عنك."])}
+            </p>
+            <ToolList only={related} />
+          </div>
+        )}
         {product && (
           <div>
             <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">

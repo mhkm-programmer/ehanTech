@@ -14,6 +14,13 @@ const ProductDesigner = lazy(() => import("../../tools/ProductDesigner"));
 const RoomsPlanner = lazy(() => import("../../tools/RoomsPlanner"));
 const Calculator = lazy(() => import("../../tools/Calculator"));
 const DrawingPad = lazy(() => import("../../tools/DrawingPad"));
+const GetQuotation = lazy(() => import("../../tools/GetQuotation"));
+const DocumentMaker = lazy(() => import("../../tools/DocumentMaker"));
+const CvMaker = lazy(() => import("../../tools/CvMaker"));
+const LetterMaker = lazy(() => import("../../tools/LetterMaker"));
+const PassportPhoto = lazy(() => import("../../tools/PassportPhoto"));
+const BackgroundRemover = lazy(() => import("../../tools/BackgroundRemover"));
+const ImageTools = lazy(() => import("../../tools/ImageTools"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
 const PhotoMeasure = part("PhotoMeasure");
 const ScreenRuler = part("ScreenRuler");
@@ -55,6 +62,13 @@ const content = {
   "/material-calculator-qatar": Calculators,
   "/measuring-tools-qatar": Measuring,
   "/floor-plan-drawing-qatar": DrawingPad,
+  "/get-quotation-qatar": GetQuotation,
+  "/quotation-invoice-receipt-maker-qatar": DocumentMaker,
+  "/cv-maker-qatar": CvMaker,
+  "/letter-maker-qatar": LetterMaker,
+  "/passport-photo-maker-qatar": PassportPhoto,
+  "/background-remover-qatar": BackgroundRemover,
+  "/image-resize-pdf-tools-qatar": ImageTools,
 };
 
 const ToolPage = () => {

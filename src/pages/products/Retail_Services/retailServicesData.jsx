@@ -3,6 +3,7 @@ import {
   FaBatteryFull, FaMicrochip, FaDesktop, FaFileAlt, FaIdCard, FaLanguage, FaTshirt,
   FaMugHot, FaImage, FaPassport, FaGem, FaGift, FaShieldAlt, FaTags, FaUserTie,
   FaSun, FaPlug, FaMouse, FaHdd, FaBook, FaIdBadge, FaShoppingBag, FaClock,
+  FaTree, FaGripLines, FaSyncAlt, FaLightbulb, FaStore, FaBuilding,
 } from "react-icons/fa";
 import { GiPerfumeBottle, GiWallet, GiSunglasses, GiPocketWatch } from "react-icons/gi";
 
@@ -15,6 +16,52 @@ import { GiPerfumeBottle, GiWallet, GiSunglasses, GiPocketWatch } from "react-ic
  *    Add a photo URL here to show a picture instead.
  */
 export const retailPages = {
+  /* ═══════════════════ INTERIOR WORKS ═══════════════════ */
+  "stairs-service-qatar": {
+    title: "Stairs Service",
+    heading: "Staircases Designed, Built & Renewed",
+    tagline: "Wood, Steel, Marble & Glass Staircases in Qatar.",
+    intro:
+      "We design, build and renew indoor staircases for villas, offices and shops. Choose solid wood, steel with wooden steps, marble cladding or a floating stair, then add glass or steel railings and soft lighting under each step.",
+    photos: true,
+    why: ["Measured on Site", "3D View Before Work", "Even, Safe Steps", "Railings Included"],
+    features: [
+      { icon: <FaTree />, title: "Wooden Staircases", desc: "Oak, walnut and beech steps, finished to match your floor." },
+      { icon: <FaGripLines />, title: "Steel Staircases", desc: "Straight, L-shaped and spiral steel frames with wood or stone steps." },
+      { icon: <FaGem />, title: "Marble & Stone Steps", desc: "Marble, granite and porcelain cladding for concrete stairs." },
+      { icon: <FaShieldAlt />, title: "Railings", desc: "Glass, stainless steel and wooden handrails." },
+      { icon: <FaLightbulb />, title: "Step Lighting", desc: "LED profiles and motion sensors for safe steps at night." },
+      { icon: <FaSyncAlt />, title: "Repair & Renewal", desc: "Loose steps, worn edges, sanding, polishing and anti-slip strips." },
+    ],
+    services: [
+      "Wooden Stairs", "Steel Stairs", "Floating Stairs", "Spiral Stairs", "Marble Stair Cladding",
+      "Wood Stair Cladding", "Glass Railings", "Steel Handrails", "LED Step Lights", "Under-Stair Storage",
+      "Anti-Slip Strips", "Stair Repair",
+    ],
+  },
+  "lighting-work-qatar": {
+    title: "Lighting Work",
+    heading: "Lighting Designed & Installed",
+    tagline: "Chandeliers, Spotlights, LED Profiles & Outdoor Lights in Qatar.",
+    intro:
+      "We plan, supply and install lighting for homes, majlis rooms, shops, offices and gardens. We set out the positions, run the wiring and fit every light, from a single chandelier to the lighting of a whole villa.",
+    photos: true,
+    why: ["Light Plan First", "Neat Hidden Wiring", "Tested Before Handover", "Energy-Saving LEDs"],
+    features: [
+      { icon: <FaGem />, title: "Chandeliers & Pendants", desc: "Safe hanging and wiring, including high ceilings." },
+      { icon: <FaLightbulb />, title: "Spotlights", desc: "Recessed and surface spotlights, evenly spaced." },
+      { icon: <FaGripLines />, title: "LED Profiles & Strips", desc: "Clean lines of light in ceilings, walls and cabinets." },
+      { icon: <FaStore />, title: "Shop & Track Lighting", desc: "Adjustable lights that show products at their best." },
+      { icon: <FaTree />, title: "Garden & Facade Lights", desc: "Weatherproof lights for gardens, paths and building fronts." },
+      { icon: <FaBuilding />, title: "Switches & Smart Control", desc: "Dimmers, sensors, timers and phone control." },
+    ],
+    services: [
+      "Chandelier Installation", "Pendant Lights", "Spotlights", "Cove Lighting", "LED Strip Lights",
+      "LED Profiles", "Track Lights", "Wall Lights", "Garden Lighting", "Facade Lighting",
+      "Dimmers & Sensors", "Light Repair",
+    ],
+  },
+
   /* ═══════════════════ MOBILE & COMPUTER ═══════════════════ */
   "mobile-computer-qatar": {
     title: "Mobile & Computer",

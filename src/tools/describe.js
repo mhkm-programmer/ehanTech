@@ -2,7 +2,8 @@
 
 import { countsOf, howMany, products } from "./products";
 import { kindName } from "./layers";
-import { copiesOf } from "./render";
+import { copiesOf, drawFlat } from "./render";
+import { quotedItem } from "./documents";
 import { startGrid } from "./grid";
 import { t } from "../i18n";
 
@@ -41,6 +42,27 @@ export const specsOf = (l) => {
 
 export const nameOf = (l) => `${t(products[l.name].label)}: ${t(kindName(l))}`;
 export const describe = (l) => [nameOf(l), ...specsOf(l).map(([label, value]) => `${label}: ${value}`)].join("\n");
+
+/** A designed product as a line of a quotation, with a small picture. */
+export const designedItem = (l) => {
+  const flat = drawFlat(products[l.name], ...l.size, l, 220);
+  const picture = document.createElement("canvas");
+  [picture.width, picture.height] = [220, 220];
+  const c = picture.getContext("2d");
+  c.fillStyle = "#FFFFFF";
+  c.fillRect(0, 0, 220, 220);
+  const k = Math.min(210 / flat.width, 210 / flat.height);
+  c.drawImage(flat, (220 - flat.width * k) / 2, (220 - flat.height * k) / 2, flat.width * k, flat.height * k);
+  const { across, up } = copiesOf(l);
+  const quantity = t(["Quantity", "الكمية"]);
+  return quotedItem(`product:${l.name}`, {
+    name: nameOf(l),
+    detail: specsOf(l).filter(([label]) => label !== quantity).map(([label, value]) => `${label}: ${value}`).join("\n"),
+    qty: String(l.qty * across * up),
+    area: (l.size[0] * l.size[1]) / 10000,
+    picture: picture.toDataURL("image/jpeg", 0.85),
+  });
+};
 
 /** The sizes of the columns and rows to write on a drawing, when there is more than one. */
 export const gridToMeasure = (l) => {

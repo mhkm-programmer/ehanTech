@@ -76,6 +76,8 @@ export const navGroups = [
           { label: "Gypsum Partition", to: "/gypsum-partition-qatar" },
           { label: "False Ceiling", to: "/false-ceiling-qatar" },
           { label: "Wall Panels", to: "/wall-panels-qatar" },
+          { label: "Stairs Service", to: "/stairs-service-qatar" },
+          { label: "Lighting Work", to: "/lighting-work-qatar" },
         ],
       },
       {

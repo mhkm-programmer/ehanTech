@@ -1,6 +1,6 @@
 import { FaMicrophone, FaBuilding, FaTools, FaRulerCombined, FaCertificate, FaMusic, FaChair, FaPalette, FaLightbulb, FaCog, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -10,7 +10,6 @@ const Stage_Setup = () => {
       <PageTitle title="Stage Setup | Ehan Tech Qatar" />
 
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Stage Setup Qatar"
         subTitle="Professional Stages. Perfect Events. Delivered Across Qatar."
       />
@@ -85,7 +84,7 @@ const Stage_Setup = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       <section className="bg-[#f9f5f0] py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">

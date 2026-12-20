@@ -18,7 +18,7 @@ const HomeHero = () => {
     <section className="relative bg-maroon-deep text-white overflow-hidden">
       {/* Photo / clip: full-bleed on phones, beside the panel from md */}
       <div className="absolute inset-0 md:start-[42%] lg:start-[40%]">
-        <BackgroundVideo src={getPageVideo("/")} poster={media.image} alt={isArabic ? "أبراج الدوحة نهاراً" : media.alt} />
+        <BackgroundVideo src={getPageVideo("/")} poster={media.image} srcSet={media.srcSet} alt={isArabic ? "أبراج الدوحة نهاراً" : media.alt} />
         <div className="absolute inset-0 bg-maroon-deep/70 md:bg-transparent md:bg-gradient-to-r md:rtl:bg-gradient-to-l md:from-maroon-deep/40 md:to-transparent" />
       </div>
 
@@ -71,7 +71,7 @@ const HomeHero = () => {
                 <FaMapMarkerAlt className="text-pearl mt-0.5 shrink-0" />
                 <div>
                   <dt className="sr-only">{t(["Office", "المكتب"])}</dt>
-                  <dd>{t(["Al Mansoura, Zone 26, Doha", "المنصورة، منطقة 26، الدوحة"])}</dd>
+                  <dd>{t(["Shop 304, Souq Al Haraz, Najma, Doha", "محل 304، سوق الحراج، نجمة، الدوحة"])}</dd>
                 </div>
               </div>
               <div className="flex gap-3">

@@ -1,5 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  // The site is light only; without this, old "dark:" classes follow the device setting.
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -18,16 +20,6 @@ export default {
       },
       fontFamily: {
         sans: ['"Readex Pro"', 'system-ui', 'sans-serif'],
-        kanit: ['Kanit', 'sans-serif'],
-      },
-      animation: {
-        marquee: 'marquee 10s linear infinite',
-      },
-      keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(100%)' },
-          '100%': { transform: 'translateX(-100%)' },
-        },
       },
     },
   },

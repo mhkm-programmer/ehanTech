@@ -19,6 +19,24 @@
         ]
       },
       {
+        "source": "/@(fonts|photos|person-cutout)/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=2592000, stale-while-revalidate=604800"
+          }
+        ]
+      },
+      {
+        "source": "/@(logo|favicon|apple-touch-icon|logo-192|logo-512).@(svg|png|ico)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
+      {
         "source": "**/*.html",
         "headers": [
           {

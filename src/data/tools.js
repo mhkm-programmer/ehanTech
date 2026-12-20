@@ -17,9 +17,9 @@ export const toolPages = [
     to: "/design-your-product-qatar",
     steps: [
       ["Upload a clear photo, or use the sample picture.", "ارفع صورة واضحة أو استخدم الصورة النموذجية."],
-      ["Add products, text or pictures. Drag them into place and move them up or down in Layers.", "أضف المنتجات والنصوص والصور، ثم اسحبها إلى مكانها وحركها للأعلى أو للأسفل من الطبقات."],
-      ["Set the style, colour and size, then add, merge or split rows and columns. Open the 3D view to turn the product round.", "حدد النوع واللون والمقاس، ثم أضف الصفوف والأعمدة أو ادمجها أو قسّمها. افتح العرض ثلاثي الأبعاد لتدوير المنتج."],
-      ["Open the preview to print the drawings with sizes, or send them to us on WhatsApp for a quote.", "افتح المعاينة لطباعة الرسومات مع المقاسات، أو أرسلها إلينا عبر واتساب للحصول على عرض سعر."],
+      ["Add products, text or pictures. Drag them from the list on to the picture. Products fit themselves to the floor and light of your photo.", "أضف المنتجات والنصوص والصور، واسحبها من القائمة إلى الصورة لتتلاءم مع أرضية صورتك وإضاءتها."],
+      ["Set the style, colour and size, then add, merge or split rows and columns. Open the doors, see the whole room in 3D, switch to a pencil sketch or record a 3D video.", "حدد النوع واللون والمقاس، ثم أضف الصفوف والأعمدة أو ادمجها أو قسّمها. افتح الأبواب وشاهد الغرفة كاملة بعرض ثلاثي الأبعاد أو كرسم بالقلم أو سجّل فيديو."],
+      ["Open the preview to print the drawings with sizes, or make a quotation from your design.", "افتح المعاينة لطباعة الرسومات مع المقاسات، أو أنشئ عرض سعر من تصميمك."],
     ],
     photoOf: "/wallpaper-installation-qatar",
     label: ["Product Designer", "مصمم المنتجات"],
@@ -74,7 +74,122 @@ export const toolPages = [
       "ارسم الجدران والغرف والأبواب على شبكة بمقياس مع حساب الأطوال والمساحات تلقائياً، ثم نزّل المخطط أو أرسله إلى فريقنا في الدوحة.",
     ],
   },
+  {
+    to: "/get-quotation-qatar",
+    steps: [
+      ["Choose the services you need, or bring a design or calculation with you.", "اختر الخدمات التي تحتاجها أو أحضر تصميمك أو حساباتك."],
+      ["Add sizes, quantities and where the work is. The quotation writes itself.", "أضف المقاسات والكميات وموقع العمل ليُكتب عرض السعر تلقائياً."],
+      ["Save it as a PDF and send it to us on WhatsApp. We confirm the prices.", "احفظه بصيغة PDF وأرسله إلينا عبر واتساب لنؤكد الأسعار."],
+    ],
+    photoOf: "/terms",
+    label: ["Get a Quotation", "احصل على عرض سعر"],
+    title: ["Get a Quotation Online in Qatar", "عرض سعر عبر الإنترنت في قطر"],
+    description: [
+      "Make a quotation for construction, interiors, printing or shop services in Doha in minutes. Add sizes and pictures, save the PDF and send it to us.",
+      "أنشئ عرض سعر لأعمال البناء والديكور والطباعة وخدمات المتاجر في الدوحة خلال دقائق. أضف المقاسات والصور واحفظه بصيغة PDF وأرسله إلينا.",
+    ],
+  },
+  {
+    to: "/quotation-invoice-receipt-maker-qatar",
+    steps: [
+      ["Type your business details and add your logo once.", "اكتب بيانات نشاطك وأضف شعارك مرة واحدة."],
+      ["Fill in the customer and the items. Totals and the amount in words are worked out for you.", "أدخل بيانات العميل والبنود، وتُحسب المجاميع والمبلغ كتابةً تلقائياً."],
+      ["Save, share or print it. Turn a quotation into an invoice, and an invoice into a receipt.", "احفظه أو شاركه أو اطبعه، وحوّل عرض السعر إلى فاتورة والفاتورة إلى سند قبض."],
+    ],
+    photoOf: "/typing-center-qatar",
+    label: ["Quotation, Invoice and Receipt Maker", "إنشاء عروض الأسعار والفواتير والسندات"],
+    title: ["Quotation, Invoice and Money Receipt Maker", "إنشاء عرض سعر وفاتورة وسند قبض"],
+    description: [
+      "Make quotations, invoices and money receipts in English or Arabic with your own logo. Automatic totals and amount in words, saved as PDF for free.",
+      "أنشئ عروض الأسعار والفواتير وسندات القبض بالعربية أو الإنجليزية بشعارك الخاص، مع حساب المجاميع والمبلغ كتابةً وحفظها بصيغة PDF مجاناً.",
+    ],
+  },
+  {
+    to: "/cv-maker-qatar",
+    steps: [
+      ["Choose a layout and type your details.", "اختر الشكل واكتب بياناتك."],
+      ["Watch the CV fill in beside the form, in English or Arabic.", "شاهد السيرة الذاتية تكتمل بجانب النموذج بالعربية أو الإنجليزية."],
+      ["Save it as a PDF or picture, share it or print it.", "احفظها بصيغة PDF أو كصورة أو شاركها أو اطبعها."],
+    ],
+    photoOf: "/typing-center-qatar",
+    label: ["CV Maker", "إنشاء السيرة الذاتية"],
+    title: ["Free CV Maker for Jobs in Qatar", "إنشاء سيرة ذاتية مجاناً للعمل في قطر"],
+    description: [
+      "Make a CV in English or Arabic with your photo, visa status and licence. Three clean layouts, saved as PDF or picture, free and without an account.",
+      "أنشئ سيرة ذاتية بالعربية أو الإنجليزية مع صورتك وحالة الإقامة والرخصة. ثلاثة أشكال واضحة تُحفظ بصيغة PDF أو كصورة مجاناً وبدون حساب.",
+    ],
+  },
+  {
+    to: "/letter-maker-qatar",
+    steps: [
+      ["Choose the kind of letter and the language.", "اختر نوع الخطاب واللغة."],
+      ["Replace the words in [brackets] with your own details.", "استبدل الكلمات بين [الأقواس] ببياناتك."],
+      ["Save it as a PDF, share it or print it.", "احفظه بصيغة PDF أو شاركه أو اطبعه."],
+    ],
+    photoOf: "/typing-center-qatar",
+    label: ["Letter Maker", "كتابة الخطابات"],
+    title: ["Letter Maker in English and Arabic", "كتابة الخطابات بالعربية والإنجليزية"],
+    description: [
+      "Write job applications, leave requests, salary certificate and NOC requests, authorisations and resignations in English or Arabic, then save the PDF.",
+      "اكتب طلبات التوظيف والإجازة وشهادة الراتب وعدم الممانعة والتفويض والاستقالة بالعربية أو الإنجليزية ثم احفظها بصيغة PDF.",
+    ],
+  },
+  {
+    to: "/passport-photo-maker-qatar",
+    steps: [
+      ["Take a photo facing the camera, or choose one.", "التقط صورة مواجهة للكاميرا أو اختر واحدة."],
+      ["Choose the size and background colour. The head is placed for you.", "اختر المقاس ولون الخلفية، ويُضبط الرأس تلقائياً."],
+      ["Save one photo for online forms, or a sheet to print and cut.", "احفظ صورة واحدة للنماذج الإلكترونية أو ورقة للطباعة والقص."],
+    ],
+    photoOf: "/photo-studio-qatar",
+    label: ["Passport Photo Maker", "صور جواز السفر"],
+    title: ["Passport Size Photo Maker Online", "إنشاء صورة شخصية لجواز السفر"],
+    description: [
+      "Turn a phone photo into a passport size photo with a white or blue background. Choose 35x45 mm, 2x2 inch and more, then save it or print a full sheet.",
+      "حوّل صورة الهاتف إلى صورة شخصية بخلفية بيضاء أو زرقاء بمقاس 35×45 مم أو 2×2 بوصة وغيرها، ثم احفظها أو اطبع ورقة كاملة.",
+    ],
+  },
+  {
+    to: "/background-remover-qatar",
+    steps: [
+      ["Choose a photo and say what is in it.", "اختر صورة وحدد ما بداخلها."],
+      ["Correct the edges with the eraser or bring parts back.", "صحح الحواف بالممحاة أو استرجع الأجزاء."],
+      ["Keep it transparent, or add a colour or your own background, then save it.", "اتركها شفافة أو أضف لوناً أو خلفية من جهازك ثم احفظها."],
+    ],
+    photoOf: "/photo-studio-qatar",
+    label: ["Background Remover", "إزالة خلفية الصور"],
+    title: ["Remove a Photo Background Online", "إزالة خلفية الصورة عبر الإنترنت"],
+    description: [
+      "Remove the background from photos of people, products, logos and signatures. It works on your own device, so the photo is never uploaded.",
+      "أزل الخلفية من صور الأشخاص والمنتجات والشعارات والتوقيعات. تعمل الأداة على جهازك فلا تُرفع الصورة إلى أي مكان.",
+    ],
+  },
+  {
+    to: "/image-resize-pdf-tools-qatar",
+    steps: [
+      ["Choose one or more pictures.", "اختر صورة أو أكثر."],
+      ["Set the size in pixels or the file size in KB, and the type.", "حدد المقاس بالبكسل أو حجم الملف بالكيلوبايت ونوع الملف."],
+      ["Save them, or put them all in one PDF.", "احفظها أو اجمعها كلها في ملف PDF واحد."],
+    ],
+    photoOf: "/printing-services-qatar",
+    label: ["Image Resizer and PDF Maker", "تصغير الصور وتحويلها إلى PDF"],
+    title: ["Resize Images and Make a PDF Online", "تصغير الصور وإنشاء ملف PDF"],
+    description: [
+      "Resize, compress and convert pictures to JPG, PNG or WebP under the KB limit a form asks for, or join several pictures into one PDF.",
+      "غيّر مقاس الصور واضغطها وحوّلها إلى JPG أو PNG أو WebP بالحجم المطلوب في النماذج، أو اجمع عدة صور في ملف PDF واحد.",
+    ],
+  },
 ];
+
+/** Tools shown first on the pages of the services they belong to. */
+const office = ["/cv-maker-qatar", "/letter-maker-qatar", "/quotation-invoice-receipt-maker-qatar", "/image-resize-pdf-tools-qatar"];
+const pictures = ["/passport-photo-maker-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
+export const relatedTools = {
+  "/typing-printing-studio-qatar": [...office.slice(0, 3), ...pictures],
+  "/typing-center-qatar": [...office, "/passport-photo-maker-qatar"],
+  "/printing-services-qatar": [...pictures, "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar"],
+  "/photo-studio-qatar": pictures,
+};
 
 /** Menu entries. Labels are in English; ar.js adds the Arabic ones. */
 export const toolLinks = toolPages.map(({ to, label }) => ({ to, label: label[0] }));
@@ -96,10 +211,10 @@ export const serviceTools = {
   "/building-maintenance-qatar": ["rooms", "wall", "paint"],
   "/painting-services-qatar": ["paint", "wall", "paint"],
   "/plumbing-services-qatar": ["water"],
-  "/electrical-services-qatar": ["electric"],
+  "/electrical-services-qatar": ["electric", "lights", "track"],
   "/handyman-services-qatar": ["manpower"],
-  "/ac-maintenance-qatar": ["ac"],
-  "/hvac-services-qatar": ["ac"],
+  "/ac-maintenance-qatar": ["ac", "ac", "split"],
+  "/hvac-services-qatar": ["ac", "ac", "cassette"],
   // Aluminium, glass and metal
   "/aluminium-glass-metal-works-qatar": ["glass", "door", "window"],
   "/aluminium-doors-qatar": ["glass", "door", "glazed"],
@@ -135,6 +250,8 @@ export const serviceTools = {
   "/gypsum-partition-qatar": ["partition", "wall", "paint"],
   "/false-ceiling-qatar": ["ceiling", "ceiling", "grid"],
   "/wall-panels-qatar": ["panel", "wall", "slats"],
+  "/stairs-service-qatar": ["stairs", "stairs", "beam"],
+  "/lighting-work-qatar": ["lighting", "lights", "pendant"],
   // Curtains and blinds
   "/curtains-blinds-qatar": ["curtain", "curtain", "wave"],
   "/blackout-curtains-qatar": ["curtain", "curtain", "wave"],

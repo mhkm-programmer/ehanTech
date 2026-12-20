@@ -1,10 +1,9 @@
 import { NavLink, Link, useLocation, useNavigate } from "react-router-dom";
-import Typed from "react-typed";
 import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaEnvelope, FaClock,
-  FaFacebookF, FaInstagram, FaWhatsapp, FaBuilding, FaArrowRight,
+  FaFacebookF, FaFileInvoice, FaInstagram, FaWhatsapp, FaArrowRight,
 } from "react-icons/fa";
 import { navGroups, companyLinks, toolLinks, allLinks } from "../../../data/navigation";
 import { site } from "../../../data/site";
@@ -258,48 +257,27 @@ const HeaderCurtainsFurniture = () => {
       {/* ── 2. Brand bar ── */}
       <div className="bg-white">
         <div className={`max-w-[1400px] mx-auto px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4 transition-all duration-300 ${isScrolled ? "py-2.5" : "py-3 md:py-4"}`}>
-          <Link to="/" onClick={afterNavigate} className="flex items-center gap-2 sm:gap-3 shrink-0 group" aria-label={t(["Ehan Tech home", "إيهان تيك - الرئيسية"])}>
-            <div className="w-9 h-9 sm:w-11 sm:h-11 md:w-12 md:h-12 lg:w-14 lg:h-14 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-md group-hover:shadow-lg transition-shadow">
-              <FaBuilding className="text-white text-lg md:text-2xl" />
-            </div>
-            <div>
+          <Link to="/" onClick={afterNavigate} className="flex items-center gap-2 sm:gap-3 min-w-0 sm:shrink-0 group" aria-label={t(["Ehan Tech home", "إيهان تيك - الرئيسية"])}>
+            <img src={site.logo} alt="" width="56" height="56" className="shrink-0 w-10 h-10 sm:w-12 sm:h-12 lg:w-14 lg:h-14" />
+            <div className="min-w-0">
               <span className="block text-base sm:text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none uppercase">
                 {t(site.shortName)}
               </span>
-              <span className="block text-[#8A1538] text-[9px] sm:text-[10px] font-bold uppercase tracking-normal sm:tracking-[0.15em] mt-0.5 whitespace-nowrap">
+              <span className="block text-[#8A1538] text-[9px] sm:text-[10px] font-bold uppercase tracking-normal sm:tracking-[0.15em] mt-0.5 leading-tight sm:whitespace-nowrap">
                 {t(site.tagline)}
               </span>
             </div>
           </Link>
 
-          <div className="hidden 2xl:flex flex-col items-center flex-1 px-6 text-center">
-            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">{t(["Delivering Excellence", "نلتزم بالتميز"])}</span>
-            <div className="text-sm font-bold text-[#8A1538] h-5">
-              <Typed
-                strings={[
-                  t(["Civil Engineering & General Contracting", "الهندسة المدنية والمقاولات العامة"]),
-                  t(["Premium Interior Fit-outs & Furnishing", "تجهيزات داخلية وأثاث فاخر"]),
-                  t(["Facility Management & Manpower Supply", "إدارة المرافق وتوريد العمالة"]),
-                  t(["Mobile, Printing & Lifestyle Shops", "متاجر الهواتف والطباعة والعطور"]),
-                ]}
-                typeSpeed={40}
-                backSpeed={20}
-                loop
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3 lg:gap-4">
+          <div className="flex items-center shrink-0 gap-2 sm:gap-3 lg:gap-4">
             <LanguageSwitch />
             <SiteSearch className="hidden md:block w-44 lg:w-64 xl:w-72" />
-            <a
-              href={`https://wa.me/${site.whatsapp}`}
-              target="_blank"
-              rel="noreferrer"
+            <Link
+              to="/get-quotation-qatar"
               className="hidden md:flex items-center gap-2 whitespace-nowrap bg-gray-900 text-white px-4 lg:px-6 py-2.5 rounded-full font-bold uppercase text-[11px] lg:text-xs tracking-wider hover:bg-[#8A1538] transition-all shadow-md"
             >
-              <FaWhatsapp className="text-[#25D366] text-base" /> {t(["Get Quote", "اطلب عرض سعر"])}
-            </a>
+              <FaFileInvoice className="text-sm" aria-hidden="true" /> {t(["Get Quote", "اطلب عرض سعر"])}
+            </Link>
             <button
               type="button"
               aria-label={t(["Open menu", "فتح القائمة"])}

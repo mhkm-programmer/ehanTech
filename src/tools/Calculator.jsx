@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { calculators, format } from "./calculators";
+import QuotationButton from "./QuotationButton";
+import { countedItem } from "./documents";
 import { NumberField, SelectField, WhatsappButton } from "./ui";
 import { t } from "../i18n";
 
@@ -91,7 +93,10 @@ const Calculator = ({ name }) => {
               )}
             </dl>
             <div className="mt-auto pt-6">
-              <WhatsappButton text={summary}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+              <div className="flex flex-wrap gap-3">
+                <WhatsappButton text={summary}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+                <QuotationButton items={() => [countedItem(t(calc.title), result.qty, result.unit, calc.fields.map(fieldText).join("\n"))]} />
+              </div>
               <p className="mt-4 text-sm text-gray-600">
                 {t(["A first estimate. We confirm quantities after measuring on site.", "تقدير أولي. نؤكد الكميات بعد القياس في الموقع."])}
               </p>

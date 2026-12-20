@@ -42,7 +42,7 @@ export const productLayer = (name, style, base) => {
     ...common, id: newId(), type: "product", name, style: s, ...start, color2: p.second?.colors[0][0],
     ...Object.fromEntries((p.choices || []).map(({ key, options }) => [key, options[0][0]])),
     text: "", art: null, qty: 1, light: p.kind === "surface" ? 0.8 : 0,
-    quad: startQuad(p, ...start.size, base.width, base.height), free: p.kind === "surface",
+    quad: startQuad(p, ...start.size, base.width, base.height, s), free: p.kind === "surface",
   };
 };
 export const textLayer = (text, base) =>
@@ -297,7 +297,7 @@ export const angleOf = (quad, aspect) => {
 export const onNewPhoto = (layers, from, to) =>
   layers.filter((l) => l.type !== "cutout").map((l) => {
     if (from.width === to.width && from.height === to.height) return l;
-    if (l.type === "product") return { ...l, quad: startQuad(products[l.name], ...fullSize(l), to.width, to.height) };
+    if (l.type === "product") return { ...l, quad: startQuad(products[l.name], ...fullSize(l), to.width, to.height, l.style) };
     const cy = centre(l.quad)[1];
     const k = (from.height / from.width) * (to.width / to.height);
     return { ...l, quad: l.quad.map(([x, y]) => [x, cy + (y - cy) * k]) };

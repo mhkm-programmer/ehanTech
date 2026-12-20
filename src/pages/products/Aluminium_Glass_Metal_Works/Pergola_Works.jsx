@@ -1,6 +1,6 @@
 import { FaDoorOpen, FaBuilding, FaShieldAlt, FaTools, FaRulerCombined, FaHammer, FaTree, FaWhatsapp, FaCheckCircle, FaHardHat, FaSun } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import HeroSliderMultiPage from "../../reusable/HeroSliderMultiPage";
 
@@ -97,7 +97,7 @@ const Pergola_Works = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       {/* Why Choose */}
       <section className="bg-[#f9f5f0] py-20 px-6">

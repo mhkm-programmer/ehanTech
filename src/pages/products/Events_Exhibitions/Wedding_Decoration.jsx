@@ -1,6 +1,6 @@
 import { FaHeart, FaBuilding, FaRulerCombined, FaCertificate, FaGlassCheers, FaRing, FaChair, FaPalette, FaLightbulb, FaMusic, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -10,7 +10,6 @@ const Wedding_Decoration = () => {
       <PageTitle title="Wedding Decoration | Ehan Tech Qatar" />
 
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Wedding Decoration Qatar"
         subTitle="Beautiful Weddings. Elegant Decor. Delivered Across Qatar."
       />
@@ -85,7 +84,7 @@ const Wedding_Decoration = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       <section className="bg-[#f9f5f0] py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">

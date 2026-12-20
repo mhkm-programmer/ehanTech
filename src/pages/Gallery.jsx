@@ -65,7 +65,7 @@ const Gallery = () => {
                 >
                   <span className="block overflow-hidden rounded bg-limestone aspect-[4/3]">
                     <img
-                      src={p.src}
+                      src={p.thumb}
                       alt=""
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none"

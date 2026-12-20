@@ -420,6 +420,59 @@ export const calculators = {
     },
   },
 
+  lighting: {
+    title: ["Lighting calculator", "حاسبة الإضاءة"],
+    fields: [
+      length, width,
+      {
+        k: "lux", label: ["Room", "الغرفة"], v: 200,
+        options: [
+          [150, ["Bedroom or corridor", "غرفة نوم أو ممر"]],
+          [200, ["Living room or majlis", "غرفة معيشة أو مجلس"]],
+          [300, ["Kitchen or bathroom", "مطبخ أو حمام"]],
+          [500, ["Office or shop", "مكتب أو متجر"]],
+        ],
+      },
+      { k: "watt", label: ["LED spotlight", "سبوت LED"], unit: ["W", "واط"], v: 9 },
+    ],
+    run: ({ l, w, lux, watt }) => {
+      const lumens = (l * w * lux) / 0.7; // some light is lost to walls and dust
+      const n = up(lumens / (watt * 90));
+      return {
+        rows: [
+          row(["Spotlights needed", "عدد السبوتات المطلوبة"], n, PCS),
+          row(["Light needed", "كمية الإضاءة"], lumens, ["lumens", "لومن"]),
+          row(["Power when all are on", "الاستهلاك عند تشغيلها كلها"], n * watt, ["W", "واط"]),
+        ],
+        qty: n, unit: ["point", "نقطة"],
+      };
+    },
+  },
+
+  stairs: {
+    title: ["Stairs calculator", "حاسبة الدرج"],
+    fields: [
+      { k: "h", label: ["Floor to floor height", "الارتفاع بين الطابقين"], unit: CM, v: 320 },
+      { k: "rise", label: ["Step height you prefer", "ارتفاع الدرجة المفضل"], unit: CM, v: 17 },
+      { k: "go", label: ["Step depth", "عمق الدرجة"], unit: CM, v: 28 },
+      { k: "w", label: ["Stair width", "عرض الدرج"], unit: CM, v: 110 },
+    ],
+    run: ({ h, rise, go, w }) => {
+      const n = Math.max(Math.round(h / rise), 1);
+      const long = (n - 1) * go;
+      return {
+        rows: [
+          row(["Steps", "عدد الدرجات"], n, PCS),
+          row(["Height of each step", "ارتفاع كل درجة"], h / n, CM, 1),
+          row(["Floor length of a straight stair", "طول الدرج المستقيم على الأرض"], long / 100, M, 2),
+          row(["Handrail for one side", "طول الدرابزين لجانب واحد"], Math.hypot(h, long) / 100, M, 1),
+          row(["Covering for the steps", "تكسية الدرجات"], ((h + long) * w) / 10000, M2, 1),
+        ],
+        qty: n, unit: ["step", "درجة"],
+      };
+    },
+  },
+
   water: {
     title: ["Water tank calculator", "حاسبة خزان المياه"],
     fields: [

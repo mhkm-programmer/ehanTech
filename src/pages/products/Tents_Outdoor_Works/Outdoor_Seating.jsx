@@ -1,6 +1,6 @@
 import { FaChair, FaBuilding, FaTools, FaShieldAlt, FaHammer, FaSun, FaWhatsapp, FaCheckCircle, FaHardHat, FaUmbrella, FaTree } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -11,7 +11,6 @@ const Outdoor_Seating = () => {
 
       {/* Hero */}
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Outdoor Seating Qatar"
         subTitle="Comfortable Outdoors. Premium Quality. Delivered Across Qatar."
       />
@@ -68,7 +67,7 @@ const Outdoor_Seating = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       {/* Why Choose */}
       <section className="bg-[#f9f5f0] py-20 px-6">

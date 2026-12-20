@@ -14,7 +14,7 @@
 // cell by cell in `gridded`; the functions before it make the standard layouts.
 
 import { boxes, gridArea, kitchenHeights, usualCount } from "./grid";
-import { across, dark, ellipse, fade, frame, grain, light, line, pane, random, rect, round } from "./paint";
+import { across, dark, ellipse, fade, frame, grain, light, line, pane, random, rect, round, shape } from "./paint";
 
 const columns = (w, target, min = 1) => Math.max(Math.round(w / target), min);
 const block = (color, x, y, w, h, z, d, extra) => ({ k: "block", color, x, y, w, h, z, d, ...extra });
@@ -401,6 +401,35 @@ const paintFront = (c, p, next) => {
   if (look === "fluted") for (let i = fx; i < fx + fw - 0.5; i += 2.6) rect(c, across(c, i, i + 2.2, light(color, 0.2), color, dark(color, 0.35)), i, fy, Math.min(2.2, fx + fw - i), fh);
 };
 
+/** The same front standing open, so the inside shows. */
+const paintOpen = (c, p, next) => {
+  const { x, y, w, h, color, opens } = p;
+  if (opens === "slide") {
+    if (p.track) paintFront(c, p, next);
+    return;
+  }
+  if (opens === "drawer") {
+    const back = Math.min(h * 0.34, 12);
+    rect(c, dark(color, 0.62), x + 1, y, w - 2, back);
+    rect(c, light(color, 0.25), x + 3, y + back * 0.35, w - 6, back * 0.65);
+    paintFront(c, { ...p, y: y + back }, next);
+    const at = handleOf({ ...p, y: y + back });
+    if (at) round(c, handleColors[p.handle], ...at, 0.7);
+    return;
+  }
+  const upright = opens === "left" || opens === "right";
+  const thin = (upright ? w : h) * 0.24;
+  const grow = (upright ? h : w) * 0.02;
+  const edge = {
+    left: [[x, y], [x + thin, y - grow], [x + thin, y + h + grow], [x, y + h]],
+    right: [[x + w, y], [x + w - thin, y - grow], [x + w - thin, y + h + grow], [x + w, y + h]],
+    up: [[x, y], [x + w, y], [x + w + grow, y + thin], [x - grow, y + thin]],
+    down: [[x, y + h], [x + w, y + h], [x + w + grow, y + h - thin], [x - grow, y + h - thin]],
+  }[opens];
+  shape(c, p.look === "glass" ? "rgba(190,215,225,.45)" : across(c, x, x + w, light(color, 0.16), dark(color, 0.1)), edge);
+  line(c, dark(color, 0.35), 0.7, ...edge, edge[0]);
+};
+
 export const drawJoinery = (name) => (c, w, h, o) => {
   const next = random(5);
   const deep = o.depth || 60;
@@ -415,7 +444,8 @@ export const drawJoinery = (name) => (c, w, h, o) => {
     } else if (p.k === "panel") {
       rect(c, across(c, x, x + pw, light(color, 0.06), color, dark(color, 0.08)), x, y, pw, ph);
       for (let i = x; !p.solid && i < x + pw - 1; i += 6) rect(c, fade(dark(color, 0.6), 0.45), i, y, 1.4, ph);
-    } else if (p.k === "front") {
+    } else if (p.k === "front" && o.opened) paintOpen(c, p, next);
+    else if (p.k === "front") {
       paintFront(c, p, next);
       if (p.look === "glass") {
         pane(c, x, y, pw, ph, 0.18);

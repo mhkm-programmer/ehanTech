@@ -24,7 +24,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { seoPages, fullTitle } from "../src/data/seo.js";
-import { getPageMedia } from "../src/data/media.js";
+import { bannerSizes, getPageMedia } from "../src/data/media.js";
 import { navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
 import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
@@ -74,7 +74,7 @@ const business = {
   alternateName: [site.shortName, site.arabicName],
   foundingDate: site.founded,
   url: `${site.url}/`,
-  logo: site.logo,
+  logo: `${site.url}${site.logoPng}`,
   image: site.defaultImage,
   telephone: site.phone,
   email: site.email,
@@ -194,6 +194,7 @@ function headFor(path, seo, lang) {
   const title = titleFor(seo, lang);
   const url = urlFor(path, lang);
   const tags = [
+    `<link rel="preload" as="image" imagesrcset="${esc(media.srcSet)}" imagesizes="${bannerSizes}" fetchpriority="high" />`,
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
@@ -201,7 +202,7 @@ function headFor(path, seo, lang) {
     `<link rel="alternate" hreflang="ar-qa" href="${esc(urlFor(path, "ar"))}" />`,
     `<link rel="alternate" hreflang="x-default" href="${esc(urlFor(path))}" />`,
     `<meta property="og:type" content="website" />`,
-    `<meta property="og:site_name" content="Ehan Tech Qatar" />`,
+    `<meta property="og:site_name" content="${esc(site.name)}" />`,
     `<meta property="og:locale" content="${lang}_QA" />`,
     `<meta property="og:locale:alternate" content="${lang === "ar" ? "en" : "ar"}_QA" />`,
     `<meta property="og:title" content="${esc(title)}" />`,

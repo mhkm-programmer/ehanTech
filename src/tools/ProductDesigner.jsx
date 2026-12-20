@@ -1,13 +1,16 @@
 import { Suspense, lazy, useCallback, useEffect, useReducer, useRef, useState } from "react";
-import { FaArrowDown, FaArrowUp, FaCamera, FaClone, FaCut, FaDownload, FaExchangeAlt, FaExpand, FaFolderOpen, FaMinus, FaPlus, FaRedo, FaSave, FaSyncAlt, FaThLarge, FaTrash, FaUndo } from "react-icons/fa";
-import { products } from "./products";
+import { FaArrowDown, FaArrowUp, FaCamera, FaClone, FaCut, FaDoorClosed, FaDoorOpen, FaDownload, FaExchangeAlt, FaExpand, FaFolderOpen, FaMagic, FaMinus, FaPencilAlt, FaPlus, FaRedo, FaSave, FaSyncAlt, FaThLarge, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
+import { canOpen, isOpen, openOrClose, products } from "./products";
 import {
   alignQuad, angleOf, centre, cutoutLayer, editText, imageLayer, layerName, moveCorner, moveQuad, newId, onNewPhoto, paintDesign, photoLayer, productLayer,
   rotateQuad, scaleQuad, shapeLayer, stretchQuad, styleDefaults, textLayer, touches,
 } from "./layers";
 import { fullSize, resizeQuad, startQuad } from "./render";
-import { correctedPhoto, cropQuad, imageCanvas } from "./picture";
-import { describe } from "./describe";
+import { correctedPhoto, cropQuad, imageCanvas, pencilSketch } from "./picture";
+import { fitToPhoto } from "./fitPhoto";
+import { DRAG, roomLayers } from "./rooms";
+import { describe, designedItem, nameOf, specsOf } from "./describe";
+import QuotationButton from "./QuotationButton";
 import { openDesign, packDesign } from "./designFile";
 import { PictureButton } from "./controls";
 import { AddPanel, EditPanel, LayersPanel, ScenePanel, sceneCanvas } from "./DesignerPanels";
@@ -17,11 +20,13 @@ import { t } from "../i18n";
 
 const Viewer3D = lazy(() => import("./Viewer3D"));
 const Preview = lazy(() => import("./Preview"));
+const VideoDialog = lazy(() => import("./VideoDialog"));
 
 const cornerNames = [["top left", "أعلى اليسار"], ["top right", "أعلى اليمين"], ["bottom right", "أسفل اليمين"], ["bottom left", "أسفل اليسار"]];
 const sideNames = [["top", "العلوي"], ["right", "الأيمن"], ["bottom", "السفلي"], ["left", "الأيسر"]];
 const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
 const tabs = [["edit", ["Edit", "تعديل"]], ["add", ["Add", "إضافة"]], ["layers", ["Layers", "الطبقات"]], ["scene", ["Background", "الخلفية"]]];
+const views = [["photo", ["On the photo", "على الصورة"]], ["3d", ["3D view", "عرض ثلاثي الأبعاد"]], ["room", ["Whole room in 3D", "الغرفة كاملة"]]];
 const cutModes = [["outline", ["Draw round it", "ارسم حوله"]], ["add", ["Brush", "فرشاة"]], ["erase", ["Erase", "ممحاة"]]];
 
 const baseOf = (doc) => correctedPhoto(doc.photo || sceneCanvas(doc.scene), doc.look);
@@ -70,6 +75,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   const [zoom, setZoom] = useState(1);
   const [preview, setPreview] = useState(null); // { before, after, items } while it is open
   const [fontsReady, setFontsReady] = useState(false);
+  const [placing, setPlacing] = useState(false); // dragging moves the logo on the product, not the product
+  const [video, setVideo] = useState(null); // what the 3D video shows, while its window is open
+  const [dropping, setDropping] = useState(false);
 
   const canvasRef = useRef(null);
   const boxRef = useRef(null);
@@ -80,7 +88,10 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   const selected = layers.find((l) => l.id === selectedId);
   // The 3D view shows the chosen product, or the front one.
   const model = selected?.type === "product" ? selected : layers.filter((l) => l.type === "product").at(-1);
-  const in3D = view === "3d" && model;
+  const inside = layers.filter((l) => l.type === "product" && !l.hidden && ["room", "window", "ceiling"].includes(products[l.name].scene));
+  const inWhole = view === "room" && inside.length > 1;
+  const in3D = inWhole || (view === "3d" && model);
+  const { sketch } = doc;
 
   // Text uses the site font once it has loaded.
   useEffect(() => {
@@ -92,7 +103,8 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   useEffect(() => {
     if (in3D) return;
     paintDesign(canvasRef.current.getContext("2d"), base, layers, cache.current, { draft: moving, fontsReady, cutting: Boolean(cut) });
-  }, [base, layers, moving, fontsReady, cut, in3D]);
+    if (sketch && !moving && !cut) pencilSketch(canvasRef.current);
+  }, [base, layers, moving, fontsReady, cut, in3D, sketch]);
 
   /* Changing the design */
   const edit = useCallback((change, key) => dispatch({ edit: change, key }), []);
@@ -107,10 +119,27 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   };
   // With no photo yet, the sample picture follows the only product.
   const sceneFor = (name, others) => (doc.photo || others ? null : products[name].scene);
-  const addProduct = (name) => {
-    const scene = sceneFor(name, layers.length);
-    add(productLayer(name, null, scene ? sceneCanvas(scene) : base), scene);
+  /** Moves a new item so its middle is at the point it was dropped on. */
+  const dropAt = (layer, point) => {
+    if (!point || products[layer.name]?.kind === "surface") return layer;
+    const [x, y] = centre(layer.quad);
+    return { ...layer, quad: moveQuad(layer.quad, point[0] - x, point[1] - y) };
   };
+  const ownPhoto = doc.photo && !doc.plain;
+  const addProduct = (name, point) => {
+    const scene = sceneFor(name, layers.length);
+    let layer = productLayer(name, null, scene ? sceneCanvas(scene) : base);
+    if (ownPhoto) [layer] = fitToPhoto([layer], base);
+    add(dropAt(layer, point), scene);
+  };
+  const addRoom = (key) => {
+    const items = ownPhoto ? fitToPhoto(roomLayers(key, base), base) : roomLayers(key, sceneCanvas("room"));
+    edit((d) => ({ ...d, ...(ownPhoto ? {} : { scene: "room", photo: null, plain: false, original: undefined, look: undefined }), layers: items }));
+    setSelectedId(null);
+    setCut(null);
+  };
+  const addText = (point) => add(dropAt(textLayer(t(["Your text", "النص هنا"]), base), point));
+  const addShape = (kind, point) => add(dropAt(shapeLayer(kind, base), point));
   const swap = (name) => {
     const scene = sceneFor(name, layers.length > 1);
     const next = { ...productLayer(name, null, scene ? sceneCanvas(scene) : base), id: selectedId };
@@ -172,15 +201,19 @@ const ProductDesigner = ({ product = "curtain", style }) => {
       const [was, will] = [fullSize(l), fullSize(next)];
       if ((was[0] !== will[0] || was[1] !== will[1]) && p.kind !== "surface") {
         const quad = resizeQuad(l.quad, will[0] / was[0], will[1] / was[1]);
-        next.quad = inPicture(quad) ? quad : startQuad(p, ...will, photo.width, photo.height);
+        next.quad = inPicture(quad) && !(values.style && p.styleAt) ? quad : startQuad(p, ...will, photo.width, photo.height, next.style);
       }
       return next;
     }, key);
 
+  /** Puts the products on the floor or wall of the photo, at the right size and in its light. */
+  const fitAll = () => edit((d) => ({ ...d, layers: fitToPhoto(d.layers, baseOf(d)) }));
+
   const setBackground = (photo, scene) => {
     edit((d) => {
       const next = { ...d, photo, plain: false, original: undefined, look: undefined, scene: scene || d.scene };
-      return { ...next, layers: onNewPhoto(d.layers, baseOf(d), baseOf(next)) };
+      const moved = onNewPhoto(d.layers, baseOf(d), baseOf(next));
+      return { ...next, layers: photo ? fitToPhoto(moved, photo) : moved };
     });
     setCut(null);
   };
@@ -237,6 +270,14 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     drags.current += 1;
     drag.current = { layer, handle, index, pick, start: pointOf(e), key: `drag ${drags.current}` };
   };
+  /** Moves the text or logo on a product by shares of the product's size. */
+  const placeLogo = (from, dx, dy) => {
+    const [a, b, , d] = from.quad;
+    const [wide, high] = [(b[0] - a[0]) / (from.across || 1), (d[1] - a[1]) / (from.up || 1)];
+    const [x, y, k] = from.place || [0, 0, 1];
+    const near = (n) => Math.min(Math.max(n, -0.6), 0.6);
+    return { place: [near(x + (dx / wide) * (from.flip ? -1 : 1)), near(y + dy / high), k] };
+  };
   const onDrag = (e) => {
     const d = drag.current;
     if (!d || !d.layer || d.layer.locked || !d.layer.quad) return;
@@ -244,6 +285,10 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     const [dx, dy] = [point[0] - d.start[0], point[1] - d.start[1]];
     if (!d.moved && Math.hypot(dx * aspect, dy) < 0.006) return;
     d.moved = true;
+    if (d.handle === "logo") {
+      editLayer(d.layer.id, placeLogo(d.layer, dx, dy), d.key);
+      return;
+    }
     setMoving(d.handle);
     editLayer(d.layer.id, apply(d.layer, d.handle, d.index, dx, dy, point, true), d.key);
   };
@@ -302,6 +347,10 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     const top = topmost(point);
     // Drag what is already chosen, even where something covers it; a plain click picks the front item.
     const chosen = selected && touches(selected, point, cache.current, base) ? selected : top;
+    if (placing && chosen === selected && products[selected?.name]?.art) {
+      startDrag(e, selected, "logo", 0);
+      return;
+    }
     if (chosen && chosen !== selected) setSelectedId(chosen.id);
     startDrag(e, chosen, "move", 0, top?.id || null);
   };
@@ -311,6 +360,17 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     } else onDrag(e);
   };
   const onPointerUp = () => (cut ? finishStroke() : endDrag());
+  /** An item from the Add tab, or a picture file from the computer, dropped on the design. */
+  const onDrop = (e) => {
+    e.preventDefault();
+    setDropping(false);
+    const point = pointOf(e);
+    const [kind, name] = e.dataTransfer.getData(DRAG).split(" ");
+    if (kind === "product" && products[name]) addProduct(name, point);
+    else if (kind === "text") addText(point);
+    else if (kind === "shape") addShape(name, point);
+    else if (e.dataTransfer.files[0]) photoToCanvas(e.dataTransfer.files[0], 900).then((image) => { add(dropAt(imageLayer(image, base), point)); setProblem(null); }, () => setProblem(photoError));
+  };
 
   const onKeyDown = (e) => {
     const key = e.key.toLowerCase();
@@ -335,6 +395,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = [base.width, base.height];
     paintDesign(canvas.getContext("2d"), base, layers, cache.current, { fontsReady });
+    if (sketch) pencilSketch(canvas);
     return canvas;
   };
   const save = async () => download(await toBlob(finished()), "ehan-tech-design.png");
@@ -369,18 +430,26 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   const small = `${plainButton} !px-3 text-sm whitespace-nowrap`;
   const zoomButton = "w-11 h-[42px] inline-flex items-center justify-center text-gray-600 hover:text-maroon disabled:opacity-30 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon";
   const chosenClass = "!border-maroon !text-maroon";
+  const showing = inWhole ? "room" : in3D ? "3d" : "photo";
+  const makeVideo = () =>
+    setVideo(inWhole
+      ? { subject: { room: layers }, title: t(["Your room", "غرفتك"]), detail: t([`${inside.length} items in this design`, `${inside.length} عناصر في هذا التصميم`]) }
+      : { subject: model, title: nameOf(model), detail: specsOf(model)[0][1] });
 
   return (
     <div className="grid lg:grid-cols-12 border border-gray-200 rounded overflow-hidden bg-white">
       <div className="lg:col-span-8 bg-limestone p-4 sm:p-6 min-w-0">
         <div className="flex flex-wrap gap-2 mb-3">
           <div role="group" aria-label={t(["View", "العرض"])} className="inline-flex rounded-md border border-gray-300 bg-white overflow-hidden">
-            {[["photo", ["On the photo", "على الصورة"]], ["3d", ["3D view", "عرض ثلاثي الأبعاد"]]].map(([key, label]) => (
-              <button key={key} type="button" aria-pressed={key === "3d" ? Boolean(in3D) : !in3D} disabled={key === "3d" && !model} onClick={() => { setView(key); setCut(null); }} className={`min-h-[44px] px-4 font-semibold disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon ${(key === "3d") === Boolean(in3D) ? "bg-maroon text-white" : "text-ink hover:text-maroon"}`}>
+            {views.map(([key, label]) => (
+              <button key={key} type="button" aria-pressed={key === showing} disabled={(key === "3d" && !model) || (key === "room" && inside.length < 2)} onClick={() => { setView(key); setCut(null); }} className={`min-h-[44px] px-4 font-semibold disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon ${key === showing ? "bg-maroon text-white" : "text-ink hover:text-maroon"}`}>
                 {t(label)}
               </button>
             ))}
           </div>
+          <button type="button" disabled={!model} onClick={makeVideo} className={primaryButton}>
+            <FaVideo size={15} aria-hidden="true" /> {t(["3D video", "فيديو ثلاثي الأبعاد"])}
+          </button>
           <button type="button" onClick={() => setPreview({ before: doc.original || base, after: finished(), items })} className={plainButton}>
             <FaExpand size={14} aria-hidden="true" /> {t(["Preview", "معاينة"])}
           </button>
@@ -403,7 +472,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
         {in3D ? (
           <Suspense fallback={<div className="w-full aspect-[4/5] sm:aspect-[3/2] max-h-[72vh] grid place-items-center text-gray-600">{t(["Loading the 3D view…", "جارٍ تحميل العرض ثلاثي الأبعاد…"])}</div>}>
             <Viewer3D
-              layer={model}
+              key={inWhole ? "room" : "one"}
+              layer={inWhole ? inside[0] : model}
+              room={inWhole ? layers : undefined}
               fontsReady={fontsReady}
               onPlace={(picture) => {
                 // The 3D picture takes the place of the flat one, which stays hidden in the list.
@@ -437,6 +508,13 @@ const ProductDesigner = ({ product = "curtain", style }) => {
                       <button type="button" disabled={selected === layers[0]} onClick={() => reorder(selected.id, -layers.length)} className={small}>{t(["To the back", "إلى الخلف"])}</button>
                     </>
                   )}
+                  {selected?.type === "product" && canOpen(selected) && (
+                    <button type="button" onClick={() => change(openOrClose(selected))} className={small}>
+                      {isOpen(selected) ? <FaDoorClosed size={14} aria-hidden="true" /> : <FaDoorOpen size={14} aria-hidden="true" />} {isOpen(selected) ? t(["Close", "إغلاق"]) : t(["Open", "فتح"])}
+                    </button>
+                  )}
+                  <button type="button" aria-pressed={Boolean(sketch)} onClick={() => edit((d) => ({ ...d, sketch: !d.sketch }))} className={`${small} ${sketch ? chosenClass : ""}`}><FaPencilAlt size={12} aria-hidden="true" /> {t(["Pencil sketch", "رسم بالقلم"])}</button>
+                  {ownPhoto && <button type="button" onClick={fitAll} className={small}><FaMagic size={13} aria-hidden="true" /> {t(["Fit to the photo", "ملاءمة مع الصورة"])}</button>}
                   {products[selected?.name]?.grid && <button type="button" onClick={showGrid} className={small}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>}
                   <button type="button" onClick={() => startCut()} className={small}><FaCut size={13} aria-hidden="true" /> {t(["Cut out from photo", "قص من الصورة"])}</button>
                   {selected && (
@@ -463,7 +541,10 @@ const ProductDesigner = ({ product = "curtain", style }) => {
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
                 onPointerCancel={onPointerUp}
-                className={`relative mx-auto select-none overflow-hidden rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${cut ? "touch-none cursor-crosshair" : ""}`}
+                onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = "copy"; setDropping(true); }}
+                onDragLeave={() => setDropping(false)}
+                onDrop={onDrop}
+                className={`${dropping ? "ring-4 ring-maroon" : ""} relative mx-auto select-none overflow-hidden rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${cut ? "touch-none cursor-crosshair" : ""}`}
                 style={{ width: `${zoom * 100}%`, maxWidth: `calc(72vh * ${aspect * zoom})` }}
               >
                 <canvas ref={canvasRef} width={base.width} height={base.height} role="img" aria-label={layers.filter((l) => !l.hidden).map((l) => t(layerName(l))).join(", ")} className="block w-full h-auto" />
@@ -525,14 +606,17 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               onAlign={(where) => change({ quad: alignQuad(selected.quad, where) })}
               onBackground={pictureToBackground}
               onCutMore={() => startCut(selectedId)}
+              placing={placing}
+              onPlacing={(on) => { setPlacing(on); setView("photo"); }}
             />
           )}
           {tab === "add" && (
             <AddPanel
-              onProduct={addProduct}
-              onText={() => add(textLayer(t(["Your text", "النص هنا"]), base))}
+              onProduct={(name) => addProduct(name)}
+              onRoom={addRoom}
+              onText={() => addText()}
               onPicture={(image) => add(imageLayer(image, base))}
-              onShape={(kind) => add(shapeLayer(kind, base))}
+              onShape={(kind) => addShape(kind)}
             />
           )}
           {tab === "layers" && <LayersPanel layers={layers} selected={selectedId} photo={base} plain={Boolean(doc.plain)} onSelect={setSelectedId} onMove={reorder} onChange={editLayer} onLift={liftPhoto} />}
@@ -548,6 +632,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
             <FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "حفظ الصورة"])}
           </button>
           <WhatsappButton text={message} className={plainButton}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          {items.length > 0 && <QuotationButton items={() => items.map(designedItem)} />}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={saveDesign} className={`${small} flex-1`}><FaSave size={14} aria-hidden="true" /> {t(["Save to continue later", "حفظ للمتابعة لاحقاً"])}</button>
             <FileButton accept=".json,application/json" onFile={reopen} className={`${small} flex-1`}><FaFolderOpen size={14} aria-hidden="true" /> {t(["Open a saved design", "فتح تصميم محفوظ"])}</FileButton>
@@ -557,6 +642,11 @@ const ProductDesigner = ({ product = "curtain", style }) => {
           </p>
         </div>
       </div>
+      {video && (
+        <Suspense fallback={null}>
+          <VideoDialog {...video} onClose={() => setVideo(null)} />
+        </Suspense>
+      )}
       {preview && (
         <Suspense fallback={null}>
           <Preview {...preview} message={message} onClose={() => setPreview(null)} />

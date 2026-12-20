@@ -13,10 +13,10 @@ const colour = (c, usual) => (/^#[0-9a-f]{6}$/i.test(c) ? c : usual);
 const words = (text, most, usual = "") => (typeof text === "string" ? text.slice(0, most) : usual);
 const maybe = (value, make) => (value === undefined || value === null ? undefined : make(value));
 
-export function packDesign({ scene, photo, original, plain, look, layers }) {
+export function packDesign({ scene, photo, original, plain, look, sketch, layers }) {
   const picture = (canvas, type) => canvas && canvas.toDataURL(type, 0.88);
   return JSON.stringify({
-    kind: KIND, version: 1, scene, plain, look, photo: picture(photo, "image/jpeg"), original: picture(original, "image/jpeg"),
+    kind: KIND, version: 1, scene, plain, look, sketch, photo: picture(photo, "image/jpeg"), original: picture(original, "image/jpeg"),
     layers: layers.map((l) => ({ ...l, art: picture(l.art, "image/png"), image: picture(l.image, "image/png") })),
   });
 }
@@ -48,7 +48,8 @@ const openLayer = async (l, base) => {
     return {
       ...start, ...shared, free: Boolean(l.free), quad: openQuad(l.quad, start.quad), light: number(l.light, 0, 1, start.light),
       size: [0, 1].map((i) => number(l.size?.[i], 0.5, 5000, start.size[i])), depth: start.depth && number(l.depth, 0.5, 5000, start.depth),
-      color: colour(l.color, start.color), color2: start.color2 && colour(l.color2, start.color2), text: words(l.text, 40), art: await openPicture(l.art),
+      color: colour(l.color, start.color), color2: start.color2 && colour(l.color2, start.color2), text: words(l.text, 40), art: await openPicture(l.art), opened: Boolean(l.opened),
+      place: Array.isArray(l.place) && l.place.length === 3 && l.place.every(Number.isFinite) ? [number(l.place[0], -1, 1, 0), number(l.place[1], -1, 1, 0), number(l.place[2], 0.2, 3, 1)] : undefined,
       qty: whole(l.qty ?? 1, 1, 5000), across: whole(l.across, 1, 12), up: whole(l.up, 1, 8), gap: maybe(l.gap, (n) => number(n, 0, 500, 0)),
       ...Object.fromEntries((p.choices || []).map(({ key, options }) => [key, options.some(([k]) => k === l[key]) ? l[key] : start[key]])),
       ...Object.fromEntries(countsOf(l.name, start.style).map(({ key, min, max }) => [key, whole(l[key], min, max)])),
@@ -86,5 +87,5 @@ export async function openDesign(file, sceneOf) {
     const layer = l && (await openLayer(l, base));
     if (layer) layers.push(layer);
   }
-  return { scene, photo, original, plain: Boolean(photo && saved.plain), look: openLook(saved.look), layers };
+  return { scene, photo, original, plain: Boolean(photo && saved.plain), look: openLook(saved.look), sketch: Boolean(saved.sketch), layers };
 }

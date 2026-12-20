@@ -1,5 +1,6 @@
 import { FaWhatsapp, FaCheckCircle, FaCertificate, FaArrowRight } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 import ErrorPage from "../../errorPage/ErrorPage";
@@ -16,7 +17,8 @@ const whyChoose = [
 
 /**
  * Shared page for the retail & business-service sections
- * (mobile & computer, typing & printing, lifestyle accessories).
+ * (mobile & computer, typing & printing, lifestyle accessories) and for the
+ * stairs and lighting pages.
  * Content comes from retailServicesData.jsx, keyed by `slug`.
  */
 const RetailServicePage = ({ slug }) => {
@@ -99,11 +101,13 @@ const RetailServicePage = ({ slug }) => {
         </section>
       )}
 
+      {page.photos && <WorkPhotos className="bg-white" />}
+
       <section className="bg-[#f9f5f0] py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">
           <h2 className="text-3xl font-bold mb-10 text-gray-900">Why Choose Ehan Tech?</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-            {whyChoose.map((item) => (
+            {(page.why || whyChoose).map((item) => (
               <div key={item} className="bg-white p-6 rounded-xl shadow">
                 <FaCheckCircle className="text-[#8A1538] mx-auto mb-3" size={28} />
                 <h3 className="font-semibold text-gray-900">{item}</h3>

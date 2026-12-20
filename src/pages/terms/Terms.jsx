@@ -3,22 +3,9 @@ import { FaBuilding, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaShieldAlt, FaUser
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import { isArabic } from "../../i18n";
-import { motion } from "framer-motion";
 
 const PrivacyPolicy = () => {
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: { opacity: 1, transition: { duration: 0.5 } },
-  };
 
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: (i) => ({
-      opacity: 1,
-      y: 0,
-      transition: { delay: i * 0.1, duration: 0.4 },
-    }),
-  };
 
   const sections = [
     {
@@ -139,17 +126,12 @@ const PrivacyPolicy = () => {
         <p className="max-w-4xl mx-auto px-4 pt-12 text-lg text-gray-700">هذا النص متوفر حالياً باللغة الإنجليزية فقط.</p>
       )}
       <div dir="ltr" lang="en" className="container mx-auto px-4 py-12 md:py-16">
-        <motion.div
+        <div
           className="max-w-4xl mx-auto"
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
         >
           {/* Introduction */}
-          <motion.div
+          <div
             className="bg-white border border-gray-200 rounded-xl p-8 md:p-10 shadow-lg mb-10"
-            variants={sectionVariants}
-            custom={0}
           >
             <div className="flex items-center gap-4 mb-6">
               <div className="w-12 h-12 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-md">
@@ -176,16 +158,14 @@ const PrivacyPolicy = () => {
               If you do not agree with any part of this policy, please refrain from using our website
               or providing your personal information.
             </p>
-          </motion.div>
+          </div>
 
           {/* Policy Sections */}
           <div className="space-y-6">
             {sections.map((section, index) => (
-              <motion.div
+              <div
                 key={index}
                 className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-md hover:shadow-lg transition-shadow duration-300"
-                variants={sectionVariants}
-                custom={index + 1}
               >
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 bg-[#8A1538]/10 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
@@ -199,15 +179,13 @@ const PrivacyPolicy = () => {
                     {section.extra && <div className="leading-relaxed">{section.extra}</div>}
                   </div>
                 </div>
-              </motion.div>
+              </div>
             ))}
           </div>
 
           {/* Contact Section */}
-          <motion.div
+          <div
             className="bg-gradient-to-br from-[#0b0c10] to-[#1a1c23] rounded-xl p-8 md:p-10 mt-10 shadow-xl border border-gray-800"
-            variants={sectionVariants}
-            custom={sections.length + 1}
           >
             <div className="flex items-center gap-3 mb-6">
               <div className="w-10 h-10 bg-[#8A1538] rounded-lg flex items-center justify-center">
@@ -228,8 +206,8 @@ const PrivacyPolicy = () => {
                 <div className="flex items-center gap-3">
                   <FaMapMarkerAlt className="text-[#8A1538] shrink-0" />
                   <span className="text-gray-300 text-sm">
-                    Building 30, Street 850, Zone 26<br />
-                    Al Mansoura, Doha, State of Qatar
+                    Shop 304, Souq Al Haraz, Building 30, Street 850, Zone 26<br />
+                    Najma, Doha, State of Qatar
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
@@ -258,20 +236,18 @@ const PrivacyPolicy = () => {
                 We are committed to resolving any privacy concerns promptly and transparently.
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* Footer Note */}
-          <motion.div
+          <div
             className="text-center mt-10 text-gray-500 text-xs font-semibold uppercase tracking-wider"
-            variants={sectionVariants}
-            custom={sections.length + 2}
           >
             <span className="inline-flex items-center gap-2">
               <FaShieldAlt className="text-[#8A1538]" />
               © {new Date().getFullYear()} Ehan Tech Construction and Trading Services — All Rights Reserved.
             </span>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </div>
   );

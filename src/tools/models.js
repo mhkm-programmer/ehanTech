@@ -8,6 +8,7 @@ import { boxes, startGrid, usualCount } from "./grid";
 import { handleColors, handleOf, joinery } from "./joinery";
 import { across, brand, dark, grain, ink, light, random, rect } from "./paint";
 import { copiesOf, drawFlat } from "./render";
+import { acModel, lightsModel, stairsModel } from "./fittings3d";
 
 const { PI } = Math;
 const GOLD = "#C8A464";
@@ -97,7 +98,7 @@ const sign = (o, w, h, { back, color, fallback, fill }) =>
   image(painted(w, h, 900, (c) => {
     if (back) rect(c, back, 0, 0, w, h);
     const p = fill ? 0 : 0.08;
-    brand(c, { art: o.art, text: o.text || (o.art ? "" : fallback) }, w * p, h * p, w * (1 - 2 * p), h * (1 - 2 * p), color);
+    brand(c, { art: o.art, place: o.place, size: o.size, text: o.text || (o.art ? "" : fallback) }, w * p, h * p, w * (1 - 2 * p), h * (1 - 2 * p), color);
   }), back ? {} : { transparent: true, alphaTest: 0.05 });
 
 /* ── Cabinets, TV units, kitchens, wardrobes ──────────────── */
@@ -1024,7 +1025,7 @@ const giftModel = (g, w, h, d, o) => {
       c.strokeStyle = light(color, 0.5);
       c.lineWidth = 0.06;
       c.strokeRect(0.3, 0.3, w - 0.6, h - 0.6);
-      brand(c, { art: o.art, text: o.text || (o.art ? "" : "Your name") }, w * 0.5, h * 0.58, w * 0.4, h * 0.26, light(color, 0.6));
+      brand(c, { art: o.art, place: o.place, size: o.size, text: o.text || (o.art ? "" : "Your name") }, w * 0.5, h * 0.58, w * 0.4, h * 0.26, light(color, 0.6));
     }), { roughness: 0.55 }), 0, 0.3, 0.77);
   } else {
     const m = matt(color, { roughness: 0.2 });
@@ -1040,7 +1041,10 @@ const giftModel = (g, w, h, d, o) => {
   }
 };
 
+// Air conditioners, lights and stairs are in a file of their own.
+const kit = { matt, metal, coat, clear, glow, woody };
 const builders = {
+  ac: acModel(kit), lights: lightsModel(kit), stairs: stairsModel(kit),
   curtain: curtainModel, door: doorModel, glass: glassModel, gate: gateModel, railing: railingModel, shade: shadeModel,
   sofa: sofaModel, bed: bedModel, desk: deskModel, booth: boothModel, print: printModel, digital: digitalModel, gift: giftModel,
 };

@@ -8,7 +8,7 @@ export const site = {
   arabicName: "إيهان تيك كونستركشن آند تريدينغ سيرفيسز",
   founded: "2025-02-23",
   shortName: "Ehan Tech",
-  tagline: "Trading & Contracting",
+  tagline: "Construction and Trading Services",
   // The live address, used for canonical links, sitemap and social previews.
   // It must be where the site really opens, or Google will not index it.
   // Change it here when a custom domain is connected.
@@ -21,11 +21,14 @@ export const site = {
   email: "info.etcts@gmail.com",
   hours: "Sat - Thu: 8:00 AM - 6:00 PM",
   address: {
-    street: "Building 30, Street 850, Zone 26, Al Mansoura",
+    street: "Shop 304, Souq Al Haraz, Building 30, Street 850, Zone 26, Najma",
+    district: "Najma, Doha",
     city: "Doha",
     country: "QA",
   },
-  logo: "https://8upload.com/image/6857c8c36af7b/Curtain_Logo.jpeg",
+  // The logo lives in public/: logo.svg for screens, logo-512.png where a picture file is needed.
+  logo: "/logo.svg",
+  logoPng: "/logo-512.png",
   defaultImage:
     "https://images.unsplash.com/photo-1604433203862-93bc73b0f1e9?auto=format&fit=crop&w=1200&h=630&q=75",
   // Add more profiles here (TikTok, Snapchat, X, LinkedIn, YouTube) once they exist.

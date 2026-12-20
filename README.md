@@ -43,6 +43,7 @@ The dev server runs at http://localhost:5173.
 | `npm run dev`     | Start the dev server with hot reload           |
 | `npm run build`   | Build the production site into `dist/`         |
 | `npm run preview` | Serve the production build locally             |
+| `npm run profiles`| Write the PDF company profiles again (needs Chrome) |
 | `npm run lint`    | Run ESLint (fails on any error or warning)     |
 
 ## Project structure
@@ -82,7 +83,21 @@ public/                   Static files copied as-is (data.json, redirects)
 - `tools/designFile.js` saves a design to a file and checks it when it is opened again.
 - `tools/joinery.js` describes wardrobes, cabinets, TV units and kitchens once, for both views.
 
+- `tools/rooms.js` holds the ready rooms, `room3d.js` builds them in 3D, `fitPhoto.js` fits
+  products to a customer's photo and `video.js` records the 3D video.
+
 A new product needs an entry in `products.js` and a builder in `models.js`.
+
+### Papers and pictures
+
+- `tools/paper.js` draws pages and writes the PDF; `PaperDesk.jsx` is the form beside the page.
+- `CvMaker`, `LetterMaker`, `DocumentMaker` (quotation, invoice, receipt) and `GetQuotation`
+  (the customer's quotation to us) use it. **Put your prices in `src/data/rates.js`** and the
+  quotation fills them in; a service without a price says "To be confirmed".
+- `PassportPhoto`, `BackgroundRemover` and `ImageTools` work on the visitor's device. People are
+  found with the files in `public/person-cutout/` (see its README.txt).
+- The PDF profiles on the Portfolio page are listed in `src/data/profiles.js`. After changing
+  services, the address or the phone number, run `npm run profiles`.
 
 ### Adding a service page
 

@@ -1,6 +1,6 @@
-import { FaBorderAll, FaPaintRoller, FaShieldAlt, FaTools, FaHammer, FaLayerGroup, FaWhatsapp, FaCheckCircle, FaHardHat, FaThLarge, FaImage } from "react-icons/fa";
+import { FaBorderAll, FaPaintRoller, FaShieldAlt, FaTools, FaHammer, FaLayerGroup, FaWhatsapp, FaCheckCircle, FaHardHat, FaThLarge, FaImage, FaLightbulb, FaSortAmountUp } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -11,7 +11,6 @@ const Flooring_Interior_Finishing = () => {
 
       {/* Hero */}
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Flooring & Interior Finishing Qatar"
         subTitle="Beautiful Floors. Perfect Finishes. Delivered Across Qatar."
       />
@@ -39,6 +38,8 @@ const Flooring_Interior_Finishing = () => {
             { icon: <FaPaintRoller size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Gypsum Ceilings", desc: "Decorative false ceilings with LED lighting." },
             { icon: <FaTools size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Gypsum Partitions", desc: "Lightweight partition walls for offices." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Wall Panels", desc: "3D wall panels & feature wall installations." },
+            { icon: <FaSortAmountUp size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Stairs Service", desc: "Wooden, steel and marble stairs with railings." },
+            { icon: <FaLightbulb size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Lighting Work", desc: "Chandeliers, spotlights and hidden LED lighting." },
             { icon: <FaHardHat size={36} className="mx-auto mb-4 text-[#8A1538]" />, title: "Interior Finishing", desc: "Complete interior finishing for new builds & renovations." },
           ].map(({ icon, title, desc }, i) => (
             <div key={i} className="bg-white p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all border border-gray-100">
@@ -58,7 +59,7 @@ const Flooring_Interior_Finishing = () => {
             <h2 className="text-3xl md:text-4xl font-black text-gray-900 mt-4">Flooring & Interior Services</h2>
           </div>
           <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            {["SPC Flooring","Vinyl Flooring","Parquet Flooring","Carpet Installation","Wallpaper Installation","Gypsum Ceiling","Gypsum Partition","False Ceiling","Wall Panels","3D Wall Panels","Feature Walls","Skirting Installation","Floor Preparation","Underlayment","Ceiling Repair","Flooring Repair","Wall Repair","Interior Consultation"].map((s, i) => (
+            {["SPC Flooring","Vinyl Flooring","Parquet Flooring","Carpet Installation","Wallpaper Installation","Gypsum Ceiling","Gypsum Partition","False Ceiling","Wall Panels","3D Wall Panels","Stairs Service","Lighting Work","Feature Walls","Skirting Installation","Floor Preparation","Underlayment","Ceiling Repair","Flooring Repair","Wall Repair","Interior Consultation"].map((s, i) => (
               <div key={i} className="bg-[#f9f5f0] p-5 rounded-xl hover:shadow-md hover:-translate-y-0.5 transition-all border border-gray-100 flex items-center gap-3">
                 <FaCheckCircle className="text-[#8A1538] shrink-0" size={18} />
                 <span className="font-semibold text-gray-800 text-sm">{s}</span>
@@ -68,7 +69,7 @@ const Flooring_Interior_Finishing = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       {/* Why Choose */}
       <section className="bg-[#f9f5f0] py-20 px-6">

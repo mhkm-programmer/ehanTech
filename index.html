@@ -12,7 +12,7 @@
     <meta name="description" content="Ehan Tech Construction and Trading Services in Doha: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events and retail." />
     <link rel="canonical" href="https://mhkm-programmer.web.app/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Ehan Tech Qatar" />
+    <meta property="og:site_name" content="Ehan Tech Construction and Trading Services" />
     <meta property="og:locale" content="en_QA" />
     <meta property="og:title" content="Construction, Interiors & Trading Company in Doha, Qatar | Ehan Tech Qatar" />
     <meta property="og:description" content="Ehan Tech Construction and Trading Services in Doha: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events and retail." />
@@ -44,20 +44,33 @@
     <meta name="format-detection" content="telephone=yes" />
 
     <!-- Icons -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="https://8upload.com/image/6857c8c36af7b/Curtain_Logo.jpeg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
-    <!-- Faster first paint for banner photos and clips -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
-    <link rel="preconnect" href="https://images.unsplash.com" crossorigin />
-    <link rel="dns-prefetch" href="https://videos.pexels.com" />
+    <!-- Faster first paint: our font and the banner photo -->
+    <link rel="preload" href="/fonts/readex-pro-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preconnect" href="https://images.unsplash.com" />
 
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
   </head>
   <body>
+    <!-- First loading screen, the flag of Qatar. Loader.jsx removes it when the page is ready;
+         the style hides it by itself after 8 seconds in case the scripts never arrive. -->
+    <style>
+      .flag-loader { display: flex; align-items: center; justify-content: center; }
+      .flag-loader svg { width: 132px; height: auto; overflow: hidden; outline: 1px solid #d9dadd; }
+      .flag-loader path { animation: flag-in 1.5s cubic-bezier(0.3, 0.7, 0.2, 1) infinite alternate; }
+      #loader { position: fixed; inset: 0; z-index: 2000; background: #fff; animation: loader-out 0.3s 8s forwards; }
+      @keyframes flag-in { from { transform: translateX(100px); } 70%, to { transform: none; } }
+      @keyframes loader-out { to { opacity: 0; visibility: hidden; } }
+      @media (prefers-reduced-motion: reduce) { .flag-loader path { animation: none; } }
+    </style>
+    <noscript><style>#loader { display: none; }</style></noscript>
+    <div id="loader" class="flag-loader" role="status" aria-label="Loading">
+      <svg viewBox="0 0 140 55" aria-hidden="true"><rect width="140" height="55" fill="#fff" /><path d="M140 0V55H40L54 51.94L40 48.89L54 45.83L40 42.78L54 39.72L40 36.67L54 33.61L40 30.56L54 27.50L40 24.44L54 21.39L40 18.33L54 15.28L40 12.22L54 9.17L40 6.11L54 3.06L40 0.00Z" fill="#8A1538" /></svg>
+    </div>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

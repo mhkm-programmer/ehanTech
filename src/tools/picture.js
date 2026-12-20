@@ -115,3 +115,46 @@ export function correctedPhoto(photo, look) {
   tuned.set(look, { photo, canvas });
   return canvas;
 }
+
+/** Averages `values` over a square, quickly: once along the rows and once down the columns. */
+export const blur = (values, w, h, r) => {
+  const along = (from, count, length, next, step) => {
+    const out = new Float32Array(from.length);
+    for (let i = 0; i < count; i++) {
+      const start = i * next;
+      const at = (k) => from[start + clamp(k, 0, length - 1) * step];
+      let sum = 0;
+      for (let k = -r; k <= r; k++) sum += at(k);
+      for (let k = 0; k < length; k++) {
+        out[start + k * step] = sum / (2 * r + 1);
+        sum += at(k + r + 1) - at(k - r);
+      }
+    }
+    return out;
+  };
+  return along(along(values, h, w, w, 1), w, h, 1, w);
+};
+
+/** Redraws a canvas as a pencil sketch on paper. */
+export function pencilSketch(canvas) {
+  const { width: w, height: h } = canvas;
+  const c = canvas.getContext("2d");
+  const pixels = c.getImageData(0, 0, w, h);
+  const { data } = pixels;
+  const grey = new Float32Array(w * h);
+  for (let i = 0; i < grey.length; i++) grey[i] = data[i * 4] * 0.3 + data[i * 4 + 1] * 0.59 + data[i * 4 + 2] * 0.11;
+  const fine = blur(grey, w, h, 1);
+  const soft = blur(blur(grey, w, h, 9), w, h, 9);
+  for (let y = 0, i = 0; y < h; y++)
+    for (let x = 0; x < w; x++, i++) {
+      // Lines where a spot is darker than what surrounds it, then light shading.
+      let tone = Math.min(fine[i] / Math.max(soft[i], 1), 1) ** 5;
+      const shade = 1 - soft[i] / 255;
+      const stroke = (x + y) % 7 < 2 ? 0.34 : (x - y + 7700) % 11 < 2 && shade > 0.55 ? 0.26 : 0.1;
+      tone *= 1 - shade * stroke;
+      data[i * 4] = 46 + tone * 206;
+      data[i * 4 + 1] = 46 + tone * 204;
+      data[i * 4 + 2] = 52 + tone * 194;
+    }
+  c.putImageData(pixels, 0, 0);
+}

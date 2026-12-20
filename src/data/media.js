@@ -8,6 +8,10 @@ import { getToolPage } from "./tools.js";
 const u = (id, w = 1920) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;
 
+/** The banner photo in several widths, so a phone does not download the desktop one. */
+export const bannerSizes = "(min-width: 768px) 56vw, 100vw";
+const srcSet = (id) => [640, 960, 1280, 1920].map((w) => `${u(id, w)} ${w}w`).join(", ");
+
 const photos = {
   "/": ["photo-1604433203862-93bc73b0f1e9", "White high rise buildings during daytime"],
   "/about-us": ["photo-1774600166818-e554a4d4c376", "Two women in hard hats review blueprints indoors"],
@@ -64,6 +68,8 @@ const photos = {
   "/gypsum-partition-qatar": ["photo-1718816281270-ed6ef8357859", "A large room with windows and a ladder"],
   "/false-ceiling-qatar": ["photo-1718221621618-e477ce33485a", "A bunch of lights hanging from a ceiling"],
   "/wall-panels-qatar": ["photo-1690926108799-6f50c55854fb", "A close up view of a wooden wall"],
+  "/stairs-service-qatar": ["photo-1620517762957-3e4622447d9c", "Brown wooden staircase with black metal railings"],
+  "/lighting-work-qatar": ["photo-1540932239986-30128078f3c5", "Brass pendant lamps hanging from a ceiling"],
   "/curtains-blinds-qatar": ["photo-1754611380518-61a923cc47ca", "Curtains frame a window in a bright room"],
   "/blackout-curtains-qatar": ["photo-1644057501622-dfa7dd26dbfb", "A bedroom with a large bed and a chair"],
   "/bedroom-curtains-qatar": ["photo-1598414381594-18d86505f5d5", "White window curtain during daytime"],
@@ -125,6 +131,7 @@ export function getPageMedia(pathname) {
   const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key))?.photoOf] || photos["/"];
   return {
     image: u(entry[0]),
+    srcSet: srcSet(entry[0]),
     thumb: `${u(entry[0], 800)}&h=600`,
     share: `${u(entry[0], 1200)}&h=630`,
     alt: entry[1],

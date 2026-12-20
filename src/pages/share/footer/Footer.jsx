@@ -37,18 +37,20 @@ const Footer = () => {
               <img
                 src={site.logo}
                 alt=""
-                className="w-12 h-12 rounded-md object-cover bg-white"
+                width="56"
+                height="56"
+                className="w-14 h-14"
                 loading="lazy"
               />
               <span>
                 <span className="block text-xl font-bold">{t(site.shortName)}</span>
-                <span className="block text-sm text-pearl">{t(site.tagline)}{t([", Qatar", "، قطر"])}</span>
+                <span className="block text-sm text-pearl">{t(site.tagline)}</span>
               </span>
             </Link>
             <p className="mt-5 text-white/70 leading-relaxed max-w-md">
               {t([
-                `${site.name} delivers construction, interiors, business services and retail across the State of Qatar from our base in Al Mansoura, Doha.`,
-                "تقدم إيهان تيك خدمات البناء والديكور وخدمات الأعمال والمتاجر في جميع أنحاء دولة قطر من مقرها في المنصورة بالدوحة.",
+                `${site.name} delivers construction, interiors, business services and retail across the State of Qatar from our base in Souq Al Haraz, Najma, Doha.`,
+                "تقدم إيهان تيك خدمات البناء والديكور وخدمات الأعمال والمتاجر في جميع أنحاء دولة قطر من مقرها في سوق الحراج بمنطقة نجمة في الدوحة.",
               ])}
             </p>
             <div className="mt-6 flex gap-3">

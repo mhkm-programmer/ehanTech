@@ -1,6 +1,6 @@
 import { FaUmbrella, FaBuilding, FaChair, FaShieldAlt, FaTools, FaMusic, FaLightbulb, FaWhatsapp, FaCheckCircle, FaHardHat, FaGlassCheers } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -11,7 +11,6 @@ const Event_Tents = () => {
 
       {/* Hero */}
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Event Tents Qatar"
         subTitle="Stunning Events. Premium Tents. Delivered Across Qatar."
       />
@@ -68,7 +67,7 @@ const Event_Tents = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       {/* Why Choose */}
       <section className="bg-[#f9f5f0] py-20 px-6">

@@ -3,8 +3,11 @@ import { createBrowserRouter } from "react-router-dom";
 import { basename } from "../i18n";
 import { toolPages } from "../data/tools";
 
+/** A page that downloads when it is first needed. `preload` starts that early (see prefetch.js). */
+const page = (load) => Object.assign(lazy(load), { preload: load });
+
 // Retail & business services (one shared page, content in retailServicesData.jsx)
-const RetailServicePage = lazy(() => import("../pages/products/Retail_Services/RetailServicePage"));
+const RetailServicePage = page(() => import("../pages/products/Retail_Services/RetailServicePage"));
 
 // ============================================================================
 // 00. LAYOUTS & ERROR HANDLING
@@ -16,144 +19,144 @@ import ErrorPage from "../pages/errorPage/ErrorPage";
 // 01. CORE CORPORATE PAGES
 // ============================================================================
 import Home from "../pages/Home/Home";
-const ToolPage = lazy(() => import("../pages/tools/ToolPage"));
-const AboutMePage = lazy(() => import("../pages/about/AboutMePage"));
-const ContactPage = lazy(() => import("../pages/contact/ContactPage"));
-const ServicePage = lazy(() => import("../pages/service/ServicePage"));
-const PortfolioPage = lazy(() => import("../pages/portfolio/PortfolioPage"));
-const Gallery = lazy(() => import("../pages/Gallery"));
-const BlogPage = lazy(() => import("../pages/blogs/BlogPage"));
-const ArticlePage = lazy(() => import("../pages/blogs/ArticlePage"));
-const FaqPage = lazy(() => import("../pages/FAQ/FaqPage"));
-const Terms = lazy(() => import("../pages/terms/Terms"));
-const PrivacyPolicy = lazy(() => import("../pages/terms/PrivacyPolicy"));
+const ToolPage = page(() => import("../pages/tools/ToolPage"));
+const AboutMePage = page(() => import("../pages/about/AboutMePage"));
+const ContactPage = page(() => import("../pages/contact/ContactPage"));
+const ServicePage = page(() => import("../pages/service/ServicePage"));
+const PortfolioPage = page(() => import("../pages/portfolio/PortfolioPage"));
+const Gallery = page(() => import("../pages/Gallery"));
+const BlogPage = page(() => import("../pages/blogs/BlogPage"));
+const ArticlePage = page(() => import("../pages/blogs/ArticlePage"));
+const FaqPage = page(() => import("../pages/FAQ/FaqPage"));
+const Terms = page(() => import("../pages/terms/Terms"));
+const PrivacyPolicy = page(() => import("../pages/terms/PrivacyPolicy"));
 
 // ============================================================================
 // 02. CONSTRUCTION & MAINTENANCE DIVISION
 // ============================================================================
-const Construction_Maintenance = lazy(() => import("../pages/products/Construction_Maintenance/Construction_Maintenance"));
-const Construction_Work = lazy(() => import("../pages/products/Construction_Maintenance/Construction_Work"));
-const Building_Maintenance = lazy(() => import("../pages/products/Construction_Maintenance/Building_Maintenance"));
-const Villa_Renovation = lazy(() => import("../pages/products/Construction_Maintenance/Villa_Renovation"));
-const Office_Renovation = lazy(() => import("../pages/products/Construction_Maintenance/Office_Renovation"));
-const Painting_Services = lazy(() => import("../pages/products/Construction_Maintenance/Painting_Services"));
-const Plumbing_Services = lazy(() => import("../pages/products/Construction_Maintenance/Plumbing_Services"));
-const Electrical_Services = lazy(() => import("../pages/products/Construction_Maintenance/Electrical_Services"));
-const Handyman_Services = lazy(() => import("../pages/products/Construction_Maintenance/Handyman_Services"));
-const AC_Maintenance = lazy(() => import("../pages/products/Construction_Maintenance/AC_Maintenance"));
-const HVAC_Services = lazy(() => import("../pages/products/Construction_Maintenance/HVAC_Services"));
-const Water_Proofing = lazy(() => import("../pages/products/Construction_Maintenance/Water_Proofing"));
-const Tile_Marble_Works = lazy(() => import("../pages/products/Construction_Maintenance/Tile_Marble_Works"));
+const Construction_Maintenance = page(() => import("../pages/products/Construction_Maintenance/Construction_Maintenance"));
+const Construction_Work = page(() => import("../pages/products/Construction_Maintenance/Construction_Work"));
+const Building_Maintenance = page(() => import("../pages/products/Construction_Maintenance/Building_Maintenance"));
+const Villa_Renovation = page(() => import("../pages/products/Construction_Maintenance/Villa_Renovation"));
+const Office_Renovation = page(() => import("../pages/products/Construction_Maintenance/Office_Renovation"));
+const Painting_Services = page(() => import("../pages/products/Construction_Maintenance/Painting_Services"));
+const Plumbing_Services = page(() => import("../pages/products/Construction_Maintenance/Plumbing_Services"));
+const Electrical_Services = page(() => import("../pages/products/Construction_Maintenance/Electrical_Services"));
+const Handyman_Services = page(() => import("../pages/products/Construction_Maintenance/Handyman_Services"));
+const AC_Maintenance = page(() => import("../pages/products/Construction_Maintenance/AC_Maintenance"));
+const HVAC_Services = page(() => import("../pages/products/Construction_Maintenance/HVAC_Services"));
+const Water_Proofing = page(() => import("../pages/products/Construction_Maintenance/Water_Proofing"));
+const Tile_Marble_Works = page(() => import("../pages/products/Construction_Maintenance/Tile_Marble_Works"));
 
 // ============================================================================
 // 03. ALUMINIUM, GLASS & METAL DIVISION
 // ============================================================================
-const Aluminium_Glass_Metal_Works = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Glass_Metal_Works"));
-const Aluminium_Doors = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Doors"));
-const Aluminium_Windows = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Windows"));
-const Glass_Partitions = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Glass_Partitions"));
-const Glass_Doors = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Glass_Doors"));
-const Shower_Glass = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Shower_Glass"));
-const Mirror_Works = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Mirror_Works"));
-const Steel_Gates = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Steel_Gates"));
-const Sliding_Gates = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Sliding_Gates"));
-const Automatic_Gates = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Automatic_Gates"));
-const Stair_Railings = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Stair_Railings"));
-const Pergola_Works = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Pergola_Works"));
-const Car_Parking_Shades = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Car_Parking_Shades"));
-const Balustrades = lazy(() => import("../pages/products/Aluminium_Glass_Metal_Works/Balustrades"));
+const Aluminium_Glass_Metal_Works = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Glass_Metal_Works"));
+const Aluminium_Doors = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Doors"));
+const Aluminium_Windows = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Windows"));
+const Glass_Partitions = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Glass_Partitions"));
+const Glass_Doors = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Glass_Doors"));
+const Shower_Glass = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Shower_Glass"));
+const Mirror_Works = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Mirror_Works"));
+const Steel_Gates = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Steel_Gates"));
+const Sliding_Gates = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Sliding_Gates"));
+const Automatic_Gates = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Automatic_Gates"));
+const Stair_Railings = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Stair_Railings"));
+const Pergola_Works = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Pergola_Works"));
+const Car_Parking_Shades = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Car_Parking_Shades"));
+const Balustrades = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Balustrades"));
 
 // ============================================================================
 // 04. TENTS & OUTDOOR WORKS DIVISION
 // ============================================================================
 
-const Tent_Making_Installation = lazy(() => import("../pages/products/Tents_Outdoor_Works/Tent_Making_Installation"));
-const Majlis_Tents = lazy(() => import("../pages/products/Tents_Outdoor_Works/Majlis_Tents"));
-const Event_Tents = lazy(() => import("../pages/products/Tents_Outdoor_Works/Event_Tents"));
-const Warehouse_Tents = lazy(() => import("../pages/products/Tents_Outdoor_Works/Warehouse_Tents"));
-const Parking_Shades = lazy(() => import("../pages/products/Tents_Outdoor_Works/Parking_Shades"));
-const Pergola_Installation = lazy(() => import("../pages/products/Tents_Outdoor_Works/Pergola_Installation"));
-const Outdoor_Seating = lazy(() => import("../pages/products/Tents_Outdoor_Works/Outdoor_Seating"));
+const Tent_Making_Installation = page(() => import("../pages/products/Tents_Outdoor_Works/Tent_Making_Installation"));
+const Majlis_Tents = page(() => import("../pages/products/Tents_Outdoor_Works/Majlis_Tents"));
+const Event_Tents = page(() => import("../pages/products/Tents_Outdoor_Works/Event_Tents"));
+const Warehouse_Tents = page(() => import("../pages/products/Tents_Outdoor_Works/Warehouse_Tents"));
+const Parking_Shades = page(() => import("../pages/products/Tents_Outdoor_Works/Parking_Shades"));
+const Pergola_Installation = page(() => import("../pages/products/Tents_Outdoor_Works/Pergola_Installation"));
+const Outdoor_Seating = page(() => import("../pages/products/Tents_Outdoor_Works/Outdoor_Seating"));
 
 // ============================================================================
 // 05. FLOORING & INTERIOR FINISHING DIVISION
 // ============================================================================
-const Flooring_Interior_Finishing = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Flooring_Interior_Finishing"));
-const SPC_Flooring = lazy(() => import("../pages/products/Flooring_Interior_Finishing/SPC_Flooring"));
-const Vinyl_Flooring = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Vinyl_Flooring"));
-const Parquet_Flooring = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Parquet_Flooring"));
-const Carpet_Installation = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Carpet_Installation"));
-const Wallpaper_Installation = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Wallpaper_Installation"));
-const Gypsum_Ceiling = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Gypsum_Ceiling"));
-const Gypsum_Partition = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Gypsum_Partition"));
-const False_Ceiling = lazy(() => import("../pages/products/Flooring_Interior_Finishing/False_Ceiling"));
-const Wall_Panels = lazy(() => import("../pages/products/Flooring_Interior_Finishing/Wall_Panels"));
+const Flooring_Interior_Finishing = page(() => import("../pages/products/Flooring_Interior_Finishing/Flooring_Interior_Finishing"));
+const SPC_Flooring = page(() => import("../pages/products/Flooring_Interior_Finishing/SPC_Flooring"));
+const Vinyl_Flooring = page(() => import("../pages/products/Flooring_Interior_Finishing/Vinyl_Flooring"));
+const Parquet_Flooring = page(() => import("../pages/products/Flooring_Interior_Finishing/Parquet_Flooring"));
+const Carpet_Installation = page(() => import("../pages/products/Flooring_Interior_Finishing/Carpet_Installation"));
+const Wallpaper_Installation = page(() => import("../pages/products/Flooring_Interior_Finishing/Wallpaper_Installation"));
+const Gypsum_Ceiling = page(() => import("../pages/products/Flooring_Interior_Finishing/Gypsum_Ceiling"));
+const Gypsum_Partition = page(() => import("../pages/products/Flooring_Interior_Finishing/Gypsum_Partition"));
+const False_Ceiling = page(() => import("../pages/products/Flooring_Interior_Finishing/False_Ceiling"));
+const Wall_Panels = page(() => import("../pages/products/Flooring_Interior_Finishing/Wall_Panels"));
 
 // ============================================================================
 // 06. CURTAINS & BLINDS DIVISION
 // ============================================================================
-const Curtains_Blinds_Work = lazy(() => import("../pages/products/Curtains_Blinds_Work/Curtains_Blinds_Work"));
-const Blackout_Curtains = lazy(() => import("../pages/products/Curtains_Blinds_Work/Blackout_Curtains"));
-const Bedroom_Curtains = lazy(() => import("../pages/products/Curtains_Blinds_Work/Bedroom_Curtains"));
-const Living_Room_Curtains = lazy(() => import("../pages/products/Curtains_Blinds_Work/Living_Room_Curtains"));
-const Office_Curtains = lazy(() => import("../pages/products/Curtains_Blinds_Work/Office_Curtains"));
-const Hotel_Curtains = lazy(() => import("../pages/products/Curtains_Blinds_Work/Hotel_Curtains"));
-const Wave_Curtains = lazy(() => import("../pages/products/Curtains_Blinds_Work/Wave_Curtains"));
-const Roller_Blinds = lazy(() => import("../pages/products/Curtains_Blinds_Work/Roller_Blinds"));
-const Vertical_Blinds = lazy(() => import("../pages/products/Curtains_Blinds_Work/Vertical_Blinds"));
-const Venetian_Blinds = lazy(() => import("../pages/products/Curtains_Blinds_Work/Venetian_Blinds"));
+const Curtains_Blinds_Work = page(() => import("../pages/products/Curtains_Blinds_Work/Curtains_Blinds_Work"));
+const Blackout_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Blackout_Curtains"));
+const Bedroom_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Bedroom_Curtains"));
+const Living_Room_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Living_Room_Curtains"));
+const Office_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Office_Curtains"));
+const Hotel_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Hotel_Curtains"));
+const Wave_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Wave_Curtains"));
+const Roller_Blinds = page(() => import("../pages/products/Curtains_Blinds_Work/Roller_Blinds"));
+const Vertical_Blinds = page(() => import("../pages/products/Curtains_Blinds_Work/Vertical_Blinds"));
+const Venetian_Blinds = page(() => import("../pages/products/Curtains_Blinds_Work/Venetian_Blinds"));
 
 // ============================================================================
 // 07. FURNITURE DIVISION
 // ============================================================================
-const Furniture = lazy(() => import("../pages/products/Furniture/Furniture"));
-const Home_Furniture = lazy(() => import("../pages/products/Furniture/Home_Furniture/Home_Furniture"));
-const Sofa_Sets = lazy(() => import("../pages/products/Furniture/Home_Furniture/Sofa_Sets"));
-const Custom_Beds = lazy(() => import("../pages/products/Furniture/Home_Furniture/Custom_Beds"));
-const Wardrobes_Cabinets = lazy(() => import("../pages/products/Furniture/Home_Furniture/Wardrobes_Cabinets"));
-const Office_Furniture = lazy(() => import("../pages/products/Furniture/Office_Furniture/Office_Furniture"));
-const Office_Tables = lazy(() => import("../pages/products/Furniture/Office_Furniture/Office_Tables"));
-const Office_Chairs = lazy(() => import("../pages/products/Furniture/Office_Furniture/Office_Chairs"));
+const Furniture = page(() => import("../pages/products/Furniture/Furniture"));
+const Home_Furniture = page(() => import("../pages/products/Furniture/Home_Furniture/Home_Furniture"));
+const Sofa_Sets = page(() => import("../pages/products/Furniture/Home_Furniture/Sofa_Sets"));
+const Custom_Beds = page(() => import("../pages/products/Furniture/Home_Furniture/Custom_Beds"));
+const Wardrobes_Cabinets = page(() => import("../pages/products/Furniture/Home_Furniture/Wardrobes_Cabinets"));
+const Office_Furniture = page(() => import("../pages/products/Furniture/Office_Furniture/Office_Furniture"));
+const Office_Tables = page(() => import("../pages/products/Furniture/Office_Furniture/Office_Tables"));
+const Office_Chairs = page(() => import("../pages/products/Furniture/Office_Furniture/Office_Chairs"));
 
 // ============================================================================
 // 08. HOSPITALITY & CLEANING DIVISION
 // ============================================================================
-const Hospitality_Cleaning = lazy(() => import("../pages/products/Hospitality_Cleaning/Hospitality_Cleaning"));
-const Housekeeping_Services = lazy(() => import("../pages/products/Hospitality_Cleaning/Housekeeping_Services"));
-const Office_Cleaning = lazy(() => import("../pages/products/Hospitality_Cleaning/Office_Cleaning"));
-const Deep_Cleaning = lazy(() => import("../pages/products/Hospitality_Cleaning/Deep_Cleaning"));
-const Villa_Cleaning = lazy(() => import("../pages/products/Hospitality_Cleaning/Villa_Cleaning"));
+const Hospitality_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Hospitality_Cleaning"));
+const Housekeeping_Services = page(() => import("../pages/products/Hospitality_Cleaning/Housekeeping_Services"));
+const Office_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Office_Cleaning"));
+const Deep_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Deep_Cleaning"));
+const Villa_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Villa_Cleaning"));
 
 // ============================================================================
 // 09. MANPOWER SUPPLY DIVISION
 // ============================================================================
-const Manpower_Supply = lazy(() => import("../pages/products/Manpower_Supply/Manpower_Supply"));
-const General_Labor_Supply = lazy(() => import("../pages/products/Manpower_Supply/General_Labor_Supply"));
-const Skilled_Workers = lazy(() => import("../pages/products/Manpower_Supply/Skilled_Workers"));
-const Carpenters = lazy(() => import("../pages/products/Manpower_Supply/Carpenters"));
-const Electricians = lazy(() => import("../pages/products/Manpower_Supply/Electricians"));
-const Plumbers = lazy(() => import("../pages/products/Manpower_Supply/Plumbers"));
-const Painters = lazy(() => import("../pages/products/Manpower_Supply/Painters"));
+const Manpower_Supply = page(() => import("../pages/products/Manpower_Supply/Manpower_Supply"));
+const General_Labor_Supply = page(() => import("../pages/products/Manpower_Supply/General_Labor_Supply"));
+const Skilled_Workers = page(() => import("../pages/products/Manpower_Supply/Skilled_Workers"));
+const Carpenters = page(() => import("../pages/products/Manpower_Supply/Carpenters"));
+const Electricians = page(() => import("../pages/products/Manpower_Supply/Electricians"));
+const Plumbers = page(() => import("../pages/products/Manpower_Supply/Plumbers"));
+const Painters = page(() => import("../pages/products/Manpower_Supply/Painters"));
 
 // ============================================================================
 // 10. EVENTS & EXHIBITIONS DIVISION
 // ============================================================================
-const Events_Exhibitions = lazy(() => import("../pages/products/Events_Exhibitions/Events_Exhibitions"));
-const Exhibition_Booth_Design = lazy(() => import("../pages/products/Events_Exhibitions/Exhibition_Booth_Design"));
-const Exhibition_Stall_Fabrication = lazy(() => import("../pages/products/Events_Exhibitions/Exhibition_Stall_Fabrication"));
-const Kiosk_Fabrication = lazy(() => import("../pages/products/Events_Exhibitions/Kiosk_Fabrication"));
-const Wedding_Decoration = lazy(() => import("../pages/products/Events_Exhibitions/Wedding_Decoration"));
-const Stage_Setup = lazy(() => import("../pages/products/Events_Exhibitions/Stage_Setup"));
+const Events_Exhibitions = page(() => import("../pages/products/Events_Exhibitions/Events_Exhibitions"));
+const Exhibition_Booth_Design = page(() => import("../pages/products/Events_Exhibitions/Exhibition_Booth_Design"));
+const Exhibition_Stall_Fabrication = page(() => import("../pages/products/Events_Exhibitions/Exhibition_Stall_Fabrication"));
+const Kiosk_Fabrication = page(() => import("../pages/products/Events_Exhibitions/Kiosk_Fabrication"));
+const Wedding_Decoration = page(() => import("../pages/products/Events_Exhibitions/Wedding_Decoration"));
+const Stage_Setup = page(() => import("../pages/products/Events_Exhibitions/Stage_Setup"));
 
 // ============================================================================
 // 11. DIGITAL SERVICES DIVISION
 // ============================================================================
-const Digital_Services = lazy(() => import("../pages/products/Digital_Services/Digital_Services"));
-const Website_Development = lazy(() => import("../pages/products/Digital_Services/Website_Development"));
-const Digital_Marketing = lazy(() => import("../pages/products/Digital_Services/Digital_Marketing"));
-const SEO_Services = lazy(() => import("../pages/products/Digital_Services/SEO_Services"));
-const Online_Ads_Services = lazy(() => import("../pages/products/Digital_Services/Online_Ads_Services"));
-const Tents_Outdoor_Works = lazy(() => import("../pages/Home/Tents_Outdoor_Works"));
+const Digital_Services = page(() => import("../pages/products/Digital_Services/Digital_Services"));
+const Website_Development = page(() => import("../pages/products/Digital_Services/Website_Development"));
+const Digital_Marketing = page(() => import("../pages/products/Digital_Services/Digital_Marketing"));
+const SEO_Services = page(() => import("../pages/products/Digital_Services/SEO_Services"));
+const Online_Ads_Services = page(() => import("../pages/products/Digital_Services/Online_Ads_Services"));
+const Tents_Outdoor_Works = page(() => import("../pages/products/Tents_Outdoor_Works/Tents_Outdoor_Works"));
 
 
 // ============================================================================
@@ -237,6 +240,8 @@ const router = createBrowserRouter([
       { path: "/gypsum-partition-qatar", element: <Gypsum_Partition /> },
       { path: "/false-ceiling-qatar", element: <False_Ceiling /> },
       { path: "/wall-panels-qatar", element: <Wall_Panels /> },
+      { path: "/stairs-service-qatar", element: <RetailServicePage slug="stairs-service-qatar" /> },
+      { path: "/lighting-work-qatar", element: <RetailServicePage slug="lighting-work-qatar" /> },
 
       // --- CURTAINS & BLINDS ---
       { path: "/curtains-blinds-qatar", element: <Curtains_Blinds_Work /> },

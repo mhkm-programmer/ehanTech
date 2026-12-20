@@ -5,14 +5,45 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildModel, disposeModel } from "./models";
 import { fullSize } from "./render";
+import { facesDown } from "./products";
+import { buildRoom } from "./room3d";
 import { t } from "../i18n";
 
 // A ceiling is seen from below, and an L-shaped kitchen from its open side.
-export const firstView = ({ name, style }) => {
-  if (name === "ceiling") return [0.4, -0.5, 1];
+export const firstView = (subject) => {
+  const { name, style, room } = subject;
+  if (room) return [0.3, 0.16, 1];
+  if (facesDown(subject)) return [0.4, -0.5, 1];
   return name === "kitchen" && style === "corner" ? [-0.65, 0.42, 1] : [0.65, 0.42, 1];
 };
 export const backdrop = "#ECE8E1";
+export const paper = "#FBFAF6";
+
+/** Turns a model into a line drawing on white, and back. */
+const drawLines = (root, on) => {
+  const meshes = [];
+  root.traverse((o) => { if (o.isMesh) meshes.push(o); });
+  for (const mesh of meshes) {
+    if (Boolean(mesh.userData.real) === on) continue;
+    if (on) {
+      const real = mesh.material;
+      mesh.userData.real = real;
+      mesh.material = new THREE.MeshLambertMaterial({ color: "#FFFFFF", side: real.side, transparent: real.transparent, opacity: real.transparent ? 0.35 : 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+      const lines = new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry, 28), new THREE.LineBasicMaterial({ color: "#3A3A3E" }));
+      lines.userData.pencil = true;
+      mesh.add(lines);
+    } else {
+      mesh.material.dispose();
+      mesh.material = mesh.userData.real;
+      delete mesh.userData.real;
+      for (const line of mesh.children.filter((child) => child.userData.pencil)) {
+        line.geometry.dispose();
+        line.material.dispose();
+        mesh.remove(line);
+      }
+    }
+  }
+};
 
 /** A measured line with its length written on it. */
 const ruler = (from, to, text, scale) => {
@@ -43,9 +74,9 @@ const ruler = (from, to, text, scale) => {
 };
 
 /** The renderer, camera and lights. Lives outside React and draws only when something changes. */
-export const createStage = (host) => {
+export const createStage = (host, ratio = Math.min(window.devicePixelRatio, 2)) => {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   const canvas = renderer.domElement;
@@ -84,16 +115,28 @@ export const createStage = (host) => {
   let model = null;
   let holder = null;
   let rulers = null;
+  let pencil = false;
   const clear = () => {
     if (!holder) return;
+    if (pencil) drawLines(model.group, false);
     scene.remove(holder);
     disposeModel(holder);
   };
 
   const stage = {
     draw,
-    look([x, y, z]) {
-      const far = 1.06 / Math.sin(THREE.MathUtils.degToRad(15)) / Math.min(camera.aspect, 1);
+    canvas,
+    backdrop: () => (pencil ? paper : backdrop),
+    /** Shows the model as a pencil line drawing. */
+    sketch(on) {
+      pencil = Boolean(on);
+      if (model) drawLines(model.group, pencil);
+      draw();
+    },
+    look([x, y, z], closer = 1) {
+      // A room is low and wide, so it can be seen from nearer than its longest line.
+      const near = model?.size ? Math.min(Math.max(1 / camera.aspect, 0.7), 1) : 1;
+      const far = (1.06 * closer * near) / Math.sin(THREE.MathUtils.degToRad(15)) / Math.min(camera.aspect, 1);
       controls.target.set(0, holder?.userData.middle || 0, 0);
       camera.position.set(x, y, z).normalize().multiplyScalar(far).add(controls.target);
       controls.update();
@@ -108,7 +151,8 @@ export const createStage = (host) => {
     },
     show(layer) {
       clear();
-      model = buildModel(layer);
+      const { room } = layer;
+      model = room ? buildRoom(room) : buildModel(layer);
       const box = new THREE.Box3().setFromObject(model.group);
       const middle = box.getCenter(new THREE.Vector3());
       const radius = box.getSize(new THREE.Vector3()).length() / 2;
@@ -117,19 +161,21 @@ export const createStage = (host) => {
       holder.scale.setScalar(1 / radius);
       holder.position.set(-middle.x / radius, 0, -middle.z / radius);
       holder.userData.middle = middle.y / radius;
+      // How far a lamp reaches is in centimetres; the scene is scaled to fit.
+      holder.traverse((o) => { if (o.isPointLight) o.distance = o.userData.reach / radius; });
       ground.position.y = box.min.y / radius - 0.002;
       // A ceiling is seen, and lit, from below.
-      const ceiling = layer.name === "ceiling";
+      const ceiling = !room && facesDown(layer);
       ground.visible = sun.castShadow = !ceiling;
       sun.target.position.set(0, middle.y / radius, 0);
       sun.position.set(1.6, middle.y / radius + (ceiling ? -2.6 : 2.6), 2.4);
 
-      const { depth } = layer;
-      const [w, h] = fullSize(layer);
-      const flat = layer.name === "floor" || layer.name === "ceiling";
+      const depth = room ? model.size[2] : layer.depth;
+      const [w, h] = room ? model.size : fullSize(layer);
+      const flat = !room && (layer.name === "floor" || facesDown(layer));
       const y = layer.name === "ceiling" ? box.max.y : 0;
       const front = flat ? h / 2 : layer.name === "wall" ? 2 : box.max.z;
-      const side = Math.min(front, (depth || 0) / 2);
+      const side = room ? depth : Math.min(front, (depth || 0) / 2);
       const cm = t(["cm", "سم"]);
       rulers = new THREE.Group();
       const off = radius * 0.05;
@@ -137,10 +183,11 @@ export const createStage = (host) => {
       if (flat) rulers.add(ruler([w / 2 + off, y - off, -h / 2], [w / 2 + off, y - off, h / 2], `${h} ${cm}`, radius));
       else {
         rulers.add(ruler([w / 2 + off, 0, side], [w / 2 + off, h, side], `${h} ${cm}`, radius));
-        if (depth >= 20) rulers.add(ruler([w / 2 + off, -off, -depth / 2], [w / 2 + off, -off, depth / 2], `${depth} ${cm}`, radius));
+        if (depth >= 20) rulers.add(ruler([w / 2 + off, -off, room ? 0 : -depth / 2], [w / 2 + off, -off, room ? depth : depth / 2], `${depth} ${cm}`, radius));
       }
       holder.add(rulers);
       scene.add(holder);
+      if (pencil) drawLines(model.group, true);
       return Boolean(model.open);
     },
     open(amount) { model?.open?.(amount); draw(); },
@@ -162,7 +209,7 @@ export const createStage = (host) => {
       [copy.width, copy.height] = [canvas.width, canvas.height];
       const c = copy.getContext("2d", { willReadFrequently: true });
       if (!cut) {
-        c.fillStyle = backdrop;
+        c.fillStyle = stage.backdrop();
         c.fillRect(0, 0, copy.width, copy.height);
       }
       c.drawImage(canvas, 0, 0);

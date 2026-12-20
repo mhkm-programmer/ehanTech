@@ -1,6 +1,6 @@
 import { FaBorderAll, FaBuilding, FaTools, FaShieldAlt, FaRulerCombined, FaHammer, FaLightbulb, FaWhatsapp, FaCheckCircle, FaHardHat, FaPaintRoller } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -11,7 +11,6 @@ const Gypsum_Ceiling = () => {
 
       {/* Hero */}
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Gypsum Ceiling Qatar"
         subTitle="Beautiful Ceilings. Premium Finishes. Delivered Across Qatar."
       />
@@ -68,7 +67,7 @@ const Gypsum_Ceiling = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       {/* Why Choose */}
       <section className="bg-[#f9f5f0] py-20 px-6">

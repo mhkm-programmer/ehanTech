@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { FaPlus, FaTrashAlt } from "react-icons/fa";
 import { format } from "./calculators";
+import QuotationButton from "./QuotationButton";
+import { countedItem } from "./documents";
 import { NumberField, TextField, WhatsappButton, plainButton, remember } from "./ui";
 import { t } from "../i18n";
 
@@ -116,7 +118,10 @@ const RoomsPlanner = () => {
               <span className="text-base font-normal text-gray-600">{t(["Enter prices to see a total, or ask us for them.", "أدخل الأسعار لعرض المجموع أو اطلبها منا."])}</span>
             )}
           </p>
-          <WhatsappButton text={summary}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          <div className="flex flex-wrap gap-3">
+            <QuotationButton items={() => totals.filter((w) => w.qty > 0).map((w) => countedItem(t(w.label), w.qty, w.unit))} />
+            <WhatsappButton text={summary}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          </div>
         </div>
       </div>
     </div>

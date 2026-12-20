@@ -1,6 +1,6 @@
 import { FaBlind, FaBuilding, FaTools, FaShieldAlt, FaRulerCombined, FaSun, FaEyeSlash, FaWhatsapp, FaCheckCircle, FaHardHat, FaWindowRestore } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
-import CustomerReviews from "../../Home/CustomerReviews";
+import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 
@@ -10,7 +10,6 @@ const Roller_Blinds = () => {
       <PageTitle title="Roller Blinds | Ehan Tech Qatar" />
 
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Roller Blinds Qatar"
         subTitle="Modern Blinds. Clean Design. Delivered Across Qatar."
       />
@@ -64,7 +63,7 @@ const Roller_Blinds = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       <section className="bg-[#f9f5f0] py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">

@@ -33,8 +33,8 @@ const principles = [
   },
 ];
 
-const featured = ["Project_2.jpg", "Mojlish5-min.jpg", "Cabinet_5.jpg", "Wallsheet3-min.jpg"].map((name) =>
-  gallery.find((p) => p.src.endsWith(name))
+const featured = ["project-2", "majlis5", "cabinet-5", "tv-wall3"].map((name) =>
+  gallery.find((p) => p.src === `/photos/${name}.webp`)
 );
 
 const h2 = "text-3xl sm:text-4xl font-bold text-ink tracking-tight";

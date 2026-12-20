@@ -19,7 +19,7 @@ export const seoPages = {
   },
   "/contact": {
     title: "Contact Us",
-    description: "Call, WhatsApp or visit Ehan Tech in Al Mansoura, Doha for free quotes on construction, interiors, furniture, cleaning, manpower, events and retail services.",
+    description: "Call, WhatsApp or visit Ehan Tech in Najma, Doha for free quotes on construction, interiors, furniture, cleaning, manpower, events and retail services.",
   },
   "/service": {
     title: "Our Services",
@@ -228,6 +228,14 @@ export const seoPages = {
   "/wall-panels-qatar": {
     title: "Wall Panels in Qatar",
     description: "Ehan Tech provides complete wall panel solutions in Qatar. We specialize in 3D wall panels, decorative wall panels, wooden wall panels, PVC panels…",
+  },
+  "/stairs-service-qatar": {
+    title: "Staircase Design & Installation in Qatar",
+    description: "Wooden, steel, marble and floating staircases in Doha, Qatar. Design, steps, cladding, railings, LED step lights and stair repair for villas and offices.",
+  },
+  "/lighting-work-qatar": {
+    title: "Lighting Work & Installation in Qatar",
+    description: "Lighting design and installation in Doha, Qatar. Chandeliers, pendants, spotlights, LED profiles, cove, garden and facade lighting for homes and businesses.",
   },
   "/curtains-blinds-qatar": {
     title: "Curtains & Blinds in Qatar",

@@ -4,6 +4,7 @@ import { countsOf, howMany, products, sampleScene } from "./products";
 import { fonts, kindName, layerName, productLayer, refitQuad, styleDefaults, wholeQuad } from "./layers";
 import { cropQuad, isPlainLook, lookParts, masks, noCrop } from "./picture";
 import { LateField, PictureButton, PictureThumb, Section, SizeField, Slider, Stepper, Swatches, Thumb, Tick, classes } from "./controls";
+import { DRAG, rooms } from "./rooms";
 import GridEditor from "./GridEditor";
 import { SelectField, TextField, plainButton } from "./ui";
 import { t } from "../i18n";
@@ -13,11 +14,12 @@ const basicColors = [["#FFFFFF", ["White", "أبيض"]], ["#1B1C20", ["Black", "
 
 /* ── Edit ─────────────────────────────────────────────────── */
 
-const EditProduct = ({ layer, change, resize, swap }) => {
+const EditProduct = ({ layer, change, resize, swap, placing, onPlacing }) => {
   const { name, style, size: [w, h] } = layer;
   const product = products[name];
   const flat = name === "floor" || name === "ceiling";
   const counts = countsOf(name, style);
+  const heightLabel = Array.isArray(product.heightLabel) ? product.heightLabel : product.heightLabel?.[style];
   return (
     <div>
       <Section title={["Product and colour", "المنتج واللون"]} open>
@@ -49,6 +51,9 @@ const EditProduct = ({ layer, change, resize, swap }) => {
               <PictureButton onPicture={(art) => change({ art })}>{t(["Add logo or picture", "أضف شعاراً أو صورة"])}</PictureButton>
               {layer.art && <button type="button" onClick={() => change({ art: null })} className={plainButton}>{t(["Remove", "إزالة"])}</button>}
             </div>
+            <Tick label={["Drag the text or logo to its place on the picture", "اسحب النص أو الشعار إلى مكانه على الصورة"]} checked={placing} onChange={onPlacing} />
+            <Slider label={["Size of the text or logo", "حجم النص أو الشعار"]} min={0.3} max={2.5} value={layer.place?.[2] ?? 1} onChange={(k) => change({ place: [...(layer.place || [0, 0]).slice(0, 2), k] }, "logo size")} />
+            {layer.place && <button type="button" onClick={() => change({ place: undefined })} className={`${plainButton} self-start`}>{t(["Put it back", "إعادته إلى مكانه"])}</button>}
           </div>
         )}
       </Section>
@@ -62,7 +67,7 @@ const EditProduct = ({ layer, change, resize, swap }) => {
       <Section title={["Size and quantity", "المقاس والكمية"]} open>
         <div className="grid grid-cols-2 gap-4">
           <SizeField key={`w${style}`} label={["Width", "العرض"]} value={w} onChange={(n) => resize({ size: [n, h] }, "width")} />
-          <SizeField key={`h${style}`} label={flat ? ["Length", "الطول"] : ["Height", "الارتفاع"]} value={h} onChange={(n) => resize({ size: [w, n] }, "height")} />
+          <SizeField key={`h${style}`} label={flat ? ["Length", "الطول"] : heightLabel || ["Height", "الارتفاع"]} value={h} onChange={(n) => resize({ size: [w, n] }, "height")} />
           {layer.depth >= 20 || styleDefaults(name, style).depth >= 20 ? (
             <SizeField key={`d${style}`} label={product.depthLabel?.[style] || ["Depth", "العمق"]} value={layer.depth} onChange={(depth) => change({ depth }, "depth")} />
           ) : null}
@@ -138,11 +143,11 @@ const Look = ({ look, onLook }) => (
 
 const places = [["left", ["Left", "يسار"]], ["centre", ["Centre", "وسط"]], ["right", ["Right", "يمين"]], ["top", ["Top", "أعلى"]], ["middle", ["Middle", "منتصف"]], ["bottom", ["Bottom", "أسفل"]]];
 
-export const EditPanel = ({ layer, change, changeText, resize, swap, cropTo, onAlign, onBackground, onCutMore }) => {
+export const EditPanel = ({ layer, change, changeText, resize, swap, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
   if (!layer) return <p className="text-gray-600">{t(["Choose an item on the picture or in the Layers tab, or add a new one.", "اختر عنصراً من الصورة أو من تبويب الطبقات، أو أضف عنصراً جديداً."])}</p>;
   return (
     <>
-      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, swap }} />}
+      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, swap, placing, onPlacing }} />}
       {layer.type === "text" && <EditText key={layer.id} {...{ layer, change, changeText }} />}
       {layer.type === "image" && <EditPicture key={layer.id} {...{ layer, change, cropTo, onBackground }} />}
       {layer.type === "shape" && <Swatches label={["Colour", "اللون"]} colors={basicColors} value={layer.color} onChange={(color) => change({ color }, "color")} />}
@@ -175,20 +180,30 @@ export const EditPanel = ({ layer, change, changeText, resize, swap, cropTo, onA
 const blank = { width: 1200, height: 800 };
 const shapes = [["box", ["Box", "مربع"]], ["circle", ["Circle", "دائرة"]], ["line", ["Line", "خط"]], ["arrow", ["Arrow", "سهم"]]];
 
-export const AddPanel = ({ onProduct, onText, onPicture, onShape }) => (
+/** Lets an item be dragged onto the picture with a mouse. Touch screens tap it instead. */
+const draggable = (item) => ({ draggable: true, onDragStart: (e) => { e.dataTransfer.setData(DRAG, item); e.dataTransfer.effectAllowed = "copy"; } });
+
+export const AddPanel = ({ onProduct, onText, onPicture, onShape, onRoom }) => (
   <>
+    <p className="text-sm text-gray-600">{t(["Click an item to add it, or drag it onto the picture.", "انقر على العنصر لإضافته أو اسحبه إلى الصورة."])}</p>
+    <div>
+      <h3 className="text-sm font-medium text-gray-700">{t(["Ready rooms, with everything in them", "غرف جاهزة بكل محتوياتها"])}</h3>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {rooms.map(({ key, label }) => <button key={key} type="button" onClick={() => onRoom(key)} className={`${plainButton} !px-3 text-sm`}>{t(label)}</button>)}
+      </div>
+    </div>
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={onText} className={plainButton}><FaFont size={14} aria-hidden="true" /> {t(["Text", "نص"])}</button>
+      <button type="button" {...draggable("text")} onClick={onText} className={plainButton}><FaFont size={14} aria-hidden="true" /> {t(["Text", "نص"])}</button>
       <PictureButton onPicture={onPicture}>{t(["Picture", "صورة"])}</PictureButton>
       {shapes.map(([kind, label]) => (
-        <button key={kind} type="button" onClick={() => onShape(kind)} className={`${plainButton} !px-3`}>{t(label)}</button>
+        <button key={kind} type="button" {...draggable(`shape ${kind}`)} onClick={() => onShape(kind)} className={`${plainButton} !px-3`}>{t(label)}</button>
       ))}
     </div>
     <div>
       <h3 className="text-sm font-medium text-gray-700">{t(["Products", "المنتجات"])}</h3>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {Object.entries(products).map(([name, p]) => (
-          <button key={name} type="button" onClick={() => onProduct(name)} className={`${tile} border-gray-300`}>
+          <button key={name} type="button" {...draggable(`product ${name}`)} onClick={() => onProduct(name)} className={`${tile} border-gray-300 cursor-grab`}>
             <Thumb standard layer={productLayer(name, null, blank)} />
             {t(p.label)}
           </button>

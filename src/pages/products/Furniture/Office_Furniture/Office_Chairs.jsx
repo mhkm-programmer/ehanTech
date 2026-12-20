@@ -2,7 +2,7 @@ import { FaChair, FaBuilding, FaTools, FaRulerCombined, FaLaptop, FaStar, FaCog,
 import { NavLink } from "react-router-dom";
 import PageTitle from "../../../reusable/PageTitle";
 import ParallaxSection from "../../../reusable/Parallax";
-import CustomerReviews from "../../../Home/CustomerReviews";
+import WorkPhotos from "../../../reusable/WorkPhotos";
 
 const Office_Chairs = () => {
   return (
@@ -10,7 +10,6 @@ const Office_Chairs = () => {
       <PageTitle title="Office Chairs | Ehan Tech Qatar" />
 
       <ParallaxSection
-        imagePath="https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg"
         title="Office Chairs Qatar"
         subTitle="Ergonomic Comfort. Premium Quality. Delivered Across Qatar."
       />
@@ -64,7 +63,7 @@ const Office_Chairs = () => {
         </div>
       </section>
 
-      <CustomerReviews />
+      <WorkPhotos className="bg-white" />
 
       <section className="bg-[#f9f5f0] py-20 px-6">
         <div className="max-w-6xl mx-auto text-center">

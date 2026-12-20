@@ -97,6 +97,12 @@ export const picture = (c, art, x, y, w, h, cover) => {
 };
 /** Logo above text, or whichever of the two was given. */
 export const brand = (c, o, x, y, w, h, color) => {
+  if (o.place) {
+    // Moved or resized by the customer: shares of the product's own size.
+    const [dx, dy, k] = o.place;
+    const [pw, ph] = o.size;
+    [x, y, w, h] = [x + (w * (1 - k)) / 2 + dx * pw, y + (h * (1 - k)) / 2 + dy * ph, w * k, h * k];
+  }
   if (o.art) picture(c, o.art, x, y, w, o.text ? h * 0.66 : h, false);
   if (o.text) write(c, o.text, x + w / 2, o.art ? y + h * 0.85 : y + h / 2, w, o.art ? h * 0.24 : h * 0.5, color);
 };

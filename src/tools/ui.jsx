@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { FaWhatsapp } from "react-icons/fa";
+import { FaShareAlt, FaWhatsapp } from "react-icons/fa";
 import { site } from "../data/site";
 import { t } from "../i18n";
 
@@ -64,18 +64,19 @@ export const TextField = ({ label, value, onChange, maxLength = 60 }) => {
   );
 };
 
-/** A button that opens the file picker. */
-export const FileButton = ({ children, onFile, accept = "image/*", className = plainButton }) => (
+/** A button that opens the file picker. With `multiple`, onFile gets a list. */
+export const FileButton = ({ children, onFile, multiple, accept = "image/*", className = plainButton }) => (
   <label className={`${className} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-maroon`}>
     {children}
     <input
       type="file"
       accept={accept}
+      multiple={multiple}
       className="sr-only"
       onChange={(e) => {
-        const file = e.target.files[0];
+        const files = [...e.target.files];
         e.target.value = ""; // so the same photo can be chosen again
-        if (file) onFile(file);
+        if (files.length) onFile(multiple ? files : files[0]);
       }}
     />
   </label>
@@ -116,6 +117,17 @@ export function download(blob, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
+
+/** Sends a file with the device's own share menu. Not shown where there is none. */
+export const ShareButton = ({ blob, name, className = plainButton }) => {
+  const files = [new File([blob], name, { type: blob.type })];
+  if (!navigator.canShare?.({ files })) return null;
+  return (
+    <button type="button" onClick={() => navigator.share({ files }).catch(() => {})} className={className}>
+      <FaShareAlt size={14} aria-hidden="true" /> {t(["Share", "مشاركة"])}
+    </button>
+  );
+};
 
 /** Values kept in this browser only. */
 export const remember = {

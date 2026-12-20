@@ -45,7 +45,7 @@ const PageHero = ({
   return (
     <section className="relative bg-maroon-deep text-white overflow-hidden">
       <div className="absolute inset-0 md:start-[48%] lg:start-[46%]">
-        <BackgroundVideo src={clip} poster={photo} alt={isArabic ? title : media.alt} />
+        <BackgroundVideo src={clip} poster={photo} srcSet={image ? undefined : media.srcSet} alt={isArabic ? title : media.alt} />
         <div className="absolute inset-0 bg-maroon-deep/70 md:bg-transparent md:bg-gradient-to-r md:rtl:bg-gradient-to-l md:from-maroon-deep/35 md:to-transparent" />
       </div>
 

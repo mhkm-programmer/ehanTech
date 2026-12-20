@@ -15,12 +15,13 @@
 //
 // kind "surface": covers a wall, floor or ceiling and takes on the photo's own
 //                 light and shadow. `quad` is its starting place.
-// kind "object":  stands in the photo. `at` is the middle of its bottom edge,
-//                 `k` the pixels per centimetre on a 1200 px wide picture.
+// kind "object":  stands in the photo. `at` is the middle of its bottom edge
+//                 (`styleAt` for styles that go elsewhere), `k` the pixels per centimetre on a 1200 px wide picture.
 
 import { across, brand, dark, down, ellipse, fade, frame, grain, ink, inside, light, line, pane, picture, random, rect, ring, round, shape, write } from "./paint";
 import { drawJoinery } from "./joinery";
 import { cellKinds, usualCount } from "./grid";
+import { drawAC, drawLights, drawStairs, lampCount, stairSize } from "./fittings";
 
 const atLeast = (least, n) => Math.max(Math.round(n), least);
 /** Numbers of parts worked out from the size, used until the customer sets their own. */
@@ -37,9 +38,40 @@ export const usual = {
   beams: (w) => atLeast(3, w / 40),
   shelves: (w, h, style) => (style === "kiosk" ? 2 : 3),
   lights: () => 5,
+  heads: lampCount,
+  steps: (w, h, style, o) => stairSize(w, h, o).n,
 };
 /** How many of something a product has: the customer's number, or the usual one. */
-export const howMany = (o, key, w, h) => o[key] ?? usual[key](w, h, o.style);
+export const howMany = (o, key, w, h) => o[key] ?? usual[key](w, h, o.style, o);
+
+/** Products looked at from below. */
+export const facesDown = ({ name, style }) => name === "ceiling" || (name === "ac" && style === "cassette") || (name === "lights" && style === "profile");
+
+const joined = ["wardrobe", "cabinet", "tv", "kitchen"];
+/** Whether a product has doors, drawers or curtains to open on the photo. */
+export const canOpen = ({ name, style, grid }) =>
+  name === "curtain" ? !grid : joined.includes(name) ? Boolean(grid) || style !== "bookcase" : name === "gate" ? !grid : name === "door" || (name === "glass" && style !== "mirror");
+export const isOpen = (l) => (l.name === "curtain" ? l.open === "half" : Boolean(l.opened));
+/** What to change to open or close it. */
+export const openOrClose = (l) => (l.name === "curtain" ? { open: l.open === "half" ? "closed" : "half" } : { opened: !l.opened });
+
+/** Paints a door leaf, or the same leaf standing open with `behind` showing through. */
+const swing = (c, opened, x, y, w, h, right, behind, paint) => {
+  if (!opened) {
+    paint();
+    return;
+  }
+  if (behind) rect(c, behind, x, y, w, h);
+  const hinge = right ? x + w : x;
+  c.save();
+  c.translate(hinge, 0);
+  c.scale(0.3, 1);
+  c.translate(-hinge, 0);
+  paint();
+  rect(c, "rgba(0,0,0,.16)", x, y, w, h);
+  c.restore();
+};
+const DOORWAY = "rgba(34,29,26,.88)";
 
 /* ── Surfaces ─────────────────────────────────────────────── */
 
@@ -236,15 +268,19 @@ const drawCurtain = (c, w, h, { style, color, open }) => {
   }
 };
 
-const drawDoor = (c, w, h, { style, color }) => {
+const drawDoor = (c, w, h, { style, color, opened }) => {
   if (style === "window" || style === "glazed") {
     const n = Math.max(Math.round(w / (style === "window" ? 75 : 95)), 1);
     const pw = w / n;
-    for (let i = 0; i < n; i++) {
+    const leaf = (i) => {
       pane(c, i * pw, 0, pw, h, 0.5);
       frame(c, color, i * pw, 0, pw, h, 6);
       if (style === "glazed") round(c, "#D5D7DA", i % 2 ? i * pw + 9 : (i + 1) * pw - 12, h * 0.42, 3, h * 0.2, 1.5);
-    }
+    };
+    for (let i = 0; i < n; i++)
+      if (n === 1) swing(c, opened, 0, 0, w, h, false, null, () => leaf(0));
+      // Sliding panes: every second one moves behind its neighbour.
+      else if (!opened || i % 2 || i === n - 1) leaf(i);
     frame(c, color, 0, 0, w, h, 8);
     return;
   }
@@ -252,21 +288,29 @@ const drawDoor = (c, w, h, { style, color }) => {
   const dw = w / n;
   for (let i = 0; i < n; i++) {
     const x = i * dw;
-    rect(c, across(c, x, x + dw, light(color, 0.06), color, dark(color, 0.08)), x, 0, dw, h);
-    if (style === "louvre") for (let y = 22; y < h - 22; y += 6) rect(c, down(c, y, y + 5, light(color, 0.22), dark(color, 0.4)), x + 14, y, dw - 28, 5);
-    else
-      for (const [y, ph] of [[18, h * 0.36], [h * 0.36 + 32, h * 0.64 - 50]]) {
-        rect(c, dark(color, 0.3), x + 15, y, dw - 30, ph);
-        rect(c, light(color, 0.08), x + 17, y + 2, dw - 34, ph - 4);
-        rect(c, color, x + 21, y + 6, dw - 42, ph - 12);
-      }
-    frame(c, dark(color, 0.2), x, 0, dw, h, 5);
-    round(c, "#C9A45C", n === 2 && i === 0 ? x + dw - 12 : n === 2 ? x + 8 : x + dw - 12, h * 0.5, 4, 16, 2);
+    swing(c, opened, x, 0, dw, h, i === 1, DOORWAY, () => {
+      rect(c, across(c, x, x + dw, light(color, 0.06), color, dark(color, 0.08)), x, 0, dw, h);
+      if (style === "louvre") for (let y = 22; y < h - 22; y += 6) rect(c, down(c, y, y + 5, light(color, 0.22), dark(color, 0.4)), x + 14, y, dw - 28, 5);
+      else
+        for (const [y, ph] of [[18, h * 0.36], [h * 0.36 + 32, h * 0.64 - 50]]) {
+          rect(c, dark(color, 0.3), x + 15, y, dw - 30, ph);
+          rect(c, light(color, 0.08), x + 17, y + 2, dw - 34, ph - 4);
+          rect(c, color, x + 21, y + 6, dw - 42, ph - 12);
+        }
+      frame(c, dark(color, 0.2), x, 0, dw, h, 5);
+      round(c, "#C9A45C", n === 2 && i === 0 ? x + dw - 12 : n === 2 ? x + 8 : x + dw - 12, h * 0.5, 4, 16, 2);
+    });
   }
 };
 
 /** One pane or panel of a door, window or glass wall. */
-const drawOpening = (c, w, h, { style, color, n, frame: t }) => {
+const drawOpening = (c, w, h, o) => {
+  const { style, color, n, frame: t } = o;
+  if (o.opened && ["left", "right", "solid", "louvre"].includes(style)) {
+    const whole = { ...o, opened: false };
+    swing(c, true, 0, 0, w, h, style === "right", ["left", "right"].includes(style) ? null : DOORWAY, () => drawOpening(c, w, h, whole));
+    return;
+  }
   const steel = "#D5D7DA";
   if (style === "solid" || style === "louvre") {
     rect(c, across(c, 0, w, light(color, 0.06), color, dark(color, 0.08)), 0, 0, w, h);
@@ -302,7 +346,7 @@ const drawOpening = (c, w, h, { style, color, n, frame: t }) => {
   if (style === "top") round(c, steel, (w - Math.min(w * 0.3, 14)) / 2, t + 2, Math.min(w * 0.3, 14), 3, 1.5);
 };
 
-const drawGlass = (c, w, h, { style, color }) => {
+const drawGlass = (c, w, h, { style, color, opened }) => {
   if (style === "mirror") {
     rect(c, "#DCE6EA", 0, 0, w, h);
     inside(c, 0, 0, w, h, 0, () => {
@@ -327,6 +371,13 @@ const drawGlass = (c, w, h, { style, color }) => {
     round(c, color, pw - 14, h * 0.4, 3.5, h * 0.2, 1.7);
     for (const y of [h * 0.14, h * 0.8]) rect(c, color, 0, y, 8, 9);
   }
+  if (!opened) return;
+  const door = style === "framed" ? Math.floor((n - 1) / 2) : 0;
+  c.clearRect(door * pw, 0, pw, h);
+  swing(c, true, door * pw, 0, pw, h, false, null, () => {
+    pane(c, door * pw, 0, pw, h, 0.5);
+    frame(c, color, door * pw, 0, pw, h, style === "framed" ? 5 : 1.5);
+  });
 };
 
 const bar = (c, color, x, y, w, h) => rect(c, w < h ? across(c, x, x + w, light(color, 0.35), color, dark(color, 0.35)) : down(c, y, y + h, light(color, 0.3), color, dark(color, 0.35)), x, y, w, h);
@@ -340,31 +391,32 @@ const mesh = (c, color, x, y, w, h) =>
     }
   });
 
-const drawGate = (c, w, h, { style, color, cell }) => {
+const gateLeaf = (c, x, iw, h, { style, color }) => {
+  if (style === "bars") {
+    const n = Math.round(iw / 13);
+    for (let i = 1; i < n; i++) {
+      const bx = x + (i * iw) / n;
+      bar(c, color, bx - 1.2, 8, 2.4, h - 14);
+      shape(c, color, [[bx - 3, 9], [bx, 0], [bx + 3, 9]]);
+      ring(c, color, 1, bx, h * 0.5, 4);
+    }
+  } else if (style === "slats") for (let y = 10; y < h - 8; y += 14) bar(c, color, x, y, iw, 11.5);
+  else if (style === "mesh") mesh(c, color, x, 8, iw, h - 10);
+  else {
+    rect(c, down(c, 0, h, light(color, 0.1), color, dark(color, 0.12)), x, 8, iw, h - 10);
+    for (const [py, ph] of [[20, h * 0.4 - 20], [h * 0.4 + 12, h * 0.6 - 30]]) {
+      frame(c, dark(color, 0.25), x + 14, py, iw - 28, ph, 2);
+      ring(c, "#C9A45C", 1.6, x + iw / 2, py + ph / 2, Math.min(iw, ph) * 0.22);
+    }
+  }
+  for (const [bx, by, bw, bh] of [[x, 8, 5, h - 8], [x + iw - 5, 8, 5, h - 8], [x, 8, iw, 5], [x, h - 8, iw, 5]]) bar(c, color, bx, by, bw, bh);
+};
+
+const drawGate = (c, w, h, o) => {
+  const { cell } = o;
   const leaves = !cell && w > 220 ? 2 : 1;
   const lw = w / leaves;
-  for (let l = 0; l < leaves; l++) {
-    const x = l * lw + 1;
-    const iw = lw - 2;
-    if (style === "bars") {
-      const n = Math.round(iw / 13);
-      for (let i = 1; i < n; i++) {
-        const bx = x + (i * iw) / n;
-        bar(c, color, bx - 1.2, 8, 2.4, h - 14);
-        shape(c, color, [[bx - 3, 9], [bx, 0], [bx + 3, 9]]);
-        ring(c, color, 1, bx, h * 0.5, 4);
-      }
-    } else if (style === "slats") for (let y = 10; y < h - 8; y += 14) bar(c, color, x, y, iw, 11.5);
-    else if (style === "mesh") mesh(c, color, x, 8, iw, h - 10);
-    else {
-      rect(c, down(c, 0, h, light(color, 0.1), color, dark(color, 0.12)), x, 8, iw, h - 10);
-      for (const [py, ph] of [[20, h * 0.4 - 20], [h * 0.4 + 12, h * 0.6 - 30]]) {
-        frame(c, dark(color, 0.25), x + 14, py, iw - 28, ph, 2);
-        ring(c, "#C9A45C", 1.6, x + iw / 2, py + ph / 2, Math.min(iw, ph) * 0.22);
-      }
-    }
-    for (const [bx, by, bw, bh] of [[x, 8, 5, h - 8], [x + iw - 5, 8, 5, h - 8], [x, 8, iw, 5], [x, h - 8, iw, 5]]) bar(c, color, bx, by, bw, bh);
-  }
+  for (let l = 0; l < leaves; l++) swing(c, o.opened && !cell, l * lw + 1, 0, lw - 2, h, l === 1, null, () => gateLeaf(c, l * lw + 1, lw - 2, h, o));
 };
 
 const drawRailing = (c, w, h, { style, color, cell }) => {
@@ -866,6 +918,30 @@ export const products = {
     counts: [count("drawers", ["Drawers in each unit", "الأدراج في كل وحدة"], 0, 6, ["desk"]), count("units", ["Drawer units", "وحدات الأدراج"], 1, 2, ["desk"]), count("legs", ["Legs", "الأرجل"], 2, 6, ["meeting"])],
     styles: [["desk", ["Desk", "مكتب"]], ["meeting", ["Meeting table", "طاولة اجتماعات"]], ["chair", ["Office chair", "كرسي مكتب"]]],
     styleSize: { meeting: [260, 76], chair: [66, 115] }, styleColor: { chair: "#2B2C30" },
+  },
+  ac: {
+    label: ["Air conditioning", "التكييف"], kind: "object", scene: "room", size: [95, 32], depth: 22, at: [0.5, 0.29], styleAt: { standing: [0.8, 0.8], cassette: [0.5, 0.13], ducted: [0.5, 0.24] }, k: 2.1, colors: [["#F7F7F5", ["White", "أبيض"]], ["#C9CCCF", ["Silver", "فضي"]], ["#2B2C30", ["Black", "أسود"]], ["#C8A464", ["Gold", "ذهبي"]]], draw: drawAC,
+    styles: [["split", ["Wall split unit", "سبليت جداري"]], ["cassette", ["Ceiling cassette", "كاسيت سقفي"]], ["ducted", ["Ducted grille", "فتحة تكييف مخفي"]], ["standing", ["Floor standing", "وحدة أرضية"]]],
+    styleSize: { cassette: [84, 84], ducted: [120, 20], standing: [55, 185] }, styleDepth: { standing: 38 },
+    heightLabel: { cassette: ["Length", "الطول"], ducted: ["Grille height", "ارتفاع الفتحة"] },
+  },
+  lights: {
+    label: ["Lighting", "الإضاءة"], kind: "object", scene: "room", size: [60, 110], depth: 40, at: [0.5, 0.37], styleAt: { floor: [0.8, 0.84], wall: [0.28, 0.42], profile: [0.5, 0.12] }, k: 2, colors: [["#C8A464", ["Gold", "ذهبي"]], ["#232427", ["Black", "أسود"]], ["#F1F1EF", ["White", "أبيض"]], ["#B4B9BE", ["Chrome", "كروم"]], ["#8A5A3A", ["Copper", "نحاسي"]]], draw: drawLights,
+    choices: [{ key: "lit", label: ["Light", "الإنارة"], options: [["on", ["On", "مضاءة"]], ["off", ["Off", "مطفأة"]]] }],
+    counts: [count("heads", ["Lamps", "عدد اللمبات"], 1, 16, ["pendant", "chandelier", "track"])],
+    styles: [["pendant", ["Pendant", "إضاءة معلقة"]], ["chandelier", ["Chandelier", "ثريا"]], ["track", ["Track lights", "إضاءة على سكة"]], ["profile", ["LED profile", "بروفايل LED"]], ["wall", ["Wall light", "إضاءة جدارية"]], ["floor", ["Floor lamp", "مصباح أرضي"]]],
+    styleSize: { chandelier: [90, 110], track: [200, 45], profile: [200, 120], wall: [20, 34], floor: [45, 165] }, styleDepth: { chandelier: 90, track: 12, wall: 12, floor: 45 },
+    styleColor: { track: "#232427", profile: "#F1F1EF" },
+    heightLabel: { profile: ["Length", "الطول"] },
+  },
+  stairs: {
+    label: ["Stairs", "السلالم والدرج"], kind: "object", scene: "room", size: [420, 400], depth: 110, at: [0.5, 0.9], k: 1.55, colors: [["#A97C50", ["Oak", "بلوط"]], ["#6B4A32", ["Walnut", "جوز"]], ["#F1EFEA", ["White marble", "رخام أبيض"]], ["#2B2C30", ["Black granite", "جرانيت أسود"]], ["#B9B2A6", ["Grey stone", "حجر رمادي"]], ["#D8C3A1", ["Beige marble", "رخام بيج"]]], draw: drawStairs, ground: true,
+    second: { label: ["Structure and railing colour", "لون الهيكل والدرابزين"], colors: colors.metal },
+    choices: [{ key: "rail", label: ["Railing", "الدرابزين"], options: [["glass", ["Glass", "زجاج"]], ["bars", ["Steel bars", "قضبان حديد"]], ["none", ["No railing", "بدون درابزين"]]] }],
+    counts: [count("steps", ["Steps", "عدد الدرجات"], 2, 40)],
+    styles: [["beam", ["Open steps on steel", "درج مفتوح على هيكل حديد"]], ["floating", ["Floating steps", "درج معلق"]], ["closed", ["Closed steps", "درج مغلق"]], ["spiral", ["Spiral", "درج حلزوني"]]],
+    styleSize: { spiral: [180, 400] }, styleDepth: { spiral: 180 },
+    heightLabel: ["Height with railing", "الارتفاع مع الدرابزين"], depthLabel: { beam: ["Stair width", "عرض الدرج"], floating: ["Stair width", "عرض الدرج"], closed: ["Stair width", "عرض الدرج"] },
   },
   booth: {
     label: ["Booths, stages and kiosks", "الأجنحة والمسارح والأكشاك"], kind: "object", scene: "hall", size: [400, 280], depth: 300, styleDepth: { kiosk: 180 }, at: [0.5, 0.9], k: 2, colors: colors.bright, art: true, ground: true, draw: drawBooth,

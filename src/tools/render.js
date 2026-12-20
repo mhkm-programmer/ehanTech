@@ -49,9 +49,9 @@ export function drawFlat(product, oneW, oneH, options, detail = 1300) {
 }
 
 /** Where a product starts, as fractions of the picture. */
-export function startQuad(product, w, h, picW, picH) {
+export function startQuad(product, w, h, picW, picH, style) {
   if (product.kind === "surface") return product.quad.map((p) => [...p]);
-  const [cx, bottom] = product.at;
+  const [cx, bottom] = product.styleAt?.[style] || product.at;
   const biggest = product.fill || 0.94;
   let k = product.fill ? Infinity : (product.k * picW) / 1200;
   k = Math.min(k, (picW * biggest) / w, (picH * Math.min(biggest, bottom - 0.02)) / h);
