@@ -3,7 +3,7 @@ import { t } from "../../i18n";
 
 // How a job runs, as four numbered steps.
 const ProcessSteps = () => (
-  <section className="bg-maroon-deep text-white py-20 md:py-24" aria-labelledby="process-heading">
+  <section className="bg-maroon-deep text-white py-12 md:py-24" aria-labelledby="process-heading">
     <div className="max-w-7xl mx-auto px-5 sm:px-8">
       <h2 id="process-heading" className="text-3xl sm:text-4xl font-bold tracking-tight max-w-xl">
         {t(["How a job runs with us", "كيف يسير العمل معنا"])}

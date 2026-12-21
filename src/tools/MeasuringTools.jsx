@@ -190,7 +190,7 @@ export const ScreenRuler = () => {
       </div>
       <label className="block mt-5 max-w-md text-sm font-medium text-gray-700">
         {t(["Card width on your screen", "عرض البطاقة على شاشتك"])}
-        <input type="range" min="2.2" max="8" step="0.01" value={scale} onChange={(e) => setScale(Number(e.target.value))} className="mt-2 w-full accent-[#8A1538]" />
+        <input type="range" min="2.2" max="8" step="0.01" value={scale} onChange={(e) => setScale(Number(e.target.value))} className="mt-2 w-full accent-maroon" />
       </label>
       <div dir="ltr" className="mt-8 overflow-hidden border border-pearl bg-[#F7E7BE]">
         <svg width={400 * scale + 4} height="110" role="img" aria-label={t(["Ruler in centimetres and inches", "مسطرة بالسنتيمتر والبوصة"])} style={{ maxWidth: "none", display: "block" }}>

@@ -33,10 +33,10 @@ const WorkPhotos = ({ className = "bg-limestone" }) => {
   if (!keys) return null;
 
   return (
-    <section className={`${className} py-20 md:py-24`} aria-labelledby="work-heading">
+    <section className={`${className} py-12 md:py-24`} aria-labelledby="work-heading">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 id="work-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
+          <h2 id="work-heading" className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">
             {t(["Work we have done", "من أعمالنا المنفذة"])}
           </h2>
           <Link
@@ -46,9 +46,9 @@ const WorkPhotos = ({ className = "bg-limestone" }) => {
             {t(["See all photos", "شاهد جميع الصور"])}
           </Link>
         </div>
-        <ul className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
+        <ul className="mt-6 md:mt-10 -mx-5 px-5 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-x-4 sm:gap-y-8 overflow-x-auto snap-x snap-mandatory no-scrollbar">
           {pick(keys, 4).map((p) => (
-            <li key={p.src}>
+            <li key={p.src} className="w-[70%] shrink-0 snap-start sm:w-auto">
               <figure>
                 <img
                   src={p.thumb}
@@ -59,7 +59,7 @@ const WorkPhotos = ({ className = "bg-limestone" }) => {
                   decoding="async"
                   className="w-full aspect-square object-cover rounded"
                 />
-                <figcaption className="mt-3 text-sm sm:text-base text-gray-600">{t(p.caption)}</figcaption>
+                <figcaption className="mt-2 sm:mt-3 text-sm sm:text-base text-gray-600 line-clamp-1 sm:line-clamp-none">{t(p.caption)}</figcaption>
               </figure>
             </li>
           ))}

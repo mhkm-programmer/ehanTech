@@ -830,9 +830,16 @@ const openChoice = {
   label: ["Position", "الوضع"],
   options: [["half", ["Half open", "نصف مفتوحة"]], ["closed", ["Closed", "مغلقة"]]],
 };
+// Cabinets, TV units, kitchens and wardrobes. The first option of each is the usual one.
 const joineryChoices = [
+  { key: "material", label: ["Material", "المادة"], options: [["melamine", ["Melamine, wood look", "ميلامين بنقشة خشب"]], ["mdf", ["MDF, painted", "إم دي إف مدهون"]], ["plywood", ["Plywood", "خشب أبلكاش"]], ["aluminium", ["Aluminium frame", "إطار ألمنيوم"]]] },
   { key: "fronts", label: ["Door design", "تصميم الأبواب"], options: [["plain", ["Plain", "سادة"]], ["shaker", ["Framed", "بإطار"]], ["fluted", ["Fluted", "مضلعة"]]] },
-  { key: "handle", label: ["Handles", "المقابض"], options: [["gold", ["Gold", "ذهبي"]], ["black", ["Black", "أسود"]], ["steel", ["Steel", "فضي"]], ["none", ["No handles", "بدون مقابض"]]] },
+  { key: "grip", label: ["Handle type", "نوع المقبض"], options: [["bar", ["Bar handle", "مقبض مستقيم"]], ["long", ["Long bar", "مقبض طويل"]], ["knob", ["Knob", "مقبض دائري"]], ["edge", ["Edge profile", "بروفايل على الحافة"]], ["push", ["Push to open, no handle", "فتح بالضغط بدون مقبض"]]] },
+  { key: "handle", label: ["Handle colour", "لون المقبض"], options: [["gold", ["Gold", "ذهبي"]], ["black", ["Black", "أسود"]], ["steel", ["Steel", "فضي"]], ["none", ["No handles", "بدون مقابض"]]] },
+  { key: "glass", label: ["Glass", "الزجاج"], options: [["clear", ["Clear", "شفاف"]], ["frosted", ["Frosted", "مثلج"]], ["tinted", ["Smoked grey", "رمادي مدخن"]], ["bronze", ["Bronze", "برونزي"]], ["fluted", ["Fluted", "مضلع"]]] },
+  { key: "hinge", label: ["Hinges", "المفصلات"], options: [["soft", ["Soft-close", "إغلاق هادئ"]], ["standard", ["Standard", "عادية"]], ["wide", ["Wide opening, 165°", "فتح واسع 165°"]]] },
+  { key: "inside", label: ["Inside", "من الداخل"], options: [["filled", ["With things inside", "مع أغراض بالداخل"]], ["empty", ["Empty", "فارغة"]]] },
+  { key: "opening", label: ["Open button opens", "زر الفتح يفتح"], options: [["all", ["Doors and drawers", "الأبواب والأدراج"]], ["doors", ["Doors only", "الأبواب فقط"]], ["drawers", ["Drawers only", "الأدراج فقط"]]] },
 ];
 const stone = [["#F1EFEA", ["White marble", "رخام أبيض"]], ["#2B2C30", ["Black granite", "جرانيت أسود"]], ["#B9B2A6", ["Grey stone", "حجر رمادي"]], ["#D8C3A1", ["Beige stone", "حجر بيج"]], ["#A97C50", ["Wood", "خشب"]]];
 const joineryColors = [["#EDEAE4", ["White", "أبيض"]], ["#C19A6B", ["Oak", "بلوط"]], ["#6B4A32", ["Walnut", "جوز"]], ["#8E9A86", ["Sage green", "أخضر هادئ"]], ["#2F4A43", ["Dark green", "أخضر داكن"]], ["#34465C", ["Navy", "كحلي"]], ["#9A958C", ["Grey", "رمادي"]], ["#2E2D31", ["Black", "أسود"]]];

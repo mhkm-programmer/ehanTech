@@ -21,6 +21,16 @@ const LetterMaker = lazy(() => import("../../tools/LetterMaker"));
 const PassportPhoto = lazy(() => import("../../tools/PassportPhoto"));
 const BackgroundRemover = lazy(() => import("../../tools/BackgroundRemover"));
 const ImageTools = lazy(() => import("../../tools/ImageTools"));
+const SalaryTools = lazy(() => import("../../tools/SalaryTools"));
+const TextTools = lazy(() => import("../../tools/TextTools"));
+const PhotoRestore = lazy(() => import("../../tools/PhotoRestore"));
+const FileConverter = lazy(() => import("../../tools/FileConverter"));
+const AdsTools = lazy(() => import("../../tools/AdsTools"));
+const OrderBuilder = lazy(() => import("../../tools/OrderBuilder"));
+const PrintQuote = () => <OrderBuilder shopKeys={["printing", "photo"]} quote />;
+const LanguageTools = lazy(() => import("../../tools/LanguageTools"));
+const DailyTools = lazy(() => import("../../tools/DailyTools"));
+const WriterTools = lazy(() => import("../../tools/WriterTools"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
 const PhotoMeasure = part("PhotoMeasure");
 const ScreenRuler = part("ScreenRuler");
@@ -69,6 +79,15 @@ const content = {
   "/passport-photo-maker-qatar": PassportPhoto,
   "/background-remover-qatar": BackgroundRemover,
   "/image-resize-pdf-tools-qatar": ImageTools,
+  "/salary-slip-wps-qatar": SalaryTools,
+  "/text-qr-barcode-tools-qatar": TextTools,
+  "/photo-restoration-qatar": PhotoRestore,
+  "/print-design-quotation-qatar": PrintQuote,
+  "/social-media-ads-maker-qatar": AdsTools,
+  "/pdf-word-converter-qatar": FileConverter,
+  "/language-converter-qatar": LanguageTools,
+  "/daily-calculators-qatar": DailyTools,
+  "/text-avatar-maker-qatar": WriterTools,
 };
 
 const ToolPage = () => {
@@ -80,19 +99,19 @@ const ToolPage = () => {
     <>
       <PageTitle />
       <PageHero title={page.title} subtitle={page.description} />
-      <section className="py-16 md:py-20">
+      <section className="py-8 md:py-20">
         <h2 className="sr-only">{t(page.label)}</h2>
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <Tool />
         </div>
       </section>
       {page.steps && (
-        <section className="bg-limestone py-16 md:py-20">
+        <section className="bg-limestone py-10 md:py-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <h2 className="text-3xl font-bold text-ink tracking-tight">{t(["How to use it", "طريقة الاستخدام"])}</h2>
-            <ol className="mt-8 grid md:grid-cols-3 gap-8 list-decimal list-inside marker:text-maroon marker:font-bold">
+            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(["How to use it", "طريقة الاستخدام"])}</h2>
+            <ol className="mt-5 md:mt-8 grid md:grid-cols-3 gap-3 md:gap-8 list-decimal list-inside marker:text-maroon marker:font-bold">
               {page.steps.map((step) => (
-                <li key={step[0]} className="text-lg text-gray-700 leading-relaxed">{t(step)}</li>
+                <li key={step[0]} className="text-base md:text-lg text-gray-700 leading-relaxed">{t(step)}</li>
               ))}
             </ol>
           </div>

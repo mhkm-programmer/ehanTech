@@ -108,10 +108,15 @@ const flutes = (color) => texture(painted(2.6, 2.6, 32, (c) => {
   rect(c, across(c, 0, 2.2, light(color, 0.2), color, dark(color, 0.35)), 0, 0, 2.2, 2.6);
 }), true);
 
+/** A board's surface: smooth paint for MDF and aluminium, grain for melamine and plywood. */
+const board = (once, color, material) => (material === "mdf" || material === "aluminium" ? once(`paint${color}`, () => matt(color, { roughness: 0.42 })) : once(color, () => woody(color)));
+const glassOf = (once, kind = "clear") =>
+  once(`glass${kind}`, () => ({ frosted: clear(0.78, "#EEF2F3"), tinted: clear(0.62, "#3A3E44"), bronze: clear(0.5, "#8A5A2E"), fluted: clear(0.6, "#E4ECEE") })[kind] || clear(0.16));
+
 const frontModel = (root, p, W, H, moves, once) => {
   const { w, h, d, color, opens } = p;
   const [x, y] = [p.x + w / 2, H - p.y - h];
-  const wood = once(color, () => woody(color));
+  const wood = board(once, color, p.material);
   const gap = 0.25;
   const [hx, hy] = { left: [p.x, y], right: [p.x + w, y], up: [x, y + h], down: [x, y] }[opens] || [x, y];
   const leaf = root.inner(hx, hy, p.z);
@@ -121,14 +126,24 @@ const frontModel = (root, p, W, H, moves, once) => {
     for (const s of [-1, 1]) leaf.box(t, fh, deep, wood, lx + s * (fw / 2 - t / 2), ly, z);
     for (const at of [0, fh - t]) leaf.box(fw - 2 * t, t, deep, wood, lx, ly + at, z);
   };
+  const alu = p.material === "aluminium";
   if (p.look === "glass") {
-    border(3, d, d / 2);
-    leaf.box(fw - 6, fh - 6, 0.5, once("glass", () => clear(0.16)), lx, ly + 3, d / 2);
+    if (alu) {
+      const frameMetal = once("alu", () => metal("#B9BEC3"));
+      for (const s of [-1, 1]) leaf.box(2, fh, d, frameMetal, lx + s * (fw / 2 - 1), ly, d / 2);
+      for (const at of [0, fh - 2]) leaf.box(fw - 4, 2, d, frameMetal, lx, ly + at, d / 2);
+    } else border(3, d, d / 2);
+    leaf.box(fw - (alu ? 4 : 6), fh - (alu ? 4 : 6), 0.5, glassOf(once, p.glass), lx, ly + (alu ? 2 : 3), d / 2);
   } else if (p.look === "mirror") {
     leaf.box(fw, fh, d - 0.4, wood, lx, ly, d / 2 - 0.2);
     leaf.box(fw - 5, fh - 5, 0.4, once("mirror", mirror), lx, ly + 2.5, d - 0.1);
   } else {
     leaf.box(fw, fh, d, wood, lx, ly, d / 2);
+    if (alu) {
+      const frameMetal = once("alu", () => metal("#B9BEC3"));
+      for (const s of [-1, 1]) leaf.box(1.6, fh, d + 0.6, frameMetal, lx + s * (fw / 2 - 0.8), ly, d / 2);
+      for (const at of [0, fh - 1.6]) leaf.box(fw, 1.6, d + 0.6, frameMetal, lx, ly + at, d / 2);
+    }
     if (p.look === "shaker") border(Math.min(w, h) * 0.14, 0.8, d + 0.4);
     if (p.look === "fluted")
       leaf.add(crop(new THREE.PlaneGeometry(fw, fh), 0, 0, Math.round(fw / 2.6), 1), once(`flutes${color}`, () => matt("#FFFFFF", { map: flutes(color) })), lx, ly + fh / 2, d + 0.05);
@@ -150,10 +165,12 @@ const frontModel = (root, p, W, H, moves, once) => {
     leaf.box(tw, th, 1.2, tray, 0, 2, -p.deep);
   }
   const g = leaf.group;
+  if (p.stays) return;
   const way = p.way || (p.x + 2 * w <= W + 1 ? 1 : -1);
+  const swing = p.hinge === "wide" ? 0.9 : 0.58;
   moves.push((t) => {
-    if (opens === "left") g.rotation.y = -t * PI * 0.58;
-    else if (opens === "right") g.rotation.y = t * PI * 0.58;
+    if (opens === "left") g.rotation.y = -t * PI * swing;
+    else if (opens === "right") g.rotation.y = t * PI * swing;
     else if (opens === "up") g.rotation.x = -t * PI * 0.5;
     else if (opens === "down") g.rotation.x = t * PI * 0.22;
     else if (opens === "drawer") g.position.z = p.z + t * p.deep * 0.7;
@@ -169,12 +186,12 @@ const joineryModel = (root, parts, W, H, moves, once) => {
     const [x, y, z] = [p.x + w / 2, H - p.y - h, p.z + d / 2];
     if (k === "front") frontModel(root, p, W, H, moves, once);
     else if (k === "body") {
-      const [m, t] = [once(color, () => woody(color)), 1.8];
+      const [m, t] = [board(once, color, p.material), 1.8];
       for (const s of [-1, 1]) root.box(t, h, d, m, x + s * (w / 2 - t / 2), y, z);
       for (const at of [0, h - t]) root.box(w - 2 * t, t, d, m, x, y + at, z);
       root.box(w - 2 * t, h - 2 * t, 0.8, m, x, y + t, p.z + 0.4);
     } else if (k === "block" || (k === "panel" && p.solid)) {
-      const m = p.metal ? steel : p.stone ? once(`stone${color}`, () => matt(color, { roughness: 0.25 })) : p.prop ? once(`matt${color}`, () => matt(color)) : once(color, () => woody(color));
+      const m = p.metal ? steel : p.stone ? once(`stone${color}`, () => matt(color, { roughness: 0.25 })) : p.prop ? once(`matt${color}`, () => matt(color)) : board(once, color, p.material);
       root.box(w, h, d, m, x, y, z);
     } else if (k === "panel") {
       root.box(w, h, d / 2, once(`gap${color}`, () => matt(dark(color, 0.6))), x, y, p.z + d / 4);

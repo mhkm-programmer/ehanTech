@@ -90,9 +90,10 @@ export const retailPages = {
       { icon: <FaGift />, title: "Gadgets", desc: "Smart watches, holders and handy add-ons." },
     ],
     services: [
-      "Smartphones", "Tablets", "Phone Cases", "Screen Protectors", "Chargers & Cables",
-      "Power Banks", "Earphones & Headphones", "Bluetooth Speakers", "Smart Watches",
-      "Memory Cards", "Car Holders & Chargers", "SIM & Recharge Cards",
+      "Smartphones", "Tablets", "Phone Covers & Cases", "Custom Name & Photo Covers",
+      "Screen & Camera Protectors", "Chargers & Adapters", "USB & Type-C Cables", "Power Banks",
+      "Earphones & Headphones", "Bluetooth Speakers", "Smart Watches", "Car & Desk Holders",
+      "Phone Rings & Grips", "Custom AirPods Cases", "Engraved Accessories", "SIM & Recharge Cards",
     ],
   },
   "computer-accessories-shop-qatar": {
@@ -110,9 +111,10 @@ export const retailPages = {
       { icon: <FaPlug />, title: "Networking", desc: "Routers, cables and Wi-Fi extenders." },
     ],
     services: [
-      "Laptops", "Desktop PCs", "Monitors", "Keyboards & Mice", "SSDs & Hard Drives",
-      "RAM Upgrades", "Printers", "Ink & Toner", "Routers & Networking", "Webcams & Headsets",
-      "Laptop Bags", "Software Installation",
+      "Laptops", "Desktop PCs", "Gaming PCs", "All-in-One PCs",
+      "Custom PC Builds", "Monitors", "Keyboards & Mice", "Printers & Scanners",
+      "SSDs & Hard Drives", "RAM & Graphics Cards", "Motherboards & Processors", "Routers & Wi-Fi Adapters",
+      "Webcams & Microphones", "Laptop Chargers & Batteries", "Cooling Fans & Stands", "Laptop Bags",
     ],
   },
   "mobile-computer-repair-qatar": {
@@ -131,8 +133,9 @@ export const retailPages = {
     ],
     services: [
       "Screen Replacement", "Battery Replacement", "Charging Port Repair", "Water Damage Repair",
-      "Speaker & Mic Repair", "Camera Repair", "Laptop Screen Repair", "Keyboard Replacement",
-      "Windows Installation", "Virus Removal", "Data Recovery", "PC Upgrades",
+      "Speaker & Mic Repair", "Camera Repair", "Keyboard Replacement", "Motherboard Repair",
+      "Windows Installation", "Software Installation", "Virus & Malware Removal", "Data Recovery",
+      "SSD & RAM Upgrades", "Cleaning & Maintenance", "Network & Internet Setup", "Printer Installation & Repair",
     ],
   },
 
@@ -160,9 +163,10 @@ export const retailPages = {
       { icon: <FaUserTie />, title: "Company Documents", desc: "Paperwork support for businesses." },
     ],
     services: [
-      "Application Typing", "Visa Applications", "ID & Residency Forms", "Labour Contracts",
-      "Arabic Translation", "English Translation", "CV & Resume Typing", "Business Letters",
-      "Agreements & Contracts", "Photocopy & Scanning", "Online Form Filling", "Document Printing",
+      "Document Typing", "Arabic, English & Bangla Translation", "Online Form Filling", "CV & Cover Letters",
+      "Salary Certificates & NOC", "Experience Certificates", "Resignation Letters", "Bank Balance Certificate Requests",
+      "Salary Slips & WPS Files", "Invoices & Quotations", "PDF Merge, Split & Convert", "Image to PDF",
+      "Passport Photos", "ID Card Printing", "QR Codes & Barcodes", "Printing, Scanning & Lamination",
     ],
   },
   "printing-services-qatar": {
@@ -180,9 +184,10 @@ export const retailPages = {
       { icon: <FaPrint />, title: "Flyers & Brochures", desc: "Marketing prints for your business." },
     ],
     services: [
-      "Banners", "Roll-Up Stands", "Bill Books", "Visiting Cards", "Letterheads & Envelopes",
-      "Flyers & Brochures", "Stickers & Labels", "T-Shirt Printing", "Mug Printing",
-      "ID Cards", "Stamps", "Graphic Design",
+      "Business Cards", "Flyers", "Brochures", "Posters",
+      "Roll-Up Banners", "Banners & Signs", "Stickers & Labels", "Letterheads & Envelopes",
+      "Bill Books", "T-Shirt Printing", "Mug Printing", "Paper Shopping Bags",
+      "ID Cards", "Stamps", "Graphic Design", "Bulk Printing",
     ],
   },
   "photo-studio-qatar": {
@@ -200,9 +205,10 @@ export const retailPages = {
       { icon: <FaCamera />, title: "Event Photography", desc: "Photography for small events and functions." },
     ],
     services: [
-      "Passport Photos", "Visa Photos", "ID Card Photos", "Portrait Photography",
-      "Family Photos", "Product Photography", "Photo Printing", "Photo Enlargement",
-      "Photo Editing", "Photo Framing", "Event Photography", "Instant Prints",
+      "Passport & Visa Photos", "ID Card Photos", "Portrait Photography", "Family Photos",
+      "Product Photography", "Photo Editing & Retouching", "Background Change", "Old Photo Restoration",
+      "Photo Collages", "Photo Printing", "Photo Enlargement", "Frames & Canvas Prints",
+      "Photo Mugs & Cushions", "Event Photography", "Instant Prints", "Upload & Order Online",
     ],
   },
 
@@ -228,8 +234,9 @@ export const retailPages = {
       { icon: <FaGift />, title: "Gift Sets", desc: "Ready-packed fragrance gift boxes." },
     ],
     services: [
-      "Men's Perfumes", "Women's Perfumes", "Unisex Fragrances", "Attar Oils", "Oud Oils",
-      "Bakhoor & Incense", "Body Mists", "Gift Sets",
+      "Men's Perfumes", "Women's Perfumes", "Unisex Fragrances", "Attar Oils",
+      "Oud Oils", "Bakhoor & Incense", "Body Mists", "Gift Sets",
+      "Perfume Gifts with Name", "Custom Labels & Boxes",
     ],
   },
   "watches-qatar": {
@@ -246,7 +253,8 @@ export const retailPages = {
     ],
     services: [
       "Men's Watches", "Women's Watches", "Smart Watches", "Sports Watches",
-      "Couple Watch Sets", "Watch Straps", "Battery Replacement", "Bracelet Adjustment",
+      "Couple Watch Sets", "Engraved Watches", "Watch Straps", "Battery Replacement",
+      "Bracelet Adjustment", "Gift Boxes",
     ],
   },
   "wallets-leather-qatar": {
@@ -263,7 +271,8 @@ export const retailPages = {
     ],
     services: [
       "Men's Wallets", "Women's Wallets", "Card Holders", "Passport Covers",
-      "Leather Belts", "Key Holders", "Leather Bags", "Gift Sets",
+      "Leather Belts", "Key Holders", "Leather Bags", "Name & Logo Engraving",
+      "Corporate Gift Sets", "Gift Sets",
     ],
   },
   "sunglasses-qatar": {
@@ -280,7 +289,7 @@ export const retailPages = {
     ],
     services: [
       "Men's Sunglasses", "Women's Sunglasses", "Kids' Sunglasses", "Polarized Sunglasses",
-      "Sports Sunglasses", "Aviator Styles", "Sunglass Cases", "Lens Cleaning Kits",
+      "Sports Sunglasses", "Aviator Styles", "Cases with Your Name", "Lens Cleaning Kits",
     ],
   },
 };

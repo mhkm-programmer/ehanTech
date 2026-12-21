@@ -57,7 +57,7 @@ const PageHero = ({
             className="hidden md:block absolute top-0 -end-8 lg:-end-10 h-full w-8 lg:w-10"
           />
 
-          <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-8 py-12 md:py-16">
+          <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-8 py-8 md:py-16">
             {/* Breadcrumbs */}
             <nav aria-label="Breadcrumb">
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/70">

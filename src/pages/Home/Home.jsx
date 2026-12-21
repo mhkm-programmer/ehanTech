@@ -6,7 +6,8 @@ import OfficeMap from "../reusable/OfficeMap";
 import KeyFigures from "../reusable/KeyFigures";
 import HomeHero from "./HomeHero";
 import HomeServices from "./HomeServices";
-import ToolList from "../reusable/ToolList";
+import { Link } from "react-router-dom";
+import { getToolPage, toolGroups } from "../../data/tools";
 import WorkPhotos from "../reusable/WorkPhotos";
 import { site } from "../../data/site";
 import { areasServed } from "../../data/navigation";
@@ -45,15 +46,29 @@ const Home = () => (
     <section className="bg-white pb-20 md:pb-28" aria-labelledby="tools-heading">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <h2 id="tools-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
-          {t(["Plan it yourself, free", "خطط بنفسك مجاناً"])}
+          {t(["Free online tools", "أدوات مجانية عبر الإنترنت"])}
         </h2>
         <p className="mt-4 mb-10 text-lg text-gray-600 leading-relaxed max-w-2xl">
           {t([
-            "See a product on your own photo, work out quantities, measure and draw, all in your browser.",
-            "شاهد المنتج على صورتك واحسب الكميات وقِس وارسم، وكل ذلك في متصفحك.",
+            "Design, measure, make documents and fix photos in your browser. Free, and nothing to install.",
+            "صمّم وقِس وأنشئ المستندات وأصلح الصور في متصفحك، مجاناً ودون تثبيت.",
           ])}
         </p>
-        <ToolList />
+        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-8">
+          {toolGroups.map((g) => (
+            <div key={g.label[0]}>
+              <h3 className="text-sm font-semibold text-gray-500">{t(g.label)}</h3>
+              <ul className="mt-3 border-t border-gray-200">
+                {g.tools.map(getToolPage).map((p) => (
+                  <li key={p.to} className="border-b border-gray-200">
+                    <Link to={p.to} className="block py-3 font-semibold text-maroon hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">{t(p.label)}</Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <Link to="/tools" className="mt-8 inline-block font-semibold text-ink underline underline-offset-4 hover:text-maroon">{t(["What each tool does", "ماذا تفعل كل أداة"])}</Link>
       </div>
     </section>
 

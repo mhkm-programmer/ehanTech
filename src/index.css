@@ -22,3 +22,61 @@
 [dir="rtl"] * {
   letter-spacing: 0 !important;
 }
+
+/* ── Theme ────────────────────────────────────────────────
+   The accent colour and the light or dark look are chosen in the theme menu
+   (src/pages/share/ThemeMenu.jsx), which sets these variables and the "dark"
+   class on <html>. A script in index.html applies the saved choice before the
+   page shows, so it never flashes. Colours are "red green blue" for Tailwind. */
+:root {
+  --accent: 138 21 56;
+  --accent-dark: 90 14 36;
+  --accent-deep: 61 9 23;
+  --accent-light: 214 112 142;
+  --cream: 249 245 240;
+}
+
+html.dark {
+  color-scheme: dark;
+  --cream: 27 26 31;
+}
+html.dark body { background-color: #121216; color: #E9E7EC; }
+html.dark .bg-white { background-color: #1B1B21; }
+html.dark .bg-gray-50, html.dark .bg-gray-100, html.dark .bg-limestone { background-color: #24242B; }
+html.dark .bg-gray-200 { background-color: #2E2E36; }
+html.dark .text-gray-900, html.dark .text-gray-800, html.dark .text-ink, html.dark .text-darkcolor { color: #F2F0F4; }
+html.dark .text-gray-700 { color: #D6D3DA; }
+html.dark .text-gray-600 { color: #C0BDC6; }
+html.dark .text-gray-500 { color: #A7A3AE; }
+html.dark .text-gray-400 { color: #8E8A96; }
+html.dark .border-gray-50, html.dark .border-gray-100 { border-color: rgb(255 255 255 / 0.08); }
+html.dark .border-gray-200 { border-color: rgb(255 255 255 / 0.12); }
+html.dark .border-gray-300, html.dark .border-gray-400 { border-color: rgb(255 255 255 / 0.2); }
+html.dark .divide-gray-100 > * + *, html.dark .divide-gray-200 > * + * { border-color: rgb(255 255 255 / 0.1); }
+/* Accent text needs to be lighter to be read on a dark background. */
+html.dark .text-maroon { color: rgb(var(--accent-light)); }
+html.dark .hover\:bg-gray-50:hover, html.dark .hover\:bg-gray-100:hover { background-color: #2E2E36; }
+html.dark .hover\:text-maroon:hover { color: rgb(var(--accent-light)); }
+html.dark input:not([type="color"]):not([type="range"]):not([type="checkbox"]):not([type="radio"]), html.dark select, html.dark textarea {
+  background-color: #24242B;
+  color: #F2F0F4;
+  border-color: rgb(255 255 255 / 0.2);
+}
+html.dark ::placeholder { color: #8E8A96; }
+html.dark .shadow-md, html.dark .shadow-lg, html.dark .shadow-xl, html.dark .shadow-2xl, html.dark .shadow-sm { --tw-shadow-color: rgb(0 0 0 / 0.5); }
+/* Pictures and printed pages keep their own white paper. */
+html.dark canvas { color-scheme: light; }
+
+/* One entrance on the home page: the hero lines rise in turn. */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise { animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .rise { animation: none; }
+}
+
+/* Rows that scroll sideways on phones, without a scrollbar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

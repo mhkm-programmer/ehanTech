@@ -37,7 +37,7 @@ const EditProduct = ({ layer, change, resize, swap, placing, onPlacing }) => {
         </fieldset>
         <Swatches label={["Colour", "اللون"]} colors={product.colors} value={layer.color} onChange={(color) => change({ color }, "color")} />
         {product.second && <Swatches label={product.second.label} colors={product.second.colors} value={layer.color2} onChange={(color2) => change({ color2 }, "color2")} />}
-        {product.choices && (
+        {product.choices && !(product.grid && product.choices.length > 2) && (
           <div className="grid grid-cols-2 gap-4">
             {product.choices.map(({ key, label, options }) => (
               <SelectField key={key} label={label} value={layer[key]} options={options} onChange={(value) => change({ [key]: value })} />
@@ -57,6 +57,16 @@ const EditProduct = ({ layer, change, resize, swap, placing, onPlacing }) => {
           </div>
         )}
       </Section>
+
+      {product.choices && product.grid && product.choices.length > 2 && (
+        <Section title={["Material, handles, glass and hinges", "المادة والمقابض والزجاج والمفصلات"]} open>
+          <div className="grid grid-cols-2 gap-4">
+            {product.choices.map(({ key, label, options }) => (
+              <SelectField key={key} label={label} value={layer[key]} options={options} onChange={(value) => change({ [key]: value })} />
+            ))}
+          </div>
+        </Section>
+      )}
 
       {product.grid && (
         <Section id="rows-and-columns" title={["Rows and columns", "الصفوف والأعمدة"]} open>

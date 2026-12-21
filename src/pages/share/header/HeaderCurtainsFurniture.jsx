@@ -5,10 +5,13 @@ import {
   FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaEnvelope, FaClock,
   FaFacebookF, FaFileInvoice, FaInstagram, FaWhatsapp, FaArrowRight,
 } from "react-icons/fa";
-import { navGroups, companyLinks, toolLinks, allLinks } from "../../../data/navigation";
+import { navGroups, companyLinks, allLinks } from "../../../data/navigation";
+import { getToolPage, toolGroups } from "../../../data/tools";
+import { pageShops, shops } from "../../../data/shop";
 import { site } from "../../../data/site";
 import { isArabic, pathIn, t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
+import ThemeMenu from "../ThemeMenu";
 
 
 /* ────────────────────────── Language ────────────────────────── */
@@ -100,13 +103,13 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
         onFocus={() => setOpen(true)}
         onKeyDown={onKeyDown}
         placeholder={t(["Search services...", "ابحث عن خدمة..."])}
-        className="w-full ps-4 pe-11 py-2.5 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-[#8A1538] focus:ring-2 focus:ring-[#8A1538]/20 focus:bg-white transition-all"
+        className="w-full ps-4 pe-11 py-2.5 text-sm text-gray-700 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20 focus:bg-white transition-all"
       />
       <button
         type="button"
         aria-label={t(["Search", "بحث"])}
         onClick={() => go(results[active])}
-        className="absolute end-1 top-1 bottom-1 w-9 bg-[#8A1538] hover:bg-[#6b102b] rounded-full text-white flex items-center justify-center transition-colors"
+        className="absolute end-1 top-1 bottom-1 w-9 bg-maroon hover:bg-maroon-dark rounded-full text-white flex items-center justify-center transition-colors"
       >
         <FaSearch size={13} />
       </button>
@@ -120,13 +123,13 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
                   type="button"
                   onMouseEnter={() => setActive(i)}
                   onClick={() => go(r)}
-                  className={`w-full text-start px-4 py-2.5 flex items-center justify-between gap-3 transition-colors ${i === active ? "bg-[#8A1538]/5" : ""}`}
+                  className={`w-full text-start px-4 py-2.5 flex items-center justify-between gap-3 transition-colors ${i === active ? "bg-maroon/5" : ""}`}
                 >
                   <span>
                     <span className="block text-sm font-semibold text-gray-800">{t(r.label)}</span>
                     <span className="block text-[11px] text-gray-400 uppercase tracking-wider">{t(r.group)}</span>
                   </span>
-                  <FaArrowRight size={10} className="text-[#8A1538] shrink-0 rtl:rotate-180" />
+                  <FaArrowRight size={10} className="text-maroon shrink-0 rtl:rotate-180" />
                 </button>
               </li>
             ))
@@ -139,23 +142,85 @@ const SiteSearch = ({ onNavigate, autoFocus = false, className = "" }) => {
   );
 };
 
+/* ─────────────────────── Menu data ─────────────────────── */
+// Shop pages list their products; a product opens the page's order form with it chosen.
+const productLinks = (to) =>
+  (pageShops[to] || []).flatMap((key) => shops[key].flatMap((g) => g.items)).map((item) => ({ label: item.label, to: `${to}?item=${item.id}#order` }));
+
+const menuGroups = navGroups.map((g) =>
+  g.label !== "Shops & Retail"
+    ? g
+    : {
+        ...g,
+        sections: g.divisions.map((d) => ({ ...d, pages: d.items.map((page) => ({ ...page, products: productLinks(page.to) })) })),
+      },
+);
+
+const toolsGroup = {
+  label: "Tools",
+  all: { label: ["All tools", "جميع الأدوات"], to: "/tools" },
+  divisions: toolGroups.map((g) => ({ label: g.label, items: g.tools.map(getToolPage).map((p) => ({ label: p.label, to: p.to })) })),
+};
+
 /* ─────────────────────── Desktop mega menu ─────────────────────── */
+const SHOW = 7;
+
+/** Shops: each shop with its products, under its division. */
+const ShopMenu = ({ group, onNavigate }) => (
+  <div className="max-w-[1400px] mx-auto px-6 py-7 space-y-7">
+    {group.sections.map((d) => (
+      <div key={d.to}>
+        <Link to={d.to} onClick={onNavigate} className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-500 hover:text-maroon">
+          {t(d.label)} <FaArrowRight size={9} className="rtl:rotate-180" />
+        </Link>
+        <div className="mt-3 grid grid-cols-4 gap-x-8 gap-y-6">
+          {d.pages.map((page) => (
+            <div key={page.to}>
+              <Link to={page.to} onClick={onNavigate} className="block text-[14px] font-bold text-maroon pb-2 mb-2 border-b-2 border-maroon/15 hover:border-maroon transition-colors">
+                {t(page.label)}
+              </Link>
+              <ul className="space-y-0.5">
+                {page.products.slice(0, SHOW).map((l) => (
+                  <li key={l.to}>
+                    <Link to={l.to} onClick={onNavigate} className="block py-1 text-[13px] text-gray-600 hover:text-maroon transition-colors">{t(l.label)}</Link>
+                  </li>
+                ))}
+                {page.products.length > SHOW && (
+                  <li>
+                    <Link to={`${page.to}#order`} onClick={onNavigate} className="inline-flex items-center gap-1.5 py-1 text-[13px] font-semibold text-maroon hover:underline">
+                      {t([`All ${page.products.length} products`, `كل المنتجات (${page.products.length})`])} <FaArrowRight size={9} className="rtl:rotate-180" />
+                    </Link>
+                  </li>
+                )}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+);
+
 const MegaMenu = ({ group, onNavigate }) => {
   const cols = group.divisions.length;
-  const grid = cols >= 6 ? "grid-cols-3 xl:grid-cols-6" : cols === 4 ? "grid-cols-4" : "grid-cols-3";
+  const grid = cols >= 6 ? "grid-cols-3 xl:grid-cols-6" : cols === 5 ? "grid-cols-5" : cols === 4 ? "grid-cols-4" : "grid-cols-3";
   return (
     <div className="max-w-[1400px] mx-auto px-6 py-8">
       <div className={`grid ${grid} gap-x-8 gap-y-8`}>
         {group.divisions.map((d) => (
-          <div key={d.to}>
-            <Link
-              to={d.to}
-              onClick={onNavigate}
-              className="group/title flex items-center gap-2 text-[13px] font-bold uppercase tracking-wider text-[#8A1538] pb-3 mb-3 border-b-2 border-[#8A1538]/15 hover:border-[#8A1538] transition-colors"
-            >
-              {t(d.label)}
-              <FaArrowRight size={9} className="opacity-0 group-hover/title:opacity-100 rtl:rotate-180 transition-opacity" />
-            </Link>
+          <div key={d.to || t(d.label)}>
+            {d.to ? (
+              <Link
+                to={d.to}
+                onClick={onNavigate}
+                className="group/title flex items-center gap-2 text-[13px] font-bold uppercase tracking-wider text-maroon pb-3 mb-3 border-b-2 border-maroon/15 hover:border-maroon transition-colors"
+              >
+                {t(d.label)}
+                <FaArrowRight size={9} className="opacity-0 group-hover/title:opacity-100 rtl:rotate-180 transition-opacity" />
+              </Link>
+            ) : (
+              <p className="text-[13px] font-bold uppercase tracking-wider text-maroon pb-3 mb-3 border-b-2 border-maroon/15">{t(d.label)}</p>
+            )}
             <ul className="space-y-0.5">
               {d.items.map((item) => (
                 <li key={item.to}>
@@ -163,7 +228,7 @@ const MegaMenu = ({ group, onNavigate }) => {
                     to={item.to}
                     onClick={onNavigate}
                     className={({ isActive }) =>
-                      `block py-1.5 text-[13.5px] transition-colors ${isActive ? "text-[#8A1538] font-semibold" : "text-gray-600 hover:text-[#8A1538]"}`
+                      `block py-1.5 text-[13.5px] transition-colors ${isActive ? "text-maroon font-semibold" : "text-gray-600 hover:text-maroon"}`
                     }
                   >
                     {t(item.label)}
@@ -174,6 +239,11 @@ const MegaMenu = ({ group, onNavigate }) => {
           </div>
         ))}
       </div>
+      {group.all && (
+        <Link to={group.all.to} onClick={onNavigate} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline">
+          {t(group.all.label)} <FaArrowRight size={10} className="rtl:rotate-180" />
+        </Link>
+      )}
     </div>
   );
 };
@@ -218,17 +288,25 @@ const HeaderCurtainsFurniture = () => {
     setDrawerOpen(false);
   };
 
-  const hoverOpen = (label) => { clearTimeout(closeTimer.current); setOpenMenu(label); };
+  const hoveredAt = useRef(0);
+  const hoverOpen = (label) => {
+    clearTimeout(closeTimer.current);
+    if (openMenu !== label) hoveredAt.current = Date.now();
+    setOpenMenu(label);
+  };
+  // A click right after the pointer opened the menu keeps it open instead of closing it.
+  const toggle = (label) => setOpenMenu(openMenu === label && Date.now() - hoveredAt.current > 500 ? null : label);
   const hoverClose = () => { closeTimer.current = setTimeout(() => setOpenMenu(null), 150); };
 
   const groupIsActive = (g) => g.divisions.some((d) => d.to === pathname || d.items.some((i) => i.to === pathname));
+  const big = [...menuGroups, toolsGroup];
 
   const topLink = ({ isActive }) =>
     `relative flex items-center gap-1.5 px-3 xl:px-5 py-4 text-[13px] xl:text-sm font-semibold tracking-wide whitespace-nowrap transition-colors ${
       isActive ? "text-[#fbe29f]" : "text-white hover:text-[#fbe29f]"
     }`;
 
-  const menus = [...navGroups, { label: "Tools", links: toolLinks }, { label: "Company", links: companyLinks }];
+  const menus = [...big, { label: "Company", links: companyLinks }];
 
   return (
     <header className="sticky top-0 z-50 bg-white text-gray-900 shadow-lg">
@@ -237,13 +315,13 @@ const HeaderCurtainsFurniture = () => {
         <div className="max-w-[1400px] mx-auto px-6 py-2 flex justify-between items-center">
           <div className="flex gap-6">
             <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-[#fbe29f] transition-colors">
-              <FaPhoneAlt className="text-[#8A1538]" /> <Phone />
+              <FaPhoneAlt className="text-maroon" /> <Phone />
             </a>
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 normal-case hover:text-[#fbe29f] transition-colors">
-              <FaEnvelope className="text-[#8A1538]" /> {site.email}
+              <FaEnvelope className="text-maroon" /> {site.email}
             </a>
             <span className="hidden xl:flex items-center gap-2">
-              <FaClock className="text-[#8A1538]" /> {t(site.hours)}
+              <FaClock className="text-maroon" /> {t(site.hours)}
             </span>
           </div>
           <div className="flex items-center gap-4">
@@ -263,7 +341,7 @@ const HeaderCurtainsFurniture = () => {
               <span className="block text-base sm:text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none uppercase">
                 {t(site.shortName)}
               </span>
-              <span className="block text-[#8A1538] text-[9px] sm:text-[10px] font-bold uppercase tracking-normal sm:tracking-[0.15em] mt-0.5 leading-tight sm:whitespace-nowrap">
+              <span className="block text-maroon text-[9px] sm:text-[10px] font-bold uppercase tracking-normal sm:tracking-[0.15em] mt-0.5 leading-tight sm:whitespace-nowrap">
                 {t(site.tagline)}
               </span>
             </div>
@@ -271,10 +349,11 @@ const HeaderCurtainsFurniture = () => {
 
           <div className="flex items-center shrink-0 gap-2 sm:gap-3 lg:gap-4">
             <LanguageSwitch />
+            <ThemeMenu />
             <SiteSearch className="hidden md:block w-44 lg:w-64 xl:w-72" />
             <Link
               to="/get-quotation-qatar"
-              className="hidden md:flex items-center gap-2 whitespace-nowrap bg-gray-900 text-white px-4 lg:px-6 py-2.5 rounded-full font-bold uppercase text-[11px] lg:text-xs tracking-wider hover:bg-[#8A1538] transition-all shadow-md"
+              className="hidden md:flex items-center gap-2 whitespace-nowrap bg-gray-900 text-white px-4 lg:px-6 py-2.5 rounded-full font-bold uppercase text-[11px] lg:text-xs tracking-wider hover:bg-maroon transition-all shadow-md"
             >
               <FaFileInvoice className="text-sm" aria-hidden="true" /> {t(["Get Quote", "اطلب عرض سعر"])}
             </Link>
@@ -283,7 +362,7 @@ const HeaderCurtainsFurniture = () => {
               aria-label={t(["Open menu", "فتح القائمة"])}
               aria-expanded={drawerOpen}
               onClick={() => setDrawerOpen(true)}
-              className="lg:hidden w-11 h-11 flex items-center justify-center rounded-lg bg-gray-50 text-[#8A1538] border border-gray-200 hover:bg-gray-100 transition-colors"
+              className="lg:hidden w-11 h-11 flex items-center justify-center rounded-lg bg-gray-50 text-maroon border border-gray-200 hover:bg-gray-100 transition-colors"
             >
               <FaBars size={18} />
             </button>
@@ -292,7 +371,7 @@ const HeaderCurtainsFurniture = () => {
       </div>
 
       {/* ── 3. Desktop navigation (large screens) ── */}
-      <nav aria-label={t(["Main", "القائمة الرئيسية"])} className="hidden lg:block relative bg-[#8A1538]" onMouseLeave={hoverClose}>
+      <nav aria-label={t(["Main", "القائمة الرئيسية"])} className="hidden lg:block relative bg-maroon" onMouseLeave={hoverClose}>
         <ul className="max-w-[1400px] mx-auto px-6 flex justify-center">
           <li>
             <NavLink to="/" end onClick={afterNavigate} className={topLink}>{t("Home")}</NavLink>
@@ -306,8 +385,8 @@ const HeaderCurtainsFurniture = () => {
                   type="button"
                   aria-expanded={isOpen}
                   aria-haspopup="true"
-                  onClick={() => setOpenMenu(isOpen ? null : m.label)}
-                  className={`${topLink({ isActive })} ${isOpen ? "bg-[#6b102b]" : ""}`}
+                  onClick={() => toggle(m.label)}
+                  className={`${topLink({ isActive })} ${isOpen ? "bg-maroon-dark" : ""}`}
                 >
                   {t(m.label)}
                   <FaChevronDown className={`text-[9px] opacity-80 transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -316,13 +395,13 @@ const HeaderCurtainsFurniture = () => {
 
                 {/* Company: small dropdown */}
                 {m.links && isOpen && (
-                  <ul className="absolute end-0 top-full w-56 bg-white shadow-2xl border-t-[3px] border-[#8A1538] rounded-b-lg overflow-hidden py-1 z-50">
+                  <ul className="absolute end-0 top-full w-56 bg-white shadow-2xl border-t-[3px] border-maroon rounded-b-lg overflow-hidden py-1 z-50">
                     {m.links.map((l) => (
                       <li key={l.to}>
                         <NavLink
                           to={l.to}
                           onClick={afterNavigate}
-                          className={({ isActive: a }) => `block px-5 py-2.5 text-sm transition-colors ${a ? "text-[#8A1538] font-semibold bg-gray-50" : "text-gray-700 hover:bg-gray-50 hover:text-[#8A1538]"}`}
+                          className={({ isActive: a }) => `block px-5 py-2.5 text-sm transition-colors ${a ? "text-maroon font-semibold bg-gray-50" : "text-gray-700 hover:bg-gray-50 hover:text-maroon"}`}
                         >
                           {t(l.label)}
                         </NavLink>
@@ -339,15 +418,15 @@ const HeaderCurtainsFurniture = () => {
         </ul>
 
         {/* Service groups: full-width mega menu */}
-        {navGroups.map(
+        {big.map(
           (g) =>
             openMenu === g.label && (
               <div
                 key={g.label}
                 onMouseEnter={() => hoverOpen(g.label)}
-                className="absolute left-0 right-0 top-full bg-white shadow-2xl border-t-[3px] border-[#8A1538] z-50 max-h-[75vh] overflow-y-auto animate-menuIn"
+                className="absolute left-0 right-0 top-full bg-white shadow-2xl border-t-[3px] border-maroon z-50 max-h-[75vh] overflow-y-auto animate-menuIn"
               >
-                <MegaMenu group={g} onNavigate={afterNavigate} />
+                {g.sections ? <ShopMenu group={g} onNavigate={afterNavigate} /> : <MegaMenu group={g} onNavigate={afterNavigate} />}
               </div>
             )
         )}
@@ -371,7 +450,7 @@ const HeaderCurtainsFurniture = () => {
               type="button"
               aria-label={t(["Close menu", "إغلاق القائمة"])}
               onClick={() => setDrawerOpen(false)}
-              className="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-50 text-gray-600 hover:text-[#8A1538]"
+              className="w-10 h-10 flex items-center justify-center rounded-lg bg-gray-50 text-gray-600 hover:text-maroon"
             >
               <FaTimes size={18} />
             </button>
@@ -382,55 +461,62 @@ const HeaderCurtainsFurniture = () => {
           </div>
 
           <nav aria-label="Mobile" className="flex-1 overflow-y-auto">
-            <NavLink to="/" end onClick={afterNavigate} className={({ isActive }) => `block px-5 py-4 font-bold text-sm border-b border-gray-100 ${isActive ? "text-[#8A1538]" : "text-gray-800"}`}>
+            <NavLink to="/" end onClick={afterNavigate} className={({ isActive }) => `block px-5 py-4 font-bold text-sm border-b border-gray-100 ${isActive ? "text-maroon" : "text-gray-800"}`}>
               {t("Home")}
             </NavLink>
 
-            {navGroups.map((g) => {
+            {big.map((g) => {
               const gOpen = openGroup === g.label;
+              // Shops list each shop page with its products; other groups their divisions and pages.
+              const rows = g.sections ? g.sections.flatMap((d) => d.pages.map((p) => ({ label: p.label, to: p.to, items: p.products }))) : g.divisions;
               return (
                 <div key={g.label} className="border-b border-gray-100">
                   <button
                     type="button"
                     aria-expanded={gOpen}
                     onClick={() => { setOpenGroup(gOpen ? null : g.label); setOpenDivision(null); }}
-                    className={`w-full flex items-center justify-between px-5 py-4 font-bold text-sm text-start ${gOpen ? "text-[#8A1538]" : "text-gray-800"}`}
+                    className={`w-full flex items-center justify-between px-5 py-4 font-bold text-sm text-start ${gOpen ? "text-maroon" : "text-gray-800"}`}
                   >
                     {t(g.label)}
                     <FaChevronDown size={11} className={`transition-transform ${gOpen ? "rotate-180" : ""}`} />
                   </button>
                   {gOpen && (
                     <div className="bg-gray-50 pb-2">
-                      {g.divisions.map((d) => {
-                        const dOpen = openDivision === d.to;
+                      {rows.map((d) => {
+                        const key = d.to || t(d.label);
+                        const dOpen = openDivision === key;
                         return (
-                          <div key={d.to}>
+                          <div key={key}>
                             <div className="flex items-center">
-                              <NavLink
-                                to={d.to}
-                                onClick={afterNavigate}
-                                className={({ isActive }) => `flex-1 ps-8 pe-2 py-3 text-[13px] font-semibold ${isActive ? "text-[#8A1538]" : "text-gray-700"}`}
-                              >
-                                {t(d.label)}
-                              </NavLink>
+                              {d.to ? (
+                                <NavLink
+                                  to={d.to}
+                                  onClick={afterNavigate}
+                                  className={({ isActive }) => `flex-1 ps-8 pe-2 py-3 text-[13px] font-semibold ${isActive ? "text-maroon" : "text-gray-700"}`}
+                                >
+                                  {t(d.label)}
+                                </NavLink>
+                              ) : (
+                                <button type="button" onClick={() => setOpenDivision(dOpen ? null : key)} className="flex-1 ps-8 pe-2 py-3 text-[13px] font-semibold text-gray-700 text-start">{t(d.label)}</button>
+                              )}
                               <button
                                 type="button"
-                                aria-label={t([`Show ${d.label} services`, `عرض خدمات ${t(d.label)}`])}
+                                aria-label={t([`Show ${t(d.label)}`, `عرض ${t(d.label)}`])}
                                 aria-expanded={dOpen}
-                                onClick={() => setOpenDivision(dOpen ? null : d.to)}
-                                className="w-12 h-11 flex items-center justify-center text-gray-400 hover:text-[#8A1538]"
+                                onClick={() => setOpenDivision(dOpen ? null : key)}
+                                className="w-12 h-11 flex items-center justify-center text-gray-400 hover:text-maroon"
                               >
                                 <FaChevronDown size={10} className={`transition-transform ${dOpen ? "rotate-180" : ""}`} />
                               </button>
                             </div>
                             {dOpen && (
-                              <ul className="ms-8 me-5 mb-2 bg-white border-s-[3px] border-[#8A1538] rounded-e-md overflow-hidden">
+                              <ul className="ms-8 me-5 mb-2 bg-white border-s-[3px] border-maroon rounded-e-md overflow-hidden">
                                 {d.items.map((i) => (
                                   <li key={i.to}>
                                     <NavLink
                                       to={i.to}
                                       onClick={afterNavigate}
-                                      className={({ isActive }) => `block px-4 py-2.5 text-sm border-b border-gray-50 last:border-0 ${isActive ? "text-[#8A1538] font-semibold" : "text-gray-600"}`}
+                                      className={({ isActive }) => `block px-4 py-2.5 text-sm border-b border-gray-50 last:border-0 ${isActive ? "text-maroon font-semibold" : "text-gray-600"}`}
                                     >
                                       {t(i.label)}
                                     </NavLink>
@@ -447,7 +533,7 @@ const HeaderCurtainsFurniture = () => {
               );
             })}
 
-            {[["Tools", toolLinks], ["Company", [...companyLinks, { label: "Contact Us", to: "/contact" }]]].map(([heading, links]) => (
+            {[["Company", [...companyLinks, { label: "Contact Us", to: "/contact" }]]].map(([heading, links]) => (
             <div key={heading}>
             <div className="px-5 pt-5 pb-2 text-[11px] font-bold uppercase tracking-widest text-gray-400">{t(heading)}</div>
             <div className="grid grid-cols-2 px-3 pb-4">
@@ -456,7 +542,7 @@ const HeaderCurtainsFurniture = () => {
                   key={l.to}
                   to={l.to}
                   onClick={afterNavigate}
-                  className={({ isActive }) => `px-2 py-2.5 text-sm font-medium ${isActive ? "text-[#8A1538]" : "text-gray-700"}`}
+                  className={({ isActive }) => `px-2 py-2.5 text-sm font-medium ${isActive ? "text-maroon" : "text-gray-700"}`}
                 >
                   {t(l.label)}
                 </NavLink>

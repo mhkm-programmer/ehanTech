@@ -26,7 +26,7 @@ const ArabicServicePage = () => {
       <PageHero />
 
       {service && (
-        <section className="py-20 md:py-24">
+        <section className="py-12 md:py-24">
           <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-7">
               <h2 className="text-3xl sm:text-4xl font-bold text-ink">ما نقدمه</h2>
@@ -49,7 +49,7 @@ const ArabicServicePage = () => {
         </section>
       )}
 
-      <section className={`${service ? "bg-limestone" : "bg-white"} py-20 md:py-24`}>
+      <section className={`${service ? "bg-limestone" : "bg-white"} py-12 md:py-24`}>
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <h2 className="text-3xl font-bold text-ink">
             {service ? `خدمات أخرى في قسم ${t(division.label)}` : "خدمات هذا القسم"}

@@ -80,7 +80,7 @@ const DocumentMaker = () => {
               <NumberField label={["Amount", "المبلغ"]} unit={unit} value={d.amount} onChange={set("amount")} />
               <SelectField label={["Paid by", "طريقة الدفع"]} value={d.method} options={payments} onChange={set("method")} />
               <TextField label={["Cheque or transfer number", "رقم الشيك أو التحويل"]} value={d.methodMore} onChange={set("methodMore")} />
-              <TextField label={["Payment for", "وذلك عن"]} maxLength={120} value={d.forWhat} onChange={set("forWhat")} />
+              <TextField label={["Payment for", "وذلك عن"]} rows={2} maxLength={240} value={d.forWhat} onChange={set("forWhat")} />
             </>
           )}
         </div>
@@ -93,8 +93,8 @@ const DocumentMaker = () => {
             <Entries items={d.items} onChange={set("items")} blank={blankItem} add={["Add an item", "أضف بنداً"]} name={["Item", "البند"]}>
               {(item, change) => (
                 <>
-                  <Wide><TextField label={["Description", "البيان"]} maxLength={120} value={item.name} onChange={(name) => change({ name })} /></Wide>
-                  <Wide><TextField label={["More about it, if needed", "تفاصيل إضافية عند الحاجة"]} maxLength={300} value={item.detail} onChange={(detail) => change({ detail })} /></Wide>
+                  <Wide><TextField label={["Description", "البيان"]} rows={2} maxLength={300} value={item.name} onChange={(name) => change({ name })} /></Wide>
+                  <Wide><TextField label={["More about it, if needed", "تفاصيل إضافية عند الحاجة"]} rows={2} maxLength={600} value={item.detail} onChange={(detail) => change({ detail })} /></Wide>
                   <div className="grid grid-cols-2 gap-4">
                     <NumberField label={["Quantity", "الكمية"]} value={item.qty} onChange={(qty) => change({ qty })} />
                     <SelectField label={["Unit", "الوحدة"]} value={item.unit} options={units} onChange={(unitOf) => change({ unit: unitOf })} />

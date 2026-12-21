@@ -54,12 +54,22 @@ export const SelectField = ({ label, value, onChange, options }) => {
   );
 };
 
-export const TextField = ({ label, value, onChange, maxLength = 60 }) => {
+/** One line, or with `rows` a box that takes several lines and grows as you type. */
+export const TextField = ({ label, value, onChange, maxLength = 60, rows, placeholder }) => {
   const id = useId();
+  const grow = (el) => {
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight + 2}px`;
+  };
   return (
     <div className="min-w-0">
       <label htmlFor={id} className="block text-sm font-medium text-gray-700">{t(label)}</label>
-      <input id={id} type="text" dir="auto" value={value} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} className={input} />
+      {rows ? (
+        <textarea id={id} dir="auto" rows={rows} value={value} maxLength={maxLength} placeholder={placeholder} ref={grow} onChange={(e) => { onChange(e.target.value); grow(e.target); }} className={`${input} py-2 resize-y leading-relaxed`} />
+      ) : (
+        <input id={id} type="text" dir="auto" value={value} maxLength={maxLength} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} className={input} />
+      )}
     </div>
   );
 };
@@ -107,7 +117,7 @@ export const photoError = [
   "تعذر فتح الملف. يرجى اختيار صورة بصيغة JPG أو PNG أو WebP.",
 ];
 
-export const toBlob = (canvas) => new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+export const toBlob = (canvas, type = "image/png", quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 
 export function download(blob, name) {
   const url = URL.createObjectURL(blob);

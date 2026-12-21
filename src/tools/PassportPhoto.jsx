@@ -4,6 +4,7 @@ import { PageActions } from "./PaperDesk";
 import { cutOut, headOf, personMask } from "./cutout";
 import { SizeField, Slider, Swatches, Tick } from "./controls";
 import { FileButton, SelectField, ShareButton, download, photoError, photoToCanvas, plainButton, primaryButton } from "./ui";
+import { drawOutfit, fitOf, outfitColours, outfits } from "./outfits";
 import { t } from "../i18n";
 
 const sizes = [
@@ -41,6 +42,10 @@ const PassportPhoto = () => {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [single, setSingle] = useState(null);
+  const [outfit, setOutfit] = useState("none");
+  const [cloth, setCloth] = useState({ colour: "", lift: 0, size: 1 });
+  const [autoFit, setAutoFit] = useState(true);
+  const [count, setCount] = useState(0); // 0 fills the sheet
   const view = useRef(null);
   const drag = useRef(null);
 
@@ -48,6 +53,8 @@ const PassportPhoto = () => {
   const person = useMemo(() => (photo && mask && change ? cutOut(photo, mask) : photo), [photo, mask, change]);
   const sheet = layout([w, h], paperSize[paper]);
   const [across, down] = sheet.grid;
+  const fits = across * down;
+  const copies = count > 0 ? Math.min(count, fits) : fits;
 
   /** Draws the finished photo at `k` pixels per millimetre. */
   const draw = useCallback((k) => {
@@ -64,15 +71,43 @@ const PassportPhoto = () => {
     c.translate(spot.x * person.width, spot.y * person.height);
     c.imageSmoothingQuality = "high";
     c.drawImage(person, -person.width / 2, -person.height / 2);
+    // Fit the clothes to the person's own neck and shoulders, drawn the same way.
+    let outline = null;
+    if (outfit !== "none" && autoFit && mask) {
+      outline = document.createElement("canvas");
+      [outline.width, outline.height] = [canvas.width, canvas.height];
+      const o = outline.getContext("2d");
+      o.setTransform(c.getTransform());
+      o.drawImage(mask, -person.width / 2, -person.height / 2, person.width, person.height);
+    }
+    c.setTransform(1, 0, 0, 1, 0, 0);
+    const head = {
+      x: canvas.width / 2,
+      y: (HEAD[0] + HEAD[1] / 2) * canvas.height,
+      rx: (HEAD[1] * canvas.height * 0.74) / 2,
+      ry: (HEAD[1] / 2) * canvas.height,
+    };
+    if (outline) {
+      // The clothes are cut to the person's own outline, so they follow the real
+      // neck and shoulders and hide the clothes in the photo.
+      const fit = fitOf(outline, HEAD[0] + HEAD[1]);
+      drawOutfit(c, outfit, canvas.width, canvas.height, head, { ...cloth, fit, part: "shawl" });
+      const layer = document.createElement("canvas");
+      [layer.width, layer.height] = [canvas.width, canvas.height];
+      const l = layer.getContext("2d");
+      drawOutfit(l, outfit, canvas.width, canvas.height, head, { ...cloth, fit, cover: true, part: "body" });
+      l.globalCompositeOperation = "destination-in";
+      l.drawImage(outline, 0, 0);
+      c.drawImage(layer, 0, 0);
+    } else drawOutfit(c, outfit, canvas.width, canvas.height, head, cloth);
     if (light) {
-      c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalCompositeOperation = light > 0 ? "soft-light" : "multiply";
       c.globalAlpha = Math.abs(light);
       c.fillStyle = light > 0 ? "#FFFFFF" : "#9A9A9A";
       c.fillRect(0, 0, canvas.width, canvas.height);
     }
     return canvas;
-  }, [person, w, h, color, change, spot, light]);
+  }, [person, mask, w, h, color, change, spot, light, outfit, cloth, autoFit]);
 
   /** Puts the head in the right place and size. */
   const frameHead = useCallback((image, shape) => {
@@ -136,9 +171,10 @@ const PassportPhoto = () => {
     const [left, top] = [(pw - across * (w + sheet.gap) + sheet.gap) / 2, (ph - down * (h + sheet.gap) + sheet.gap) / 2];
     c.strokeStyle = "#B5B5B5";
     c.lineWidth = 0.1;
-    for (let i = 0; i < across; i++)
-      for (let j = 0; j < down; j++) {
+    for (let j = 0; j < down; j++)
+      for (let i = 0; i < across; i++) {
         const [x, y] = [left + i * (w + sheet.gap), top + j * (h + sheet.gap)];
+        if (j * across + i >= copies) continue;
         c.drawImage(one, x, y, w, h);
         c.strokeRect(x, y, w, h);
       }
@@ -190,6 +226,20 @@ const PassportPhoto = () => {
           <>
             {mask && <Tick label={["Change the background", "تغيير الخلفية"]} checked={change} onChange={setChange} />}
             {mask && change && <Swatches label={["Background", "الخلفية"]} colors={colors} value={color} onChange={setColor} />}
+            <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
+              <SelectField label={["Clothes", "الملابس"]} value={outfit} options={outfits} onChange={(v) => { setOutfit(v); setCloth({ ...cloth, colour: "" }); }} />
+              {outfit !== "none" && (
+                <>
+                  {mask && <Tick label={["Fit to my neck and shoulders", "ملاءمة الرقبة والكتفين تلقائياً"]} checked={autoFit} onChange={setAutoFit} />}
+                  <Swatches label={["Colour", "اللون"]} colors={outfitColours[outfit]} value={cloth.colour || outfitColours[outfit][0][0]} onChange={(colour) => setCloth({ ...cloth, colour })} />
+                  <div className="grid grid-cols-2 gap-4">
+                    <Slider label={["Up or down", "أعلى أو أسفل"]} min={-0.12} max={0.12} step={0.005} value={cloth.lift} onChange={(lift) => setCloth({ ...cloth, lift })} />
+                    <Slider label={["Width", "العرض"]} min={0.6} max={1.5} step={0.01} value={cloth.size} onChange={(v) => setCloth({ ...cloth, size: v })} />
+                  </div>
+                  <p className="text-sm text-gray-600">{t(["The clothes follow your neck and shoulders. Use the sliders to fine-tune. Some offices do not accept changed clothes.", "تتبع الملابس رقبتك وكتفيك، واستخدم الأشرطة للضبط الدقيق. بعض الجهات لا تقبل تغيير الملابس."])}</p>
+                </>
+              )}
+            </div>
             <div className="grid sm:grid-cols-3 gap-4">
               <Slider label={["Zoom", "تكبير"]} min={0.5} max={5} step={0.01} value={spot.zoom} onChange={(zoom) => setSpot({ ...spot, zoom })} />
               <Slider label={["Straighten", "تعديل الميل"]} min={-15} max={15} step={0.5} value={spot.turn} onChange={(turn) => setSpot({ ...spot, turn })} />
@@ -207,9 +257,21 @@ const PassportPhoto = () => {
               </div>
             </div>
             <div className="border-t border-gray-200 pt-5">
-              <h3 className="text-lg font-semibold text-ink">{t([`A sheet to print, ${across * down} photos`, `ورقة للطباعة، ${across * down} صور`])}</h3>
+              <h3 className="text-lg font-semibold text-ink">{t([`A sheet to print, ${copies} photos`, `ورقة للطباعة، ${copies} صور`])}</h3>
               <div className="mt-3 flex flex-col gap-4">
-                <SelectField label={["Paper", "الورق"]} value={paper} options={papers} onChange={setPaper} />
+                <div className="grid grid-cols-2 gap-4">
+                  <SelectField label={["Paper", "الورق"]} value={paper} options={papers} onChange={setPaper} />
+                  <label className="block text-sm font-medium text-gray-700">
+                    {t(["How many photos", "عدد الصور"])}
+                    <input type="number" inputMode="numeric" min="1" max={fits} dir="ltr" placeholder={t([`All ${fits}`, `الكل ${fits}`])} value={count || ""} onChange={(e) => setCount(Math.max(0, Math.min(fits, Math.round(Number(e.target.value)) || 0)))} className="mt-1.5 w-full min-h-[44px] px-3 bg-white border border-gray-300 rounded-md text-ink focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
+                  </label>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {[2, 4, 6, 8].filter((n) => n <= fits).map((n) => (
+                    <button key={n} type="button" aria-pressed={copies === n} onClick={() => setCount(n)} className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold ${copies === n ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700"}`}>{t([`${n} photos`, `${n} صور`])}</button>
+                  ))}
+                  <button type="button" aria-pressed={count === 0} onClick={() => setCount(0)} className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold ${count === 0 ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700"}`}>{t([`Fill the sheet (${fits})`, `ملء الورقة (${fits})`])}</button>
+                </div>
                 <PageActions build={build} name={`photos-${w}x${h}mm`} title={t(["Passport photos", "صور شخصية"])} />
               </div>
             </div>

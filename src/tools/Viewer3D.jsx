@@ -112,11 +112,11 @@ const Viewer3D = ({ layer, room, fontsReady, onPlace }) => {
             <button type="button" onClick={swing} className={plainButton}>
               {amount > 0.5 ? <FaDoorClosed size={15} aria-hidden="true" /> : <FaDoorOpen size={15} aria-hidden="true" />} {amount > 0.5 ? t(["Close", "إغلاق"]) : t(["Open", "فتح"])}
             </button>
-            <input type="range" aria-label={t(["How far it is open", "مقدار الفتح"])} min="0" max="1" step="0.02" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-32 accent-[#8A1538]" />
+            <input type="range" aria-label={t(["How far it is open", "مقدار الفتح"])} min="0" max="1" step="0.02" value={amount} onChange={(e) => setAmount(Number(e.target.value))} className="w-32 accent-maroon" />
           </div>
         )}
         <label className="flex items-center gap-2 min-h-[44px] text-sm font-medium text-gray-700">
-          <input type="checkbox" checked={sizes} onChange={(e) => setSizes(e.target.checked)} className="w-5 h-5 accent-[#8A1538]" />
+          <input type="checkbox" checked={sizes} onChange={(e) => setSizes(e.target.checked)} className="w-5 h-5 accent-maroon" />
           {t(["Show sizes", "إظهار المقاسات"])}
         </label>
         <button type="button" aria-pressed={pencil} onClick={() => setPencil(!pencil)} className={`${plainButton} ${pencil ? "!border-maroon !text-maroon" : ""}`}>

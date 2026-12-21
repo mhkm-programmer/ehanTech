@@ -67,7 +67,7 @@ const GetQuotation = () => {
       <div className="grid sm:grid-cols-2 gap-4">
         <TextField label={["Your name or company", "اسمك أو اسم شركتك"]} value={who.name} onChange={set("name")} />
         <TextField label={["Phone", "الهاتف"]} maxLength={30} value={who.phone} onChange={set("phone")} />
-        <Wide><TextField label={["Where the work is", "موقع العمل"]} maxLength={120} value={who.place} onChange={set("place")} /></Wide>
+        <Wide><TextField label={["Where the work is", "موقع العمل"]} rows={2} maxLength={240} value={who.place} onChange={set("place")} /></Wide>
       </div>
       <h3 className="mt-4 text-xl font-semibold text-ink">{t(["What you need", "ما تحتاجه"])}</h3>
       <Entries items={items} onChange={setItems} blank={blank} add={["Add another item", "أضف بنداً آخر"]} name={["Item", "البند"]}>
@@ -76,7 +76,7 @@ const GetQuotation = () => {
             {item.service !== undefined && (
               <Wide><SelectField label={["Service", "الخدمة"]} value={item.service} options={[["", ["Choose a service", "اختر خدمة"]], ...list]} onChange={(service) => change(choose(service, item))} /></Wide>
             )}
-            <Wide><TextField label={["Description", "البيان"]} maxLength={120} value={item.name} onChange={(name) => change({ name })} /></Wide>
+            <Wide><TextField label={["Description", "البيان"]} rows={2} maxLength={300} value={item.name} onChange={(name) => change({ name })} /></Wide>
             <Wide><TextArea label={["Sizes, colour and anything else", "المقاسات واللون وأي تفاصيل أخرى"]} rows={item.detail.split("\n").length > 3 ? 6 : 2} maxLength={900} value={item.detail} onChange={(detail) => change({ detail })} /></Wide>
             <NumberField label={["Quantity", "الكمية"]} value={item.qty} onChange={(qty) => change({ qty })} />
             <SelectField label={["Unit", "الوحدة"]} value={item.unit} options={units} onChange={(unit) => change({ unit })} />

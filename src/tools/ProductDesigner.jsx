@@ -55,6 +55,45 @@ const historyReducer = (state, action) => {
  * the photo as layers that can be moved in front of or behind each other.
  * `product` and `style` are what it starts with.
  */
+
+/** Phones: a small copy of the picture that stays in view while the options below it are changed. */
+const MiniPreview = ({ canvasRef, boxRef }) => {
+  const [show, setShow] = useState(false);
+  const mini = useRef(null);
+  // Shown once the picture has scrolled up out of sight, while the designer's options are still on screen.
+  useEffect(() => {
+    const look = () => {
+      const box = boxRef.current;
+      const whole = box?.closest("[data-designer]");
+      if (!box || !whole) return setShow(false);
+      return setShow(window.innerWidth < 1024 && box.getBoundingClientRect().bottom < 70 && whole.getBoundingClientRect().bottom > 320);
+    };
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    window.addEventListener("resize", look);
+    return () => { window.removeEventListener("scroll", look); window.removeEventListener("resize", look); };
+  }, [boxRef]);
+  useEffect(() => {
+    if (!show) return undefined;
+    const copy = () => {
+      const [from, to] = [canvasRef.current, mini.current];
+      if (!from || !to || !from.width) return;
+      to.width = 320;
+      to.height = Math.round((320 * from.height) / from.width);
+      to.getContext("2d").drawImage(from, 0, 0, to.width, to.height);
+    };
+    copy();
+    const timer = setInterval(copy, 400);
+    return () => clearInterval(timer);
+  }, [show, canvasRef]);
+  if (!show) return null;
+  return (
+    <button type="button" onClick={() => boxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label={t(["Back to the picture", "العودة إلى الصورة"])} className="lg:hidden fixed top-[68px] end-3 z-40 w-40 rounded-md overflow-hidden bg-white shadow-xl ring-2 ring-white">
+      <canvas ref={mini} className="block w-full h-auto" />
+    </button>
+  );
+};
+
 const ProductDesigner = ({ product = "curtain", style }) => {
   const [history, dispatch] = useReducer(historyReducer, null, () => {
     const { scene } = products[product];
@@ -437,8 +476,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
       : { subject: model, title: nameOf(model), detail: specsOf(model)[0][1] });
 
   return (
-    <div className="grid lg:grid-cols-12 border border-gray-200 rounded overflow-hidden bg-white">
+    <div data-designer className="grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
       <div className="lg:col-span-8 bg-limestone p-4 sm:p-6 min-w-0">
+        <MiniPreview canvasRef={canvasRef} boxRef={boxRef} />
         <div className="flex flex-wrap gap-2 mb-3">
           <div role="group" aria-label={t(["View", "العرض"])} className="inline-flex rounded-md border border-gray-300 bg-white overflow-hidden">
             {views.map(([key, label]) => (
@@ -528,7 +568,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               )}
             </div>
 
-            <div className={zoom > 1 ? "overflow-auto max-h-[72vh]" : ""}>
+            <div className={`${zoom > 1 ? "overflow-auto max-h-[72vh]" : ""} max-lg:[--tall:52vh]`}>
               {/* Positions are measured from the left in both languages. */}
               <div
                 ref={boxRef}
@@ -545,7 +585,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
                 onDragLeave={() => setDropping(false)}
                 onDrop={onDrop}
                 className={`${dropping ? "ring-4 ring-maroon" : ""} relative mx-auto select-none overflow-hidden rounded-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${cut ? "touch-none cursor-crosshair" : ""}`}
-                style={{ width: `${zoom * 100}%`, maxWidth: `calc(72vh * ${aspect * zoom})` }}
+                style={{ width: `${zoom * 100}%`, maxWidth: `calc(var(--tall, 72vh) * ${aspect * zoom})` }}
               >
                 <canvas ref={canvasRef} width={base.width} height={base.height} role="img" aria-label={layers.filter((l) => !l.hidden).map((l) => t(layerName(l))).join(", ")} className="block w-full h-auto" />
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none">

@@ -10,6 +10,10 @@
 //   tv, sink, hob, tap, oven   fittings
 //   run     parts turned a quarter, along the side wall
 //
+// `joinery` then gives every front the customer's material, handle type, glass
+// and hinges, marks the fronts that stay shut ("What opens"), and takes the
+// things on the shelves away when the customer wants the cabinet empty.
+//
 // A piece with its own rows and columns (`o.grid`, see grid.js) is put together
 // cell by cell in `gridded`; the functions before it make the standard layouts.
 
@@ -19,10 +23,26 @@ import { across, dark, ellipse, fade, frame, grain, light, line, pane, random, r
 const columns = (w, target, min = 1) => Math.max(Math.round(w / target), min);
 const block = (color, x, y, w, h, z, d, extra) => ({ k: "block", color, x, y, w, h, z, d, ...extra });
 
+const STUFF = ["#E9E3D6", "#8A1538", "#42566B", "#B9A78E", "#FFFFFF", "#6F7752", "#C8A464"];
+/** Folded clothes, boxes and jars standing on a shelf, seen behind glass or an open door. */
+const things = (parts, x, floor, w, room, z, d, next) => {
+  if (room < 8 || w < 14) return;
+  let at = x + 3 + next() * 3;
+  while (at < x + w - 10) {
+    const [iw, ih] = [6 + next() * 10, Math.min(room - 3, 6 + next() * Math.min(room * 0.7, 22))];
+    if (at + iw > x + w - 3) break;
+    const color = STUFF[Math.floor(next() * STUFF.length)];
+    parts.push(next() < 0.3 ? { k: "vase", color, x: at, y: floor - ih, w: iw, h: ih, z: z + d * 0.25, d: iw, prop: true } : block(color, at, floor - ih, iw, ih, z + d * 0.2, d * 0.55, { prop: true }));
+    at += iw + 1.5 + next() * 5;
+  }
+};
+
 /** A carcass with shelves behind a row of fronts. */
-const cupboard = (parts, o, x, y, w, h, z, d, { n, opens, look, shelves = 0, double = true }) => {
+const cupboard = (parts, o, x, y, w, h, z, d, { n, opens, look, shelves = 0, double = true, bare }) => {
   parts.push({ k: "body", color: o.color, x, y, w, h, z, d: d - 2 });
   for (let i = 1; i <= shelves; i++) parts.push(block(light(o.color, 0.12), x + 2, y + (i * h) / (shelves + 1) - 1, w - 4, 2, z + 1, d - 6));
+  const next = random(Math.round(x * 13 + y * 7 + w));
+  if (!bare) for (let i = 0; i <= shelves; i++) things(parts, x + 2, y + ((i + 1) * h) / (shelves + 1) - (i < shelves ? 1 : 2), w - 4, h / (shelves + 1) - 2, z + 1, d - 6, next);
   const cw = w / n;
   for (let i = 0; i < n; i++)
     parts.push({
@@ -102,7 +122,7 @@ const cabinet = (w, h, d, o) => {
     plinth(8);
     const n = columns(w, 50);
     const glass = (h - 8) * 0.74;
-    cupboard(parts, o, 0, 0, w, glass, 0, d, { n, look: "glass", shelves: 4 });
+    cupboard(parts, o, 0, 0, w, glass, 0, d, { n, look: "glass", shelves: 4, bare: true });
     for (let i = 0; i < n; i++)
       for (let s = 1; s < 6; s++) {
         const size = Math.min(12, glass / 8);
@@ -359,30 +379,66 @@ const gridded = (name, w, h, d, o) => {
   return parts;
 };
 
-/** Every part of a piece. `o` holds style, color, color2, fronts, handle and grid. */
-export const joinery = (name, w, h, d, o) => (o.grid ? gridded(name, w, h, d, o) : { wardrobe, cabinet, tv: tvUnit, kitchen }[name](w, h, d, o));
+/** Which fronts stay shut when the customer opens the piece. */
+const staysShut = (opening, opens) => (opening === "doors" ? opens === "drawer" : opening === "drawers" ? opens !== "drawer" : false);
+
+/**
+ * Every part of a piece. `o` holds style, color, color2, fronts, handle, grid and
+ * the fittings: material, grip, glass, hinge, inside and opening.
+ */
+export const joinery = (name, w, h, d, o) => {
+  const parts = o.grid ? gridded(name, w, h, d, o) : { wardrobe, cabinet, tv: tvUnit, kitchen }[name](w, h, d, o);
+  const { material = "melamine", grip = "bar", glass = "clear", hinge = "soft", inside = "filled", opening = "all" } = o;
+  return parts
+    .filter((p) => inside !== "empty" || !(p.prop || p.k === "vase"))
+    .map((p) => {
+      if (p.k === "front") return { ...p, material, grip, glass, hinge, stays: staysShut(opening, p.opens) };
+      return p.k === "body" || (p.k === "block" && !p.prop && !p.stone && !p.metal) ? { ...p, material } : p;
+    });
+};
 
 export const handleColors = { gold: "#C8A464", black: "#232427", steel: "#B4B9BE" };
 
-/** Where a front's handle goes: [x, y, w, h], or null. */
-export const handleOf = ({ x, y, w, h, opens, handle, tall }) => {
-  if (!handleColors[handle] || opens === "slide") return null;
-  if (opens === "left" || opens === "right") {
-    const long = Math.min(h * 0.3, 32);
-    return [opens === "left" ? x + w - 5 : x + 3.6, tall ? y + h * 0.42 : y + (h - long) / 2, 1.4, long];
+/** Where a front's handle goes: [x, y, w, h], or null. `grip` is the handle type. */
+export const handleOf = ({ x, y, w, h, opens, handle, tall, grip = "bar" }) => {
+  if (!handleColors[handle] || opens === "slide" || grip === "push") return null;
+  const upright = opens === "left" || opens === "right";
+  const side = opens === "left" ? x + w - 5 : x + 3.6;
+  if (grip === "knob") {
+    const k = 3;
+    if (upright) return [side - 0.8, tall ? y + h * 0.45 : y + (h - k) / 2, k, k];
+    return [x + (w - k) / 2, opens === "up" ? y + h - 5.5 : y + Math.min(h * 0.22, 7) - 0.8, k, k];
   }
-  const long = Math.min(w * 0.4, 34);
+  if (grip === "edge") {
+    // An aluminium pull along the edge the front is opened from.
+    if (upright) return [opens === "left" ? x + w - 1.6 : x + 0.2, y + 0.4, 1.4, h - 0.8];
+    return [x + 0.4, opens === "up" ? y + h - 1.6 : y + 0.2, w - 0.8, 1.4];
+  }
+  if (upright) {
+    const long = grip === "long" ? h * 0.72 : Math.min(h * 0.3, 32);
+    return [side, grip === "long" ? y + (h - long) / 2 : tall ? y + h * 0.42 : y + (h - long) / 2, 1.4, long];
+  }
+  const long = grip === "long" ? w * 0.8 : Math.min(w * 0.4, 34);
   return [x + (w - long) / 2, opens === "up" ? y + h - 5 : y + Math.min(h * 0.22, 7), long, 1.4];
 };
 
+/** How each glass looks in the flat picture: a tint over what is behind it. */
+export const glassTones = { clear: "rgba(25,24,28,.12)", frosted: "rgba(236,240,242,.72)", tinted: "rgba(28,30,34,.58)", bronze: "rgba(122,82,42,.46)", fluted: "rgba(236,240,242,.5)" };
+
 /* ── The flat picture ─────────────────────────────────────── */
 
+const ALUMINIUM = "#B9BEC3";
+const paintGlass = (c, p) => {
+  const { x, y, w, h } = p;
+  rect(c, glassTones[p.glass] || glassTones.clear, x, y, w, h);
+  if (p.glass === "fluted") for (let i = x + 1; i < x + w - 1; i += 1.6) rect(c, "rgba(255,255,255,.35)", i, y, 0.5, h);
+};
 const paintFront = (c, p, next) => {
-  const { x, y, w, h, color, look } = p;
+  const { x, y, w, h, color, look, material } = p;
   rect(c, dark(color, 0.55), x, y, w, h);
   const [fx, fy, fw, fh] = [x + 0.25, y + 0.25, w - 0.5, h - 0.5];
   if (look === "glass") {
-    rect(c, "rgba(25,24,28,.2)", x, y, w, h);
+    paintGlass(c, p);
     return;
   }
   rect(c, across(c, x, x + w, light(color, 0.1), color, dark(color, 0.06)), fx, fy, fw, fh);
@@ -391,7 +447,10 @@ const paintFront = (c, p, next) => {
     pane(c, x + 3, y + 3, w - 6, h - 6, 0.6);
     return;
   }
-  grain(c, fx, fy, fw, fh, color, next, true);
+  // Painted MDF is smooth; melamine and plywood show their grain.
+  if (material !== "mdf" && material !== "aluminium") grain(c, fx, fy, fw, fh, color, next, true);
+  else rect(c, fade("#FFFFFF", 0.06), fx, fy, fw, fh * 0.35);
+  if (material === "plywood") frame(c, light("#D9BE86", 0.2), x, y, w, h, 0.7);
   if (look === "shaker") {
     const t = Math.min(w, h) * 0.14;
     rect(c, dark(color, 0.1), x + t, y + t, w - 2 * t, h - 2 * t);
@@ -401,9 +460,16 @@ const paintFront = (c, p, next) => {
   if (look === "fluted") for (let i = fx; i < fx + fw - 0.5; i += 2.6) rect(c, across(c, i, i + 2.2, light(color, 0.2), color, dark(color, 0.35)), i, fy, Math.min(2.2, fx + fw - i), fh);
 };
 
+/** Small round hinge cups on the side a door turns on. */
+const hinges = (c, { x, y, w, h, opens }) => {
+  const at = opens === "left" ? x + 2.4 : x + w - 2.4;
+  for (const t of h > 120 ? [0.1, 0.5, 0.9] : [0.14, 0.86]) ellipse(c, "#9BA1A7", at, y + h * t, 1.3, 1.3);
+};
+
 /** The same front standing open, so the inside shows. */
 const paintOpen = (c, p, next) => {
   const { x, y, w, h, color, opens } = p;
+  if (opens === "left" || opens === "right") hinges(c, p);
   if (opens === "slide") {
     if (p.track) paintFront(c, p, next);
     return;
@@ -418,7 +484,8 @@ const paintOpen = (c, p, next) => {
     return;
   }
   const upright = opens === "left" || opens === "right";
-  const thin = (upright ? w : h) * 0.24;
+  // A wide-opening hinge swings the door further round, so less of it shows.
+  const thin = (upright ? w : h) * (upright && p.hinge === "wide" ? 0.12 : 0.24);
   const grow = (upright ? h : w) * 0.02;
   const edge = {
     left: [[x, y], [x + thin, y - grow], [x + thin, y + h + grow], [x, y + h]],
@@ -426,7 +493,7 @@ const paintOpen = (c, p, next) => {
     up: [[x, y], [x + w, y], [x + w + grow, y + thin], [x - grow, y + thin]],
     down: [[x, y + h], [x + w, y + h], [x + w + grow, y + h - thin], [x - grow, y + h - thin]],
   }[opens];
-  shape(c, p.look === "glass" ? "rgba(190,215,225,.45)" : across(c, x, x + w, light(color, 0.16), dark(color, 0.1)), edge);
+  shape(c, p.look === "glass" ? "rgba(190,215,225,.45)" : p.material === "aluminium" ? ALUMINIUM : across(c, x, x + w, light(color, 0.16), dark(color, 0.1)), edge);
   line(c, dark(color, 0.35), 0.7, ...edge, edge[0]);
 };
 
@@ -444,13 +511,13 @@ export const drawJoinery = (name) => (c, w, h, o) => {
     } else if (p.k === "panel") {
       rect(c, across(c, x, x + pw, light(color, 0.06), color, dark(color, 0.08)), x, y, pw, ph);
       for (let i = x; !p.solid && i < x + pw - 1; i += 6) rect(c, fade(dark(color, 0.6), 0.45), i, y, 1.4, ph);
-    } else if (p.k === "front" && o.opened) paintOpen(c, p, next);
+    } else if (p.k === "front" && o.opened && !p.stays) paintOpen(c, p, next);
     else if (p.k === "front") {
       paintFront(c, p, next);
       if (p.look === "glass") {
         pane(c, x, y, pw, ph, 0.18);
-        frame(c, color, x, y, pw, ph, 3);
-      }
+        frame(c, p.material === "aluminium" ? ALUMINIUM : color, x, y, pw, ph, p.material === "aluminium" ? 2 : 3);
+      } else if (p.material === "aluminium") frame(c, ALUMINIUM, x, y, pw, ph, 1.6);
       const at = handleOf(p);
       if (at) round(c, handleColors[p.handle], ...at, 0.7);
     } else if (p.k === "tv") {

@@ -1,6 +1,6 @@
 // Form controls shared by the designer's panels.
 
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { FaChevronDown, FaImage, FaMinus, FaPlus } from "react-icons/fa";
 import { products } from "./products";
 import { drawFlat } from "./render";
@@ -9,6 +9,7 @@ import { useShape } from "./useShape";
 import { FileButton, NumberField, photoError, photoToCanvas, plainButton } from "./ui";
 import { t } from "../i18n";
 
+const PhotoEditor = lazy(() => import("./PhotoEditor"));
 const CM = ["cm", "سم"];
 const focus = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon";
 const tile = `flex flex-col items-center gap-1.5 p-2 rounded-md border bg-white text-sm leading-snug text-ink hover:border-maroon transition-colors ${focus}`;
@@ -82,13 +83,13 @@ export const Swatches = ({ label, colors, value, onChange }) => {
 export const Slider = ({ label, value, onChange, min = 0, max = 1, step = 0.05 }) => (
   <label className="block text-sm font-medium text-gray-700">
     {t(label)}
-    <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full accent-[#8A1538]" />
+    <input type="range" min={min} max={max} step={step} value={value} onChange={(e) => onChange(Number(e.target.value))} className="mt-2 w-full accent-maroon" />
   </label>
 );
 
 export const Tick = ({ label, checked, onChange }) => (
   <label className="flex items-center gap-2 min-h-[44px] text-sm font-medium text-gray-700">
-    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-5 h-5 shrink-0 accent-[#8A1538]" /> {t(label)}
+    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="w-5 h-5 shrink-0 accent-maroon" /> {t(label)}
   </label>
 );
 
@@ -144,14 +145,21 @@ export const Stepper = ({ label, value, min = 0, max, onChange, onAuto }) => (
   </div>
 );
 
-export const PictureButton = ({ onPicture, children, className }) => {
+/** Chooses a picture, then opens the photo editor before handing it on. */
+export const PictureButton = ({ onPicture, children, className, max = 900 }) => {
   const [problem, setProblem] = useState(false);
+  const [editing, setEditing] = useState(null);
   return (
     <>
-      <FileButton className={className} onFile={(file) => photoToCanvas(file, 900).then((image) => { onPicture(image); setProblem(false); }, () => setProblem(true))}>
+      <FileButton className={className} onFile={(file) => photoToCanvas(file, max).then((image) => { setEditing(image); setProblem(false); }, () => setProblem(true))}>
         <FaImage size={15} aria-hidden="true" /> {children}
       </FileButton>
       {problem && <p role="alert" className="w-full text-red-700">{t(photoError)}</p>}
+      {editing && (
+        <Suspense fallback={null}>
+          <PhotoEditor image={editing} onCancel={() => setEditing(null)} onDone={(image) => { setEditing(null); onPicture(image); }} />
+        </Suspense>
+      )}
     </>
   );
 };

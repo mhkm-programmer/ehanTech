@@ -37,6 +37,23 @@
 
     <!-- Brand / app -->
     <meta name="theme-color" content="#8A1538" />
+    <!-- The visitor's saved look (see src/pages/share/ThemeMenu.jsx), applied before the page shows. -->
+    <script>
+      (function () {
+        try {
+          var s = JSON.parse(localStorage.getItem("ehan-theme") || "{}"), d = document.documentElement, c = s.rgb;
+          var dark = s.mode === "dark" || (s.mode === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+          if (dark) d.classList.add("dark");
+          if (c && c.length === 3) {
+            var k = function (n) { return c.map(function (v) { return Math.round(v * n); }).join(" "); };
+            d.style.setProperty("--accent", c.join(" "));
+            d.style.setProperty("--accent-dark", k(0.65));
+            d.style.setProperty("--accent-deep", k(0.44));
+            d.style.setProperty("--accent-light", c.map(function (v) { return Math.round(v + (255 - v) * 0.5); }).join(" "));
+          }
+        } catch (e) {}
+      })();
+    </script>
     <meta name="application-name" content="Ehan Tech Qatar" />
     <meta name="apple-mobile-web-app-title" content="Ehan Tech Qatar" />
     <meta name="mobile-web-app-capable" content="yes" />

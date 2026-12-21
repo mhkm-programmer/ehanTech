@@ -32,22 +32,22 @@ const HomeHero = () => {
           />
 
           <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-6 py-16 md:py-20">
-            <p className="text-pearl font-medium text-sm sm:text-base mb-5">
+            <p className="rise text-pearl font-medium text-sm sm:text-base mb-5">
               {t(["Contracting and trading company in Doha, Qatar", "شركة مقاولات وتجارة في الدوحة، قطر"])}
             </p>
 
-            <h1 className="text-[2.1rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight max-w-xl">
+            <h1 style={{ animationDelay: "80ms" }} className="rise text-[2.1rem] leading-[1.1] sm:text-5xl lg:text-[3.6rem] font-bold tracking-tight max-w-xl">
               {t(["Construction, interiors and trading services across Qatar", "البناء والديكور والخدمات التجارية في جميع أنحاء قطر"])}
             </h1>
 
-            <p className="mt-6 text-base sm:text-lg text-white/85 leading-relaxed max-w-lg">
+            <p style={{ animationDelay: "160ms" }} className="rise mt-6 text-base sm:text-lg text-white/85 leading-relaxed max-w-lg">
               {t([
                 "Villa renovation, aluminium and glass, tents, curtains, furniture, cleaning, manpower and events, handled by one Doha team with one point of contact.",
                 "تجديد الفلل والألمنيوم والزجاج والخيام والستائر والأثاث والتنظيف والعمالة والفعاليات، مع فريق واحد في الدوحة وجهة تواصل واحدة.",
               ])}
             </p>
 
-            <div className="mt-9 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+            <div style={{ animationDelay: "240ms" }} className="rise mt-9 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <a
                 href={`https://wa.me/${site.whatsapp}?text=${quoteText}`}
                 target="_blank"
@@ -66,7 +66,7 @@ const HomeHero = () => {
               </a>
             </div>
 
-            <dl className="mt-12 pt-6 border-t border-pearl/40 grid sm:grid-cols-2 gap-4 text-sm text-white/80 max-w-lg">
+            <dl style={{ animationDelay: "320ms" }} className="rise mt-12 pt-6 border-t border-pearl/40 grid sm:grid-cols-2 gap-4 text-sm text-white/80 max-w-lg">
               <div className="flex gap-3">
                 <FaMapMarkerAlt className="text-pearl mt-0.5 shrink-0" />
                 <div>

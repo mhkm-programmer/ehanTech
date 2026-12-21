@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import ToolList from "../pages/reusable/ToolList";
+import { normalizePath } from "../data/seo";
+import { pageShops } from "../data/shop";
 import { t } from "../i18n";
 
 const ProductDesigner = lazy(() => import("./ProductDesigner"));
 const Calculator = lazy(() => import("./Calculator"));
 const RoomsPlanner = lazy(() => import("./RoomsPlanner"));
+const OrderBuilder = lazy(() => import("./OrderBuilder"));
 
 const textLink =
   "font-semibold text-maroon underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon";
@@ -25,61 +28,101 @@ export const ServiceToolsLink = ({ product }) => (
  * visitor comes near them, so they never slow the page down.
  */
 const ServiceTools = ({ tools: [calculator, product, style], related }) => {
-  const [near, setNear] = useState(false);
+  const { pathname, search, hash } = useLocation();
+  const shopKeys = pageShops[normalizePath(pathname)];
+  // Furniture is made to order: its quote request comes after the designer.
+  const madeToOrder = shopKeys?.[0] === "furniture";
+  // A menu link to a product (?item=…#order) opens the order form straight away.
+  const wantsOrder = !!shopKeys && (hash === "#order" || new URLSearchParams(search).has("item"));
+  const [near, setNear] = useState(wantsOrder);
   const ref = useRef(null);
   useEffect(() => {
     const watcher = new IntersectionObserver(([entry]) => entry.isIntersecting && setNear(true), { rootMargin: "600px" });
     watcher.observe(ref.current);
     return () => watcher.disconnect();
   }, []);
+  useEffect(() => {
+    if (!wantsOrder) return;
+    setNear(true);
+    setOpen("order");
+    // After the page has opened at the top, move down to the order form.
+    const timer = setTimeout(() => document.getElementById("order")?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
+    return () => clearTimeout(timer);
+  }, [wantsOrder, search, hash]);
+
+  const intro = (text) => <p className="mb-6 text-gray-600 leading-relaxed max-w-2xl">{t(text)}</p>;
+  // Each tool is a tab, so a page shows one at a time instead of a long stack.
+  const panels = [];
+  const order = shopKeys && [
+    "order",
+    madeToOrder ? ["Get a quote", "عرض سعر"] : ["Order", "اطلب"],
+    <div key="order" id="order" className="scroll-mt-28">
+      {intro(madeToOrder
+        ? ["Choose the piece, the material, doors, drawers, handles and finish, and send it. We reply with a price, or visit to measure.", "اختر القطعة والخامة والأبواب والأدراج والمقابض والتشطيب ثم أرسلها، وسنرد عليك بالسعر أو نزورك للقياس."]
+        : ["Choose what you need, add your name, logo or photos, and send it on WhatsApp. We reply with the price and when it is ready.", "اختر ما تحتاجه وأضف اسمك أو شعارك أو صورك وأرسله على واتساب، وسنرد بالسعر وموعد التجهيز."])}
+      <div className="min-h-[420px]">{near && <Suspense fallback={null}><OrderBuilder shopKeys={shopKeys} /></Suspense>}</div>
+    </div>,
+  ];
+  if (order && !madeToOrder) panels.push(order);
+  if (product)
+    panels.push([
+      "design",
+      ["See it on your photo", "شاهده على صورتك"],
+      <div key="design">
+        {intro(["Upload a photo, choose the style, size and colour. Open the 3D view to see it from every side.", "ارفع صورة واختر النوع والمقاس واللون، وافتح العرض ثلاثي الأبعاد لتراه من كل الجهات."])}
+        <div className="min-h-[480px]">{near && <Suspense fallback={null}><ProductDesigner product={product} style={style} /></Suspense>}</div>
+        <p className="mt-6"><Link to="/design-your-product-qatar" className={textLink}>{t(["Design another product", "صمم منتجاً آخر"])}</Link></p>
+      </div>,
+    ]);
+  if (order && madeToOrder) panels.push(order);
+  if (!(shopKeys && calculator === "order"))
+    panels.push([
+      "calculate",
+      ["Calculator", "الحاسبة"],
+      <div key="calculate">
+        {intro(["Enter your sizes to see quantities straight away, then send them to us for a quote.", "أدخل المقاسات لعرض الكميات فوراً، ثم أرسلها إلينا للحصول على عرض سعر."])}
+        <div className="min-h-[360px]">{near && <Suspense fallback={null}>{calculator === "rooms" ? <RoomsPlanner /> : <Calculator name={calculator} />}</Suspense>}</div>
+        <p className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
+          <Link to="/measuring-tools-qatar" className={textLink}>{t(["Measure from a photo", "قِس من صورة"])}</Link>
+          <Link to="/floor-plan-drawing-qatar" className={textLink}>{t(["Draw a floor plan", "ارسم مخططاً"])}</Link>
+        </p>
+      </div>,
+    ]);
+  if (related)
+    panels.push([
+      "free",
+      ["Free tools", "أدوات مجانية"],
+      <div key="free">
+        {intro(["Make it here, then print it or send it. Or visit us and we will do it for you.", "أنشئها هنا ثم اطبعها أو أرسلها، أو زرنا وسنقوم بها نيابة عنك."])}
+        <ToolList only={related} />
+      </div>,
+    ]);
+  const [open, setOpen] = useState(wantsOrder && shopKeys ? "order" : null);
+  const shown = panels.find(([k]) => k === open) || panels[0];
 
   return (
-    <section id="planner" ref={ref} className="py-20 md:py-24 scroll-mt-28">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 space-y-16">
-        {related && (
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Do it yourself, free", "أنجزها بنفسك مجاناً"])}</h2>
-            <p className="mt-4 mb-8 text-lg text-gray-600 leading-relaxed max-w-2xl">
-              {t(["Make it here, then print it or send it. Or visit us and we will do it for you.", "أنشئها هنا ثم اطبعها أو أرسلها، أو زرنا وسنقوم بها نيابة عنك."])}
-            </p>
-            <ToolList only={related} />
+    <section id="planner" ref={ref} className="bg-limestone/40 py-12 md:py-20 scroll-mt-28">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <h2 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">
+          {t(shopKeys ? ["Order, design and plan", "اطلب وصمّم وخطط"] : ["Plan it and get a price", "خطط واحصل على السعر"])}
+        </h2>
+        {panels.length > 1 && (
+          <div role="tablist" aria-label={t(["Tools", "الأدوات"])} className="mt-5 mb-6 -mx-5 px-5 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar">
+            {panels.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={shown[0] === key}
+                onClick={() => { setOpen(key); setNear(true); }}
+                className={`shrink-0 min-h-[44px] px-4 rounded-full border text-sm font-semibold transition-colors ${shown[0] === key ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700 hover:border-maroon hover:text-maroon"}`}
+              >
+                {t(label)}
+              </button>
+            ))}
           </div>
         )}
-        {product && (
-          <div>
-            <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
-              {t(["See it before you order", "شاهده قبل أن تطلب"])}
-            </h2>
-            <p className="mt-4 mb-8 text-lg text-gray-600 leading-relaxed max-w-2xl">
-              {t(["Upload a photo, choose the style, size and colour, and add anything else you need. Open the 3D view to see it from every side.", "ارفع صورة ثم اختر النوع والمقاس واللون وأضف ما تحتاجه. افتح العرض ثلاثي الأبعاد لتشاهده من كل الجهات."])}
-            </p>
-            <div className="min-h-[560px]">
-              {near && <Suspense fallback={null}><ProductDesigner product={product} style={style} /></Suspense>}
-            </div>
-            <p className="mt-6">
-              <Link to="/design-your-product-qatar" className={textLink}>{t(["Design another product", "صمم منتجاً آخر"])}</Link>
-            </p>
-          </div>
-        )}
-        <div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
-            {t(["Work out what you need", "احسب ما تحتاجه"])}
-          </h2>
-          <p className="mt-4 mb-8 text-lg text-gray-600 leading-relaxed max-w-2xl">
-            {t(["Enter your sizes to see quantities straight away, then send them to us for a quote.", "أدخل المقاسات لعرض الكميات فوراً، ثم أرسلها إلينا للحصول على عرض سعر."])}
-          </p>
-          <div className="min-h-[420px]">
-            {near && (
-              <Suspense fallback={null}>
-                {calculator === "rooms" ? <RoomsPlanner /> : <Calculator name={calculator} />}
-              </Suspense>
-            )}
-          </div>
-          <p className="mt-6 flex flex-wrap gap-x-8 gap-y-3">
-            <Link to="/measuring-tools-qatar" className={textLink}>{t(["Measure from a photo", "قِس من صورة"])}</Link>
-            <Link to="/floor-plan-drawing-qatar" className={textLink}>{t(["Draw a floor plan", "ارسم مخططاً"])}</Link>
-          </p>
-        </div>
+        <div role="tabpanel" className={panels.length > 1 ? "" : "mt-6"}>{shown?.[2]}</div>
       </div>
     </section>
   );

@@ -134,14 +134,14 @@ const PrivacyPolicy = () => {
             className="bg-white border border-gray-200 rounded-xl p-8 md:p-10 shadow-lg mb-10"
           >
             <div className="flex items-center gap-4 mb-6">
-              <div className="w-12 h-12 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-md">
+              <div className="w-12 h-12 bg-gradient-to-br from-maroon to-maroon-dark rounded-lg flex items-center justify-center shadow-md">
                 <FaBuilding className="text-white text-xl" />
               </div>
               <div>
                 <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight">
                   Ehan Tech
                 </h2>
-                <p className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.15em]">
+                <p className="text-maroon text-xs font-bold uppercase tracking-[0.15em]">
                   Construction & Trading Services
                 </p>
               </div>
@@ -168,8 +168,8 @@ const PrivacyPolicy = () => {
                 className="bg-white border border-gray-200 rounded-xl p-6 md:p-8 shadow-md hover:shadow-lg transition-shadow duration-300"
               >
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 bg-[#8A1538]/10 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
-                    <span className="text-[#8A1538]">{section.icon}</span>
+                  <div className="w-10 h-10 bg-maroon/10 rounded-lg flex items-center justify-center shrink-0 mt-0.5">
+                    <span className="text-maroon">{section.icon}</span>
                   </div>
                   <div className="flex-1">
                     <h3 className="text-lg font-bold text-gray-900 mb-3 tracking-tight">
@@ -188,7 +188,7 @@ const PrivacyPolicy = () => {
             className="bg-gradient-to-br from-[#0b0c10] to-[#1a1c23] rounded-xl p-8 md:p-10 mt-10 shadow-xl border border-gray-800"
           >
             <div className="flex items-center gap-3 mb-6">
-              <div className="w-10 h-10 bg-[#8A1538] rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-maroon rounded-lg flex items-center justify-center">
                 <FaEnvelope className="text-white text-lg" />
               </div>
               <h3 className="text-xl font-bold text-white tracking-tight">
@@ -204,14 +204,14 @@ const PrivacyPolicy = () => {
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <FaMapMarkerAlt className="text-[#8A1538] shrink-0" />
+                  <FaMapMarkerAlt className="text-maroon shrink-0" />
                   <span className="text-gray-300 text-sm">
                     Shop 304, Souq Al Haraz, Building 30, Street 850, Zone 26<br />
                     Najma, Doha, State of Qatar
                   </span>
                 </div>
                 <div className="flex items-center gap-3">
-                  <FaPhoneAlt className="text-[#8A1538] shrink-0" />
+                  <FaPhoneAlt className="text-maroon shrink-0" />
                   <a href="tel:+97450755702" className="text-gray-300 text-sm hover:text-[#fbe29f] transition-colors">
                     +974 5075 5702
                   </a>
@@ -219,13 +219,13 @@ const PrivacyPolicy = () => {
               </div>
               <div className="space-y-4">
                 <div className="flex items-center gap-3">
-                  <FaEnvelope className="text-[#8A1538] shrink-0" />
+                  <FaEnvelope className="text-maroon shrink-0" />
                   <a href="mailto:info.etcts@gmail.com" className="text-gray-300 text-sm hover:text-[#fbe29f] transition-colors">
                     info.etcts@gmail.com
                   </a>
                 </div>
                 <div className="flex items-center gap-3">
-                  <FaBuilding className="text-[#8A1538] shrink-0" />
+                  <FaBuilding className="text-maroon shrink-0" />
                   <span className="text-gray-300 text-sm">Ehan Tech Construction & Trading Services</span>
                 </div>
               </div>
@@ -243,7 +243,7 @@ const PrivacyPolicy = () => {
             className="text-center mt-10 text-gray-500 text-xs font-semibold uppercase tracking-wider"
           >
             <span className="inline-flex items-center gap-2">
-              <FaShieldAlt className="text-[#8A1538]" />
+              <FaShieldAlt className="text-maroon" />
               © {new Date().getFullYear()} Ehan Tech Construction and Trading Services — All Rights Reserved.
             </span>
           </div>

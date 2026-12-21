@@ -20,21 +20,21 @@ const ErrorPage = () => {
           <div className="w-full md:w-1/2 flex justify-center">
             <div className="relative">
               {/* Large 404 background */}
-              <div className="text-[180px] md:text-[250px] font-black text-[#8A1538]/5 select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+              <div className="text-[180px] md:text-[250px] font-black text-maroon/5 select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
                 404
               </div>
               {/* Icon */}
-              <div className="relative z-10 w-64 h-64 md:w-80 md:h-80 bg-gradient-to-br from-[#8A1538]/10 to-[#5a0e24]/10 rounded-full flex items-center justify-center">
-                <FaHardHat className="text-[#8A1538] text-8xl md:text-9xl" />
+              <div className="relative z-10 w-64 h-64 md:w-80 md:h-80 bg-gradient-to-br from-maroon/10 to-maroon-dark/10 rounded-full flex items-center justify-center">
+                <FaHardHat className="text-maroon text-8xl md:text-9xl" />
               </div>
             </div>
           </div>
 
           {/* Text Content */}
           <div className="w-full md:w-1/2 text-center md:text-start space-y-6">
-            <span className="text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
+            <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
 
-            <div className="inline-block bg-[#8A1538]/5 text-[#8A1538] text-xs font-bold uppercase tracking-[0.25em] px-4 py-1.5 rounded-full">
+            <div className="inline-block bg-maroon/5 text-maroon text-xs font-bold uppercase tracking-[0.25em] px-4 py-1.5 rounded-full">
               {t(["Error 404", "خطأ 404"])}
             </div>
 
@@ -52,7 +52,7 @@ const ErrorPage = () => {
             <div className="flex flex-col sm:flex-row gap-3">
               <Link
                 to="/"
-                className="inline-flex items-center justify-center gap-2 text-white bg-[#8A1538] hover:bg-[#6b102b] px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-all duration-300 shadow-lg"
+                className="inline-flex items-center justify-center gap-2 text-white bg-maroon hover:bg-maroon-dark px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-all duration-300 shadow-lg"
               >
                 <FaHome size={16} />
                 {t(["Go to homepage", "الصفحة الرئيسية"])}
@@ -69,7 +69,7 @@ const ErrorPage = () => {
             </div>
 
             <div className="pt-4 flex items-center gap-2 justify-center md:justify-start">
-              <FaBuilding className="text-[#8A1538] text-sm" />
+              <FaBuilding className="text-maroon text-sm" />
               <span className="text-gray-400 text-xs">
                 {t(["Serving all of Qatar", "نخدم جميع أنحاء قطر"])}
               </span>

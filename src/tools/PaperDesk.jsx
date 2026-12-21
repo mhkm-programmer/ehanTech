@@ -71,8 +71,14 @@ export const PaperDesk = ({ draw, name, title, children, actions }) => {
   }, [draw, ready]);
   return (
     <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-      <div className="min-w-0 flex flex-col gap-4">{children}</div>
-      <div className="min-w-0 lg:sticky lg:top-32 flex flex-col gap-5">
+      <div className="min-w-0 flex flex-col gap-4">
+        {children}
+        {/* Phones: the page comes after the form, so a button stays in reach to jump to it. */}
+        <a href="#paper-page" className="lg:hidden sticky bottom-[4.5rem] z-10 self-end inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-maroon text-white font-semibold shadow-lg">
+          <FaArrowDown size={13} aria-hidden="true" /> {t(["See the page and save", "عرض الصفحة وحفظها"])}
+        </a>
+      </div>
+      <div id="paper-page" className="min-w-0 lg:sticky lg:top-32 flex flex-col gap-5 scroll-mt-20">
         <PageActions build={async () => { await paperFonts(); return draw(8).pages; }} name={name} title={title} />
         {actions}
         <div className="bg-gray-100 rounded-md p-3 sm:p-5 flex flex-col gap-5 lg:max-h-[calc(100dvh-16rem)] lg:overflow-auto" tabIndex={-1}>
