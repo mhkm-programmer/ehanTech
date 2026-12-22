@@ -33,7 +33,7 @@ const Automatic_Gates = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Secure &<br/><span class='text-[#fbe29f]'>Convenient</span> Gates",
             subtitle: "Villa gate automation, compound entry systems, parking barriers, CCTV integration, intercom systems & 24/7 emergency gate repair — complete gate solutions for Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -129,7 +129,7 @@ const Automatic_Gates = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

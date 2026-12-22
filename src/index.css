@@ -80,3 +80,14 @@ html.dark canvas { color-scheme: light; }
 /* Rows that scroll sideways on phones, without a scrollbar. */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Design tools on phones and small tablets: the picture stays under the header
+   while the options below it scroll. The parent must be a flex column there. */
+@media (max-width: 1023px) {
+  .stay {
+    position: sticky;
+    top: 4rem;
+    z-index: 20;
+    box-shadow: 0 8px 12px -10px rgb(0 0 0 / 0.35);
+  }
+}

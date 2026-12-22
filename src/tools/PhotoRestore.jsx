@@ -72,11 +72,11 @@ const PhotoRestore = () => {
   const set = (key) => (v) => setSettings({ ...settings, [key]: v });
 
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-      <div className="bg-limestone rounded-md p-4 sm:p-6 flex flex-col items-center gap-4">
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] gap-6 lg:gap-12 lg:items-start">
+      <div className={`${photo ? "stay p-3" : "p-4"} lg:p-6 bg-limestone rounded-md flex flex-col items-center gap-2 lg:gap-4`}>
         {photo ? (
           <>
-            <div className="relative w-full select-none" style={{ aspectRatio: `${photo.width} / ${photo.height}` }}>
+            <div className="relative w-full max-w-[calc(34dvh*var(--shape))] lg:max-w-none select-none" style={{ aspectRatio: `${photo.width} / ${photo.height}`, "--shape": photo.width / photo.height }}>
               <canvas ref={after} className="absolute inset-0 w-full h-full" role="img" aria-label={t(["The repaired photo", "الصورة بعد الإصلاح"])} />
               <canvas ref={before} className="absolute inset-0 w-full h-full" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }} aria-hidden="true" />
               <span className="absolute top-0 bottom-0 w-0.5 bg-white shadow" style={{ left: `${split}%` }} aria-hidden="true" />

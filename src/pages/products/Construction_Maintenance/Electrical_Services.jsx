@@ -23,9 +23,9 @@ const Electrical_Services = () => {
             secondButtonLink: "#services",
           },
           {
-            tag: "Licensed Electricians • Safety Certified",
+            tag: "Experienced electricians • Safe installation",
             title: "Powering Qatar<br/><span class='text-[#fbe29f]'>With Precision</span>",
-            subtitle: "From residential rewiring to commercial power distribution — Schneider, Legrand & premium components installed by certified electricians.",
+            subtitle: "From residential rewiring to commercial power distribution — Schneider, Legrand & premium components installed by experienced electricians.",
             bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
             buttonText: "Book Inspection",
             buttonLink: "https://wa.me/97450755702",
@@ -33,7 +33,7 @@ const Electrical_Services = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Smart Electrical<br/><span class='text-[#fbe29f]'>Solutions</span> Qatar",
             subtitle: "CCTV, access control, home automation, generator connection, UPS, data cabling & 24/7 emergency electrical repair — complete electrical solutions.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -111,12 +111,12 @@ const Electrical_Services = () => {
         <div className="max-w-6xl mx-auto text-center">
           <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Why Ehan Tech</span>
           <h2 className="text-2xl md:text-4xl font-black text-gray-900 mt-4 mb-6">Why Choose Ehan Tech?</h2>
-          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver electrical excellence with licensed electricians, quality components, and guaranteed safety.</p>
+          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver electrical excellence with experienced electricians, quality components, and guaranteed safety.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Inspection", desc: "No-cost assessment & quote" },
-              { title: "Licensed Electricians", desc: "Certified & experienced team" },
+              { title: "Experienced Electricians", desc: "Skilled and experienced team" },
               { title: "Quality Components", desc: "Schneider, Legrand & global brands" },
               { title: "Safety First", desc: "Strict adherence to safety codes" },
               { title: "Competitive Pricing", desc: "Transparent rates, no hidden costs" },
@@ -145,7 +145,7 @@ const Electrical_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

@@ -22,7 +22,7 @@ const Construction_Work = () => {
             secondButtonLink: "/about-us",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Building the Future<br/>with Precision",
             subtitle: "Civil works, finishing and maintenance for homes, offices and shops across Qatar.",
             bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
@@ -102,7 +102,7 @@ const Construction_Work = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver construction excellence with quality materials, skilled professionals, and proven project management.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Consultation", desc: "No-cost site assessment & quote" },
               { title: "Quality Materials", desc: "Premium materials from trusted suppliers" },
               { title: "Skilled Team", desc: "120+ experienced professionals" },
@@ -133,7 +133,7 @@ const Construction_Work = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

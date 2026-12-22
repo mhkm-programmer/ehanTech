@@ -33,7 +33,7 @@ const Tile_Marble_Works = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Expert Installation<br/><span class='text-[#fbe29f]'>Every Detail Matters</span>",
             subtitle: "Floor tiling, wall cladding, bathroom fitting, kitchen backsplash, waterproofing, polishing & restoration — complete tile & marble solutions.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -114,7 +114,7 @@ const Tile_Marble_Works = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver tile and marble excellence with precision, quality materials, and skilled craftsmanship.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Site Inspection", desc: "No-cost assessment & quote" },
               { title: "Premium Materials", desc: "Direct from trusted suppliers" },
               { title: "Skilled Team", desc: "Expert tile & marble craftsmen" },
@@ -145,7 +145,7 @@ const Tile_Marble_Works = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

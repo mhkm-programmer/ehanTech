@@ -1,19 +1,23 @@
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FaCheck, FaCopy, FaDownload, FaEnvelope, FaPlus, FaShareAlt, FaTrash, FaWhatsapp } from "react-icons/fa";
+import { FaCheck, FaCopy, FaDownload, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
 import { rates } from "../data/rates";
 import { shopNames, shops } from "../data/shop";
 import { site } from "../data/site";
 import { t } from "../i18n";
-import { PictureButton, Swatches } from "./controls";
+import { Swatches, Tick } from "./controls";
+import { LayerPanel, LayerStage } from "./LayerEditor";
+import { newLayer } from "./designLayers";
 import PhotoDrop from "./PhotoDrop";
+import SendOrder from "./SendOrder";
 import { money } from "./documents";
-import { drawItem, previewColours, wordy } from "./shopPreview";
-import { SelectField, TextField, download, plainButton, primaryButton, remember, toBlob, whatsappLink } from "./ui";
+import { copyCanvas, orderNumber, uploadsOn } from "./orderPhotos";
+import { darkFace, drawItem, previewColours, wordy } from "./shopPreview";
+import { SelectField, TextField, download, plainButton, remember, toBlob } from "./ui";
 
-// Choose a product, answer its questions, add a name and a logo or photo when it
-// can be personalised, see it, and send the whole order to us on WhatsApp.
-// Nothing is paid or stored on our side: the order is the WhatsApp message.
+// Three steps: choose a product; answer its questions, add photos, a logo or a name
+// and watch the preview; then send the whole order on WhatsApp or by email.
+// Photos belong to the product they were added to and go with the order.
 
 const field = "mt-1.5 w-full min-h-[44px] px-3 bg-white border border-gray-300 rounded-md text-ink focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20";
 const chip = (on) => `min-h-[44px] px-4 rounded-full border text-sm font-semibold transition-colors ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700 hover:border-maroon hover:text-maroon"}`;
@@ -29,19 +33,13 @@ const ways = {
 };
 const times = [["", ["Any time", "أي وقت"]], ["morning", ["Morning", "صباحاً"]], ["afternoon", ["Afternoon", "ظهراً"]], ["evening", ["Evening", "مساءً"]]];
 
-const orderNumber = () => {
-  const d = new Date();
-  const two = (n) => String(n).padStart(2, "0");
-  return `ET-${String(d.getFullYear()).slice(2)}${two(d.getMonth() + 1)}${two(d.getDate())}-${Math.floor(100 + Math.random() * 900)}`;
-};
-
-const Preview = ({ shape, colour, text, line2, image, choices, onCanvas }) => {
+const Preview = ({ shape, colour, text, line2, photos, choices, title, rows, layers, plain, onCanvas }) => {
   const ref = useRef(null);
   useEffect(() => {
-    drawItem(ref.current, shape, { colour, text, line2, image, choices: JSON.parse(choices) });
+    drawItem(ref.current, shape, { colour, text, line2, image: photos[0], images: photos, choices: JSON.parse(choices), title, rows: JSON.parse(rows), layers, plain });
     onCanvas(ref.current);
-  }, [shape, colour, text, line2, image, choices, onCanvas]);
-  return <canvas ref={ref} role="img" aria-label={t(["Preview of your design", "معاينة تصميمك"])} className="block w-full max-w-[320px] h-auto rounded-md mx-auto" />;
+  }, [shape, colour, text, line2, photos, choices, title, rows, layers, plain, onCanvas]);
+  return <canvas ref={ref} role="img" aria-label={t(["Preview of your design", "معاينة تصميمك"])} className="block w-full h-auto rounded-md" />;
 };
 
 const Field = ({ label, children }) => {
@@ -52,6 +50,21 @@ const Field = ({ label, children }) => {
       {children(id)}
     </div>
   );
+};
+
+const Thumb = ({ canvas }) => {
+  const src = useMemo(() => canvas.toDataURL("image/jpeg", 0.5), [canvas]);
+  return <img src={src} alt="" className="w-11 h-11 object-cover rounded ring-1 ring-black/10" />;
+};
+
+/** What a useful photo shows, for each shop. */
+const photoHint = (shop, item) => {
+  if (item.custom) return ["The first one is placed on the product. Add more if you want to show us anything else.", "توضع الصورة الأولى على المنتج، ويمكنك إضافة صور أخرى توضح ما تريد."];
+  if (shop === "repair") return ["Show us the device and the damage.", "صوّر الجهاز والعطل."];
+  if (shop === "typing") return ["A clear photo of each page.", "صورة واضحة لكل صفحة."];
+  if (shop === "photo") return ["The photos you want us to print or edit.", "الصور التي تريد طباعتها أو تعديلها."];
+  if (shop === "furniture") return ["The place it goes, or a design you like.", "المكان المخصص له أو تصميم يعجبك."];
+  return ["A picture of the one you want, or of yours to match.", "صورة للمنتج الذي تريده أو لجهازك لنختار ما يناسبه."];
 };
 
 /** Where an item is: [shop, group index], or null. */
@@ -80,7 +93,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     setItemId(asked);
   }, [asked, shopKeys]);
   const [photos, setPhotos] = useState([]);
-  const [sharing, setSharing] = useState(false);
+  const [allItems, setAllItems] = useState(false);
   const item = useMemo(() => {
     const found = groups.flatMap((g) => g.items).find((i) => i.id === itemId) || groups[0].items[0];
     // A personalised item takes its colour from the swatches beside the preview.
@@ -91,7 +104,10 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   const [colour, setColour] = useState(previewColours[0][0]);
   const [name, setName] = useState("");
   const [line2, setLine2] = useState("");
-  const [image, setImage] = useState(null);
+  const [layers, setLayers] = useState([]); // the customer's own parts, see designLayers.js
+  const [chosenLayer, setChosenLayer] = useState(null);
+  const [plain, setPlain] = useState(false); // the sample design is off
+  const [extra, setExtra] = useState([]); // questions the customer added: [name, answer]
   const [cart, setCart] = useState([]);
   const [who, setWho] = useState(() => remember.get("order-details", { name: "", phone: "", area: "" }));
   const [way, setWay] = useState("");
@@ -102,6 +118,8 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   const [copied, setCopied] = useState(false);
   const [missing, setMissing] = useState(false);
   const canvas = useRef(null);
+  const keepCanvas = useCallback((c) => { canvas.current = c; }, []);
+  const studio = useRef(null);
   const wayList = ways[shop] || ways.other;
 
   useEffect(() => remember.set("order-details", who), [who]);
@@ -111,6 +129,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     setGroup(0);
     setItemId(shops[key][0].items[0].id);
     setAnswers({});
+    setAllItems(false);
   };
   const pickItem = (id) => {
     setItemId(id);
@@ -118,30 +137,66 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     setQty(1);
   };
 
+  const chosen = item.fields.map((q) => [q.label, answers[q.key] ?? (q.options ? q.options[0][1] : "")]).filter(([, v]) => (Array.isArray(v) ? v[0] : v));
+  const personal = photos.length > 0 || !!name.trim() || !!line2.trim() || layers.length > 0 || extra.some(([, v]) => v.trim());
+  // Something without a printed face gets a blank sheet once the customer draws on it.
+  const board = !item.custom && layers.length > 0;
+  const designed = item.custom || board;
+  /** Turns the photo and the words in the form into parts that can be moved about. */
+  const placeMyself = (on) => {
+    setPlain(on);
+    if (!on) return;
+    const ink = darkFace(item.shape, colour, true) ? "#FFFFFF" : "#1F1D24";
+    const text = (words, y, size) => words.trim() && newLayer("text", { text: words.trim(), y, size, colour: ink, font: "plain", bold: true, back: "" });
+    const image = photos[0];
+    const added = [
+      image && newLayer("picture", { image, ratio: image.height / image.width, size: Math.min(130, (130 * image.width) / image.height), mask: "none", y: 170 }),
+      text(name, image ? 255 : 195, 26),
+      text(line2, image ? 285 : 230, 16),
+    ].filter(Boolean);
+    setLayers((now) => [...now, ...added]);
+    setName("");
+    setLine2("");
+    setPhotos((now) => now.slice(1));
+  };
   const current = () => {
-    const details = item.fields.map((q) => [q.label, answers[q.key] ?? (q.options ? q.options[0][1] : "")]).filter(([, v]) => (Array.isArray(v) ? v[0] : v));
+    const details = [...chosen];
     if (item.custom) {
       details.push([["Colour", "اللون"], previewColours.find(([c]) => c === colour)?.[1] || colour]);
       if (name.trim()) details.push([["Name or text", "الاسم أو النص"], name.trim()]);
       if (wordy.has(item.shape) && line2.trim()) details.push([["Second line", "السطر الثاني"], line2.trim()]);
-      if (image) details.push([["Logo or photo", "الشعار أو الصورة"], ["I will send it in this chat", "سأرسلها في هذه المحادثة"]]);
     }
-    return { key: `${item.id}-${Date.now()}`, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, price: priceOf(item.id) };
+    const written = layers.filter((l) => l.type === "text" && l.text.trim()).map((l) => l.text.trim().replace(/\s*\n\s*/g, " / "));
+    if (written.length) details.push([["Text on the design", "النص على التصميم"], written.join(" | ")]);
+    layers.filter((l) => l.qr !== undefined).forEach((l) => details.push([["QR code opens", "رمز QR يفتح"], l.qr]));
+    extra.filter(([, v]) => v.trim()).forEach(([label, v]) => details.push([label.trim() ? [label.trim(), label.trim()] : ["Note", "ملاحظة"], v.trim()]));
+    // The pictures in the design go along in full quality too.
+    const used = layers.filter((l) => l.type === "picture" && l.qr === undefined).map((l) => l.image);
+    return { key: `${item.id}-${Date.now()}`, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, photos: [...new Set([...photos, ...used])], price: priceOf(item.id) };
   };
   const addToOrder = () => {
-    setCart([...cart, current()]);
+    setCart([...cart, { ...current(), preview: personal && designed && canvas.current ? copyCanvas(canvas.current) : null }]);
     setName("");
     setLine2("");
-    setImage(null);
+    setPhotos([]);
+    setLayers([]);
+    setChosenLayer(null);
+    setPlain(false);
+    setExtra([]);
+    setAnswers({});
     setQty(1);
   };
 
-  const lines = cart.length ? cart : [current()];
+  // The item on screen is part of the order until something is added, and after that
+  // whenever the customer has put a photo, a text or an answer on it.
+  const open = !cart.length || personal || Object.keys(answers).length > 0;
+  const lines = open ? [...cart, current()] : cart;
+  const photoCount = lines.reduce((n, l) => n + l.photos.length, 0);
   const priced = lines.every((l) => l.price !== undefined);
   const total = lines.reduce((s, l) => s + (l.price || 0) * l.qty, 0);
   const show = (v) => (Array.isArray(v) ? t(v) : v);
 
-  const message = () => {
+  const message = (links) => {
     const out = [`${quote ? t(["Quotation request from the website", "طلب عرض سعر من الموقع"]) : t(["New order from the website", "طلب جديد من الموقع"])} - ${site.shortName}`, `${t(["Order no.", "رقم الطلب"])}: ${number}`, ""];
     lines.forEach((l, i) => {
       out.push(`${i + 1}) ${t(l.label)} × ${l.qty}${l.unit ? ` ${t(l.unit)}` : ""}`);
@@ -155,197 +210,227 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     if (who.area) out.push(`${t(["Area or address", "المنطقة أو العنوان"])}: ${who.area}`);
     if (date || time) out.push(`${t(["Preferred day", "اليوم المفضل"])}: ${[date, time && t(times.find(([k]) => k === time)[1])].filter(Boolean).join(", ")}`);
     if (notes.trim()) out.push(`${t(["Notes", "ملاحظات"])}: ${notes.trim()}`);
-    if (photos.length) out.push("", t([`Photos: ${photos.length}. I am attaching them in this chat.`, `الصور: ${photos.length}، سأرفقها في هذه المحادثة.`]));
-    else if (lines.some((l) => l.details.some(([label]) => label[0] === "Logo or photo"))) out.push("", t(["I will attach my logo or photo in this chat.", "سأرفق الشعار أو الصورة في هذه المحادثة."]));
+    if (links) out.push("", `${t(["Photos", "الصور"])}:`, ...links);
+    else if (photoCount) out.push("", t([`Photos: ${photoCount}, sent right after this message.`, `الصور: ${photoCount}، تصل بعد هذه الرسالة مباشرة.`]));
     return out.join("\n");
   };
 
   const ready = who.name.trim() && who.phone.trim();
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(message());
+      await navigator.clipboard.writeText(message(null));
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
       setCopied(false);
     }
   };
-  // Phones can share the photos and the order together, straight into WhatsApp.
-  const files = async () => {
-    const list = [...photos];
-    if (item.custom && canvas.current) list.unshift(canvas.current);
-    const blobs = await Promise.all(list.map((c) => toBlob(c, "image/jpeg", 0.85)));
-    return blobs.map((b, i) => new File([b], `${number}-${i + 1}.jpg`, { type: "image/jpeg" }));
-  };
-  // A wa.me link carries text only. Phones that can share files send the photos with the
-  // order in one go; elsewhere the photos are saved and the chat opens to attach them.
-  const [saved, setSaved] = useState(0);
-  const sendAll = async (e) => {
-    e.preventDefault();
-    if (!ready) { setMissing(true); return; }
-    if (!photos.length) { window.open(whatsappLink(message()), "_blank", "noopener"); return; }
-    setSharing(true);
-    try {
-      const attached = await files();
-      const data = { text: message(), files: attached };
-      if (navigator.canShare?.(data)) {
-        await navigator.share(data);
-        return;
-      }
-      attached.forEach((f) => download(f, f.name));
-      setSaved(attached.length);
-      window.open(whatsappLink(message()), "_blank", "noopener");
-    } catch {
-      /* the visitor closed the share sheet */
-    } finally {
-      setSharing(false);
-    }
-  };
-  const emailLink = `mailto:${site.email}?subject=${encodeURIComponent(quote ? t([`Quotation request ${number}`, `طلب عرض سعر ${number}`]) : t([`Order ${number}`, `طلب ${number}`]))}&body=${encodeURIComponent(message())}`;
-  const email = async (e) => {
-    if (!ready) { e.preventDefault(); setMissing(true); return; }
-    if (photos.length) {
-      (await files()).forEach((f) => download(f, f.name));
-      setSaved(photos.length + (item.custom ? 1 : 0));
-    }
+  const pictures = () =>
+    lines.flatMap((l, i) => {
+      const shown = l.preview || (open && i === lines.length - 1 && designed && personal ? canvas.current : null);
+      return [
+        ...(shown ? [{ canvas: shown, name: `${number}-${i + 1}-${l.id}-design` }] : []),
+        ...l.photos.map((p, n) => ({ canvas: p, name: `${number}-${i + 1}-${l.id}-photo-${n + 1}` })),
+      ];
+    });
+  const check = () => {
+    setMissing(!ready);
+    return !!ready;
   };
   const savePicture = async () => canvas.current && download(await toBlob(canvas.current), `${number}-${item.id}.png`);
 
+
+  const items = (groups[group] || groups[0]).items;
+  const row = "-mx-5 px-5 sm:mx-0 sm:px-0 flex sm:flex-wrap gap-2 relative overflow-x-auto no-scrollbar";
+  const step = (n, label) => (
+    <h3 className="flex items-center gap-3 text-lg sm:text-xl font-bold text-ink">
+      <span className="w-8 h-8 shrink-0 rounded-full bg-maroon text-white text-sm flex items-center justify-center" aria-hidden="true">{n}</span>
+      {label}
+    </h3>
+  );
+  const choose = (id) => {
+    pickItem(id);
+    // On a phone the list fills the screen, so show the product that was chosen.
+    if (window.innerWidth < 1024) studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)] gap-8 lg:gap-12 items-start">
-      <div className="min-w-0 flex flex-col gap-6">
+    <div className="flex flex-col gap-8 lg:gap-10">
+      <div className="min-w-0 flex flex-col gap-4">
+        {step(1, t(["Choose a product", "اختر المنتج"]))}
         {shopKeys.length > 1 && (
-          <div role="group" aria-label={t(["Shop", "المتجر"])} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t(["Shop", "المتجر"])} className={row}>
             {shopKeys.map((key) => (
-              <button key={key} type="button" aria-pressed={shop === key} onClick={() => pickShop(key)} className={chip(shop === key)}>{t(shopNames[key])}</button>
+              <button key={key} type="button" aria-pressed={shop === key} onClick={() => pickShop(key)} className={`shrink-0 ${chip(shop === key)}`}>{t(shopNames[key])}</button>
             ))}
           </div>
         )}
         {groups.length > 1 && (
-          <div role="group" aria-label={t(["Category", "الفئة"])} className="flex flex-wrap gap-2">
+          <div role="group" aria-label={t(["Category", "الفئة"])} className={row}>
             {groups.map((g, i) => (
-              <button key={i} type="button" aria-pressed={group === i} onClick={() => { setGroup(i); pickItem(g.items[0].id); }} className={chip(group === i)}>{t(g.label)}</button>
+              <button key={i} type="button" aria-pressed={group === i} onClick={() => { setGroup(i); setAllItems(false); pickItem(g.items[0].id); }} className={`shrink-0 ${chip(group === i)}`}>{t(g.label)}</button>
             ))}
           </div>
         )}
-        <fieldset>
-          <legend className="text-sm font-semibold text-gray-900">{t(["Choose", "اختر"])}</legend>
-          <div className="mt-2 grid grid-cols-2 sm:grid-cols-3 gap-2">
-            {(groups[group] || groups[0]).items.map((i) => (
-              <button key={i.id} type="button" aria-pressed={i.id === item.id} onClick={() => pickItem(i.id)} className={`min-h-[56px] px-3 py-2 rounded-md border text-sm font-medium text-start leading-snug ${i.id === item.id ? "border-maroon ring-1 ring-maroon text-maroon bg-white" : "border-gray-300 bg-white text-gray-800 hover:border-maroon"}`}>
-                {t(i.label)}
-              </button>
-            ))}
-          </div>
-        </fieldset>
+        <div role="group" aria-label={t(["Product", "المنتج"])} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+          {items.map((i, n) => (
+            <button key={i.id} type="button" aria-pressed={i.id === item.id} onClick={() => choose(i.id)} className={`min-h-[52px] px-3 py-2 rounded-md border text-sm font-medium text-start leading-snug ${n > 5 && !allItems && i.id !== item.id ? "hidden sm:block" : ""} ${i.id === item.id ? "border-maroon ring-1 ring-maroon text-maroon bg-white" : "border-gray-300 bg-white text-gray-800 hover:border-maroon"}`}>
+              {t(i.label)}
+            </button>
+          ))}
+        </div>
+        {items.length > 6 && !allItems && (
+          <button type="button" onClick={() => setAllItems(true)} className={`sm:hidden ${plainButton}`}>{t([`Show all ${items.length}`, `عرض الكل (${items.length})`])}</button>
+        )}
+      </div>
 
-        <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 sm:p-5 flex flex-col gap-4">
-          <h3 className="text-lg font-bold text-gray-900">{t(item.label)}</h3>
-          <div className="grid sm:grid-cols-2 gap-4">
-            {item.fields.map((q) =>
-              q.options ? (
-                <SelectField key={q.key} label={q.label} value={answers[q.key] ? q.options.find(([, l]) => l === answers[q.key])?.[0] : q.options[0][0]} options={q.options} onChange={(v) => setAnswers({ ...answers, [q.key]: q.options.find(([k]) => k === v)[1] })} />
-              ) : (
-                <TextField key={q.key} label={q.label} rows={2} value={answers[q.key] || ""} maxLength={300} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
-              ),
-            )}
-            <Field label={["Quantity", "الكمية"]}>
-              {(id) => <input id={id} type="number" inputMode="numeric" min="1" dir="ltr" value={qty} onChange={(e) => setQty(e.target.value)} className={field} />}
-            </Field>
-          </div>
-          {item.custom && (
-            <div className="flex flex-col gap-4">
-              <Swatches label={["Colour", "اللون"]} colors={previewColours} value={colour} onChange={setColour} />
-              <div className={wordy.has(item.shape) ? "grid sm:grid-cols-2 gap-4" : ""}>
-                <TextField label={wordy.has(item.shape) ? ["Company or name", "اسم الشركة أو الاسم"] : ["Name or text on it", "الاسم أو النص عليه"]} rows={2} value={name} maxLength={160} onChange={setName} />
-                {wordy.has(item.shape) && <TextField label={["Second line: title, phone or date", "السطر الثاني: المسمى أو الهاتف أو التاريخ"]} rows={2} value={line2} maxLength={200} onChange={setLine2} />}
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <PictureButton onPicture={setImage}>{image ? t(["Change logo or photo", "تغيير الشعار أو الصورة"]) : t(["Add your logo or photo", "أضف شعارك أو صورتك"])}</PictureButton>
-                {image && <button type="button" onClick={() => setImage(null)} className={plainButton}>{t(["Remove", "إزالة"])}</button>}
-              </div>
+      <div ref={studio} className="min-w-0 flex flex-col gap-4 scroll-mt-20 lg:scroll-mt-24">
+        {step(2, item.custom ? t(["Make it yours", "صمّمه على ذوقك"]) : t(["Tell us the details", "أخبرنا بالتفاصيل"]))}
+        <div className="rounded-lg border border-gray-200 bg-white lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start">
+          {/* The preview stays in view while the options below it are changed. */}
+          <div className={`sticky top-16 lg:top-24 z-20 flex ${layers.length ? "flex-col gap-1" : "gap-4"} lg:flex-col lg:gap-4 items-center p-3 sm:p-4 lg:p-6 bg-white rounded-t-lg border-b lg:border-b-0 border-gray-200 shadow-[0_6px_12px_-8px_rgba(0,0,0,0.25)] lg:shadow-none`}>
+            <div className={`shrink-0 lg:w-full lg:max-w-[460px] ${layers.length ? "w-[min(80vw,38dvh)]" : "w-32 min-[400px]:w-40"}`}>
+            <LayerStage layers={layers} chosen={chosenLayer} onChoose={setChosenLayer} onChange={setLayers}>
+            <Preview
+              shape={item.shape}
+              layers={layers}
+              plain={plain || board}
+              colour={colour}
+              text={name}
+              line2={line2}
+              photos={photos}
+              choices={JSON.stringify(Object.fromEntries(item.fields.filter((q) => q.options).map((q) => [q.key, (answers[q.key] || q.options[0][1])[0]])))}
+              title={t(item.label)}
+              rows={JSON.stringify(chosen.map(([label, v]) => [t(label), show(v)]))}
+              onCanvas={keepCanvas}
+            />
+            </LayerStage>
             </div>
-          )}
-          <p className="text-gray-700">
-            {priceOf(item.id) !== undefined
-              ? <>{t(["Price", "السعر"])}: <strong dir="ltr">QAR {money(priceOf(item.id))}</strong> {t(["each", "للقطعة"])} · {t(["Total", "الإجمالي"])} <strong dir="ltr">QAR {money(priceOf(item.id) * Math.max(1, Math.round(qty) || 1))}</strong></>
-              : t(["We will send you the price on WhatsApp.", "سنرسل لك السعر على واتساب."])}
-          </p>
-          <button type="button" onClick={addToOrder} className={`${plainButton} self-start`}><FaPlus size={13} aria-hidden="true" /> {t(["Add to order", "أضف إلى الطلب"])}</button>
+            <div className={`min-w-0 lg:w-full lg:text-center ${layers.length ? "w-full flex items-center justify-between gap-3 [&>p+p]:hidden lg:block lg:[&>p+p]:block" : "flex-1"}`}>
+              <p className="font-bold text-ink leading-snug">{t(item.label)}</p>
+              <p className="mt-1 text-sm text-gray-600">
+                {priceOf(item.id) !== undefined
+                  ? <><strong dir="ltr">QAR {money(priceOf(item.id))}</strong> {t(["each", "للقطعة"])}</>
+                  : t(["Price sent on WhatsApp", "السعر على واتساب"])}
+              </p>
+              <button type="button" onClick={savePicture} className="mt-1 min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline"><FaDownload size={12} aria-hidden="true" /> {t(["Save preview", "حفظ المعاينة"])}</button>
+            </div>
+          </div>
+
+          <div className="min-w-0 flex flex-col gap-5 p-4 sm:p-6">
+            <PhotoDrop
+              photos={photos}
+              onChange={setPhotos}
+              label={plain ? ["Photos to send with the order (optional)", "صور تُرسل مع الطلب (اختياري)"] : item.custom ? ["Your photo or logo", "صورتك أو شعارك"] : ["Your photos (optional)", "صورك (اختياري)"]}
+              hint={plain ? ["To put a picture on the product, use Picture below.", "لوضع صورة على المنتج استخدم زر الصورة أدناه."] : photoHint(shop, item)}
+            />
+            {item.custom && (
+              <>
+                {!plain && <div className={wordy.has(item.shape) ? "grid sm:grid-cols-2 gap-4" : ""}>
+                  <TextField label={wordy.has(item.shape) ? ["Company or name", "اسم الشركة أو الاسم"] : ["Name or text on it", "الاسم أو النص عليه"]} rows={2} value={name} maxLength={160} onChange={setName} />
+                  {wordy.has(item.shape) && <TextField label={["Second line: title, phone or date", "السطر الثاني: المسمى أو الهاتف أو التاريخ"]} rows={2} value={line2} maxLength={200} onChange={setLine2} />}
+                </div>}
+                <Swatches label={["Colour", "اللون"]} colors={previewColours} value={colour} onChange={setColour} />
+              </>
+            )}
+            <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
+              <div>
+                <h4 className="font-bold text-ink">{t(["Design it freely", "صمّم بحرية"])}</h4>
+                <p className="mt-1 text-sm text-gray-600">{t(["Add as many texts, pictures and shapes as you like. Drag them on the product; pull the corner to size or turn.", "أضف ما تشاء من النصوص والصور والأشكال. اسحبها على المنتج، واسحب الزاوية لتغيير الحجم أو الدوران."])}</p>
+              </div>
+              {item.custom && <Tick label={["Start from a plain product and place everything myself", "ابدأ بمنتج فارغ وأضع كل شيء بنفسي"]} checked={plain} onChange={placeMyself} />}
+              <LayerPanel layers={layers} chosen={chosenLayer} onChoose={setChosenLayer} onChange={setLayers} ink={darkFace(item.custom ? item.shape : "slip", colour, plain || board) ? "#FFFFFF" : "#1F1D24"} />
+            </div>
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
+              {item.fields.map((q) =>
+                q.options ? (
+                  <SelectField key={q.key} label={q.label} value={answers[q.key] ? q.options.find(([, l]) => l === answers[q.key])?.[0] : q.options[0][0]} options={q.options} onChange={(v) => setAnswers({ ...answers, [q.key]: q.options.find(([k]) => k === v)[1] })} />
+                ) : (
+                  <TextField key={q.key} label={q.label} rows={1} value={answers[q.key] || ""} maxLength={300} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
+                ),
+              )}
+              <Field label={["Quantity", "الكمية"]}>
+                {(id) => <input id={id} type="number" inputMode="numeric" min="1" dir="ltr" value={qty} onChange={(e) => setQty(e.target.value)} className={field} />}
+              </Field>
+            </div>
+            <div className="flex flex-col gap-3">
+              {extra.map(([label, value], n) => (
+                <div key={n} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_44px] gap-2 items-end">
+                  <TextField label={["Name of the field", "اسم الحقل"]} maxLength={40} placeholder={t(["Such as: back side", "مثال: الوجه الخلفي"])} value={label} onChange={(v) => setExtra(extra.map((e, k) => (k === n ? [v, e[1]] : e)))} />
+                  <TextField label={["What you want", "ما تريده"]} maxLength={300} value={value} onChange={(v) => setExtra(extra.map((e, k) => (k === n ? [e[0], v] : e)))} />
+                  <button type="button" aria-label={t(["Remove this field", "إزالة هذا الحقل"])} onClick={() => setExtra(extra.filter((_, k) => k !== n))} className="h-11 flex items-center justify-center text-gray-500 hover:text-maroon"><FaTimes size={14} aria-hidden="true" /></button>
+                </div>
+              ))}
+              {extra.length < 12 && <button type="button" onClick={() => setExtra([...extra, ["", ""]])} className={`${plainButton} self-start`}><FaPlus size={13} aria-hidden="true" /> {t(["Add your own field", "أضف حقلاً خاصاً بك"])}</button>}
+            </div>
+            <button type="button" onClick={addToOrder} className={`${plainButton} self-start`}><FaPlus size={13} aria-hidden="true" /> {t(["Add and choose another", "أضف واختر منتجاً آخر"])}</button>
+          </div>
         </div>
       </div>
 
-      <div className="min-w-0 lg:sticky lg:top-32 flex flex-col gap-5">
-        {item.custom && (
-          <div className="flex flex-col gap-3">
-            <Preview shape={item.shape} colour={colour} text={name} line2={line2} image={image} choices={JSON.stringify(Object.fromEntries(item.fields.filter((q) => q.options).map((q) => [q.key, (answers[q.key] || q.options[0][1])[0]])))} onCanvas={(c) => { canvas.current = c; }} />
-            <button type="button" onClick={savePicture} className={`${plainButton} self-center`}><FaDownload size={13} aria-hidden="true" /> {t(["Save the preview", "حفظ المعاينة"])}</button>
-          </div>
-        )}
-
-        <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-5 flex flex-col gap-4">
-          <h3 className="text-lg font-bold text-gray-900">{t(["Your order", "طلبك"])} <span className="text-sm font-medium text-gray-500" dir="ltr">{number}</span></h3>
-          {cart.length ? (
-            <ul className="divide-y divide-gray-100">
-              {cart.map((l) => (
-                <li key={l.key} className="py-2 flex items-start justify-between gap-3">
+      <div className="min-w-0 flex flex-col gap-4">
+        {step(3, quote ? t(["Send for a quotation", "أرسل لطلب عرض السعر"]) : t(["Send your order", "أرسل طلبك"]))}
+        <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-6 grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-6 lg:gap-10 items-start">
+          <div className="min-w-0">
+            <p className="font-bold text-ink">{t(["Your order", "طلبك"])} <span className="text-sm font-medium text-gray-500" dir="ltr">{number}</span></p>
+            <ul className="mt-2 divide-y divide-gray-100">
+              {lines.map((l, i) => (
+                <li key={i < cart.length ? l.key : "open"} className="py-3 flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold text-gray-900">{t(l.label)} × {l.qty}</p>
-                    <p className="text-sm text-gray-600">{l.details.map(([, v]) => show(v)).filter(Boolean).join(" · ")}</p>
+                    <p className="text-sm text-gray-600 break-words">{l.details.map(([, v]) => show(v)).filter(Boolean).join(", ")}</p>
+                    {l.photos.length > 0 && (
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {l.photos.map((p, n) => <Thumb key={n} canvas={p} />)}
+                      </div>
+                    )}
                   </div>
-                  <button type="button" aria-label={t(["Remove", "إزالة"])} onClick={() => setCart(cart.filter((c) => c.key !== l.key))} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-md text-gray-500 hover:text-maroon"><FaTrash size={13} aria-hidden="true" /></button>
+                  {i < cart.length && (
+                    <button type="button" aria-label={t(["Remove", "إزالة"])} onClick={() => setCart(cart.filter((c) => c.key !== l.key))} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-md text-gray-500 hover:text-maroon"><FaTrash size={13} aria-hidden="true" /></button>
+                  )}
                 </li>
               ))}
             </ul>
-          ) : (
-            <p className="text-sm text-gray-600">{t(["Nothing added yet. If you send now, the item you are looking at is sent.", "لم تتم إضافة شيء بعد. إذا أرسلت الآن فسيُرسل المنتج المعروض."])}</p>
-          )}
-          {priced && <p className="font-semibold text-gray-900">{t(["Total", "الإجمالي"])}: <span dir="ltr">QAR {money(total)}</span></p>}
+            {priced && <p className="pt-3 border-t border-gray-200 font-semibold text-gray-900">{t(["Total", "الإجمالي"])}: <span dir="ltr">QAR {money(total)}</span></p>}
+          </div>
 
-          <div className="grid sm:grid-cols-2 gap-4">
-            <TextField label={["Your name", "اسمك"]} value={who.name} maxLength={60} onChange={(v) => setWho({ ...who, name: v })} />
-            <Field label={["Phone or WhatsApp", "الهاتف أو واتساب"]}>
-              {(id) => <input id={id} type="tel" inputMode="tel" dir="ltr" autoComplete="tel" value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} className={field} />}
+          <div className="min-w-0 flex flex-col gap-4">
+            <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
+              <TextField label={["Your name", "اسمك"]} value={who.name} maxLength={60} onChange={(v) => setWho({ ...who, name: v })} />
+              <Field label={["Phone or WhatsApp", "الهاتف أو واتساب"]}>
+                {(id) => <input id={id} type="tel" inputMode="tel" dir="ltr" autoComplete="tel" value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} className={field} />}
+              </Field>
+              <SelectField label={["How", "الطريقة"]} value={way || wayList[0][0]} options={wayList} onChange={setWay} />
+              <TextField label={["Area or address", "المنطقة أو العنوان"]} rows={1} value={who.area} maxLength={240} onChange={(v) => setWho({ ...who, area: v })} />
+              <Field label={["Preferred day", "اليوم المفضل"]}>
+                {(id) => <input id={id} type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />}
+              </Field>
+              <SelectField label={["Preferred time", "الوقت المفضل"]} value={time} options={times} onChange={setTime} />
+            </div>
+            <Field label={["Notes", "ملاحظات"]}>
+              {(id) => <textarea id={id} dir="auto" rows={2} maxLength={400} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${field} py-2`} />}
             </Field>
-            <SelectField label={["How", "الطريقة"]} value={way || wayList[0][0]} options={wayList} onChange={setWay} />
-            <TextField label={["Area or address", "المنطقة أو العنوان"]} rows={2} value={who.area} maxLength={240} onChange={(v) => setWho({ ...who, area: v })} />
-            <Field label={["Preferred day", "اليوم المفضل"]}>
-              {(id) => <input id={id} type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />}
-            </Field>
-            <SelectField label={["Preferred time", "الوقت المفضل"]} value={time} options={times} onChange={setTime} />
-          </div>
-          <PhotoDrop
-            photos={photos}
-            onChange={setPhotos}
-            label={["Your photos (optional)", "صورك (اختياري)"]}
-            hint={["A photo of the design, the place, the device or a sample helps us get it right.", "صورة للتصميم أو المكان أو الجهاز أو عينة تساعدنا على تنفيذه بدقة."]}
-          />
-          <Field label={["Notes", "ملاحظات"]}>
-            {(id) => <textarea id={id} dir="auto" rows={3} maxLength={400} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${field} py-2`} />}
-          </Field>
-          {missing && !ready && <p role="alert" className="text-red-700">{t(["Please write your name and phone number.", "يرجى كتابة اسمك ورقم هاتفك."])}</p>}
-          <div className="flex flex-wrap gap-3">
-            <a href={ready ? whatsappLink(message()) : "#"} onClick={sendAll} aria-busy={sharing} className={`${primaryButton} !bg-[#1DA851] hover:!bg-[#178f45]`}>
-              {photos.length ? <FaShareAlt size={15} aria-hidden="true" /> : <FaWhatsapp size={18} aria-hidden="true" />}
-              {quote
-                ? t(["Ask for a quotation on WhatsApp", "اطلب عرض سعر على واتساب"])
-                : photos.length ? t([`Send order and ${photos.length} photo${photos.length > 1 ? "s" : ""} on WhatsApp`, `أرسل الطلب و${photos.length} صور على واتساب`]) : t(["Send order on WhatsApp", "أرسل الطلب على واتساب"])}
-            </a>
-            <a href={ready ? emailLink : "#"} onClick={email} className={plainButton}>
-              <FaEnvelope size={14} aria-hidden="true" /> {quote ? t(["Ask by email", "اطلب بالبريد"]) : t(["Email the order", "أرسل الطلب بالبريد"])}
-            </a>
-            <button type="button" onClick={copy} className={plainButton}>
-              {copied ? <FaCheck size={13} aria-hidden="true" /> : <FaCopy size={13} aria-hidden="true" />} {copied ? t(["Copied", "تم النسخ"]) : t(["Copy the order", "نسخ الطلب"])}
+            {missing && !ready && <p role="alert" className="text-red-700">{t(["Please write your name and phone number.", "يرجى كتابة اسمك ورقم هاتفك."])}</p>}
+            <SendOrder
+              number={number}
+              message={message}
+              pictures={pictures}
+              check={check}
+              subject={quote ? t([`Quotation request ${number}`, `طلب عرض سعر ${number}`]) : t([`Order ${number}`, `طلب ${number}`])}
+              whatsappLabel={quote ? ["Ask for a quotation on WhatsApp", "اطلب عرض سعر على واتساب"] : ["Send order on WhatsApp", "أرسل الطلب على واتساب"]}
+              emailLabel={quote ? ["Ask by email", "اطلب بالبريد"] : ["Email the order", "أرسل الطلب بالبريد"]}
+            />
+            <button type="button" onClick={copy} className="self-start min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline">
+              {copied ? <FaCheck size={13} aria-hidden="true" /> : <FaCopy size={13} aria-hidden="true" />} {copied ? t(["Copied", "تم النسخ"]) : t(["Copy the order text", "نسخ نص الطلب"])}
             </button>
-          </div>
-          {saved > 0 && (
-            <p role="status" className="p-4 rounded-lg bg-amber-50 border border-amber-200 text-amber-900">
-              {t([`Your ${saved} photo${saved > 1 ? "s were" : " was"} saved to this device. In the chat, tap the paperclip and attach ${saved > 1 ? "them" : "it"} before you send.`, `تم حفظ ${saved} صور على جهازك. في المحادثة اضغط على مشبك الورق وأرفقها قبل الإرسال.`])}
+            <p className="text-sm text-gray-600">
+              {uploadsOn
+                ? t(["Your photos are uploaded to us when you press send, and the message carries their links.", "تُرفع صورك إلينا عند الإرسال، وتحمل الرسالة روابطها."])
+                : photoCount
+                  ? t(["Your order text goes first, then one more tap sends the photos to the same chat.", "يُرسل نص الطلب أولاً، ثم تُرسل الصور إلى المحادثة نفسها بضغطة أخرى."])
+                  : t(["Nothing is paid here. We reply with the price and when it is ready.", "لا يوجد دفع هنا. سنرد بالسعر وموعد التجهيز."])}
             </p>
-          )}
-          <p className="text-sm text-gray-600">
-            {t(["On a phone, your photos go with the order: pick WhatsApp in the share list. On a computer, the photos are saved first, then attach them in the chat or email. Your details stay on this device.", "على الهاتف تُرسل صورك مع الطلب: اختر واتساب من قائمة المشاركة. على الكمبيوتر تُحفظ الصور أولاً ثم أرفقها في المحادثة أو البريد. بياناتك تبقى على هذا الجهاز."])}
-          </p>
+          </div>
         </div>
       </div>
     </div>

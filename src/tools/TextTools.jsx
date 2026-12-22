@@ -131,7 +131,7 @@ const QrTool = () => {
   }, [text, dark]);
 
   return (
-    <div className="grid md:grid-cols-2 gap-8 items-start">
+    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-8 lg:items-start">
       <div className="flex flex-col gap-4">
         <SelectField label={["What the code opens", "ما يفتحه الرمز"]} value={kind} options={qrKinds} onChange={(k) => { setKind(k); setV({ a: "", b: "" }); }} />
         {qrLabels[kind].map((label, i) => (
@@ -143,9 +143,9 @@ const QrTool = () => {
         </label>
         {problem && <p role="alert" className="text-red-700">{t(["This is too long for one code. Please shorten it.", "النص طويل جداً لرمز واحد، يرجى اختصاره."])}</p>}
       </div>
-      <div className="flex flex-col items-center gap-3">
-        <canvas ref={canvas} role="img" aria-label={t(["QR code", "رمز QR"])} className={`w-full max-w-[300px] h-auto rounded-md ring-1 ring-black/10 ${text && !problem ? "" : "hidden"}`} />
-        {!text && <p className="w-full max-w-[300px] aspect-square rounded-md border-2 border-dashed border-gray-300 flex items-center justify-center text-center p-6 text-gray-500">{t(["Fill in the details to see your QR code.", "أدخل البيانات لعرض رمز QR."])}</p>}
+      <div className="stay max-lg:-order-1 bg-white rounded-md p-2 lg:p-0 flex lg:flex-col items-center justify-center gap-4 lg:gap-3">
+        <canvas ref={canvas} role="img" aria-label={t(["QR code", "رمز QR"])} className={`w-32 lg:w-full max-w-[300px] h-auto rounded-md ring-1 ring-black/10 ${text && !problem ? "" : "hidden"}`} />
+        {!text && <p className="w-32 lg:w-full max-w-[300px] aspect-square rounded-md border-2 border-dashed border-gray-300 flex items-center justify-center text-center p-2 lg:p-6 text-sm lg:text-base text-gray-500">{t(["Fill in the details to see your QR code.", "أدخل البيانات لعرض رمز QR."])}</p>}
         <button type="button" disabled={!text || problem} onClick={async () => download(await toBlob(canvas.current), "qr-code.png")} className={primaryButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save the QR code", "حفظ رمز QR"])}</button>
       </div>
     </div>

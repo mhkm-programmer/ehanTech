@@ -33,7 +33,7 @@ const Villa_Renovation = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Your Dream Villa<br/><span class='text-[#fbe29f]'>Starts Here</span>",
             subtitle: "Kitchen, bathroom, flooring, painting, waterproofing — we handle every detail of your villa renovation.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -114,7 +114,7 @@ const Villa_Renovation = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver villa renovation excellence with quality materials, skilled professionals, and proven project management.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Site Inspection", desc: "No-cost assessment & quote" },
               { title: "Quality Materials", desc: "Premium materials from trusted suppliers" },
               { title: "Skilled Team", desc: "120+ experienced professionals" },
@@ -145,7 +145,7 @@ const Villa_Renovation = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

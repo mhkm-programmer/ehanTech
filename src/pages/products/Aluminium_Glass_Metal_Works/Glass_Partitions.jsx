@@ -46,7 +46,7 @@ const Glass_Partitions = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Elegant Glass<br/><span class='text-[#fbe29f]'>Solutions</span> Qatar",
             subtitle: "Office partitions, hotel lobbies, commercial spaces, residential room dividers, curved glass, custom fabrication & complete partition installation services.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -142,7 +142,7 @@ const Glass_Partitions = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

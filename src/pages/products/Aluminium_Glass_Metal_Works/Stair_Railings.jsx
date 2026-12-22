@@ -45,7 +45,7 @@ const Stair_Railings = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Every Staircase<br/><span class='text-[#fbe29f]'>Built for Safety</span>",
             subtitle: "Spiral stair railings, curved staircases, mezzanine systems, balcony railings, commercial handrails & complete railing repair services across Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -141,7 +141,7 @@ const Stair_Railings = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

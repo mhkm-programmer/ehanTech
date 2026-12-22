@@ -96,7 +96,7 @@ const Designs = ({ f }) => {
     }
   };
   return (
-    <div className="flex flex-col gap-6">
+    <div className="contents lg:flex flex-col gap-6">
       <div className="grid sm:grid-cols-2 gap-4 items-end">
         <SelectField label={["Where it goes", "مكان النشر"]} value={size} options={sizes.map(([k, l, sw, sh]) => [k, [`${l[0]} (${sw} × ${sh})`, `${l[1]} (${sw} × ${sh})`]])} onChange={setSize} />
         <div className="flex flex-wrap gap-3">
@@ -139,8 +139,10 @@ const Designs = ({ f }) => {
           ))}
         </div>
       </div>
+      <div className="stay max-lg:-order-1 bg-white rounded-md p-2 lg:p-0 flex justify-center">
+        <canvas ref={big} role="img" aria-label={t(label)} className="block w-full h-auto rounded-md shadow-sm max-w-[min(var(--wide),calc(34dvh*var(--shape)))] lg:max-w-[var(--wide)]" style={{ "--wide": `${Math.min(w, h > w ? 300 : 560)}px`, "--shape": w / h }} />
+      </div>
       <div className="flex flex-col items-center gap-4">
-        <canvas ref={big} role="img" aria-label={t(label)} className="block w-full h-auto rounded-md shadow-sm" style={{ maxWidth: Math.min(w, h > w ? 300 : 560) }} />
         <div className="flex flex-wrap justify-center gap-3">
           <button type="button" disabled={!blob} onClick={() => download(blob, `ad-${layout}-${size}.png`)} className={primaryButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save this size", "حفظ هذا المقاس"])}</button>
           <button type="button" onClick={saveAll} className={plainButton}><FaDownload size={14} aria-hidden="true" /> {t([`Save all ${sizes.length} sizes`, `حفظ جميع المقاسات (${sizes.length})`])}</button>
@@ -373,13 +375,13 @@ const AdsTools = () => {
   const [open, setOpen] = useState(() => (tabs.some(([k]) => `#${k}` === hash) ? hash.slice(1) : "design"));
   const [f, set] = useForm();
   return (
-    <div className="grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-8 items-start">
-      <div className="flex flex-col gap-5 lg:sticky lg:top-32">
+    <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-6 lg:gap-8 lg:items-start">
+      <div className="flex flex-col gap-5 lg:sticky lg:top-24">
         <Fields f={f} set={set} />
         <p className="text-sm text-gray-600">{t(["Pictures and text are made from your words with ready designs and sentences, not AI, so they are free and instant. Check the wording before you pay for an ad.", "تُصنع الصور والنصوص من كلماتك بتصاميم وجمل جاهزة وليس بالذكاء الاصطناعي، لذا فهي مجانية وفورية. راجع الصياغة قبل الدفع للإعلان."])}</p>
       </div>
-      <div className="min-w-0 flex flex-col gap-5">
-        <div role="tablist" aria-label={t(["Ads maker", "صانع الإعلانات"])} className="flex flex-wrap gap-2">
+      <div className="contents lg:flex min-w-0 flex-col gap-5">
+        <div role="tablist" aria-label={t(["Ads maker", "صانع الإعلانات"])} className="max-lg:-order-2 -mx-5 px-5 lg:mx-0 lg:px-0 flex lg:flex-wrap gap-2 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
           {tabs.map(([key, label]) => (
             <button key={key} type="button" role="tab" aria-selected={open === key} onClick={() => setOpen(key)} className={tab(open === key)}>{t(label)}</button>
           ))}

@@ -32,7 +32,7 @@ const Aluminium_Glass_Metal_Works = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Built for Strength<br/><span class='text-[#fbe29f]'>& Elegance</span>",
             subtitle: "Providing robust metalworks, elegant glass installations, and reliable aluminium structures with full maintenance and repair services across Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -123,7 +123,7 @@ const Aluminium_Glass_Metal_Works = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

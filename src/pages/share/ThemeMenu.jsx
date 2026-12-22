@@ -51,7 +51,8 @@ const apply = ({ mode, accent }) => {
   }
 };
 
-const ThemeMenu = () => {
+/** `slim` is the version for the thin line above the header. */
+const ThemeMenu = ({ slim = false }) => {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState({ mode: "light", accent: "maroon" });
   const box = useRef(null);
@@ -92,9 +93,9 @@ const ThemeMenu = () => {
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen(!open)}
-        className="w-11 h-11 flex items-center justify-center rounded-lg bg-gray-50 text-maroon border border-gray-200 hover:bg-gray-100 transition-colors"
+        className={`flex items-center justify-center transition-colors ${slim ? "h-9 px-1 hover:text-white" : "w-11 h-11 rounded-md text-gray-700 hover:text-maroon hover:bg-gray-100"}`}
       >
-        <FaPalette size={17} aria-hidden="true" />
+        <FaPalette size={slim ? 14 : 18} aria-hidden="true" />
       </button>
       {open && (
         <div id={id} className="absolute end-0 top-full mt-2 z-[60] w-64 rounded-lg bg-white border border-gray-200 shadow-2xl p-4 text-start">

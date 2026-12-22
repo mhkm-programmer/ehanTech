@@ -17,6 +17,7 @@ const PrivacyPolicy = () => {
           <li><strong>Project Details:</strong> Information about your project scope, location, and requirements shared during consultations.</li>
           <li><strong>Usage Data:</strong> Browsing behavior, pages visited, and interaction patterns on our website collected through cookies and analytics tools.</li>
           <li><strong>Communication Records:</strong> Correspondence via email, phone calls, WhatsApp, or other channels for service delivery and support.</li>
+          <li><strong>Order Photos:</strong> Photos and designs you choose to send with an order, used only to prepare that order. Pictures used in our free tools stay on your device unless you send them to us.</li>
         </ul>
       ),
     },

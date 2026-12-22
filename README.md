@@ -127,5 +127,21 @@ npm run build
 firebase deploy --only hosting
 ```
 
+## Order photos
+
+Customers add photos to an order in every shop. A WhatsApp or email link can only carry text, so there are two ways the photos arrive:
+
+- **Uploads off (the default).** The order text opens in WhatsApp or email first. The customer then taps once more to share the photos, or saves and attaches them.
+- **Uploads on.** The photos go to Firebase Storage and the message carries a link to each one, so nothing is left to attach.
+
+To switch uploads on:
+
+1. In the Firebase console, open Storage and set it up. Firebase may ask for a billing plan.
+2. Put the rules in place: `firebase deploy --only storage`. They let visitors add JPEG and PNG photos up to 6 MB, and nothing else. Anyone who has a photo's link can open it.
+3. Add `VITE_ORDER_UPLOADS=on` to `.env.local`, then build and deploy.
+
+Photos are kept until you delete them in the console.
+
+
 `firebase.json` serves `dist/`, where the build has written one HTML file per page.
 Unknown addresses get `404.html` with a "not found" status.

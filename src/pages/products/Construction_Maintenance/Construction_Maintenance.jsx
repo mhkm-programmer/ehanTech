@@ -30,7 +30,7 @@ const Construction_Maintenance = () => {
       secondButtonLink: "/about-us",
     },
     {
-      tag: "MME Licensed • ISO Certified",
+      tag: "Free site visit • Written quotation",
       title: "Building the Future<br/>with Precision",
       subtitle: "Civil works, finishing and maintenance for homes, offices and shops across Qatar.",
       bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
@@ -64,7 +64,7 @@ const Construction_Maintenance = () => {
             { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Building Maintenance", desc: "Comprehensive maintenance for residential and commercial properties across Qatar." },
             { icon: <FaHome size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Painting Services", desc: "Interior and exterior painting with premium materials and expert finishing." },
             { icon: <FaTint size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Plumbing Services", desc: "Pipe installation, drainage systems, water supply, and repair services." },
-            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electrical Services", desc: "Wiring, installation, maintenance, and troubleshooting by licensed electricians." },
+            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electrical Services", desc: "Wiring, installation, maintenance, and troubleshooting by experienced electricians." },
             { icon: <FaTools size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "AC & HVAC Services", desc: "AC installation, repair, coil cleaning, ductwork, and preventive maintenance." },
             { icon: <FaRulerCombined size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Tile & Marble Works", desc: "Premium tile and marble installation for floors, walls, bathrooms, and facades." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Waterproofing", desc: "Terrace, bathroom, basement, and foundation waterproofing solutions." },
@@ -123,7 +123,7 @@ const Construction_Maintenance = () => {
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality & Environment" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Site Inspection", desc: "No-cost assessment and detailed quotation" },
               { title: "Quality Materials", desc: "Premium materials from trusted suppliers" },
               { title: "Professional Team", desc: "120+ skilled workers and technicians" },
@@ -167,7 +167,7 @@ const Construction_Maintenance = () => {
           </NavLink>
         </div>
         <p className="mt-6 text-gray-200 text-sm">
-          Serving all areas of Doha and Qatar • MME Licensed • ISO Certified
+          Serving all areas of Doha and Qatar • Free site visit • Written quotation
         </p>
       </section>
     </div>

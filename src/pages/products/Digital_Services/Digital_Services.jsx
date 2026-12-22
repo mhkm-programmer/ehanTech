@@ -1,4 +1,4 @@
-import { FaLaptop, FaCode, FaGlobe, FaCertificate, FaCamera, FaVideo, FaBullhorn, FaChartLine, FaPenFancy, FaSearch, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
+import { FaLaptop, FaCode, FaGlobe, FaCamera, FaVideo, FaBullhorn, FaChartLine, FaPenFancy, FaSearch, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -73,7 +73,7 @@ const Digital_Services = () => {
               "Technical Support",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional digital services in Qatar.
@@ -101,7 +101,7 @@ const Digital_Services = () => {
               "Timely Delivery",
               "Affordable Pricing",
               "Modern Technology",
-              "MME Approved",
+              "Written Quotation",
               "Dedicated Support",
               "Satisfaction Guaranteed",
             ].slice(0, 4).map((item, index) => (
@@ -135,7 +135,7 @@ const Digital_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

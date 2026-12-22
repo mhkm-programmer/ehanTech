@@ -107,7 +107,7 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
           {t(shopKeys ? ["Order, design and plan", "اطلب وصمّم وخطط"] : ["Plan it and get a price", "خطط واحصل على السعر"])}
         </h2>
         {panels.length > 1 && (
-          <div role="tablist" aria-label={t(["Tools", "الأدوات"])} className="mt-5 mb-6 -mx-5 px-5 sm:mx-0 sm:px-0 flex gap-2 overflow-x-auto no-scrollbar">
+          <div role="tablist" aria-label={t(["Tools", "الأدوات"])} className="mt-5 mb-6 -mx-5 px-5 sm:mx-0 sm:px-0 flex gap-2 relative overflow-x-auto no-scrollbar">
             {panels.map(([key, label]) => (
               <button
                 key={key}

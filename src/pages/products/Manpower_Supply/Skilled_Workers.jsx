@@ -1,4 +1,4 @@
-import { FaUserCog, FaBuilding, FaCertificate, FaWrench, FaBolt, FaTint, FaFill, FaHardHat, FaUsers, FaUserTie, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
+import { FaUserCog, FaBuilding, FaWrench, FaBolt, FaTint, FaFill, FaHardHat, FaUsers, FaUserTie, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -29,8 +29,8 @@ const Skilled_Workers = () => {
           {[
             { icon: <FaUserCog size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Technicians", desc: "Qualified technicians for all trades." },
             { icon: <FaHardHat size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Masons", desc: "Experienced masons for construction work." },
-            { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Welders", desc: "Certified welders for metal fabrication." },
-            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electricians", desc: "Licensed electricians for installations." },
+            { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Welders", desc: "Experienced welders for metal fabrication." },
+            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electricians", desc: "Experienced electricians for installations." },
             { icon: <FaTint size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Plumbers", desc: "Expert plumbers for water & drainage." },
             { icon: <FaFill size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Painters", desc: "Professional painters for all surfaces." },
             { icon: <FaUsers size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Fabricators", desc: "Skilled metal & steel fabricators." },
@@ -73,7 +73,7 @@ const Skilled_Workers = () => {
               "Maintenance Technicians",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional skilled workers in Qatar.
@@ -92,7 +92,7 @@ const Skilled_Workers = () => {
             Why Choose Ehan Tech?
           </h2>
           <p className="max-w-3xl mx-auto text-gray-500 mb-10">
-            We provide verified skilled workers with proper certifications and experience.
+            We provide verified skilled workers with proven experience.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8">
             {[
@@ -101,7 +101,7 @@ const Skilled_Workers = () => {
               "Quick Deployment",
               "Flexible Contracts",
               "Safety Compliant",
-              "MME Approved",
+              "Written Quotation",
               "Bulk Supply Available",
               "Satisfaction Guaranteed",
             ].slice(0, 4).map((item, index) => (
@@ -135,7 +135,7 @@ const Skilled_Workers = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

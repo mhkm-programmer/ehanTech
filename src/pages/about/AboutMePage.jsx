@@ -3,7 +3,7 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import KeyFigures from "../reusable/KeyFigures";
 import ContactCta from "../reusable/ContactCta";
-import { registration, credentials, leadership } from "../../data/company";
+import { registration, leadership } from "../../data/company";
 import { gallery } from "../../data/gallery";
 import { navGroups } from "../../data/navigation";
 import { site } from "../../data/site";
@@ -106,11 +106,10 @@ const AboutMePage = () => (
       </div>
     </section>
 
-    {/* Licences and leadership */}
+    {/* Leadership */}
     <section className="py-20 md:py-24">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {[
-          { heading: ["Licences and certifications", "التراخيص والشهادات"], rows: credentials.map((c) => [c.name, c.note]) },
           { heading: ["Leadership", "الإدارة"], rows: leadership.map((p) => [p.name, p.role]) },
         ].map((block) => (
           <div key={block.heading[0]}>

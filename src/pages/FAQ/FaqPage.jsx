@@ -34,7 +34,7 @@ const FaqPage = () => (
 
       <div className="lg:col-span-8 space-y-14">
         {faqs.map((c) => (
-          <section key={c.id} id={c.id} className="scroll-mt-32 lg:scroll-mt-48">
+          <section key={c.id} id={c.id} className="scroll-mt-24 lg:scroll-mt-28">
             <h2 className="text-2xl font-bold text-maroon">{t(c.topic)}</h2>
             <div className="mt-5 border-b border-gray-200">
               {c.items.map((f) => (

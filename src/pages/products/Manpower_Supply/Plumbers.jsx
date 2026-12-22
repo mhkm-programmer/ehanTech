@@ -1,4 +1,4 @@
-import { FaTint, FaBuilding, FaTools, FaRulerCombined, FaCertificate, FaWrench, FaCog, FaShower, FaBath, FaWhatsapp, FaCheckCircle, FaFire } from "react-icons/fa";
+import { FaTint, FaBuilding, FaTools, FaRulerCombined, FaWrench, FaCog, FaShower, FaBath, FaWhatsapp, FaCheckCircle, FaFire } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -73,7 +73,7 @@ const Plumbers = () => {
               "Commercial Plumbing",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional plumbing services in Qatar.
@@ -99,9 +99,9 @@ const Plumbers = () => {
               "Expert Plumbers",
               "Quality Workmanship",
               "Quick Response",
-              "Licensed & Insured",
+              "Skilled & Reliable",
               "Commercial & Residential",
-              "MME Approved",
+              "Written Quotation",
               "24/7 Emergency Service",
               "Satisfaction Guaranteed",
             ].slice(0, 4).map((item, index) => (
@@ -135,7 +135,7 @@ const Plumbers = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

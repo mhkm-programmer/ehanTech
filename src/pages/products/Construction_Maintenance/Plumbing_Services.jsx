@@ -45,7 +45,7 @@ const Plumbing_Services = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Expert Leak<br/><span class='text-[#fbe29f]'>Detection & Repair</span>",
             subtitle: "Advanced thermal & acoustic leak detection, pipe repair, drain cleaning, sewer line installation, water heater setup & commercial plumbing — 24/7 emergency service.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -123,12 +123,12 @@ const Plumbing_Services = () => {
         <div className="max-w-6xl mx-auto text-center">
           <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Why Ehan Tech</span>
           <h2 className="text-2xl md:text-4xl font-black text-gray-900 mt-4 mb-6">Why Choose Ehan Tech?</h2>
-          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver plumbing excellence with licensed plumbers, quality materials, and guaranteed workmanship.</p>
+          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver plumbing excellence with experienced plumbers, quality materials, and guaranteed workmanship.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Inspection", desc: "No-cost assessment & quote" },
-              { title: "Licensed Plumbers", desc: "Certified & experienced team" },
+              { title: "Experienced Plumbers", desc: "Skilled and experienced team" },
               { title: "Quality Parts", desc: "Grohe, Roca & global brands" },
               { title: "Quick Response", desc: "Same-day service available" },
               { title: "Competitive Pricing", desc: "Transparent rates, no hidden costs" },
@@ -157,7 +157,7 @@ const Plumbing_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

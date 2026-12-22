@@ -25,7 +25,7 @@ const HVAC_Services = () => {
           {
             tag: "Energy Efficient • Premium Brands",
             title: "Engineered<br/><span class='text-[#fbe29f]'>Climate Control</span>",
-            subtitle: "Daikin, LG, Carrier, Trane — split, ducted, cassette & VRV/VRF systems designed, installed and maintained by certified HVAC engineers.",
+            subtitle: "Daikin, LG, Carrier, Trane — split, ducted, cassette & VRV/VRF systems designed, installed and maintained by experienced HVAC engineers.",
             bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
             buttonText: "Book Consultation",
             buttonLink: "https://wa.me/97450755702",
@@ -33,7 +33,7 @@ const HVAC_Services = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Your Comfort<br/><span class='text-[#fbe29f]'>Is Our Mission</span>",
             subtitle: "HVAC design, installation, maintenance, repair, ductwork fabrication, air quality testing & 24/7 emergency service — complete climate solutions for Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -111,12 +111,12 @@ const HVAC_Services = () => {
         <div className="max-w-6xl mx-auto text-center">
           <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Why Ehan Tech</span>
           <h2 className="text-2xl md:text-4xl font-black text-gray-900 mt-4 mb-6">Why Choose Ehan Tech?</h2>
-          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver HVAC excellence with certified engineers and quality service.</p>
+          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver HVAC excellence with experienced engineers and quality service.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Consultation", desc: "No-cost assessment & quote" },
-              { title: "Certified Engineers", desc: "Trained HVAC professionals" },
+              { title: "Experienced Engineers", desc: "Trained HVAC professionals" },
               { title: "All Brands", desc: "Daikin, LG, Carrier, Trane & more" },
               { title: "Energy Efficient", desc: "Optimized for lower energy costs" },
               { title: "Competitive Pricing", desc: "Transparent rates, no hidden costs" },
@@ -145,7 +145,7 @@ const HVAC_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

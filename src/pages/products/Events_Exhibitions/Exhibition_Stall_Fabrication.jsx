@@ -1,4 +1,4 @@
-import { FaIndustry, FaBuilding, FaTools, FaRulerCombined, FaCertificate, FaWrench, FaCog, FaPaintBrush, FaLightbulb, FaHammer, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
+import { FaIndustry, FaBuilding, FaTools, FaRulerCombined, FaWrench, FaCog, FaPaintBrush, FaLightbulb, FaHammer, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -73,7 +73,7 @@ const Exhibition_Stall_Fabrication = () => {
               "Maintenance Services",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional stall fabrication in Qatar.
@@ -101,7 +101,7 @@ const Exhibition_Stall_Fabrication = () => {
               "On-Time Delivery",
               "Custom Designs",
               "Experienced Team",
-              "MME Approved",
+              "Written Quotation",
               "Storage Available",
               "Satisfaction Guaranteed",
             ].slice(0, 4).map((item, index) => (
@@ -135,7 +135,7 @@ const Exhibition_Stall_Fabrication = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

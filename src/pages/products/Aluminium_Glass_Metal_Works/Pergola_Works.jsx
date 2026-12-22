@@ -33,7 +33,7 @@ const Pergola_Works = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Elegant<br/><span class='text-[#fbe29f]'>Outdoor Living</span>",
             subtitle: "Commercial pergolas for restaurants & hotels, villa garden structures, integrated LED lighting, custom fabrication & expert installation across Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -129,7 +129,7 @@ const Pergola_Works = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

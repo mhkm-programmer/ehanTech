@@ -1,4 +1,4 @@
-import { FaSearch, FaChartLine, FaGlobe, FaTools, FaCertificate, FaLaptop, FaPenFancy, FaBullhorn, FaCog, FaLink, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
+import { FaSearch, FaChartLine, FaGlobe, FaTools, FaLaptop, FaPenFancy, FaBullhorn, FaCog, FaLink, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -73,7 +73,7 @@ const SEO_Services = () => {
               "Ongoing SEO Management",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional SEO services in Qatar.
@@ -101,7 +101,7 @@ const SEO_Services = () => {
               "Transparent Reporting",
               "Affordable Packages",
               "Local Market Expertise",
-              "MME Approved",
+              "Written Quotation",
               "Dedicated Support",
               "Satisfaction Guaranteed",
             ].slice(0, 4).map((item, index) => (
@@ -135,7 +135,7 @@ const SEO_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

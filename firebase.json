@@ -1,4 +1,7 @@
 {
+  "storage": {
+    "rules": "storage.rules"
+  },
   "hosting": {
     "public": "dist",
     "ignore": [
@@ -19,7 +22,7 @@
         ]
       },
       {
-        "source": "/@(fonts|photos|person-cutout)/**",
+        "source": "/@(fonts|photos|person-cutout|person-pose)/**",
         "headers": [
           {
             "key": "Cache-Control",

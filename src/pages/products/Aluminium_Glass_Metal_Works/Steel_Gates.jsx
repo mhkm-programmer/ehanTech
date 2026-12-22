@@ -45,7 +45,7 @@ const Steel_Gates = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Every Gate<br/><span class='text-[#fbe29f]'>Built to Last</span>",
             subtitle: "Commercial warehouse gates, industrial security gates, parking systems, motor repairs & complete steel gate automation services.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -141,7 +141,7 @@ const Steel_Gates = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

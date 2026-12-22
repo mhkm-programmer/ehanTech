@@ -96,17 +96,17 @@ const Viewer3D = ({ layer, room, fontsReady, onPlace }) => {
         dir="ltr"
         role="img"
         aria-label={t(["3D model. Drag to turn it.", "نموذج ثلاثي الأبعاد. اسحب لتدويره."])}
-        className="w-full aspect-[4/5] sm:aspect-[3/2] max-h-[72vh] rounded-sm overflow-hidden cursor-grab active:cursor-grabbing"
+        className="w-full aspect-[4/5] sm:aspect-[3/2] max-h-[36dvh] lg:max-h-[72vh] rounded-sm overflow-hidden cursor-grab active:cursor-grabbing"
         style={{ backgroundColor: pencil ? paper : backdrop }}
       />
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-2 lg:mt-4 flex lg:flex-wrap gap-2 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
         {views.map(([key, label, at]) => (
           <button key={key} type="button" onClick={() => stage.current.look(at)} className={`${plainButton} !px-3 text-sm`}>{t(label)}</button>
         ))}
         <button type="button" aria-label={t(["Zoom in", "تكبير"])} onClick={() => stage.current.zoom(0.82)} className={`${plainButton} !px-3.5`}><FaPlus size={12} aria-hidden="true" /></button>
         <button type="button" aria-label={t(["Zoom out", "تصغير"])} onClick={() => stage.current.zoom(1.22)} className={`${plainButton} !px-3.5`}><FaMinus size={12} aria-hidden="true" /></button>
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <div className="mt-2 lg:mt-4 flex lg:flex-wrap items-center gap-x-3 lg:gap-x-6 gap-y-3 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
         {opens && (
           <div className="flex items-center gap-3">
             <button type="button" onClick={swing} className={plainButton}>
@@ -123,7 +123,7 @@ const Viewer3D = ({ layer, room, fontsReady, onPlace }) => {
           <FaPencilAlt size={13} aria-hidden="true" /> {t(["Pencil sketch", "رسم بالقلم"])}
         </button>
       </div>
-      <div className="mt-3 flex flex-wrap gap-3">
+      <div className="mt-2 lg:mt-3 flex lg:flex-wrap gap-3 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
         {!room && (
           <button type="button" onClick={() => { const picture = stage.current.picture(true); if (picture) onPlace(picture); }} className={plainButton}>
             <FaImage size={15} aria-hidden="true" /> {t(["Place this view on the photo", "ضع هذا المنظر على الصورة"])}
@@ -133,7 +133,7 @@ const Viewer3D = ({ layer, room, fontsReady, onPlace }) => {
           <FaDownload size={14} aria-hidden="true" /> {t(["Save the 3D picture", "حفظ الصورة ثلاثية الأبعاد"])}
         </button>
       </div>
-      <p className="mt-4 text-sm text-gray-600">{t(["Drag to turn the model. Pinch or use the buttons to zoom.", "اسحب لتدوير النموذج، واستخدم إصبعين أو الأزرار للتكبير."])}</p>
+      <p className="hidden lg:block mt-4 text-sm text-gray-600">{t(["Drag to turn the model. Pinch or use the buttons to zoom.", "اسحب لتدوير النموذج، واستخدم إصبعين أو الأزرار للتكبير."])}</p>
     </div>
   );
 };

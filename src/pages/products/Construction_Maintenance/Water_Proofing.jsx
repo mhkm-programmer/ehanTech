@@ -33,7 +33,7 @@ const Water_Proofing = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Emergency Leak<br/><span class='text-[#fbe29f]'>Repair Services</span>",
             subtitle: "Swimming pools, balconies, water tanks, foundations, retaining walls — we detect, repair and prevent water ingress permanently.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -114,7 +114,7 @@ const Water_Proofing = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver waterproofing excellence with proven systems, quality materials, and guaranteed workmanship.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Inspection", desc: "No-cost leak detection & quote" },
               { title: "Premium Materials", desc: "Sika, BASF & global brands" },
               { title: "Skilled Team", desc: "Trained waterproofing specialists" },
@@ -145,7 +145,7 @@ const Water_Proofing = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

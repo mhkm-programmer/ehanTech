@@ -19,6 +19,7 @@ export const words = {
   Home: "الرئيسية",
   Company: "الشركة",
   Tools: "الأدوات",
+  Documents: "المستندات",
   "About Us": "من نحن",
   "Our Services": "خدماتنا",
   Portfolio: "أعمالنا",

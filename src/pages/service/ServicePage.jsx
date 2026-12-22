@@ -39,7 +39,7 @@ const ServicePage = () => (
       <section
         key={group.label}
         id={idOf(group)}
-        className={`scroll-mt-32 lg:scroll-mt-48 py-20 md:py-24 ${index % 2 ? "bg-limestone" : "bg-white"}`}
+        className={`scroll-mt-24 lg:scroll-mt-28 py-20 md:py-24 ${index % 2 ? "bg-limestone" : "bg-white"}`}
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="w-12 h-[3px] bg-pearl mb-5" />

@@ -33,7 +33,7 @@ const Building_Maintenance = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Trusted Facility<br/><span class='text-[#fbe29f]'>Management</span> Qatar",
             subtitle: "One-stop building maintenance — painting, plumbing, electrical, AC, waterproofing, facade cleaning & emergency repairs under one roof.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -114,7 +114,7 @@ const Building_Maintenance = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver building maintenance excellence with skilled professionals and fast response times.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Inspection", desc: "No-cost assessment & quote" },
               { title: "Fast Response", desc: "Same-day service available" },
               { title: "Skilled Team", desc: "120+ experienced professionals" },
@@ -145,7 +145,7 @@ const Building_Maintenance = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

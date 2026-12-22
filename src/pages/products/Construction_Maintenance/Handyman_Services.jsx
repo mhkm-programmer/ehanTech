@@ -33,7 +33,7 @@ const Handyman_Services = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Your Trusted<br/><span class='text-[#fbe29f]'>Handyman</span> in Qatar",
             subtitle: "Villas, apartments, offices & commercial properties — multi-trade skilled handymen available 7 days a week across all areas of Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -114,7 +114,7 @@ const Handyman_Services = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver handyman excellence with skilled professionals, fast response, and guaranteed work.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Estimate", desc: "No-cost assessment & quote" },
               { title: "Same-Day Service", desc: "Fast response for urgent repairs" },
               { title: "Skilled Team", desc: "Multi-trade experienced handymen" },
@@ -145,7 +145,7 @@ const Handyman_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

@@ -25,7 +25,7 @@ const HomeServices = () => (
         {navGroups.map((group) => (
           <div key={group.label} className="grid lg:grid-cols-12 gap-8 lg:gap-12">
             <div className="lg:col-span-4">
-              <div className="lg:sticky lg:top-40">
+              <div className="lg:sticky lg:top-28">
                 <div className="w-12 h-[3px] bg-pearl mb-5" />
                 <h3 className="text-2xl font-bold text-maroon">{t(group.label)}</h3>
                 <p className="mt-3 text-gray-600 leading-relaxed">{t(groupIntros[group.label])}</p>

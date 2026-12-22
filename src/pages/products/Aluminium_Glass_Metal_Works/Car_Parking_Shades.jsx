@@ -44,7 +44,7 @@ const Car_Parking_Shades = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Villa to Commercial<br/><span class='text-[#fbe29f]'>Shade Solutions</span>",
             subtitle: "Residential carports, compound parking, hotel & mall parking shades, school & mosque shade structures, fabric replacement & maintenance — complete parking shade services.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -140,7 +140,7 @@ const Car_Parking_Shades = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

@@ -71,7 +71,7 @@ const Hotel_Curtains = () => {
           <h2 className="text-2xl md:text-4xl font-black text-gray-900 mt-4 mb-6">Why Choose Ehan Tech?</h2>
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">Quality hotel curtains, contract supply and professional service.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
-            {[{title:"Free Consultation",desc:"No-cost advice"},{title:"Fire Certified",desc:"Safety compliant"},{title:"Bulk Supply",desc:"Volume discount"},{title:"Expert Team",desc:"Skilled installers"},{title:"On-Time Delivery",desc:"On schedule"},{title:"Fair Pricing",desc:"No hidden costs"},{title:"After-Service",desc:"Warranty support"},{title:"Fully Insured",desc:"Full coverage"}].slice(0, 4).map((item, i) => (
+            {[{title:"Free Consultation",desc:"No-cost advice"},{title:"Fire-Retardant Options",desc:"Fabric on request"},{title:"Bulk Supply",desc:"Volume discount"},{title:"Expert Team",desc:"Skilled installers"},{title:"On-Time Delivery",desc:"On schedule"},{title:"Fair Pricing",desc:"No hidden costs"},{title:"After-Service",desc:"Warranty support"},{title:"Fully Insured",desc:"Full coverage"}].slice(0, 4).map((item, i) => (
               <div key={i} className="bg-white p-4 sm:p-6 rounded-xl shadow-md hover:shadow-lg transition-shadow border border-gray-100">
                 <FaHardHat className="text-maroon text-2xl mx-auto mb-3" />
                 <h3 className="font-bold text-gray-900 mb-1">{item.title}</h3>
@@ -93,7 +93,7 @@ const Hotel_Curtains = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

@@ -347,7 +347,7 @@ export const seoPages = {
   },
   "/electricians-qatar": {
     title: "Electricians in Qatar",
-    description: "Ehan Tech provides licensed electricians across Qatar. We specialize in electrical installation, wiring, maintenance, troubleshooting, panel upgrades…",
+    description: "Ehan Tech provides experienced electricians across Qatar. We specialize in electrical installation, wiring, maintenance, troubleshooting, panel upgrades…",
   },
   "/painters-qatar": {
     title: "Painters in Qatar",

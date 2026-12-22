@@ -33,7 +33,7 @@ const Balustrades = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Every Railing<br/><span class='text-[#fbe29f]'>Built to Last</span>",
             subtitle: "Pool balustrades, roof railings, villa balconies, commercial handrails, stair railings, terrace systems & custom fabrication — complete balustrade solutions for Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -129,7 +129,7 @@ const Balustrades = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

@@ -33,8 +33,8 @@ const AC_Maintenance = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
-            title: "Certified AC<br/><span class='text-[#fbe29f]'>Technicians</span> Qatar",
+            tag: "Free site visit • Written quotation",
+            title: "Experienced AC<br/><span class='text-[#fbe29f]'>Technicians</span> Qatar",
             subtitle: "Preventive maintenance plans, warranty repairs, energy-efficient solutions, and 24/7 emergency service — for homes and offices across Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
             buttonText: "Get Free Quote",
@@ -64,7 +64,7 @@ const AC_Maintenance = () => {
             { icon: <FaWind size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Coil Cleaning", desc: "Evaporator & condenser coil cleaning for optimal cooling." },
             { icon: <FaTools size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "AC Repair", desc: "Expert diagnosis and repair for all AC brands and models." },
             { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Gas Refill", desc: "Refrigerant gas refill & leak detection service." },
-            { icon: <FaHome size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "AC Installation", desc: "Split, cassette & ducted AC installation by certified technicians." },
+            { icon: <FaHome size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "AC Installation", desc: "Split, cassette & ducted AC installation by experienced technicians." },
             { icon: <FaBuilding size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Duct Cleaning", desc: "Air duct cleaning & sanitization for healthier indoor air." },
             { icon: <FaShieldAlt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Preventive Maintenance", desc: "Scheduled maintenance plans to extend AC lifespan." },
             { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Thermostat Repair", desc: "Thermostat calibration, replacement & smart controller setup." },
@@ -111,12 +111,12 @@ const AC_Maintenance = () => {
         <div className="max-w-6xl mx-auto text-center">
           <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Why Ehan Tech</span>
           <h2 className="text-2xl md:text-4xl font-black text-gray-900 mt-4 mb-6">Why Choose Ehan Tech?</h2>
-          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver AC maintenance excellence with certified technicians and quality service.</p>
+          <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver AC maintenance excellence with experienced technicians and quality service.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Inspection", desc: "No-cost assessment & quote" },
-              { title: "Certified Technicians", desc: "Trained & experienced AC experts" },
+              { title: "Experienced Technicians", desc: "Trained & experienced AC experts" },
               { title: "All Brands", desc: "Daikin, LG, Carrier, Gree & more" },
               { title: "Same-Day Service", desc: "Fast response for AC issues" },
               { title: "Competitive Pricing", desc: "Transparent rates, no hidden costs" },
@@ -145,7 +145,7 @@ const AC_Maintenance = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FaCamera, FaDownload, FaMagic } from "react-icons/fa";
 import { PageActions } from "./PaperDesk";
+import { findBody, guessBody, moveBody } from "./body";
 import { cutOut, headOf, personMask } from "./cutout";
-import { SizeField, Slider, Swatches, Tick } from "./controls";
+import { SizeField, Slider, Swatches, Tick, classes } from "./controls";
 import { FileButton, SelectField, ShareButton, download, photoError, photoToCanvas, plainButton, primaryButton } from "./ui";
-import { drawOutfit, fitOf, outfitColours, outfits } from "./outfits";
+import { clearClothes, drawOutfit, drawOutfitSample, outfitColours, outfits, tieColours } from "./outfits";
 import { t } from "../i18n";
 
 const sizes = [
@@ -29,9 +30,24 @@ const layout = ([w, h], paper) => {
   return { gap, ...ways.sort((a, b) => b.grid[0] * b.grid[1] - a.grid[0] * a.grid[1])[0] };
 };
 
+const layerOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+
+/** One of the clothes to choose from, shown on a plain figure. */
+const OutfitTile = ({ kind, label, on, onPick }) => {
+  const ref = useRef(null);
+  useEffect(() => drawOutfitSample(ref.current, kind), [kind]);
+  return (
+    <button type="button" aria-pressed={on} onClick={onPick} className={`shrink-0 w-[5.5rem] sm:w-auto p-1.5 rounded-md border bg-white text-xs sm:text-sm leading-tight text-ink ${classes.focus} ${on ? "border-maroon ring-1 ring-maroon font-semibold" : "border-gray-300 hover:border-maroon"}`}>
+      <canvas ref={ref} width="168" height="192" aria-hidden="true" className="block w-full h-auto rounded-sm mb-1.5" />
+      {t(label)}
+    </button>
+  );
+};
+
 const PassportPhoto = () => {
   const [photo, setPhoto] = useState(null);
   const [mask, setMask] = useState(null);
+  const [body, setBody] = useState(null); // face, neck and shoulders, see body.js
   const [size, setSize] = useState("35x45");
   const [own, setOwn] = useState([35, 45]);
   const [color, setColor] = useState("#FFFFFF");
@@ -43,11 +59,13 @@ const PassportPhoto = () => {
   const [problem, setProblem] = useState(null);
   const [single, setSingle] = useState(null);
   const [outfit, setOutfit] = useState("none");
-  const [cloth, setCloth] = useState({ colour: "", lift: 0, size: 1 });
-  const [autoFit, setAutoFit] = useState(true);
+  const [cloth, setCloth] = useState({ colour: "", tieColour: tieColours[0][0], lift: 0, size: 1 });
   const [count, setCount] = useState(0); // 0 fills the sheet
   const view = useRef(null);
   const drag = useRef(null);
+
+  // The same person ready for other clothes, with their own collar taken away.
+  const bare = change ? body?.bare : null;
 
   const [w, h] = useMemo(() => (size === "own" ? own : size.split("x").map(Number)), [size, own]);
   const person = useMemo(() => (photo && mask && change ? cutOut(photo, mask) : photo), [photo, mask, change]);
@@ -65,41 +83,34 @@ const PassportPhoto = () => {
     c.fillRect(0, 0, canvas.width, canvas.height);
     // At zoom 1 the picture just covers the frame.
     const scale = Math.max(canvas.width / person.width, canvas.height / person.height) * spot.zoom;
-    c.translate(canvas.width / 2, canvas.height / 2);
-    c.rotate((spot.turn * Math.PI) / 180);
-    c.scale(scale, scale);
-    c.translate(spot.x * person.width, spot.y * person.height);
-    c.imageSmoothingQuality = "high";
-    c.drawImage(person, -person.width / 2, -person.height / 2);
-    // Fit the clothes to the person's own neck and shoulders, drawn the same way.
-    let outline = null;
-    if (outfit !== "none" && autoFit && mask) {
-      outline = document.createElement("canvas");
-      [outline.width, outline.height] = [canvas.width, canvas.height];
-      const o = outline.getContext("2d");
-      o.setTransform(c.getTransform());
-      o.drawImage(mask, -person.width / 2, -person.height / 2, person.width, person.height);
-    }
-    c.setTransform(1, 0, 0, 1, 0, 0);
-    const head = {
-      x: canvas.width / 2,
-      y: (HEAD[0] + HEAD[1] / 2) * canvas.height,
-      rx: (HEAD[1] * canvas.height * 0.74) / 2,
-      ry: (HEAD[1] / 2) * canvas.height,
-    };
-    if (outline) {
-      // The clothes are cut to the person's own outline, so they follow the real
-      // neck and shoulders and hide the clothes in the photo.
-      const fit = fitOf(outline, HEAD[0] + HEAD[1]);
-      drawOutfit(c, outfit, canvas.width, canvas.height, head, { ...cloth, fit, part: "shawl" });
-      const layer = document.createElement("canvas");
-      [layer.width, layer.height] = [canvas.width, canvas.height];
+    const place = new DOMMatrix()
+      .translate(canvas.width / 2, canvas.height / 2)
+      .rotate(spot.turn)
+      .scale(scale)
+      .translate(spot.x * person.width - person.width / 2, spot.y * person.height - person.height / 2);
+    const draped = (picture) => {
+      const layer = layerOf(canvas.width, canvas.height);
       const l = layer.getContext("2d");
-      drawOutfit(l, outfit, canvas.width, canvas.height, head, { ...cloth, fit, cover: true, part: "body" });
-      l.globalCompositeOperation = "destination-in";
-      l.drawImage(outline, 0, 0);
-      c.drawImage(layer, 0, 0);
-    } else drawOutfit(c, outfit, canvas.width, canvas.height, head, cloth);
+      l.imageSmoothingQuality = "high";
+      l.setTransform(place);
+      l.drawImage(picture, 0, 0, person.width, person.height);
+      l.setTransform(1, 0, 0, 1, 0, 0);
+      return layer;
+    };
+    const figure = draped((outfit !== "none" && bare) || person);
+    if (outfit !== "none") {
+      const head = {
+        x: canvas.width / 2,
+        y: (HEAD[0] + HEAD[1] / 2) * canvas.height,
+        rx: (HEAD[1] * canvas.height * 0.74) / 2,
+        ry: (HEAD[1] / 2) * canvas.height,
+      };
+      const frame = body ? moveBody(body, place) : guessBody(canvas.width, canvas.height, head);
+      // The person's own shoulders go first, so nothing of the old clothes shows.
+      if (mask && change && body) clearClothes(figure.getContext("2d"), outfit, frame, cloth);
+      c.drawImage(figure, 0, 0);
+      drawOutfit(c, outfit, frame, { ...cloth, outline: mask ? draped(mask) : null });
+    } else c.drawImage(figure, 0, 0);
     if (light) {
       c.globalCompositeOperation = light > 0 ? "soft-light" : "multiply";
       c.globalAlpha = Math.abs(light);
@@ -107,18 +118,27 @@ const PassportPhoto = () => {
       c.fillRect(0, 0, canvas.width, canvas.height);
     }
     return canvas;
-  }, [person, mask, w, h, color, change, spot, light, outfit, cloth, autoFit]);
+  }, [person, bare, mask, body, w, h, color, change, spot, light, outfit, cloth]);
 
-  /** Puts the head in the right place and size. */
-  const frameHead = useCallback((image, shape) => {
-    const head = shape && headOf(shape);
-    if (!head) { setSpot({ x: 0, y: 0, zoom: 1, turn: 0 }); return; }
+  /** Puts the head straight, in the right place and at the right size. */
+  const frameHead = useCallback((image, shape, found) => {
+    const outline = !found && shape && headOf(shape);
+    if (!found && !outline) { setSpot({ x: 0, y: 0, zoom: 1, turn: 0 }); return; }
+    const crown = found ? found.head.crown : [outline.middle, outline.top];
+    const tall = found ? Math.hypot(crown[0] - found.head.chin[0], crown[1] - found.head.chin[1]) : outline.height;
+    const turn = found ? Math.min(Math.max(-found.head.tilt, -0.26), 0.26) : 0;
     const cover = Math.max(w / image.width, h / image.height);
-    const zoom = Math.min(Math.max((HEAD[1] * h) / (head.height * cover), 0.5), 5);
-    const scale = cover * zoom;
-    setSpot({ x: 0.5 - head.middle / image.width, y: 0.5 - head.top / image.height + ((HEAD[0] - 0.5) * h) / (image.height * scale), zoom, turn: 0 });
+    const zoom = Math.min(Math.max((HEAD[1] * h) / (tall * cover), 0.5), 5);
+    // The crown goes to the middle, just under the top edge.
+    const down = ((HEAD[0] - 0.5) * h) / (cover * zoom);
+    setSpot({
+      x: 0.5 - (crown[0] - down * Math.sin(turn)) / image.width,
+      y: 0.5 - (crown[1] - down * Math.cos(turn)) / image.height,
+      zoom,
+      turn: Math.round((turn * 1800) / Math.PI) / 10,
+    });
   }, [w, h]);
-  useEffect(() => { if (photo && mask) frameHead(photo, mask); }, [photo, mask, frameHead]);
+  useEffect(() => { if (photo && (mask || body)) frameHead(photo, mask, body); }, [photo, mask, body, frameHead]);
 
   useEffect(() => {
     if (!person) return undefined;
@@ -134,14 +154,22 @@ const PassportPhoto = () => {
       const image = await photoToCanvas(file, 2400);
       setProblem(null);
       setMask(null);
+      setBody(null);
       setSpot({ x: 0, y: 0, zoom: 1, turn: 0 });
       setPhoto(image);
       setBusy(true);
+      let shape = null;
       try {
-        setMask(await personMask(image));
+        shape = await personMask(image);
       } catch {
         setProblem(["The background could not be changed on this device. Take the photo in front of a plain wall, then place it by hand.", "تعذر تغيير الخلفية على هذا الجهاز. التقط الصورة أمام جدار سادة ثم اضبطها يدوياً."]);
       }
+      try {
+        setBody(await findBody(image, shape));
+      } catch {
+        setBody(null); // the clothes are placed by the oval instead
+      }
+      setMask(shape);
       setBusy(false);
     } catch {
       setProblem(photoError);
@@ -182,11 +210,11 @@ const PassportPhoto = () => {
   };
 
   return (
-    <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-      <div className="bg-limestone rounded-md p-5 sm:p-8 flex flex-col items-center gap-5">
+    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-12 lg:items-start">
+      <div className={`${photo ? "stay p-3" : "p-5"} lg:p-8 bg-limestone rounded-md flex flex-col items-center gap-2 lg:gap-5`}>
         {photo ? (
           <>
-            <div className="relative w-full max-w-[340px] shadow-md ring-1 ring-black/10" style={{ aspectRatio: `${w} / ${h}` }}>
+            <div className="relative w-full max-w-[calc(26dvh*var(--shape))] lg:max-w-[340px] shadow-md ring-1 ring-black/10" style={{ aspectRatio: `${w} / ${h}`, "--shape": w / h }}>
               <canvas
                 ref={view}
                 width={Math.round(w * 12)}
@@ -203,7 +231,7 @@ const PassportPhoto = () => {
                 <ellipse cx="50" cy={(HEAD[0] + HEAD[1] / 2) * 100} rx={((HEAD[1] * h * 0.74) / w / 2) * 100} ry={(HEAD[1] / 2) * 100} vectorEffect="non-scaling-stroke" />
               </svg>
             </div>
-            <p className="text-center text-gray-700">{busy ? t(["Finding the face and changing the background...", "جارٍ تحديد الوجه وتغيير الخلفية..."]) : t(["Drag the photo so the head fills the oval. The line is not printed.", "اسحب الصورة حتى يملأ الرأس الشكل البيضاوي. الخط لا يُطبع."])}</p>
+            <p className="text-center text-sm lg:text-base text-gray-700">{busy ? t(["Finding the face and changing the background...", "جارٍ تحديد الوجه وتغيير الخلفية..."]) : t(["Drag the photo so the head fills the oval. The line is not printed.", "اسحب الصورة حتى يملأ الرأس الشكل البيضاوي. الخط لا يُطبع."])}</p>
           </>
         ) : (
           <div className="min-h-[340px] flex flex-col items-center justify-center gap-4 text-center">
@@ -227,16 +255,24 @@ const PassportPhoto = () => {
             {mask && <Tick label={["Change the background", "تغيير الخلفية"]} checked={change} onChange={setChange} />}
             {mask && change && <Swatches label={["Background", "الخلفية"]} colors={colors} value={color} onChange={setColor} />}
             <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
-              <SelectField label={["Clothes", "الملابس"]} value={outfit} options={outfits} onChange={(v) => { setOutfit(v); setCloth({ ...cloth, colour: "" }); }} />
+              <div role="group" aria-label={t(["Clothes", "الملابس"])}>
+                <p className="text-sm font-medium text-gray-700">{t(["Clothes: tap one and it is fitted to your neck and shoulders", "الملابس: اضغط على أي منها لتُضبط على رقبتك وكتفيك"])}</p>
+                <div className="mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-4 gap-2 relative overflow-x-auto no-scrollbar">
+                  {outfits.map(([kind, label]) => (
+                    <OutfitTile key={kind} kind={kind} label={label} on={outfit === kind} onPick={() => { setOutfit(kind); setCloth({ ...cloth, colour: "", lift: 0, size: 1 }); }} />
+                  ))}
+                </div>
+              </div>
               {outfit !== "none" && (
                 <>
-                  {mask && <Tick label={["Fit to my neck and shoulders", "ملاءمة الرقبة والكتفين تلقائياً"]} checked={autoFit} onChange={setAutoFit} />}
+                  {!body && !busy && <p role="alert" className="text-red-700">{t(["No face was found, so the clothes are placed by the oval. Use a photo from the front with both shoulders showing.", "لم يتم العثور على وجه، لذلك وُضعت الملابس حسب الشكل البيضاوي. استخدم صورة أمامية تظهر فيها الكتفان."])}</p>}
                   <Swatches label={["Colour", "اللون"]} colors={outfitColours[outfit]} value={cloth.colour || outfitColours[outfit][0][0]} onChange={(colour) => setCloth({ ...cloth, colour })} />
+                  {outfit === "suit" && <Swatches label={["Tie", "ربطة العنق"]} colors={tieColours} value={cloth.tieColour} onChange={(tieColour) => setCloth({ ...cloth, tieColour })} />}
                   <div className="grid grid-cols-2 gap-4">
-                    <Slider label={["Up or down", "أعلى أو أسفل"]} min={-0.12} max={0.12} step={0.005} value={cloth.lift} onChange={(lift) => setCloth({ ...cloth, lift })} />
-                    <Slider label={["Width", "العرض"]} min={0.6} max={1.5} step={0.01} value={cloth.size} onChange={(v) => setCloth({ ...cloth, size: v })} />
+                    <Slider label={["Up or down", "أعلى أو أسفل"]} min={-0.3} max={0.3} step={0.01} value={cloth.lift} onChange={(lift) => setCloth({ ...cloth, lift })} />
+                    <Slider label={["Width", "العرض"]} min={0.75} max={1.3} step={0.01} value={cloth.size} onChange={(v) => setCloth({ ...cloth, size: v })} />
                   </div>
-                  <p className="text-sm text-gray-600">{t(["The clothes follow your neck and shoulders. Use the sliders to fine-tune. Some offices do not accept changed clothes.", "تتبع الملابس رقبتك وكتفيك، واستخدم الأشرطة للضبط الدقيق. بعض الجهات لا تقبل تغيير الملابس."])}</p>
+                  <p className="text-sm text-gray-600">{t(["Use the sliders only if you want to adjust the fit. Some offices do not accept changed clothes.", "استخدم الأشرطة فقط إذا أردت تعديل المقاس. بعض الجهات لا تقبل تغيير الملابس."])}</p>
                 </>
               )}
             </div>
@@ -246,7 +282,7 @@ const PassportPhoto = () => {
               <Slider label={["Brightness", "الإضاءة"]} min={-0.5} max={0.5} value={light} onChange={setLight} />
             </div>
             <div className="flex flex-wrap gap-3">
-              {mask && <button type="button" onClick={() => frameHead(photo, mask)} className={plainButton}><FaMagic size={14} aria-hidden="true" /> {t(["Place the head for me", "اضبط الرأس تلقائياً"])}</button>}
+              {(mask || body) && <button type="button" onClick={() => frameHead(photo, mask, body)} className={plainButton}><FaMagic size={14} aria-hidden="true" /> {t(["Place the head for me", "اضبط الرأس تلقائياً"])}</button>}
               <FileButton onFile={open}><FaCamera size={15} aria-hidden="true" /> {t(["Another photo", "صورة أخرى"])}</FileButton>
             </div>
             <div className="border-t border-gray-200 pt-5">

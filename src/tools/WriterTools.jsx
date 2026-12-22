@@ -126,8 +126,8 @@ const Picture = ({ draw, name }) => {
     return () => { live = false; };
   }, [draw]);
   return (
-    <div className="flex flex-col items-center gap-4">
-      <canvas ref={ref} className="w-full max-w-[320px] h-auto rounded-md" role="img" aria-label={t(["Preview", "معاينة"])} />
+    <div className="stay max-lg:-order-1 bg-white rounded-md p-2 lg:p-0 flex lg:flex-col items-center justify-center gap-4">
+      <canvas ref={ref} className="w-32 lg:w-full max-w-[320px] h-auto rounded-md" role="img" aria-label={t(["Preview", "معاينة"])} />
       <div className="flex flex-wrap justify-center gap-3">
         <button type="button" disabled={!blob} onClick={() => download(blob, name)} className={primaryButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "حفظ الصورة"])}</button>
         {blob && <ShareButton blob={blob} name={name} />}
@@ -145,7 +145,7 @@ const Avatar = () => {
   const text = initialsOf(name);
   const draw = (c) => drawAvatar(c, { text, emoji, colour, shape, style });
   return (
-    <div className="grid lg:grid-cols-2 gap-8 items-start">
+    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-8 lg:items-start">
       <div className="flex flex-col gap-4">
         <Input label={["Name or shop name", "الاسم أو اسم المحل"]} value={name} onChange={(v) => { setName(v); setEmoji(""); }} />
         <div>
@@ -174,7 +174,7 @@ const Card = () => {
   const emoji = suggestEmoji(title, 1)[0] || "";
   const draw = (c) => drawCard(c, { title: title || t(["Your words here", "كلماتك هنا"]), subtitle, colour, emoji, rtl: /[\u0600-\u06FF]/.test(title) });
   return (
-    <div className="grid lg:grid-cols-2 gap-8 items-start">
+    <div className="flex flex-col lg:grid lg:grid-cols-2 gap-6 lg:gap-8 lg:items-start">
       <div className="flex flex-col gap-4">
         <Input label={["Main line", "السطر الرئيسي"]} value={title} onChange={setTitle} placeholder={t(["e.g. 20% off all phone covers", "مثال: خصم 20% على جميع أغطية الهواتف"])} />
         <Input label={["Bottom line: shop, phone or area", "السطر السفلي: المحل أو الهاتف أو المنطقة"]} value={subtitle} onChange={setSubtitle} />

@@ -5,16 +5,28 @@ import { longDate, today } from "./dates";
 import { dark, light } from "./paint";
 import { rates } from "../data/rates";
 import { site } from "../data/site";
+import { paperKinds } from "../data/tools";
 import { t } from "../i18n";
 
 const pad = (n) => String(n).padStart(2, "0");
+const letters = { quotation: "Q", invoice: "INV", receipt: "R", delivery: "DN", order: "PO" };
+/** The next number in a row, such as INV-2026-007. `book` holds the last one used of each kind and year. */
+export const nextNumber = (kind, book) => {
+  const start = `${letters[kind]}-${today().slice(0, 4)}-`;
+  return start + String((book[start] || 0) + 1).padStart(3, "0");
+};
+/** The book with this number noted, when it is one of the row. */
+export const noteNumber = (number, book) => {
+  const [, start, n] = /^([A-Z]+-\d{4}-)(\d+)$/.exec(number.trim()) || [];
+  return start && Number(n) > (book[start] || 0) ? { ...book, [start]: Number(n) } : book;
+};
 /** A number from the date and time, so two papers never share one. */
 export const newNumber = (kind) => {
   const d = new Date();
-  return `${{ quotation: "Q", invoice: "INV", receipt: "R" }[kind]}-${today().slice(2).replaceAll("-", "")}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  return `${letters[kind]}-${today().slice(2).replaceAll("-", "")}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
 };
 
-export const documentKinds = [["quotation", ["Quotation", "عرض سعر"]], ["invoice", ["Invoice", "فاتورة"]], ["receipt", ["Money receipt", "سند قبض"]]];
+export const documentKinds = paperKinds;
 export const units = [["pc", ["pc", "قطعة"]], ["set", ["set", "طقم"]], ["m2", ["m²", "م²"]], ["m", ["m", "م"]], ["hour", ["hour", "ساعة"]], ["day", ["day", "يوم"]], ["month", ["month", "شهر"]], ["job", ["job", "عمل"]]];
 export const currencies = [["QAR", ["Qatari riyal", "ريال قطري"]], ["USD", ["US dollar", "دولار أمريكي"]], ["SAR", ["Saudi riyal", "ريال سعودي"]], ["AED", ["UAE dirham", "درهم إماراتي"]]];
 export const payments = [["cash", ["Cash", "نقداً"]], ["bank", ["Bank transfer", "تحويل بنكي"]], ["card", ["Card", "بطاقة"]], ["cheque", ["Cheque", "شيك"]]];
@@ -121,8 +133,8 @@ export const countedItem = (name, qty, unit, detail = "") => {
 /* ── Drawing ─────────────────────────────────────────── */
 
 const words = {
-  en: { quotation: "QUOTATION", invoice: "INVOICE", receipt: "MONEY RECEIPT", number: "Number", date: "Date", until: "Valid until", due: "Pay by", to: "To", n: "No.", what: "Description", qty: "Qty", unit: "Unit", price: "Price", sum: "Amount", sub: "Subtotal", less: "Discount", tax: "Tax", total: "Total", paid: "Paid", left: "Balance due", later: "To be confirmed", notes: "Notes", page: "Page", of: "of", sign: "Authorised signature", accept: "Accepted by the customer", got: "Received from", sumOf: "The sum of", by: "Paid by", forWhat: "Payment for", taker: "Received by", giver: "Paid by", draft: "Draft. We confirm prices, sizes and dates with you before any work starts." },
-  ar: { quotation: "عرض سعر", invoice: "فاتورة", receipt: "سند قبض", number: "الرقم", date: "التاريخ", until: "صالح حتى", due: "الاستحقاق", to: "إلى", n: "م", what: "البيان", qty: "الكمية", unit: "الوحدة", price: "السعر", sum: "المبلغ", sub: "المجموع", less: "الخصم", tax: "الضريبة", total: "الإجمالي", paid: "المدفوع", left: "المتبقي", later: "يحدد لاحقاً", notes: "ملاحظات", page: "صفحة", of: "من", sign: "التوقيع المعتمد", accept: "موافقة العميل", got: "استلمنا من", sumOf: "مبلغ وقدره", by: "طريقة الدفع", forWhat: "وذلك عن", taker: "المستلم", giver: "الدافع", draft: "مسودة. نؤكد الأسعار والمقاسات والمواعيد معكم قبل بدء أي عمل." },
+  en: { quotation: "QUOTATION", invoice: "INVOICE", receipt: "MONEY RECEIPT", delivery: "DELIVERY NOTE", order: "PURCHASE ORDER", deliverBy: "Deliver by", supplier: "Supplier", checked: "Received in good condition", number: "Number", date: "Date", until: "Valid until", due: "Pay by", to: "To", n: "No.", what: "Description", qty: "Qty", unit: "Unit", price: "Price", sum: "Amount", sub: "Subtotal", less: "Discount", tax: "Tax", total: "Total", paid: "Paid", left: "Balance due", later: "To be confirmed", notes: "Notes", bank: "Payment details", page: "Page", of: "of", sign: "Authorised signature", accept: "Accepted by the customer", got: "Received from", sumOf: "The sum of", by: "Paid by", forWhat: "Payment for", taker: "Received by", giver: "Paid by", draft: "Draft. We confirm prices, sizes and dates with you before any work starts." },
+  ar: { quotation: "عرض سعر", invoice: "فاتورة", receipt: "سند قبض", delivery: "إشعار تسليم", order: "أمر شراء", deliverBy: "التسليم قبل", supplier: "المورد", checked: "استلمت بحالة جيدة", number: "الرقم", date: "التاريخ", until: "صالح حتى", due: "الاستحقاق", to: "إلى", n: "م", what: "البيان", qty: "الكمية", unit: "الوحدة", price: "السعر", sum: "المبلغ", sub: "المجموع", less: "الخصم", tax: "الضريبة", total: "الإجمالي", paid: "المدفوع", left: "المتبقي", later: "يحدد لاحقاً", notes: "ملاحظات", bank: "بيانات الدفع", page: "صفحة", of: "من", sign: "التوقيع المعتمد", accept: "موافقة العميل", got: "استلمنا من", sumOf: "مبلغ وقدره", by: "طريقة الدفع", forWhat: "وذلك عن", taker: "المستلم", giver: "الدافع", draft: "مسودة. نؤكد الأسعار والمقاسات والمواعيد معكم قبل بدء أي عمل." },
 };
 const M = 15;
 const FULL = 210 - M * 2;
@@ -138,7 +150,7 @@ const letterhead = (paper, d, logo, w) => {
   const right = { x: END - 60, w: 60, align: "end", max: 1 };
   let side = 10;
   side += paper.text(w[d.kind], { ...right, y: side, pt: 17, weight: 700, color: d.color });
-  const until = d.until && d.kind !== "receipt" && [d.kind === "invoice" ? w.due : w.until, longDate(d.until, d.lang)];
+  const until = d.until && ["quotation", "invoice", "order"].includes(d.kind) && [{ quotation: w.until, invoice: w.due, order: w.deliverBy }[d.kind], longDate(d.until, d.lang)];
   for (const [label, text] of [[w.number, d.number], [w.date, longDate(d.date, d.lang)], until].filter(Boolean)) side += paper.text(`${label}: ${text}`, { ...right, y: side, pt: 9 });
   paper.y = Math.max(y, side, logo ? 33 : 0) + 3;
   paper.rule(d.color, { thick: 0.5 });
@@ -146,7 +158,7 @@ const letterhead = (paper, d, logo, w) => {
 };
 
 /** Half a page tall, as in a receipt book. */
-const drawReceipt = (paper, d, w) => {
+const drawReceipt = (paper, d, w, stamp) => {
   const amount = value(d.amount) || 0;
   const row = (label, text) => {
     paper.text(label, { w: 42, y: paper.y, pt: 10.5, color: GREY });
@@ -161,6 +173,7 @@ const drawReceipt = (paper, d, w) => {
   const at = Math.max(paper.y + 4, 106);
   paper.rect(light(d.color, 0.9), M, at, 62, 16).frame(d.color, M, at, 62, 16, 0.4);
   paper.text(`${d.currency} ${money(amount)}`, { x: M + 3, w: 56, y: at + 3.6, pt: 16, weight: 700, color: d.color, align: "center", max: 1, ltr: true });
+  if (stamp) paper.image(stamp, 152, at - 13, 39, 23);
   [w.giver, w.taker].forEach((label, i) => {
     const x = 102 + i * 48;
     paper.rule(INK, { x, w: 43, y: at + 11 });
@@ -169,25 +182,28 @@ const drawReceipt = (paper, d, w) => {
 };
 
 /** `pictures[i]`, when there is one, is shown beside line i. */
-export function drawDocument(d, logo, pictures, k) {
+export function drawDocument(d, logo, pictures, k, stamp) {
   const w = words[d.lang];
   const { color } = d;
   const receipt = d.kind === "receipt";
   const paper = createPaper({ size: receipt ? [210, 148] : [210, 297], k, rtl: d.lang === "ar", margin: [15, M, 20], onPage: (p) => p.rect(color, 0, 0, 210, 4) });
   letterhead(paper, d, logo, w);
   if (receipt) {
-    drawReceipt(paper, d, w);
+    drawReceipt(paper, d, w, stamp);
     return paper;
   }
   const total = sums(d);
 
-  paper.text(w.to, { pt: 9, color: GREY });
+  paper.text(d.kind === "order" ? w.supplier : w.to, { pt: 9, color: GREY });
   paper.text(d.to.name || " ", { pt: 11.5, weight: 700 });
   if (d.to.more) paper.text(d.to.more, { pt: 9.5, color: GREY });
   paper.y += 4;
 
   /* The lines */
-  const columns = [[w.n, 10], [w.what, 76], [w.qty, 17, "end"], [w.unit, 17, "end"], [w.price, 28, "end"], [w.sum, 32, "end"]];
+  const delivery = d.kind === "delivery"; // what was handed over, without prices
+  const columns = delivery
+    ? [[w.n, 10], [w.what, 120], [w.qty, 25, "end"], [w.unit, 25, "end"]]
+    : [[w.n, 10], [w.what, 76], [w.qty, 17, "end"], [w.unit, 17, "end"], [w.price, 28, "end"], [w.sum, 32, "end"]];
   const cells = (texts, at, options) => {
     let x = M;
     texts.forEach((text, i) => {
@@ -204,13 +220,13 @@ export function drawDocument(d, logo, pictures, k) {
   head();
   d.items.forEach((item, i) => {
     const picture = pictures?.[i];
-    const [x, wide] = [M + 12 + (picture ? 22 : 0), 72 - (picture ? 22 : 0)];
+    const [x, wide] = [M + 12 + (picture ? 22 : 0), columns[1][1] - 4 - (picture ? 22 : 0)];
     const tall = (text, pt, weight) => (text ? paper.lines(text, wide, pt, weight).length * pt * 0.3528 * 1.5 : 0);
     const high = Math.max(tall(item.name || " ", 9.5, 600) + tall(item.detail, 8.5) + 3.4, picture ? 22 : 8.5);
     if (paper.y + high > paper.bottom) { paper.newPage(); paper.y += 2; head(); }
     const at = paper.y + 1.7;
     const price = value(item.price);
-    cells([String(i + 1), "", item.qty, found(units, item.unit, d.lang), price === null ? w.later : money(price), price === null ? "" : money(total.rows[i])], at, { max: 2 });
+    cells([String(i + 1), "", item.qty, found(units, item.unit, d.lang), price === null ? w.later : money(price), price === null ? "" : money(total.rows[i])].slice(0, columns.length), at, { max: 2 });
     if (picture) paper.image(picture, M + 12, paper.y + 1.5, 19, 19);
     const named = paper.text(item.name || " ", { x, w: wide, y: at, pt: 9.5, weight: 600 });
     if (item.detail) paper.text(item.detail, { x, w: wide, y: at + named, pt: 8.5, color: GREY });
@@ -221,7 +237,7 @@ export function drawDocument(d, logo, pictures, k) {
   /* The sums */
   paper.y += 3;
   const priced = total.rows.some((n) => n !== null);
-  const amounts = [
+  const amounts = delivery ? [] : [
     (total.less || total.added) && [w.sub, total.sub],
     total.less && [w.less, -total.less],
     total.added && [`${w.tax} ${value(d.tax)}%`, total.added],
@@ -229,7 +245,7 @@ export function drawDocument(d, logo, pictures, k) {
     d.kind === "invoice" && total.had && [w.paid, -total.had],
     d.kind === "invoice" && total.had && [w.left, total.due, true],
   ].filter(Boolean);
-  paper.need(amounts.length * 7 + 12);
+  if (!delivery) paper.need(amounts.length * 7 + 12);
   for (const [label, n, strong] of amounts) {
     if (strong) paper.rect(light(color, 0.9), END - 84, paper.y, 84, 8);
     const type = { y: paper.y + (strong ? 1.3 : 0.8), pt: strong ? 11 : 10, weight: strong ? 700 : 400, color: strong ? color : INK, max: 1 };
@@ -237,7 +253,7 @@ export function drawDocument(d, logo, pictures, k) {
     paper.text(priced ? `${d.currency} ${money(n)}${strong && total.open ? " +" : ""}` : w.later, { x: END - 48, w: 46, align: "end", ...type });
     paper.y += strong ? 9 : 7;
   }
-  if (priced && !total.open) {
+  if (priced && !total.open && !delivery) {
     paper.y += 1;
     paper.text(inWords(d.kind === "invoice" && total.had ? Math.max(total.due, 0) : total.total, d.currency, d.lang), { pt: 9.5, weight: 600, align: "end" });
   }
@@ -249,10 +265,21 @@ export function drawDocument(d, logo, pictures, k) {
     paper.text(notes, { pt: 9.5, color: dark(GREY, 0.1) });
   }
 
+  if (d.bank && (d.kind === "invoice" || d.kind === "quotation")) {
+    paper.y += 4;
+    paper.need(18);
+    paper.text(w.bank, { pt: 10, weight: 700 });
+    paper.text(d.bank, { pt: 9.5, color: dark(GREY, 0.1) });
+  }
+
   if (!d.official) {
-    paper.need(30);
+    paper.need(stamp ? 36 : 30);
+    if (stamp) {
+      paper.y += 6;
+      paper.image(stamp, M, paper.y - 5, 60, 24);
+    }
     const at = paper.y + 20;
-    for (const [x, label] of [[M, w.sign], d.kind === "quotation" && [130, w.accept]].filter(Boolean)) {
+    for (const [x, label] of [[M, w.sign], d.kind === "quotation" && [130, w.accept], delivery && [130, w.checked]].filter(Boolean)) {
       paper.rule(INK, { x, w: 65, y: at });
       paper.text(label, { x, w: 65, y: at + 1, pt: 9, color: GREY });
     }

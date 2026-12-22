@@ -46,7 +46,7 @@ const Glass_Doors = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Every Door<br/><span class='text-[#fbe29f]'>Built for Safety</span>",
             subtitle: "Heavy-duty commercial glass doors, sensor-activated automatic doors, frameless designs & complete glass door repair and replacement services.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -142,7 +142,7 @@ const Glass_Doors = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

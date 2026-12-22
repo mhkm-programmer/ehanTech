@@ -165,6 +165,21 @@ export const toolPages = [
     ],
   },
   {
+    to: "/image-tools-qatar",
+    steps: [
+      ["Pick a tool, or search for one such as KB, crop or signature.", "اختر أداة أو ابحث عنها مثل الحجم أو القص أو التوقيع."],
+      ["Choose one or more pictures and set what you need.", "اختر صورة أو أكثر وحدد ما تحتاجه."],
+      ["Save the result, with a KB limit if a form asks for one.", "احفظ النتيجة، مع حد للحجم إذا طلبه النموذج."],
+    ],
+    photoOf: "/photo-studio-qatar",
+    label: ["Image Toolbox", "صندوق أدوات الصور"],
+    title: ["Free Image Tools: KB, Resize, Crop and More", "أدوات صور مجانية: الحجم والمقاس والقص والمزيد"],
+    description: [
+      "Reduce a picture to 20, 50 or 100 KB, resize in pixels or cm, crop, join, add text or a logo, hide faces and make a signature. Nothing is uploaded.",
+      "صغّر الصورة إلى 20 أو 50 أو 100 ك.ب، وغيّر المقاس بالبكسل أو السنتيمتر، وقص وادمج وأضف نصاً أو شعاراً، وأخفِ الوجوه وأنشئ توقيعاً. لا يُرفع أي ملف.",
+    ],
+  },
+  {
     to: "/image-resize-pdf-tools-qatar",
     steps: [
       ["Choose one or more pictures.", "اختر صورة أو أكثر."],
@@ -320,14 +335,36 @@ export const toolPages = [
 export const toolGroups = [
   { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/design-your-product-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar"] },
   { label: ["Office documents", "المستندات"], tools: ["/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/salary-slip-wps-qatar"] },
-  { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
+  { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
   { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
   { label: ["Everyday", "يومياً"], tools: ["/daily-calculators-qatar"] },
 ];
 
+/** The papers the document maker can make: address part (#…) and name. */
+export const paperKinds = [
+  ["quotation", ["Quotation", "عرض سعر"]],
+  ["invoice", ["Invoice", "فاتورة"]],
+  ["receipt", ["Money receipt", "سند قبض"]],
+  ["delivery", ["Delivery note", "إشعار تسليم"]],
+  ["order", ["Purchase order", "أمر شراء"]],
+];
+
+const maker = "/quotation-invoice-receipt-maker-qatar";
+/** Added to the maker's address, opens it with Ehan Tech's own name, address and logo. Not linked anywhere: the site has no login. */
+export const ownPapers = "?by=ehan-tech";
+
+/** The Documents menu. Its office tools are left out of the Tools menu. */
+export const documentMenu = [
+  { label: ["Quotations and invoices", "عروض الأسعار والفواتير"], items: paperKinds.map(([kind, label]) => ({ label, to: `${maker}#${kind}` })) },
+  {
+    label: ["Letters and files", "الخطابات والملفات"],
+    items: ["/letter-maker-qatar", "/cv-maker-qatar", "/salary-slip-wps-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar"].map((to) => ({ label: toolPages.find((p) => p.to === to).label, to })),
+  },
+];
+
 /** Tools shown first on the pages of the services they belong to. */
 const office = ["/pdf-word-converter-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/quotation-invoice-receipt-maker-qatar", "/salary-slip-wps-qatar", "/language-converter-qatar", "/text-qr-barcode-tools-qatar", "/daily-calculators-qatar"];
-const pictures = ["/passport-photo-maker-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
+const pictures = ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
 export const relatedTools = {
   "/typing-printing-studio-qatar": [...office.slice(0, 3), ...pictures],
   "/typing-center-qatar": [...office, "/passport-photo-maker-qatar"],

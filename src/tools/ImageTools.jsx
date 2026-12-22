@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FaArrowDown, FaArrowUp, FaDownload, FaFilePdf, FaImages, FaTrash } from "react-icons/fa";
 import { makePdf } from "./paper";
+import { onPage, shrink } from "./shrink";
 import { classes } from "./controls";
 import { FileButton, NumberField, SelectField, download, photoError, photoToCanvas, plainButton, primaryButton } from "./ui";
 import { t } from "../i18n";
@@ -10,41 +11,6 @@ const ending = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }
 const pageSizes = [["a4", ["A4, upright or on its side", "A4 عمودي أو أفقي"]], ["fit", ["The same shape as each picture", "بنفس أبعاد كل صورة"]]];
 const KB = ["KB", "ك.ب"];
 const weigh = (bytes) => (bytes < 1024 * 1000 ? `${Math.max(Math.round(bytes / 1024), 1)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`);
-
-const onPage = (picture, w, h, white) => {
-  const canvas = document.createElement("canvas");
-  [canvas.width, canvas.height] = [Math.max(Math.round(w), 1), Math.max(Math.round(h), 1)];
-  const c = canvas.getContext("2d");
-  if (white) {
-    c.fillStyle = "#FFFFFF";
-    c.fillRect(0, 0, canvas.width, canvas.height);
-  }
-  c.imageSmoothingQuality = "high";
-  c.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  return canvas;
-};
-const blobOf = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
-
-/** Makes a picture smaller: first by quality, then by size, until it is under the limit. */
-async function shrink(picture, { type, side, limit }) {
-  let scale = side ? Math.min(1, side / Math.max(picture.width, picture.height)) : 1;
-  for (let turn = 0; ; turn++) {
-    const canvas = onPage(picture, picture.width * scale, picture.height * scale, type === "image/jpeg");
-    let best = await blobOf(canvas, type, 0.9);
-    if (!limit || best.size <= limit) return { blob: best, size: [canvas.width, canvas.height] };
-    if (type !== "image/png") {
-      let [low, high] = [0.35, 0.9];
-      for (let i = 0; i < 5; i++) {
-        const middle = (low + high) / 2;
-        const tried = await blobOf(canvas, type, middle);
-        if (tried.size <= limit) { best = tried; low = middle; } else high = middle;
-      }
-      if (best.size <= limit) return { blob: best, size: [canvas.width, canvas.height] };
-    }
-    if (turn > 14 || Math.min(canvas.width, canvas.height) < 60) return { blob: best, size: [canvas.width, canvas.height], over: true };
-    scale *= 0.8;
-  }
-}
 
 /** Resizes, converts and compresses pictures, or puts them into one PDF. */
 const ImageTools = () => {

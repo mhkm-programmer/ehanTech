@@ -46,7 +46,7 @@ const Aluminium_Windows = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Every Window<br/><span class='text-[#fbe29f]'>Built to Last</span>",
             subtitle: "Security windows, thermal break systems, window repair, glass replacement, handle & lock services — complete aluminium window solutions for Qatar.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -142,7 +142,7 @@ const Aluminium_Windows = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

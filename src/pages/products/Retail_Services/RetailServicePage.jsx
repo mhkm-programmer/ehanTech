@@ -1,4 +1,4 @@
-import { FaWhatsapp, FaCheckCircle, FaCertificate, FaArrowRight } from "react-icons/fa";
+import { FaWhatsapp, FaCheckCircle, FaArrowRight } from "react-icons/fa";
 import { Link, NavLink } from "react-router-dom";
 import { pageShops, shops } from "../../../data/shop";
 import PageTitle from "../../reusable/PageTitle";
@@ -123,7 +123,7 @@ const RetailServicePage = ({ slug }) => {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
               {page.services.slice(0, 8).map((service) => (
                 <div key={service} className="bg-cream p-4 sm:p-6 rounded-xl shadow hover:shadow-lg transition">
-                  <FaCertificate className="text-maroon mb-3" size={24} />
+                  <FaCheckCircle className="text-maroon mb-3" size={24} />
                   <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 </div>
               ))}

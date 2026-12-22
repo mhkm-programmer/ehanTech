@@ -45,7 +45,7 @@ const Painting_Services = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Every Stroke<br/><span class='text-[#fbe29f]'>Perfection</span> Qatar",
             subtitle: "Villa painting, office painting, facade coating, waterproof protection, wallpaper, plastering & crack repair — complete painting solutions under one roof.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -126,7 +126,7 @@ const Painting_Services = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver painting excellence with premium materials, skilled craftsmen, and guaranteed finishes.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Inspection", desc: "No-cost assessment & quote" },
               { title: "Premium Paints", desc: "Jotun, Caparol & global brands" },
               { title: "Skilled Team", desc: "Experienced painting professionals" },
@@ -157,7 +157,7 @@ const Painting_Services = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

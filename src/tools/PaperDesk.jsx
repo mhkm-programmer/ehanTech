@@ -55,6 +55,22 @@ const Sheet = ({ canvas, label }) => {
   return <div ref={box} role="img" aria-label={label} className="bg-white shadow-md ring-1 ring-black/10" />;
 };
 
+const PageThumb = ({ canvas, label, onClick }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!canvas) return;
+    const c = ref.current;
+    c.width = 210;
+    c.height = Math.round((210 * canvas.height) / canvas.width);
+    c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height);
+  }, [canvas]);
+  return (
+    <button type="button" onClick={onClick} aria-label={label} className="shrink-0 bg-white shadow ring-1 ring-black/15">
+      <canvas ref={ref} width="210" height="297" className="block w-[76px] h-auto" />
+    </button>
+  );
+};
+
 /**
  * draw(k): draws the document at k pixels per millimetre and returns the paper.
  *          Keep it the same function until something it uses changes.
@@ -62,6 +78,8 @@ const Sheet = ({ canvas, label }) => {
 export const PaperDesk = ({ draw, name, title, children, actions }) => {
   const [pages, setPages] = useState([]);
   const [ready, setReady] = useState(false);
+  const [side, setSide] = useState("form");
+  const desk = useRef(null);
   useEffect(() => { paperFonts().then(() => setReady(true)); }, []);
   useEffect(() => {
     if (!ready) return undefined;
@@ -69,19 +87,26 @@ export const PaperDesk = ({ draw, name, title, children, actions }) => {
     const wait = setTimeout(() => setPages(draw(4).pages), 120);
     return () => clearTimeout(wait);
   }, [draw, ready]);
+  const show = (next) => {
+    setSide(next);
+    if (desk.current.getBoundingClientRect().top < 0) desk.current.scrollIntoView({ block: "start" });
+  };
   return (
-    <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-8 lg:gap-12 items-start">
-      <div className="min-w-0 flex flex-col gap-4">
-        {children}
-        {/* Phones: the page comes after the form, so a button stays in reach to jump to it. */}
-        <a href="#paper-page" className="lg:hidden sticky bottom-[4.5rem] z-10 self-end inline-flex items-center gap-2 min-h-[44px] px-5 rounded-full bg-maroon text-white font-semibold shadow-lg">
-          <FaArrowDown size={13} aria-hidden="true" /> {t(["See the page and save", "عرض الصفحة وحفظها"])}
-        </a>
+    <div ref={desk} className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6 lg:gap-12 lg:items-start scroll-mt-16">
+      {/* Phones: a live thumbnail and a switch between the form and the page stay on top. */}
+      <div className="stay lg:hidden -mx-5 px-5 py-2 bg-white flex items-center gap-4">
+        <PageThumb canvas={pages[0]?.canvas} label={title} onClick={() => show(side === "form" ? "page" : "form")} />
+        <div role="group" aria-label={t(["View", "العرض"])} className="flex-1 grid grid-cols-2 rounded-md border border-gray-300 overflow-hidden">
+          {[["form", ["Fill in", "التعبئة"]], ["page", ["Page and save", "الصفحة والحفظ"]]].map(([key, label]) => (
+            <button key={key} type="button" aria-pressed={side === key} onClick={() => show(key)} className={`min-h-[44px] px-2 text-sm font-semibold ${side === key ? "bg-maroon text-white" : "bg-white text-ink"}`}>{t(label)}</button>
+          ))}
+        </div>
       </div>
-      <div id="paper-page" className="min-w-0 lg:sticky lg:top-32 flex flex-col gap-5 scroll-mt-20">
+      <div className={`min-w-0 flex-col gap-4 lg:flex ${side === "form" ? "flex" : "hidden"}`}>{children}</div>
+      <div className={`min-w-0 lg:sticky lg:top-24 flex-col gap-5 lg:flex ${side === "page" ? "flex" : "hidden"}`}>
         <PageActions build={async () => { await paperFonts(); return draw(8).pages; }} name={name} title={title} />
         {actions}
-        <div className="bg-gray-100 rounded-md p-3 sm:p-5 flex flex-col gap-5 lg:max-h-[calc(100dvh-16rem)] lg:overflow-auto" tabIndex={-1}>
+        <div className="bg-gray-100 rounded-md p-3 sm:p-5 flex flex-col gap-5 lg:max-h-[calc(100dvh-13rem)] lg:overflow-auto" tabIndex={-1}>
           {pages.map(({ canvas }, i) => <Sheet key={i} canvas={canvas} label={`${t(["Page", "صفحة"])} ${i + 1}: ${title}`} />)}
         </div>
         <p className="text-sm text-gray-600">{t(["What you type and upload stays on your device. Nothing is sent to us.", "ما تكتبه وترفعه يبقى على جهازك ولا يُرسل إلينا."])}</p>

@@ -5,7 +5,7 @@ export const faqs = [
     topic: ["Construction and fit-outs", "البناء والتجهيزات"],
     items: [
       { q: ["What types of construction projects do you handle?", "ما أنواع مشاريع البناء التي تنفذونها؟"], a: ["Villas, offices, commercial buildings, renovations, tile and marble work, gypsum ceilings, partitions and complete interior fit-outs across Qatar.", "الفلل والمكاتب والمباني التجارية والتجديد وأعمال البلاط والرخام والأسقف الجبسية والقواطع والتجهيزات الداخلية الكاملة في أنحاء قطر."] },
-      { q: ["Do you provide MME-approved contracting services?", "هل خدمات المقاولات لديكم مرخصة من وزارة البلدية والبيئة؟"], a: ["Yes, we are licensed by the Ministry of Municipality & Environment (MME) and Civil Defence certified for contracting work.", "نعم، نحن مرخصون من وزارة البلدية والبيئة ومعتمدون من الدفاع المدني لأعمال المقاولات."] },
+      { q: ["What do I get before the work starts?", "ماذا أستلم قبل بدء العمل؟"], a: ["A site visit, then a written quotation with the scope, materials, price and timeline. Work starts after you approve it.", "زيارة للموقع ثم عرض سعر مكتوب يوضح نطاق العمل والمواد والسعر والمدة. يبدأ العمل بعد موافقتك."] },
     ],
   },
   {

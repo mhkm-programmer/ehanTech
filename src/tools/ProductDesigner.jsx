@@ -11,10 +11,12 @@ import { fitToPhoto } from "./fitPhoto";
 import { DRAG, roomLayers } from "./rooms";
 import { describe, designedItem, nameOf, specsOf } from "./describe";
 import QuotationButton from "./QuotationButton";
+import SendOrder from "./SendOrder";
+import { orderNumber } from "./orderPhotos";
 import { openDesign, packDesign } from "./designFile";
 import { PictureButton } from "./controls";
 import { AddPanel, EditPanel, LayersPanel, ScenePanel, sceneCanvas } from "./DesignerPanels";
-import { FileButton, WhatsappButton, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
+import { FileButton, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
 import { format } from "./calculators";
 import { t } from "../i18n";
 
@@ -56,50 +58,13 @@ const historyReducer = (state, action) => {
  * `product` and `style` are what it starts with.
  */
 
-/** Phones: a small copy of the picture that stays in view while the options below it are changed. */
-const MiniPreview = ({ canvasRef, boxRef }) => {
-  const [show, setShow] = useState(false);
-  const mini = useRef(null);
-  // Shown once the picture has scrolled up out of sight, while the designer's options are still on screen.
-  useEffect(() => {
-    const look = () => {
-      const box = boxRef.current;
-      const whole = box?.closest("[data-designer]");
-      if (!box || !whole) return setShow(false);
-      return setShow(window.innerWidth < 1024 && box.getBoundingClientRect().bottom < 70 && whole.getBoundingClientRect().bottom > 320);
-    };
-    look();
-    window.addEventListener("scroll", look, { passive: true });
-    window.addEventListener("resize", look);
-    return () => { window.removeEventListener("scroll", look); window.removeEventListener("resize", look); };
-  }, [boxRef]);
-  useEffect(() => {
-    if (!show) return undefined;
-    const copy = () => {
-      const [from, to] = [canvasRef.current, mini.current];
-      if (!from || !to || !from.width) return;
-      to.width = 320;
-      to.height = Math.round((320 * from.height) / from.width);
-      to.getContext("2d").drawImage(from, 0, 0, to.width, to.height);
-    };
-    copy();
-    const timer = setInterval(copy, 400);
-    return () => clearInterval(timer);
-  }, [show, canvasRef]);
-  if (!show) return null;
-  return (
-    <button type="button" onClick={() => boxRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })} aria-label={t(["Back to the picture", "العودة إلى الصورة"])} className="lg:hidden fixed top-[68px] end-3 z-40 w-40 rounded-md overflow-hidden bg-white shadow-xl ring-2 ring-white">
-      <canvas ref={mini} className="block w-full h-auto" />
-    </button>
-  );
-};
-
 const ProductDesigner = ({ product = "curtain", style }) => {
   const [history, dispatch] = useReducer(historyReducer, null, () => {
     const { scene } = products[product];
     return { past: [], now: { scene, photo: null, layers: [productLayer(product, style, sceneCanvas(scene))] }, future: [] };
   });
   const doc = history.now;
+  const [number] = useState(orderNumber);
   const { layers } = doc;
   const base = baseOf(doc);
   const aspect = base.width / base.height;
@@ -439,10 +404,11 @@ const ProductDesigner = ({ product = "curtain", style }) => {
   };
   const save = async () => download(await toBlob(finished()), "ehan-tech-design.png");
   const items = layers.filter((l) => l.type === "product" && (!l.hidden || l === model));
-  const message = [
+  const message = (links) => [
     t(["Hello Ehan Tech, I designed this on your website:", "مرحباً إيهان تيك، صممت هذا في موقعكم:"]),
     ...items.map(describe),
-    t(["I will attach the picture. Please send me a quote.", "سأرفق الصورة. أرجو إرسال عرض سعر."]),
+    links ? `${t(["Picture of the design:", "صورة التصميم:"])}\n${links.join("\n")}` : t(["The picture of the design follows this message.", "صورة التصميم تتبع هذه الرسالة."]),
+    t(["Please send me a quote.", "أرجو إرسال عرض سعر."]),
   ].join("\n\n");
   const area = selected?.type === "product" ? (selected.size[0] * selected.size[1] * selected.qty * (selected.across || 1) * (selected.up || 1)) / 10000 : 0;
 
@@ -476,10 +442,9 @@ const ProductDesigner = ({ product = "curtain", style }) => {
       : { subject: model, title: nameOf(model), detail: specsOf(model)[0][1] });
 
   return (
-    <div data-designer className="grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
-      <div className="lg:col-span-8 bg-limestone p-4 sm:p-6 min-w-0">
-        <MiniPreview canvasRef={canvasRef} boxRef={boxRef} />
-        <div className="flex flex-wrap gap-2 mb-3">
+    <div className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
+      <div className="contents lg:block lg:col-span-8 bg-limestone lg:p-6 min-w-0">
+        <div className="flex lg:flex-wrap gap-2 p-3 lg:p-0 lg:mb-3 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
           <div role="group" aria-label={t(["View", "العرض"])} className="inline-flex rounded-md border border-gray-300 bg-white overflow-hidden">
             {views.map(([key, label]) => (
               <button key={key} type="button" aria-pressed={key === showing} disabled={(key === "3d" && !model) || (key === "room" && inside.length < 2)} onClick={() => { setView(key); setCut(null); }} className={`min-h-[44px] px-4 font-semibold disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon ${key === showing ? "bg-maroon text-white" : "text-ink hover:text-maroon"}`}>
@@ -507,10 +472,10 @@ const ProductDesigner = ({ product = "curtain", style }) => {
             </div>
           )}
         </div>
-        {problem && <p role="alert" className="mb-3 text-red-700">{t(problem)}</p>}
+        {problem && <p role="alert" className="px-3 lg:px-0 mb-3 text-red-700">{t(problem)}</p>}
 
         {in3D ? (
-          <Suspense fallback={<div className="w-full aspect-[4/5] sm:aspect-[3/2] max-h-[72vh] grid place-items-center text-gray-600">{t(["Loading the 3D view…", "جارٍ تحميل العرض ثلاثي الأبعاد…"])}</div>}>
+          <div className="stay bg-limestone p-3 lg:p-0"><Suspense fallback={<div className="w-full aspect-[4/5] sm:aspect-[3/2] max-h-[72vh] grid place-items-center text-gray-600">{t(["Loading the 3D view…", "جارٍ تحميل العرض ثلاثي الأبعاد…"])}</div>}>
             <Viewer3D
               key={inWhole ? "room" : "one"}
               layer={inWhole ? inside[0] : model}
@@ -527,10 +492,11 @@ const ProductDesigner = ({ product = "curtain", style }) => {
                 setView("photo");
               }}
             />
-          </Suspense>
+          </Suspense></div>
         ) : (
           <>
-            <div className="flex sm:flex-wrap gap-2 mb-4 overflow-x-auto pb-1 min-h-[52px]">
+            <div className="stay bg-limestone p-3 pt-2 lg:p-0">
+            <div className="flex lg:flex-wrap gap-2 mb-2 lg:mb-4 relative overflow-x-auto no-scrollbar pb-1 min-h-[52px] [&>*]:shrink-0">
               {cut ? (
                 <>
                   {cutModes.map(([mode, label]) => (
@@ -568,7 +534,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               )}
             </div>
 
-            <div className={`${zoom > 1 ? "overflow-auto max-h-[72vh]" : ""} max-lg:[--tall:52vh]`}>
+            <div className={`${zoom > 1 ? "overflow-auto max-h-[36dvh] lg:max-h-[72vh]" : ""} max-lg:[--tall:36dvh]`}>
               {/* Positions are measured from the left in both languages. */}
               <div
                 ref={boxRef}
@@ -615,7 +581,8 @@ const ProductDesigner = ({ product = "curtain", style }) => {
                 )}
               </div>
             </div>
-            <p className="mt-4 text-sm text-gray-600" aria-live="polite">
+            </div>
+            <p className="px-3 lg:px-0 my-3 lg:mb-0 lg:mt-4 text-sm text-gray-600" aria-live="polite">
               {cut
                 ? t(["Draw round anything in the photo that should stand in front, such as a sofa or a plant. Then use the brush or eraser to tidy the edge.", "ارسم حول أي شيء في الصورة يجب أن يظهر في الأمام، مثل كنبة أو نبتة، ثم استخدم الفرشاة أو الممحاة لتحسين الحواف."])
                 : t(["Click an item to choose it, then drag to move it. Squares resize, side bars stretch, and the round arrow turns it.", "انقر على عنصر لاختياره ثم اسحبه لتحريكه. المربعات لتغيير الحجم، والأشرطة الجانبية للتمديد، والسهم الدائري للتدوير."])}
@@ -671,14 +638,21 @@ const ProductDesigner = ({ product = "curtain", style }) => {
           <button type="button" onClick={save} className={primaryButton}>
             <FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "حفظ الصورة"])}
           </button>
-          <WhatsappButton text={message} className={plainButton}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          <SendOrder
+            number={number}
+            message={message}
+            pictures={() => [{ canvas: finished(), name: `${number}-design` }]}
+            subject={t([`Quotation request ${number}`, `طلب عرض سعر ${number}`])}
+            whatsappLabel={["Ask for a quote", "اطلب عرض سعر"]}
+            emailLabel={["Ask by email", "اطلب بالبريد"]}
+          />
           {items.length > 0 && <QuotationButton items={() => items.map(designedItem)} />}
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={saveDesign} className={`${small} flex-1`}><FaSave size={14} aria-hidden="true" /> {t(["Save to continue later", "حفظ للمتابعة لاحقاً"])}</button>
             <FileButton accept=".json,application/json" onFile={reopen} className={`${small} flex-1`}><FaFolderOpen size={14} aria-hidden="true" /> {t(["Open a saved design", "فتح تصميم محفوظ"])}</FileButton>
           </div>
           <p className="text-sm text-gray-600">
-            {t(["Save the picture first, then attach it in WhatsApp. This is an approximate preview; we confirm sizes and colours with you before making anything.", "احفظ الصورة أولاً ثم أرفقها في واتساب. هذه معاينة تقريبية، ونؤكد المقاسات والألوان معك قبل التنفيذ."])}
+            {t(["This is an approximate preview; we confirm sizes and colours with you before making anything.", "هذه معاينة تقريبية، ونؤكد المقاسات والألوان معك قبل التنفيذ."])}
           </p>
         </div>
       </div>
@@ -689,7 +663,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
       )}
       {preview && (
         <Suspense fallback={null}>
-          <Preview {...preview} message={message} onClose={() => setPreview(null)} />
+          <Preview {...preview} message={message(null)} onClose={() => setPreview(null)} />
         </Suspense>
       )}
     </div>

@@ -25,13 +25,6 @@ export const registration = [
   { label: ["Head office", "المقر الرئيسي"], value: ["Souq Al Haraz, Najma, Doha, Qatar", "سوق الحراج، نجمة، الدوحة، قطر"] },
 ];
 
-export const credentials = [
-  { name: ["Ministry of Municipality & Environment", "وزارة البلدية والبيئة"], note: ["Contracting licence", "رخصة مقاولات"] },
-  { name: ["Qatar Civil Defence", "الدفاع المدني القطري"], note: ["Safety approval", "اعتماد السلامة"] },
-  { name: ["ISO 9001:2015", "ISO 9001:2015"], note: ["Quality management", "إدارة الجودة"] },
-  { name: ["ISO 45001:2018", "ISO 45001:2018"], note: ["Occupational health and safety", "الصحة والسلامة المهنية"] },
-];
-
 export const leadership = [
   { name: ["Eng. Ahmed Al-Mansouri", "م. أحمد المنصوري"], role: ["Managing Director", "المدير العام"] },
   { name: ["Mohammed Hassan", "محمد حسن"], role: ["Projects Director", "مدير المشاريع"] },

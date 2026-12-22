@@ -33,7 +33,7 @@ const Office_Renovation = () => {
             secondButtonLink: "/contact",
           },
           {
-            tag: "MME Licensed • ISO Certified",
+            tag: "Free site visit • Written quotation",
             title: "Your Dream Office<br/><span class='text-[#fbe29f]'>Starts Here</span>",
             subtitle: "Flooring, painting, gypsum ceilings, glass partitions, IT cabling, fire safety — we handle every detail of your office renovation.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
@@ -67,7 +67,7 @@ const Office_Renovation = () => {
             { icon: <FaRulerCombined size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Flooring Solutions", desc: "SPC, carpet tiles, vinyl & parquet flooring for offices." },
             { icon: <FaHome size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Gypsum & Partitions", desc: "Gypsum ceilings, partition walls & meeting room enclosures." },
             { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "MEP Upgrades", desc: "Electrical, plumbing & AC system upgrades for offices." },
-            { icon: <FaShieldAlt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Fire Safety Compliance", desc: "Fire alarm, sprinkler systems & civil defence compliance." },
+            { icon: <FaShieldAlt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Fire Safety Compliance", desc: "Fire alarm, sprinkler systems & emergency exits." },
             { icon: <FaHardHat size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Project Management", desc: "End-to-end project management with minimal business disruption." },
           ].slice(0, 6).map(({ icon, title, desc }, i) => (
             <div key={i} className="bg-white p-3 sm:p-8 rounded-2xl shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border border-gray-100">
@@ -114,7 +114,7 @@ const Office_Renovation = () => {
           <p className="text-gray-500 max-w-3xl mx-auto mb-6 md:mb-10 hidden sm:block">We deliver office renovation excellence with minimal disruption to your business operations.</p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-6">
             {[
-              { title: "MME Licensed", desc: "Approved by Ministry of Municipality" },
+              { title: "Written Quotation", desc: "Clear scope, materials and price" },
               { title: "Free Consultation", desc: "No-cost site assessment & quote" },
               { title: "Minimal Disruption", desc: "Work outside business hours" },
               { title: "Skilled Team", desc: "120+ experienced professionals" },
@@ -145,7 +145,7 @@ const Office_Renovation = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Doha and Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

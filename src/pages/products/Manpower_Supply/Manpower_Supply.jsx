@@ -1,4 +1,4 @@
-import { FaHardHat, FaBuilding, FaCertificate, FaWrench, FaBolt, FaTint, FaFill, FaUsers, FaUserTie, FaUserCog, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
+import { FaHardHat, FaBuilding, FaWrench, FaBolt, FaTint, FaFill, FaUsers, FaUserTie, FaUserCog, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -30,7 +30,7 @@ const Manpower_Supply = () => {
             { icon: <FaHardHat size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "General Labor Supply", desc: "Reliable laborers for construction & sites." },
             { icon: <FaUserCog size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Skilled Workers", desc: "Technicians, masons & equipment operators." },
             { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Carpenters", desc: "Experienced carpenters for all woodwork." },
-            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electricians", desc: "Licensed electricians for wiring & maintenance." },
+            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electricians", desc: "Experienced electricians for wiring & maintenance." },
             { icon: <FaTint size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Plumbers", desc: "Expert plumbers for drainage & water systems." },
             { icon: <FaFill size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Painters", desc: "Professional painters for interior & exterior." },
             { icon: <FaUserTie size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Supervisors & Foremen", desc: "Experienced site supervisors & coordinators." },
@@ -73,7 +73,7 @@ const Manpower_Supply = () => {
               "Cleaners",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional manpower supply in Qatar.
@@ -101,7 +101,7 @@ const Manpower_Supply = () => {
               "Flexible Contracts",
               "24/7 Support",
               "Safety Compliant",
-              "MME Approved",
+              "Written Quotation",
               "Bulk Supply",
               "Client Satisfaction",
             ].slice(0, 4).map((item, index) => (
@@ -135,7 +135,7 @@ const Manpower_Supply = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

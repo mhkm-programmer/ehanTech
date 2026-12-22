@@ -105,8 +105,8 @@ const BackgroundRemover = () => {
   };
 
   return (
-    <div className="grid lg:grid-cols-12 gap-8 items-start">
-      <div className="lg:col-span-8 min-w-0">
+    <div className="flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-8 lg:items-start">
+      <div className={`${photo ? "stay" : ""} lg:col-span-8 min-w-0`}>
         {photo ? (
           <div className="relative flex justify-center bg-limestone rounded-md p-3 sm:p-5">
             <canvas
@@ -120,7 +120,7 @@ const BackgroundRemover = () => {
               onPointerMove={(e) => stroke.current && paint(e)}
               onPointerUp={end}
               onPointerCancel={end}
-              className="max-w-full max-h-[70dvh] w-auto h-auto touch-none cursor-crosshair"
+              className="max-w-full max-h-[36dvh] lg:max-h-[70dvh] w-auto h-auto touch-none cursor-crosshair"
               style={{ background: "repeating-conic-gradient(#d9d9d9 0 25%, #fff 0 50%) 0 0 / 22px 22px" }}
             />
             {busy && <p role="status" className="absolute inset-x-0 bottom-6 mx-auto w-fit px-5 py-3 rounded-md bg-ink text-white font-medium">{t(["Removing the background...", "جارٍ إزالة الخلفية..."])}</p>}

@@ -21,6 +21,7 @@ const LetterMaker = lazy(() => import("../../tools/LetterMaker"));
 const PassportPhoto = lazy(() => import("../../tools/PassportPhoto"));
 const BackgroundRemover = lazy(() => import("../../tools/BackgroundRemover"));
 const ImageTools = lazy(() => import("../../tools/ImageTools"));
+const ImageLab = lazy(() => import("../../tools/ImageLab"));
 const SalaryTools = lazy(() => import("../../tools/SalaryTools"));
 const TextTools = lazy(() => import("../../tools/TextTools"));
 const PhotoRestore = lazy(() => import("../../tools/PhotoRestore"));
@@ -78,6 +79,7 @@ const content = {
   "/letter-maker-qatar": LetterMaker,
   "/passport-photo-maker-qatar": PassportPhoto,
   "/background-remover-qatar": BackgroundRemover,
+  "/image-tools-qatar": ImageLab,
   "/image-resize-pdf-tools-qatar": ImageTools,
   "/salary-slip-wps-qatar": SalaryTools,
   "/text-qr-barcode-tools-qatar": TextTools,

@@ -1,4 +1,4 @@
-import { FaBolt, FaBuilding, FaTools, FaRulerCombined, FaCertificate, FaCog, FaPlug, FaLightbulb, FaFan, FaWhatsapp, FaCheckCircle, FaSolarPanel } from "react-icons/fa";
+import { FaBolt, FaBuilding, FaTools, FaRulerCombined, FaCog, FaPlug, FaLightbulb, FaFan, FaWhatsapp, FaCheckCircle, FaSolarPanel } from "react-icons/fa";
 import { NavLink } from "react-router-dom";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
@@ -11,16 +11,16 @@ const Electricians = () => {
 
       <ParallaxSection
         title="Electricians Qatar"
-        subTitle="Licensed Electricians. Safe Installations. Delivered Across Qatar."
+        subTitle="Experienced Electricians. Safe Installations. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Licensed Electricians <span className="text-maroon">in Qatar</span>
+          Experienced Electricians <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Ehan Tech provides licensed electricians across Qatar. We specialize in electrical installation, wiring, maintenance, troubleshooting, panel upgrades, lighting, and generator connections for residential and commercial projects.
+          Ehan Tech provides experienced electricians across Qatar. We specialize in electrical installation, wiring, maintenance, troubleshooting, panel upgrades, lighting, and generator connections for residential and commercial projects.
         </p>
       </section>
 
@@ -73,7 +73,7 @@ const Electricians = () => {
               "Smart Home Wiring",
             ].slice(0, 8).map((service, index) => (
               <div key={index} className="bg-cream p-6 rounded-xl shadow hover:shadow-lg transition">
-                <FaCertificate className="text-maroon mb-3" size={28} />
+                <FaCheckCircle className="text-maroon mb-3" size={28} />
                 <h3 className="font-semibold text-lg text-gray-900">{service}</h3>
                 <p className="text-sm text-gray-500 mt-2">
                   Professional electrical services in Qatar.
@@ -92,16 +92,16 @@ const Electricians = () => {
             Why Choose Ehan Tech?
           </h2>
           <p className="max-w-3xl mx-auto text-gray-500 mb-10">
-            We provide licensed electricians with verified qualifications and safety compliance.
+            We provide experienced electricians with proven experience and safe working habits.
           </p>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8">
             {[
-              "Licensed Electricians",
+              "Experienced Electricians",
               "Safety Compliant",
               "Quick Response",
               "Quality Workmanship",
               "Commercial & Residential",
-              "MME Approved",
+              "Written Quotation",
               "24/7 Emergency Service",
               "Satisfaction Guaranteed",
             ].slice(0, 4).map((item, index) => (
@@ -119,7 +119,7 @@ const Electricians = () => {
           Need Electricians for Your Project in Qatar?
         </h2>
         <p className="text-lg mb-6 max-w-xl mx-auto text-gray-200">
-          Contact Ehan Tech for licensed electricians across all of Qatar.
+          Contact Ehan Tech for experienced electricians across all of Qatar.
         </p>
         <div className="flex justify-center gap-4 flex-wrap">
           <a
@@ -135,7 +135,7 @@ const Electricians = () => {
             Contact Us
           </NavLink>
         </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • MME Licensed • ISO Certified</p>
+        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
       </section>
     </div>
   );

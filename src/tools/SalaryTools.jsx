@@ -117,7 +117,7 @@ const Wps = ({ s, set }) => {
           )}
         </Entries>
       </div>
-      <div className="min-w-0 lg:sticky lg:top-32 flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5">
+      <div className="min-w-0 lg:sticky lg:top-24 flex flex-col gap-4 rounded-lg border border-gray-200 bg-white p-5">
         <h3 className="text-lg font-bold text-gray-900">{t(["Salary file", "ملف الرواتب"])}</h3>
         <p className="text-gray-800">{t([`${people.length} employees · total net salaries`, `${people.length} موظف · إجمالي صافي الرواتب`])} <strong dir="ltr">QAR {money(total)}</strong></p>
         {missing > 0 && <p role="alert" className="text-red-700">{t([`${missing} employees have no Qatar ID, bank or IBAN yet.`, `${missing} موظف بدون بطاقة شخصية أو بنك أو آيبان.`])}</p>}
