@@ -30,9 +30,12 @@ const AdsTools = lazy(() => import("../../tools/AdsTools"));
 const OrderBuilder = lazy(() => import("../../tools/OrderBuilder"));
 const PrintQuote = () => <OrderBuilder shopKeys={["printing", "photo"]} quote />;
 const LanguageTools = lazy(() => import("../../tools/LanguageTools"));
+const ModelMaker = lazy(() => import("../../tools/ModelMaker"));
+const LanguageGuide = lazy(() => import("../../tools/LanguageGuide"));
 const DailyTools = lazy(() => import("../../tools/DailyTools"));
 const WriterTools = lazy(() => import("../../tools/WriterTools"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
+const CameraMeasure = lazy(() => import("../../tools/CameraMeasure"));
 const PhotoMeasure = part("PhotoMeasure");
 const ScreenRuler = part("ScreenRuler");
 const ScaleConverter = part("ScaleConverter");
@@ -60,6 +63,7 @@ const Calculators = () => {
 
 const Measuring = () => (
   <div className="space-y-8">
+    <CameraMeasure />
     <PhotoMeasure />
     <ScreenRuler />
     <ScaleConverter />
@@ -70,6 +74,7 @@ const Measuring = () => (
 const content = {
   "/tools": ToolList,
   "/design-your-product-qatar": () => <ProductDesigner />,
+  "/3d-model-maker-qatar": ModelMaker,
   "/material-calculator-qatar": Calculators,
   "/measuring-tools-qatar": Measuring,
   "/floor-plan-drawing-qatar": DrawingPad,
@@ -88,6 +93,7 @@ const content = {
   "/social-media-ads-maker-qatar": AdsTools,
   "/pdf-word-converter-qatar": FileConverter,
   "/language-converter-qatar": LanguageTools,
+  "/services-in-your-language-qatar": LanguageGuide,
   "/daily-calculators-qatar": DailyTools,
   "/text-avatar-maker-qatar": WriterTools,
 };

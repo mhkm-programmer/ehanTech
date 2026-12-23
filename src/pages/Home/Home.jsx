@@ -5,9 +5,12 @@ import ProcessSteps from "../reusable/ProcessSteps";
 import OfficeMap from "../reusable/OfficeMap";
 import KeyFigures from "../reusable/KeyFigures";
 import HomeHero from "./HomeHero";
+import TodayInDoha from "./TodayInDoha";
 import HomeServices from "./HomeServices";
 import { Link } from "react-router-dom";
 import { getToolPage, toolGroups } from "../../data/tools";
+import Designs3D from "../reusable/Designs3D";
+import { homeFilms } from "../../data/films";
 import WorkPhotos from "../reusable/WorkPhotos";
 import { site } from "../../data/site";
 import { areasServed } from "../../data/navigation";
@@ -18,6 +21,7 @@ const Home = () => (
     <PageTitle title="Construction, Interiors & Trading Company in Doha, Qatar" />
 
     <HomeHero />
+    <TodayInDoha />
 
     {/* Introduction and key figures */}
     <section className="bg-limestone py-16 md:py-20">
@@ -41,6 +45,12 @@ const Home = () => (
     </section>
 
     <HomeServices />
+
+    <Designs3D
+      films={homeFilms}
+      title={["See it in 3D before we make it", "شاهده بعرض ثلاثي الأبعاد قبل التنفيذ"]}
+      text={["Play a design, open its doors, look at every part, then change it to suit your home or shop.", "شغّل التصميم وافتح أبوابه وشاهد كل قطعة، ثم عدّله ليناسب منزلك أو محلك."]}
+    />
 
     {/* Free planning tools */}
     <section className="bg-white pb-20 md:pb-28" aria-labelledby="tools-heading">

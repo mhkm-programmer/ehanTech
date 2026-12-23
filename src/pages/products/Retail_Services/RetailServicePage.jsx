@@ -1,10 +1,15 @@
+import { lazy, Suspense } from "react";
 import { FaWhatsapp, FaCheckCircle, FaArrowRight } from "react-icons/fa";
 import { Link, NavLink } from "react-router-dom";
 import { pageShops, shops } from "../../../data/shop";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 import ErrorPage from "../../errorPage/ErrorPage";
+import WorkPhotos from "../../reusable/WorkPhotos";
+import { getPageMedia } from "../../../data/media";
 import { retailPages } from "./retailServicesData";
+
+const ItemPicture = lazy(() => import("../../../tools/ItemPicture"));
 
 const WHATSAPP = "97450755702";
 
@@ -58,9 +63,9 @@ const RetailServicePage = ({ slug }) => {
                 key={child.slug}
                 to={`/${child.slug}`}
                 onClick={() => window.scrollTo(0, 0)}
-                className="group bg-white p-3 sm:p-8 rounded-2xl shadow-md hover:shadow-xl transition flex flex-col"
+                className="group bg-white p-3 sm:p-5 rounded-2xl shadow-md hover:shadow-xl transition flex flex-col"
               >
-                <div className="text-maroon text-4xl mb-4">{child.features?.[0]?.icon}</div>
+                <img src={getPageMedia(`/${child.slug}`).thumb} alt="" width="800" height="600" loading="lazy" decoding="async" className="mb-4 w-full aspect-[4/3] object-cover rounded-lg" />
                 <h3 className="text-sm sm:text-xl font-semibold sm:mb-2 text-gray-900">{child.title}</h3>
                 <p className="text-gray-500 text-sm flex-1">{child.tagline}</p>
                 <span className="mt-6 inline-flex items-center gap-2 text-maroon font-bold text-sm uppercase tracking-wider group-hover:gap-3 transition-all">
@@ -91,20 +96,20 @@ const RetailServicePage = ({ slug }) => {
         <section className="py-14 md:py-20 px-5 sm:px-6 bg-white">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-3xl font-bold text-gray-900">What you can order</h2>
-            <p className="mt-3 text-gray-600 max-w-2xl">Tap a product to choose its options, add your photo or logo, and send the order on WhatsApp.</p>
+            <p className="mt-3 text-gray-600 max-w-2xl">Tap a product to choose its options, add your photo or logo, and send the order on WhatsApp. The pictures are samples.</p>
             <div className="mt-8 space-y-8">
               {groups.map((g) => (
                 <div key={g.label[0]}>
                   {groups.length > 1 && <h3 className="text-sm font-bold text-gray-500 mb-3">{g.label[0]}</h3>}
-                  <ul className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
-                    {g.items.map((item) => (
+                  <ul className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+                    {g.items.map((item, n) => (
                       <li key={item.id}>
                         <Link
                           to={`?item=${item.id}#order`}
-                          className="group h-full min-h-[56px] flex items-center justify-between gap-2 bg-cream px-4 py-3 rounded-xl border border-transparent hover:border-maroon transition-colors"
+                          className="group h-full block bg-cream rounded-xl border border-transparent hover:border-maroon transition-colors"
                         >
-                          <span className="font-semibold text-gray-900 text-sm leading-snug">{item.label[0]}</span>
-                          <FaArrowRight size={11} className="text-maroon shrink-0 transition-transform group-hover:translate-x-0.5" />
+                          <span className="block aspect-square"><Suspense fallback={null}><ItemPicture item={item} index={n} /></Suspense></span>
+                          <span className="flex items-center justify-between gap-2 px-3 py-2.5 font-semibold text-gray-900 text-sm leading-snug">{item.label[0]} <FaArrowRight size={11} className="text-maroon shrink-0 transition-transform group-hover:translate-x-0.5" /></span>
                         </Link>
                       </li>
                     ))}
@@ -145,6 +150,8 @@ const RetailServicePage = ({ slug }) => {
           </div>
         </div>
       </section>
+
+      <WorkPhotos className="bg-white" />
 
       <section className="py-14 md:py-20 bg-gradient-to-r from-maroon to-maroon-dark text-white text-center px-6">
         <h2 className="text-2xl md:text-4xl font-bold mb-4">Looking for {page.title}?</h2>

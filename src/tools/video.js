@@ -1,5 +1,7 @@
 // Records a product, or a whole room, turning round in 3D. Made on this device.
 
+import { createModelStage } from "./modelStage";
+import { between, playModel } from "./modelMoves";
 import { createStage } from "./stage3d";
 import { FONT } from "./paint";
 import { facesDown } from "./products";
@@ -9,15 +11,12 @@ const types = ["video/mp4;codecs=avc1.42E01F", "video/mp4", "video/webm;codecs=v
 const typeHere = () => typeof MediaRecorder !== "undefined" && types.find((type) => MediaRecorder.isTypeSupported(type));
 export const canRecord = () => Boolean(typeHere() && HTMLCanvasElement.prototype.captureStream);
 
-const smooth = (t) => t * t * (3 - 2 * t);
-const between = (t, a, b) => smooth(Math.min(Math.max((t - a) / (b - a), 0), 1));
-
 /**
- * subject:  a product layer, or { room: layers }.
- * title, detail: written under the picture.
+ * Films a 3D scene with the title and detail written under it. `begin(host)` puts the scene
+ * in the host and gives { canvas, frame(p), backdrop(), dispose() }, with p from 0 to 1.
  * Returns { done, stop }. `done` gives { blob, extension }, or null when stopped.
  */
-export function recordTurn({ subject, title, detail, sketch, tall, seconds = 10, onProgress }) {
+function film({ begin, title, detail, tall, seconds = 10, onProgress }) {
   const [W, H] = tall ? [1080, 1350] : [1280, 720];
   const strip = tall ? 190 : 120;
   const host = document.createElement("div");
@@ -28,12 +27,8 @@ export function recordTurn({ subject, title, detail, sketch, tall, seconds = 10,
   const c = picture.getContext("2d", { alpha: false });
   let stopped = false;
   const done = (async () => {
-    const stage = createStage(host, 1);
+    const show = begin(host);
     try {
-      stage.resize();
-      const opens = stage.show(subject);
-      stage.sketch(sketch);
-      stage.rulers(false);
       const rtl = document.documentElement.dir === "rtl";
       const write = (text, size, weight, color, y, atEnd) => {
         c.direction = rtl ? "rtl" : "ltr";
@@ -43,17 +38,10 @@ export function recordTurn({ subject, title, detail, sketch, tall, seconds = 10,
         c.fillText(text, rtl !== Boolean(atEnd) ? W - 40 : 40, y, atEnd ? W * 0.32 : W * 0.6);
       };
       const frame = (p) => {
-        if (subject.room) {
-          const swing = Math.sin(p * Math.PI * 2) * 0.75;
-          stage.look([swing, 0.16 + 0.12 * Math.sin(p * Math.PI), 1], 1 - 0.14 * Math.sin(p * Math.PI));
-        } else {
-          const a = p * Math.PI * 2 + 0.5;
-          stage.look([Math.sin(a), facesDown(subject) ? -0.5 : 0.3 + 0.12 * Math.sin(p * Math.PI * 2), Math.cos(a)]);
-        }
-        if (opens) stage.open(between(p, 0.62, 0.76) - between(p, 0.88, 0.99));
-        c.fillStyle = stage.backdrop();
+        show.frame(p);
+        c.fillStyle = show.backdrop();
         c.fillRect(0, 0, W, H);
-        c.drawImage(stage.canvas, 0, 0, W, H - strip);
+        c.drawImage(show.canvas, 0, 0, W, H - strip);
         c.fillStyle = "#FFFFFF";
         c.fillRect(0, H - strip, W, strip);
         c.fillStyle = "#8A1538";
@@ -88,9 +76,47 @@ export function recordTurn({ subject, title, detail, sketch, tall, seconds = 10,
       const kind = type.split(";")[0];
       return { blob: new Blob(parts, { type: kind }), extension: kind.split("/")[1] };
     } finally {
-      stage.dispose();
+      show.dispose();
       host.remove();
     }
   })();
   return { done, stop: () => { stopped = true; } };
 }
+
+/** Films a product layer, or a whole room: subject is a layer or { room: layers }. */
+export const recordTurn = ({ subject, sketch, ...more }) => film({
+  ...more,
+  begin(host) {
+    const stage = createStage(host, 1);
+    stage.resize();
+    const opens = stage.show(subject);
+    stage.sketch(sketch);
+    stage.rulers(false);
+    return {
+      canvas: stage.canvas,
+      backdrop: stage.backdrop,
+      dispose: stage.dispose,
+      frame(p) {
+        if (subject.room) {
+          const swing = Math.sin(p * Math.PI * 2) * 0.75;
+          stage.look([swing, 0.16 + 0.12 * Math.sin(p * Math.PI), 1], 1 - 0.14 * Math.sin(p * Math.PI));
+        } else {
+          const a = p * Math.PI * 2 + 0.5;
+          stage.look([Math.sin(a), facesDown(subject) ? -0.5 : 0.3 + 0.12 * Math.sin(p * Math.PI * 2), Math.cos(a)]);
+        }
+        if (opens) stage.open(between(p, 0.62, 0.76) - between(p, 0.88, 0.99));
+      },
+    };
+  },
+});
+
+/** Films a design of the 3D maker: subject is { parts, place, photo, move } (see modelMoves.js). */
+export const recordModel = ({ subject, ...more }) => film({
+  ...more,
+  begin(host) {
+    const stage = createModelStage(host, 1);
+    stage.resize();
+    const { frame, backdrop } = playModel(stage, subject);
+    return { canvas: stage.canvas, backdrop: () => backdrop, dispose: stage.dispose, frame };
+  },
+});

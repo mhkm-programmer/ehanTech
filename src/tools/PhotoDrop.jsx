@@ -20,7 +20,7 @@ const PhotoDrop = ({ photos, onChange, label, hint, max = 6 }) => {
       setProblem(false);
       onChange([...photos, ...canvases]);
       // One new picture opens straight in the editor.
-      if (canvases.length === 1) setEditing(photos.length);
+      setEditing(canvases.length === 1 ? photos.length : null);
     } catch {
       setProblem(true);
     }

@@ -1,0 +1,15 @@
+// One tip a day on the home page: [text, where it leads, the link's words].
+export const tips = [
+  [["Clean AC filters about once a month in summer. A blocked filter cools less and uses more power.", "نظّف فلاتر المكيف مرة في الشهر تقريباً خلال الصيف، فالفلتر المسدود يبرّد أقل ويستهلك كهرباء أكثر."], "/ac-maintenance-qatar", ["Book AC cleaning", "احجز تنظيف المكيف"]],
+  [["Measure a window at the top, middle and bottom before ordering blinds, and write down the smallest width.", "قِس النافذة من الأعلى والوسط والأسفل قبل طلب الستائر، وسجّل أصغر عرض."], "/measuring-tools-qatar", ["Measure with your camera", "قِس بالكاميرا"]],
+  [["Buy about 10% more tiles than the floor needs, so there are spares from the same batch.", "اشترِ بلاطاً أكثر من حاجة الأرضية بنحو 10% ليبقى لديك احتياطي من الدفعة نفسها."], "/material-calculator-qatar", ["Work out your tiles", "احسب كمية البلاط"]],
+  [["Check when your QID, passport and vehicle papers run out, and keep a clear scan of each.", "تحقق من تواريخ انتهاء البطاقة الشخصية والجواز وأوراق السيارة، واحتفظ بنسخة واضحة من كل منها."], "/pdf-word-converter-qatar", ["Turn photos into a PDF", "حوّل الصور إلى PDF"]],
+  [["Leave 80 to 90 cm behind a dining chair so people can walk past.", "اترك من 80 إلى 90 سم خلف كرسي الطعام ليتمكن الآخرون من المرور."], "/3d-model-maker-qatar", ["Try your table in 3D", "جرّب طاولتك ثلاثية الأبعاد"]],
+  [["Keep phone photos in two places. A repair is much easier when nothing can be lost.", "احفظ صور هاتفك في مكانين، فالإصلاح أسهل كثيراً عندما لا يوجد ما تخسره."], "/mobile-computer-repair-qatar", ["Ask about a repair", "اسأل عن التصليح"]],
+  [["Test a paint colour on the wall and look at it in daylight and at night before you choose.", "جرّب لون الدهان على الجدار وشاهده نهاراً وليلاً قبل الاختيار."], "/painting-services-qatar", ["See colours on your wall", "شاهد الألوان على جدارك"]],
+  [["Seal small roof cracks before the winter rain. They are cheaper to fix while they are dry.", "عالج شقوق السطح الصغيرة قبل أمطار الشتاء، فإصلاحها وهي جافة أقل تكلفة."], "/waterproofing-qatar", ["Ask for a roof check", "اطلب فحص السطح"]],
+  [["Hang curtains 15 to 20 cm above the window. The room looks higher and less light gets in.", "علّق الستائر أعلى من النافذة بمقدار 15 إلى 20 سم، فتبدو الغرفة أعلى ويدخل ضوء أقل."], "/curtains-blinds-qatar", ["See curtains on your window", "شاهد الستائر على نافذتك"]],
+  [["Put the total, the date and what was paid for on every receipt, and keep a copy.", "اكتب المبلغ والتاريخ وسبب الدفع في كل سند، واحتفظ بنسخة."], "/quotation-invoice-receipt-maker-qatar", ["Make a receipt", "أنشئ سند قبض"]],
+  [["Save photos with too many MB as smaller files before you upload them to a form.", "صغّر حجم الصور الكبيرة قبل رفعها في النماذج."], "/image-tools-qatar", ["Make a photo smaller", "صغّر صورة"]],
+  [["Keep wood furniture out of direct sun and wipe it with a dry cloth, not a wet one.", "أبعد الأثاث الخشبي عن الشمس المباشرة وامسحه بقطعة قماش جافة لا مبللة."], "/furniture-qatar", ["See furniture", "شاهد الأثاث"]],
+];

@@ -4,6 +4,7 @@ import { FaChevronLeft, FaChevronRight, FaTimes } from "react-icons/fa";
 import PageTitle from "./reusable/PageTitle";
 import PageHero from "./reusable/PageHero";
 import FilterBar from "./reusable/FilterBar";
+import ServiceIdeas from "./reusable/ServiceIdeas";
 import ContactCta from "./reusable/ContactCta";
 import { gallery, galleryCategories } from "../data/gallery";
 import { dir, isArabic, t } from "../i18n";
@@ -78,6 +79,8 @@ const Gallery = () => {
           </ul>
         </div>
       </section>
+
+      <ServiceIdeas />
 
       <ContactCta title={["Want something similar?", "هل تريد تصميماً مشابهاً؟"]} />
 

@@ -9,10 +9,12 @@ import {
   FaEnvelope,
   FaMapMarkerAlt,
   FaClock,
+  FaTruck,
 } from "react-icons/fa";
 import { site } from "../../../data/site";
 import { navGroups, companyLinks, toolLinks, areasServed } from "../../../data/navigation";
 import { documentMenu } from "../../../data/tools";
+import { guides } from "../../../data/guides";
 import { t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
 
@@ -50,7 +52,8 @@ const Footer = () => {
     [FaPhoneAlt, ["Phone", "الهاتف"], <Phone key="phone" />, `tel:${site.phone}`],
     [FaEnvelope, ["Email", "البريد الإلكتروني"], <span key="email" className="break-all">{site.email}</span>, `mailto:${site.email}`],
     [FaMapMarkerAlt, ["Office", "المكتب"], `${t(site.address.street)}${t([", Doha, Qatar", "، الدوحة، قطر"])}`, "https://g.co/kgs/s1RK9fh"],
-    [FaClock, ["Opening hours", "ساعات العمل"], t(site.hours)],
+    [FaClock, ["Opening hours", "ساعات العمل"], <span key="hours">{t(site.hours)}<br />{t(site.friday)}<br />{t(site.whatsappHours)}</span>],
+    [FaTruck, ["Delivery", "التوصيل"], t(site.delivery)],
   ];
 
   return (
@@ -96,7 +99,7 @@ const Footer = () => {
           </div>
 
           {/* Links */}
-          <nav aria-label={t(["Footer", "روابط التذييل"])} className="border-t border-white/15 md:border-0 grid md:grid-cols-3 md:gap-x-8 md:gap-y-10 content-start">
+          <nav aria-label={t(["Footer", "روابط التذييل"])} className="border-t border-white/15 md:border-0 grid md:grid-cols-4 md:gap-x-6 md:gap-y-10 content-start">
             {navGroups.map((group) => (
               <Column key={group.label} title={t(group.label)}>{list(group.divisions)}</Column>
             ))}
@@ -105,6 +108,9 @@ const Footer = () => {
               {list([...toolLinks.slice(1, 6), { to: "/tools", label: ["All free tools", "جميع الأدوات المجانية"] }])}
             </Column>
             <Column title={t("Company")}>{list([...companyLinks, { label: "Contact Us", to: "/contact" }])}</Column>
+            <Column title={t(["Your language", "لغتك"])}>
+              {guides.slice(0, 7).map((g) => <li key={g.code}><Link to={`/services-in-your-language-qatar#${g.code}`} lang={g.code} className={linkClass}>{g.name}</Link></li>)}
+            </Column>
           </nav>
         </div>
 

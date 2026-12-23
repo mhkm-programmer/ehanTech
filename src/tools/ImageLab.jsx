@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FaArrowLeft, FaDownload, FaImages, FaPlus, FaRedo, FaSearch, FaTrash } from "react-icons/fa";
+import { FaArrowLeft, FaDownload, FaImages, FaPlus, FaSearch, FaTrash } from "react-icons/fa";
 import { Slider, Tick, classes } from "./controls";
 import { convertImage, imageFormats, kb } from "./files";
 import { labGroups, labTools, otherImageTools } from "./imageJobs";
 import { aboutFile, heavier, shrink, withDpi } from "./shrink";
 import { FileButton, NumberField, SelectField, ShareButton, TextField, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
 import { t } from "../i18n";
+
+const SignatureMaker = lazy(() => import("./SignatureMaker"));
 
 const types = [["image/jpeg", "JPG"], ["image/png", "PNG"], ["image/webp", "WebP"]];
 const ending = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
@@ -177,72 +179,6 @@ const SaveBox = ({ canvases, names, tool, answers }) => {
 };
 
 /* ── Tools with a page part of their own ─────────────── */
-
-const Signature = ({ tool }) => {
-  const pad = useRef(null);
-  const last = useRef(null);
-  const [ink, setInk] = useState("#1D2F6F");
-  const [wide, setWide] = useState(5);
-  const [paper, setPaper] = useState("clear");
-  const [size, setSize] = useState("free");
-  const [marks, setMarks] = useState(0);
-  const at = (e) => {
-    const r = pad.current.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * 1200, ((e.clientY - r.top) / r.height) * 480];
-  };
-  const down = (e) => { e.currentTarget.setPointerCapture(e.pointerId); last.current = [...at(e), wide]; };
-  const move = (e) => {
-    if (!last.current) return;
-    const c = pad.current.getContext("2d");
-    const [x, y] = at(e);
-    const [px, py, pw] = last.current;
-    // Quick strokes are thinner, as with a pen.
-    const w = pw * 0.7 + clamp(wide * 1.5 - Math.hypot(x - px, y - py) * 0.05, wide * 0.5, wide * 1.5) * 0.3;
-    c.strokeStyle = ink;
-    c.lineWidth = w;
-    c.lineCap = "round";
-    c.beginPath();
-    c.moveTo(px, py);
-    c.lineTo(x, y);
-    c.stroke();
-    last.current = [x, y, w];
-  };
-  const up = () => { if (last.current) setMarks((n) => n + 1); last.current = null; };
-  const made = useMemo(() => {
-    if (!marks || !pad.current) return null;
-    // Cut to the ink, with a little room.
-    const { data } = pad.current.getContext("2d").getImageData(0, 0, 1200, 480);
-    let [l, tp, r, b] = [1200, 480, 0, 0];
-    for (let y = 0; y < 480; y++) for (let x = 0; x < 1200; x++) if (data[(y * 1200 + x) * 4 + 3] > 20) [l, tp, r, b] = [Math.min(l, x), Math.min(tp, y), Math.max(r, x), Math.max(b, y)];
-    if (r <= l || b <= tp) return null;
-    const [w, h] = [r - l + 24, b - tp + 24];
-    const out = document.createElement("canvas");
-    [out.width, out.height] = { free: [w, h], "6x2": [709, 236], "5x2": [591, 236] }[size];
-    const c = out.getContext("2d");
-    if (paper === "white") { c.fillStyle = "#FFFFFF"; c.fillRect(0, 0, out.width, out.height); }
-    const k = Math.min(out.width / w, out.height / h);
-    c.drawImage(pad.current, l - 12, tp - 12, w, h, (out.width - w * k) / 2, (out.height - h * k) / 2, w * k, h * k);
-    return [out];
-  }, [marks, paper, size]);
-  const answers = useMemo(() => ({ dpi: size === "free" ? "" : "300" }), [size]);
-  return (
-    <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] gap-6 items-start">
-      <div className="flex flex-col gap-3">
-        <canvas ref={pad} width="1200" height="480" aria-label={t(["Sign here", "وقّع هنا"])} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="w-full h-auto rounded-md border-2 border-dashed border-gray-300 bg-white touch-none cursor-crosshair" />
-        <button type="button" onClick={() => { pad.current.getContext("2d").clearRect(0, 0, 1200, 480); setMarks(0); }} className={`${plainButton} self-start`}><FaRedo size={13} aria-hidden="true" /> {t(["Sign again", "وقّع من جديد"])}</button>
-      </div>
-      <div className="flex flex-col gap-4">
-        <div className={panel}>
-          <ColourField label={["Ink", "لون الحبر"]} value={ink} onChange={setInk} />
-          <Slider label={["Pen", "سماكة القلم"]} min={2} max={14} step={1} value={wide} onChange={setWide} />
-          <SelectField label={["Background", "الخلفية"]} value={paper} options={[["clear", ["See-through", "شفافة"]], ["white", ["White", "بيضاء"]]]} onChange={setPaper} />
-          <SelectField label={["Size", "المقاس"]} value={size} options={[["free", ["Just the signature", "التوقيع فقط"]], ["6x2", ["6 × 2 cm, 300 DPI", "6 × 2 سم، دقة 300"]], ["5x2", ["50 × 20 mm, 300 DPI", "50 × 20 مم، دقة 300"]]]} onChange={setSize} />
-        </div>
-        {made && <SaveBox key={paper} canvases={made} names={["signature"]} tool={{ ...tool, png: paper === "clear" }} answers={answers} />}
-      </div>
-    </div>
-  );
-};
 
 const Handwriting = ({ tool }) => {
   const [text, setText] = useState(t(["Write your text here.", "اكتب نصك هنا."]));
@@ -504,7 +440,7 @@ const ImageLab = () => {
             </div>
           )}
           {problem && <p role="alert" className="text-red-700">{t(problem)}</p>}
-          {tool.own === "signature" && <Signature tool={tool} />}
+          {tool.own === "signature" && <Suspense fallback={<p role="status" className="py-10 text-center text-gray-600">{t(["Loading...", "جارٍ التحميل..."])}</p>}><SignatureMaker tool={tool} SaveBox={SaveBox} /></Suspense>}
           {tool.own === "handwriting" && <Handwriting tool={tool} />}
           {items.length > 0 && tool.own === "colour" && <ColourPicker item={items[items.length - 1]} />}
           {items.length > 0 && (tool.own === "convert" || tool.own === "details") && (

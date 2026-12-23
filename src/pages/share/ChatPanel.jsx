@@ -2,23 +2,18 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaPaperPlane, FaTimes, FaWhatsapp } from "react-icons/fa";
 import { faqs } from "../../data/faqs";
+import { officeState, stateNames } from "../../data/hours";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 
 const KEEP = "ehan-chat";
 
-/** True during opening hours in Doha: Saturday to Thursday, 8 AM to 6 PM. */
-const isOpen = () => {
-  const now = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Qatar", weekday: "short", hour: "numeric", hourCycle: "h23" }).formatToParts(new Date());
-  const part = (type) => now.find((p) => p.type === type).value;
-  return part("weekday") !== "Fri" && Number(part("hour")) >= 8 && Number(part("hour")) < 18;
-};
-
 /** Common questions the FAQ page does not answer: [words, answer, page, page name]. */
 const extra = [
   ["price prices cost costs quote quotation rate how much سعر أسعار تكلفة عرض كم بكم", ["Prices depend on the size and material. Send us the details in WhatsApp, or fill in the quotation form.", "تعتمد الأسعار على المقاس والخامة. أرسل التفاصيل عبر واتساب أو املأ نموذج عرض السعر."], "/get-quotation-qatar", ["Get a quotation", "اطلب عرض سعر"]],
   ["address location where shop office map visit عنوان موقع أين وين محل مكتب خريطة", [`We are at ${site.address.street}, Doha.`, "نحن في محل 304، سوق الحراج، مبنى 30، شارع 850، منطقة 26، النجمة، الدوحة."]],
-  ["open opening hours time timing friday closed today دوام ساعات مفتوح مغلق الجمعة وقت أوقات", ["We are open Saturday to Thursday, 8 AM to 6 PM. Friday is closed.", "نعمل من السبت إلى الخميس، من 8 صباحاً إلى 6 مساءً. الجمعة مغلق."]],
+  ["open opening hours time timing friday closed today دوام ساعات مفتوح مغلق الجمعة وقت أوقات", ["The office is open Saturday to Thursday, 7 AM to 12 midnight. On Friday we do emergency services. WhatsApp is open 24 hours.", "المكتب مفتوح من السبت إلى الخميس، من 7 صباحاً إلى 12 منتصف الليل. الجمعة لخدمات الطوارئ. واتساب متاح 24 ساعة."]],
+  ["delivery deliver charge shipping bring توصيل رسوم شحن تسليم", ["Yes, we deliver across Qatar. The delivery charge depends on the place and size, and we confirm it with your order.", "نعم، نوصل إلى جميع أنحاء قطر. تعتمد رسوم التوصيل على المكان والحجم ونؤكدها مع طلبك."]],
   ["passport visa photo photos picture studio جواز تأشيرة صورة صور استوديو", ["You can make passport and visa photos on this site, or order prints from us.", "يمكنك تجهيز صور الجواز والتأشيرة في هذا الموقع أو طلب طباعتها منا."], "/passport-photo-maker-qatar", ["Passport photo maker", "صانع صور الجواز"]],
   ["print printing card cards stamp banner sticker bill book design طباعة كروت بطاقات ختم بنر ملصق دفتر تصميم", ["Choose a printed product, design it on screen and send us the order.", "اختر المنتج المطبوع وصممه على الشاشة ثم أرسل لنا الطلب."], "/printing-services-qatar", ["Design and order", "صمّم واطلب"]],
 ];
@@ -66,7 +61,7 @@ const ChatPanel = ({ onClose }) => {
   const [log, setLog] = useState(() => kept().log || []); // { me, text } or { text, to, page, ar }
   const [name, setName] = useState(() => kept().name || "");
   const [text, setText] = useState("");
-  const [open] = useState(isOpen);
+  const [state] = useState(() => officeState());
   const list = useRef(null);
   const field = useRef(null);
 
@@ -109,8 +104,8 @@ const ChatPanel = ({ onClose }) => {
         <div className="min-w-0 flex-1">
           <h2 className="font-bold leading-tight">{t([site.shortName, "إيهان تيك"])}</h2>
           <p className="text-sm text-white/85 flex items-center gap-2">
-            <span className={`w-2 h-2 rounded-full shrink-0 ${open ? "bg-[#4ADE80]" : "bg-gray-400"}`} aria-hidden="true" />
-            {open ? t(["Open now", "مفتوح الآن"]) : t(["Closed now, open Sat to Thu, 8 AM to 6 PM", "مغلق الآن، نعمل من السبت إلى الخميس 8 ص - 6 م"])}
+            <span className={`w-2 h-2 rounded-full shrink-0 ${state === "closed" ? "bg-gray-400" : "bg-[#4ADE80]"}`} aria-hidden="true" />
+            {t(stateNames[state])}
           </p>
         </div>
         <button type="button" onClick={onClose} aria-label={t(["Close the chat", "إغلاق المحادثة"])} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"><FaTimes size={16} aria-hidden="true" /></button>

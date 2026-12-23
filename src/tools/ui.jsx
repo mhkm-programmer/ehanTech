@@ -74,14 +74,15 @@ export const TextField = ({ label, value, onChange, maxLength = 60, rows, placeh
   );
 };
 
-/** A button that opens the file picker. With `multiple`, onFile gets a list. */
-export const FileButton = ({ children, onFile, multiple, accept = "image/*", className = plainButton }) => (
+/** A button that opens the file picker. With `multiple`, onFile gets a list; `capture` opens a phone's camera. */
+export const FileButton = ({ children, onFile, multiple, capture, accept = "image/*", className = plainButton }) => (
   <label className={`${className} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-maroon`}>
     {children}
     <input
       type="file"
       accept={accept}
       multiple={multiple}
+      capture={capture}
       className="sr-only"
       onChange={(e) => {
         const files = [...e.target.files];

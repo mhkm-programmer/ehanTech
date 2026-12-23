@@ -1,12 +1,16 @@
-// Conversions between English, Arabic and Bangla that need no server.
+// Conversions between the languages used in Qatar that need no server.
 
 const digitSets = {
   en: "0123456789",
   ar: "٠١٢٣٤٥٦٧٨٩",
   fa: "۰۱۲۳۴۵۶۷۸۹",
+  hi: "०१२३४५६७८९",
   bn: "০১২৩৪৫৬৭৮৯",
+  ta: "௦௧௨௩௪௫௬௭௮௯",
+  ml: "൦൧൨൩൪൫൬൭൮൯",
+  th: "๐๑๒๓๔๕๖๗๘๙",
 };
-export const digitNames = [["en", ["English 0-9", "إنجليزية 0-9"]], ["ar", ["Arabic ٠-٩", "عربية ٠-٩"]], ["bn", ["Bangla ০-৯", "بنغالية ০-৯"]]];
+export const digitNames = [["en", ["English 0-9", "إنجليزية 0-9"]], ["ar", ["Arabic ٠-٩", "عربية ٠-٩"]], ["fa", ["Urdu and Persian ۰-۹", "أردية وفارسية ۰-۹"]], ["hi", ["Hindi and Nepali ०-९", "هندية ونيبالية ०-९"]], ["bn", ["Bangla ০-৯", "بنغالية ০-৯"]], ["th", ["Thai ๐-๙", "تايلاندية ๐-๙"]], ["ta", ["Tamil ௦-௯", "تاميلية ௦-௯"]], ["ml", ["Malayalam ൦-൯", "مالايالامية ൦-൯"]]];
 
 /** Every digit in `text`, whatever its script, written in `to`. */
 export function convertDigits(text, to) {

@@ -36,6 +36,29 @@ export const extent = (l) => {
   return [Math.max(...linesOf(l).map((line) => c.measureText(line).width), l.size * 0.4) + pad, linesOf(l).length * l.size * 1.25 + (l.back ? l.size * 0.2 : 0)];
 };
 
+/**
+ * The units of a picture `aspect` wide for each one high: its shorter side is 400. Places
+ * are kept as if both sides were 400, so a design moves along to a picture of another shape.
+ */
+export const spread = (aspect = 1) => [Math.max(1, aspect), Math.max(1, 1 / aspect)];
+/** Draws the layers over a finished picture of any shape. */
+export const drawLayers = (c, layers, w, h) => {
+  const [sx, sy] = spread(w / h);
+  const k = Math.min(w, h) / 400;
+  c.save();
+  c.scale(k, k);
+  for (const l of layers) drawLayer(c, { ...l, x: l.x * sx, y: l.y * sy });
+  c.restore();
+};
+/** A picture as a layer, `share` of the shorter side long. `i` shifts it a little from the ones before. */
+export const pictureLayer = (image, i = 0, share = 0.42) => {
+  const long = 400 * share;
+  // Each goes to another side of the middle, so what was there before can still be seen.
+  const [sx, sy] = [[1, 1], [-1, 1], [1, -1], [-1, -1], [0, 0]][i % 5];
+  const out = Math.min(80, 190 - long / 2) - Math.floor(i / 5) * 8;
+  return newLayer("picture", { image, ratio: image.height / image.width, size: Math.min(long, (long * image.width) / image.height), mask: "none", x: 200 + sx * out, y: 200 + sy * out });
+};
+
 /** The topmost layer at a point, or null. A little room is allowed round small ones. */
 export const layerAt = (layers, x, y) => {
   for (let i = layers.length - 1; i >= 0; i--) {

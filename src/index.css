@@ -91,3 +91,8 @@ html.dark canvas { color-scheme: light; }
     box-shadow: 0 8px 12px -10px rgb(0 0 0 / 0.35);
   }
 }
+
+/* The small copy of a design that appears on phones (FloatPreview.jsx). */
+@keyframes pop {
+  from { opacity: 0; transform: translateY(12px) scale(0.94); }
+}

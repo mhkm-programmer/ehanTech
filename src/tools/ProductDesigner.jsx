@@ -137,18 +137,16 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     add(dropAt(layer, point), scene);
   };
   const addRoom = (key) => {
-    const items = ownPhoto ? fitToPhoto(roomLayers(key, base), base) : roomLayers(key, sceneCanvas("room"));
-    edit((d) => ({ ...d, ...(ownPhoto ? {} : { scene: "room", photo: null, plain: false, original: undefined, look: undefined }), layers: items }));
+    const room = sceneCanvas("room");
+    const items = (ownPhoto ? fitToPhoto(roomLayers(key, base), base) : roomLayers(key, room)).map((l) => ({ ...l, ofRoom: true }));
+    // What the customer added stays in front; only the furniture of an earlier ready room goes.
+    const mine = history.past.length ? layers.filter((l) => !l.ofRoom) : [];
+    edit((d) => ({ ...d, ...(ownPhoto ? {} : { scene: "room", photo: null, plain: false, original: undefined, look: undefined }), layers: [...items, ...(ownPhoto ? mine : onNewPhoto(mine, base, room))] }));
     setSelectedId(null);
     setCut(null);
   };
   const addText = (point) => add(dropAt(textLayer(t(["Your text", "النص هنا"]), base), point));
   const addShape = (kind, point) => add(dropAt(shapeLayer(kind, base), point));
-  const swap = (name) => {
-    const scene = sceneFor(name, layers.length > 1);
-    const next = { ...productLayer(name, null, scene ? sceneCanvas(scene) : base), id: selectedId };
-    edit((d) => ({ ...d, scene: scene || d.scene, layers: d.layers.map((l) => (l.id === selectedId ? next : l)) }));
-  };
   const removeLayer = (id) => {
     edit((d) => ({ ...d, layers: d.layers.filter((l) => l.id !== id) }));
     setSelectedId(null);
@@ -179,12 +177,13 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     });
     setSelectedId(layer.id);
   };
-  /** Puts a picture behind everything, in place of the background. */
+  /** Puts a picture behind everything. The customer's photo that was there comes on top instead. */
   const pictureToBackground = () => {
     const picture = correctedPhoto(imageCanvas(selected), selected.look);
     edit((d) => {
       const next = { ...d, photo: picture, plain: false, original: undefined, look: undefined };
-      return { ...next, layers: onNewPhoto(d.layers.filter((l) => l.id !== selected.id), baseOf(d), picture) };
+      const before = d.photo && !d.plain ? [imageLayer(correctedPhoto(d.photo, d.look), picture)] : [];
+      return { ...next, layers: [...before, ...onNewPhoto(d.layers.filter((l) => l.id !== selected.id), baseOf(d), picture)] };
     });
     setSelectedId(null);
   };
@@ -221,8 +220,24 @@ const ProductDesigner = ({ product = "curtain", style }) => {
     });
     setCut(null);
   };
-  const openPhoto = (file) =>
-    photoToCanvas(file, 1200).then((photo) => { setBackground(photo); setView("photo"); setProblem(null); }, () => setProblem(photoError));
+  /** The first photo becomes the background. Each one after it is added as a layer on top. */
+  const openPhoto = async (files) => {
+    let first = !ownPhoto;
+    let below = base;
+    let count = layers.filter((l) => l.type === "image").length;
+    const beside = (n) => [0.5 + ((n % 5) - 2) * 0.05, 0.45 + ((n % 5) - 2) * 0.04];
+    try {
+      for (const file of files) {
+        const photo = await photoToCanvas(file, 1200);
+        if (first) { setBackground(photo); below = photo; } else add(dropAt(imageLayer(photo, below), beside(count += 1)));
+        first = false;
+      }
+      setView("photo");
+      setProblem(null);
+    } catch {
+      setProblem(photoError);
+    }
+  };
   const saveDesign = () => download(new Blob([packDesign(doc)], { type: "application/json" }), "ehan-tech-design.json");
   const reopen = (file) =>
     openDesign(file, sceneCanvas).then((next) => { edit(() => next); setSelectedId(next.layers.at(-1)?.id || null); setCut(null); setView("photo"); setProblem(null); },
@@ -458,10 +473,10 @@ const ProductDesigner = ({ product = "curtain", style }) => {
           <button type="button" onClick={() => setPreview({ before: doc.original || base, after: finished(), items })} className={plainButton}>
             <FaExpand size={14} aria-hidden="true" /> {t(["Preview", "معاينة"])}
           </button>
-          <FileButton onFile={openPhoto} className={plainButton}>
-            <FaCamera size={15} aria-hidden="true" /> {doc.photo ? t(["Change photo", "تغيير الصورة"]) : t(["Upload your photo", "ارفع صورتك"])}
+          <FileButton multiple onFile={openPhoto} className={plainButton}>
+            <FaCamera size={15} aria-hidden="true" /> {ownPhoto ? t(["Add another photo", "أضف صورة أخرى"]) : t(["Upload your photo", "ارفع صورتك"])}
           </FileButton>
-          <PictureButton onPicture={(image) => add(imageLayer(image, base))}>{t(["Add a picture on top", "أضف صورة فوقها"])}</PictureButton>
+          <PictureButton onPicture={(image) => add(imageLayer(image, base))}>{t(["Add a logo or picture", "أضف شعاراً أو صورة"])}</PictureButton>
           <button type="button" aria-label={t(["Undo", "تراجع"])} title={t(["Undo", "تراجع"])} disabled={!history.past.length} onClick={() => dispatch({ type: "undo" })} className={plainButton}><FaUndo size={14} aria-hidden="true" /></button>
           <button type="button" aria-label={t(["Redo", "إعادة"])} title={t(["Redo", "إعادة"])} disabled={!history.future.length} onClick={() => dispatch({ type: "redo" })} className={plainButton}><FaRedo size={14} aria-hidden="true" /></button>
           {!in3D && (
@@ -608,7 +623,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
               change={change}
               changeText={(values, key) => editLayer(selectedId, (l, photo) => editText(l, values, photo), key)}
               resize={resize}
-              swap={swap}
+              onAdd={addProduct}
               cropTo={(crop) => editLayer(selectedId, (l) => ({ crop, quad: cropQuad(l.quad, l.crop, crop) }), "crop")}
               onAlign={(where) => change({ quad: alignQuad(selected.quad, where) })}
               onBackground={pictureToBackground}

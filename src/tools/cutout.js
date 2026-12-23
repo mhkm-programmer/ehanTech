@@ -4,6 +4,25 @@
 import { blur, clearBackground } from "./picture";
 
 const canvasOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
+/** A cut-out without the empty space round it. */
+export const trimmed = (canvas) => {
+  const [w, h] = [canvas.width, canvas.height];
+  const { data } = canvas.getContext("2d").getImageData(0, 0, w, h);
+  let [left, top, right, bottom] = [w, h, -1, -1];
+  for (let y = 0; y < h; y += 2)
+    for (let x = 0; x < w; x += 2)
+      if (data[(y * w + x) * 4 + 3] > 24) {
+        if (x < left) left = x;
+        if (x > right) right = x;
+        if (y < top) top = y;
+        if (y > bottom) bottom = y;
+      }
+  if (right < 0) return canvas;
+  const out = document.createElement("canvas");
+  [out.width, out.height] = [Math.min(right + 2, w) - left, Math.min(bottom + 2, h) - top];
+  out.getContext("2d").drawImage(canvas, -left, -top);
+  return out;
+};
 export const copyOf = (picture) => {
   const copy = canvasOf(picture.width, picture.height);
   copy.getContext("2d").drawImage(picture, 0, 0);

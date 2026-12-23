@@ -14,7 +14,7 @@ const basicColors = [["#FFFFFF", ["White", "أبيض"]], ["#1B1C20", ["Black", "
 
 /* ── Edit ─────────────────────────────────────────────────── */
 
-const EditProduct = ({ layer, change, resize, swap, placing, onPlacing }) => {
+const EditProduct = ({ layer, change, resize, onAdd, placing, onPlacing }) => {
   const { name, style, size: [w, h] } = layer;
   const product = products[name];
   const flat = name === "floor" || name === "ceiling";
@@ -23,7 +23,7 @@ const EditProduct = ({ layer, change, resize, swap, placing, onPlacing }) => {
   return (
     <div>
       <Section title={["Product and colour", "المنتج واللون"]} open>
-        <SelectField label={["Product", "المنتج"]} value={name} options={Object.entries(products).map(([key, p]) => [key, p.label])} onChange={swap} />
+        <SelectField label={["Product. Choosing another adds it and keeps this one.", "المنتج. اختيار منتج آخر يضيفه ويُبقي هذا."]} value={name} options={Object.entries(products).map(([key, p]) => [key, p.label])} onChange={(next) => onAdd(next)} />
         <fieldset>
           <legend className="text-sm font-medium text-gray-700">{t(["Style", "النوع"])}</legend>
           <div className="mt-2 grid grid-cols-3 gap-2">
@@ -153,11 +153,11 @@ const Look = ({ look, onLook }) => (
 
 const places = [["left", ["Left", "يسار"]], ["centre", ["Centre", "وسط"]], ["right", ["Right", "يمين"]], ["top", ["Top", "أعلى"]], ["middle", ["Middle", "منتصف"]], ["bottom", ["Bottom", "أسفل"]]];
 
-export const EditPanel = ({ layer, change, changeText, resize, swap, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
+export const EditPanel = ({ layer, change, changeText, resize, onAdd, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
   if (!layer) return <p className="text-gray-600">{t(["Choose an item on the picture or in the Layers tab, or add a new one.", "اختر عنصراً من الصورة أو من تبويب الطبقات، أو أضف عنصراً جديداً."])}</p>;
   return (
     <>
-      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, swap, placing, onPlacing }} />}
+      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, onAdd, placing, onPlacing }} />}
       {layer.type === "text" && <EditText key={layer.id} {...{ layer, change, changeText }} />}
       {layer.type === "image" && <EditPicture key={layer.id} {...{ layer, change, cropTo, onBackground }} />}
       {layer.type === "shape" && <Swatches label={["Colour", "اللون"]} colors={basicColors} value={layer.color} onChange={(color) => change({ color }, "color")} />}

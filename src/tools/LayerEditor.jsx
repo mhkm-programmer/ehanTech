@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaQrcode, FaRegSmile, FaShapes, FaTrash } from "react-icons/fa";
 import { Slider, Swatches, Tick, classes } from "./controls";
-import { extent, fonts, layerAt, newLayer, qrPicture, shapeKinds, stickers } from "./designLayers";
+import { extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, shapeKinds, spread, stickers } from "./designLayers";
 import { FileButton, SelectField, TextField, photoError, photoToCanvas, plainButton } from "./ui";
 import { t } from "../i18n";
 
@@ -11,16 +11,19 @@ export const layerColours = [
 ];
 const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
 
-/** Lies over the product picture: tap a part to choose it, drag to move, pull the corner to size and turn. */
-export const LayerStage = ({ layers, chosen, onChoose, onChange, children }) => {
+/** Lies over the product picture: tap a part to choose it, drag to move, pull the corner to size and turn. `aspect` is the picture's width over its height. */
+export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 1, children }) => {
+  const [sx, sy] = spread(aspect);
+  const layers = kept.map((l) => ({ ...l, x: l.x * sx, y: l.y * sy }));
   const box = useRef(null);
   const drag = useRef(null);
   const at = (e) => {
     const r = box.current.getBoundingClientRect();
-    return [((e.clientX - r.left) / r.width) * 400, ((e.clientY - r.top) / r.height) * 400];
+    return [((e.clientX - r.left) / r.width) * 400 * sx, ((e.clientY - r.top) / r.height) * 400 * sy];
   };
   const layer = layers.find((l) => l.id === chosen);
-  const change = (id, more) => onChange(layers.map((l) => (l.id === id ? { ...l, ...more } : l)));
+  const change = (id, { x, y, ...more }) =>
+    onChange(kept.map((l) => (l.id === id ? { ...l, ...more, ...(x !== undefined && { x: x / sx }), ...(y !== undefined && { y: y / sy }) } : l)));
   const down = (e) => {
     const [x, y] = at(e);
     const hit = layerAt(layers, x, y);
@@ -41,8 +44,8 @@ export const LayerStage = ({ layers, chosen, onChoose, onChange, children }) => 
     const [x, y] = at(e);
     if (!d.pull) {
       // It catches on the middle lines, so centring is easy.
-      const snap = (n) => (Math.abs(n - 200) < 4 ? 200 : clamp(n, 0, 400));
-      change(d.id, { x: snap(x + d.dx), y: snap(y + d.dy) });
+      const snap = (n, long) => (Math.abs(n - long / 2) < 4 ? long / 2 : clamp(n, 0, long));
+      change(d.id, { x: snap(x + d.dx, 400 * sx), y: snap(y + d.dy, 400 * sy) });
       return;
     }
     const l = layers.find(({ id }) => id === d.id);
@@ -57,10 +60,10 @@ export const LayerStage = ({ layers, chosen, onChoose, onChange, children }) => 
     const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
     if (step) {
       e.preventDefault();
-      change(layer.id, { x: clamp(layer.x + step[0], 0, 400), y: clamp(layer.y + step[1], 0, 400) });
+      change(layer.id, { x: clamp(layer.x + step[0], 0, 400 * sx), y: clamp(layer.y + step[1], 0, 400 * sy) });
     } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
-      onChange(layers.filter((l) => l.id !== layer.id));
+      onChange(kept.filter((l) => l.id !== layer.id));
       onChoose(null);
     }
   };
@@ -81,7 +84,7 @@ export const LayerStage = ({ layers, chosen, onChoose, onChange, children }) => 
     >
       {children}
       {layer && (
-        <div className="absolute border-2 border-dashed border-maroon pointer-events-none" style={{ left: `${layer.x / 4}%`, top: `${layer.y / 4}%`, width: `${w / 4}%`, height: `${h / 4}%`, transform: `translate(-50%, -50%) rotate(${layer.turn}deg)` }}>
+        <div className="absolute border-2 border-dashed border-maroon pointer-events-none" style={{ left: `${layer.x / 4 / sx}%`, top: `${layer.y / 4 / sy}%`, width: `${w / 4 / sx}%`, height: `${h / 4 / sy}%`, transform: `translate(-50%, -50%) rotate(${layer.turn}deg)` }}>
           <span onPointerDown={pull} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="absolute -right-4 -bottom-4 w-8 h-8 flex items-center justify-center pointer-events-auto cursor-nwse-resize touch-none">
             <span className="w-4 h-4 rounded-full bg-white border-2 border-maroon shadow" />
           </span>
@@ -100,7 +103,7 @@ const typeIcon = (l) => (l.type === "text" ? FaFont : l.type === "shape" ? FaSha
 const tool = `min-h-[52px] px-2 flex flex-col items-center justify-center gap-1 rounded-md border border-gray-300 bg-white text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-maroon hover:text-maroon ${classes.focus}`;
 
 /** Adds texts, pictures, shapes, stickers and codes, and changes the chosen one. */
-export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink }) => {
+export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1, whole = ["Cover the product", "تغطية المنتج"] }) => {
   const [tray, setTray] = useState(null);
   const [problem, setProblem] = useState(false);
   const layer = layers.find((l) => l.id === chosen);
@@ -123,7 +126,7 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink }) => {
     for (const file of files) {
       try {
         const image = await photoToCanvas(file, 1800);
-        added.push(newLayer("picture", { image, ratio: image.height / image.width, size: Math.min(170, (170 * image.width) / image.height), mask: "none", x: 200 + added.length * 14, y: 200 + added.length * 14 }));
+        added.push(pictureLayer(image, layers.length + added.length));
       } catch {
         setProblem(true);
       }
@@ -203,7 +206,7 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink }) => {
           {layer.type === "picture" && layer.qr === undefined && (
             <div className="flex flex-wrap items-end gap-3">
               <div className="flex-1 min-w-[9rem]"><SelectField label={["Corners", "الزوايا"]} value={layer.mask} options={[["none", ["Square", "حادة"]], ["round", ["Rounded", "دائرية"]], ["circle", ["Circle", "دائرة"]]]} onChange={(mask) => change({ mask })} /></div>
-              <button type="button" onClick={() => { const fill = { ...layer, x: 200, y: 200, turn: 0, size: Math.max(400, 400 / layer.ratio) }; onChange([fill, ...layers.filter((l) => l.id !== chosen)]); }} className={plainButton}><FaExpand size={13} aria-hidden="true" /> {t(["Cover the product", "تغطية المنتج"])}</button>
+              <button type="button" onClick={() => { const fill = { ...layer, x: 200, y: 200, turn: 0, size: Math.max(400 * spread(aspect)[0], (400 * spread(aspect)[1]) / layer.ratio) }; onChange([fill, ...layers.filter((l) => l.id !== chosen)]); }} className={plainButton}><FaExpand size={13} aria-hidden="true" /> {t(whole)}</button>
             </div>
           )}
           <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-4">

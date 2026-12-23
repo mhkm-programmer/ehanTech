@@ -360,7 +360,7 @@ export const labTools = [
   { id: "pixel-art", group: "look", label: ["Pixel art", "فن البكسل"], about: ["Turns the picture into blocks.", "يحوّل الصورة إلى مربعات."], start: { across: 64 }, fields: [["slider", "across", ["Blocks across", "عدد المربعات"], 8, 200, 1]], make: (p, o) => blocks(p, o.across) },
 
   /* ── Make ── */
-  { id: "signature", group: "make", top: true, own: "signature", png: true, label: ["Make a signature", "إنشاء توقيع"], about: ["Sign with a finger or mouse, then save it see-through or on white.", "وقّع بإصبعك أو بالفأرة ثم احفظه شفافاً أو على أبيض."] },
+  { id: "signature", group: "make", top: true, own: "signature", png: true, label: ["Make a signature", "إنشاء توقيع"], about: ["Draw it, type it in handwriting, or use a photo of it. Then save it or put it on a PDF.", "ارسمه أو اكتبه بخط يدوي أو استخدم صورته، ثم احفظه أو ضعه على ملف PDF."] },
   { id: "handwriting", group: "make", own: "handwriting", label: ["Text to handwriting", "تحويل النص إلى خط يد"], about: ["Your text written on a ruled page.", "نصك مكتوباً على صفحة مسطرة."] },
 
   /* ── File ── */

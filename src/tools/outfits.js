@@ -259,6 +259,31 @@ const shayla = (c, p, body, colour, outline) => {
   p.soft([[0.62, 0.1], [0.2, 0.46], [-0.5, 0.62], [-1.3, 0.66]], "#FFFFFF", 0.09, 0.07);
 };
 
+/** Paints the neck behind the head, down into the collar, so no gap shows beside it. */
+export function drawNeck(c, body, { lift = 0, size = 1 } = {}) {
+  if (!body.skin) return;
+  const p = pencil(c, body, { lift, size });
+  const n = body.neck / size;
+  const tone = (by) => `rgb(${body.skin.map((v) => Math.round(v * by)).join(",")})`;
+  const top = -body.chin / size - 0.16;
+  const { lean = 0 } = body;
+  const side = (s) => [[lean * 1.3 + n * 0.96 * s, top], [lean * 0.7 + n * 0.97 * s, -0.36], [lean * 0.3 + (n + 0.03) * s, -0.2], [(n + 0.13) * s, 0.12]];
+  c.save();
+  c.beginPath();
+  p.line(side(-1).reverse());
+  p.line(side(1), false);
+  c.closePath();
+  const across = c.createLinearGradient(...p.at(-n, 0), ...p.at(n, 0));
+  [[0, 0.58], [0.2, 0.76], [0.5, 0.86], [0.8, 0.76], [1, 0.58]].forEach(([at, by]) => across.addColorStop(at, tone(by)));
+  c.fillStyle = across;
+  c.fill();
+  c.clip();
+  // The chin's shadow, and the two cords that run down to the collar bones.
+  p.soft([[lean - n, top + 0.1], [lean, top + 0.34], [lean + n, top + 0.1]], "#2A120A", 0.3, 0.5);
+  for (const s of [-1, 1]) p.soft([[lean + n * 0.8 * s, top + 0.2], [0.05 * s, 0.08]], "#2A120A", 0.04, 0.14);
+  c.restore();
+}
+
 /** Takes the person's own shoulders out of `c`, so only the new clothes show there. */
 export function clearClothes(c, kind, body, { lift = 0, size = 1 } = {}) {
   const p = pencil(c, body, { lift, size });

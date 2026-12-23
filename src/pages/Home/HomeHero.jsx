@@ -78,7 +78,7 @@ const HomeHero = () => {
                 <FaClock className="text-pearl mt-0.5 shrink-0" />
                 <div>
                   <dt className="sr-only">{t(["Opening hours", "ساعات العمل"])}</dt>
-                  <dd>{t(site.hours)}</dd>
+                  <dd>{t(site.hours)}<br />{t(site.friday)}<br />{t(site.whatsappHours)}</dd>
                 </div>
               </div>
             </dl>

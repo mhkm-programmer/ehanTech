@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FaExternalLinkAlt } from "react-icons/fa";
 import { convertDigits, digitNames, fromHijri, hijriMonths, spellArabic, toHijri, translateLink } from "./language";
+import TypeAnyLanguage from "./TypeAnyLanguage";
+import { translateLanguages } from "./keyboards";
 import { currencies, inWords } from "./documents";
 import { Box, CopyButton, area, tab } from "./textUi";
 import { SelectField, plainButton } from "./ui";
@@ -24,7 +26,7 @@ const Digits = () => {
   return (
     <div className="flex flex-col gap-5">
       <Box label={["Type or paste text with numbers", "اكتب أو الصق نصاً فيه أرقام"]} value={text} onChange={setText} rows={4} />
-      <div className="grid md:grid-cols-3 gap-4">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {digitNames.map(([key, label]) => <Result key={key} label={label} value={convertDigits(text, key)} />)}
       </div>
     </div>
@@ -96,8 +98,6 @@ const Dates = () => {
   );
 };
 
-const languages = [["ar", ["Arabic", "العربية"]], ["en", ["English", "الإنجليزية"]], ["bn", ["Bangla", "البنغالية"]], ["hi", ["Hindi", "الهندية"]], ["ur", ["Urdu", "الأردية"]], ["ml", ["Malayalam", "المالايالامية"]], ["ne", ["Nepali", "النيبالية"]], ["tl", ["Filipino", "الفلبينية"]]];
-
 const Translate = () => {
   const [text, setText] = useState("");
   const [to, setTo] = useState("ar");
@@ -105,7 +105,7 @@ const Translate = () => {
     <div className="flex flex-col gap-5">
       <Box label={["Text to translate", "النص المراد ترجمته"]} value={text} onChange={setText} rows={5} />
       <div className="grid sm:grid-cols-2 gap-4 items-end">
-        <SelectField label={["Translate to", "ترجم إلى"]} value={to} options={languages} onChange={setTo} />
+        <SelectField label={["Translate to", "ترجم إلى"]} value={to} options={translateLanguages} onChange={setTo} />
         <a href={text.trim() ? translateLink(text, to) : undefined} target="_blank" rel="noopener noreferrer" aria-disabled={!text.trim()} className={`${plainButton} ${text.trim() ? "" : "opacity-40 pointer-events-none"}`}>
           <FaExternalLinkAlt size={12} aria-hidden="true" /> {t(["Translate with Google", "ترجم عبر جوجل"])}
         </a>
@@ -119,16 +119,17 @@ const Translate = () => {
 };
 
 const tabs = [
+  ["type", ["Type in any language", "اكتب بأي لغة"], TypeAnyLanguage],
+  ["translate", ["Translate", "ترجمة"], Translate],
   ["digits", ["Digits", "الأرقام"], Digits],
   ["amount", ["Amount in words", "المبلغ كتابةً"], Amount],
   ["names", ["Arabic names in English", "الأسماء العربية بالإنجليزية"], Names],
   ["dates", ["Hijri dates", "التاريخ الهجري"], Dates],
-  ["translate", ["Translate", "ترجمة"], Translate],
 ];
 
 const LanguageTools = () => {
   const { hash } = useLocation();
-  const [open, setOpen] = useState(() => (tabs.some(([k]) => `#${k}` === hash) ? hash.slice(1) : "digits"));
+  const [open, setOpen] = useState(() => (tabs.some(([k]) => `#${k}` === hash) ? hash.slice(1) : "type"));
   useEffect(() => { if (tabs.some(([k]) => `#${k}` === hash)) setOpen(hash.slice(1)); }, [hash]);
   const Tool = tabs.find(([k]) => k === open)[2];
   return (

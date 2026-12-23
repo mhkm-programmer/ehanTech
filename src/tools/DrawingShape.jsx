@@ -1,0 +1,124 @@
+import { memo } from "react";
+import { format } from "./calculators";
+import { symbols } from "./drawingSymbols";
+import { t } from "../i18n";
+
+const M = ["m", "م"];
+const M2 = ["m²", "م²"];
+
+export const lengthOf = (s) => Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+export const boxOf = (s) => ({ x: Math.min(s.x1, s.x2), y: Math.min(s.y1, s.y2), w: Math.abs(s.x2 - s.x1), h: Math.abs(s.y2 - s.y1) });
+
+const Mark = ({ mark, k, color, thick }) => {
+  const [kind, ...n] = mark;
+  const last = n[n.length - 1];
+  const solid = last === "f";
+  const look = { stroke: color, strokeWidth: thick, strokeDasharray: last === "d" ? "7 5" : undefined, fill: solid ? color : "none" };
+  if (kind === "r") return <rect x={n[0] * k} y={n[1] * k} width={Math.max(0, n[2] * k)} height={Math.max(0, n[3] * k)} rx={(typeof n[4] === "number" ? n[4] : 0) * k} {...look} />;
+  if (kind === "c") return <ellipse cx={n[0] * k} cy={n[1] * k} rx={Math.max(0, n[2] * k)} ry={Math.max(0, n[3] * k)} {...look} />;
+  if (kind === "l") return <line x1={n[0] * k} y1={n[1] * k} x2={n[2] * k} y2={n[3] * k} {...look} />;
+  return <path d={n[0]} transform={`scale(${k})`} {...look} strokeWidth={thick / k} strokeDasharray={last === "d" ? `${7 / k} ${5 / k}` : undefined} />;
+};
+
+/** One shape of the drawing. Shapes are kept in metres and drawn at `k` pixels per metre. */
+const DrawingShape = memo(({ s, k, small }) => {
+  const line = s.thick || 4;
+  const label = { fontSize: 20, fill: s.color, textAnchor: "middle", stroke: "#fff", strokeWidth: 5, paintOrder: "stroke", fontFamily: "Readex Pro, sans-serif" };
+  // Furniture is read in centimetres, rooms in metres.
+  const size = (n) => (small ? `${format(n * 100, 0)} ${t(["cm", "سم"])}` : `${format(n, 2)} ${t(M)}`);
+
+  if (s.type === "item") {
+    const found = symbols[s.kind];
+    if (!found) return null;
+    return (
+      <g transform={`translate(${s.x * k} ${s.y * k}) rotate(${s.turn || 0}) translate(${(-s.w * k) / 2} ${(-s.h * k) / 2})`}>
+        <rect width={s.w * k} height={s.h * k} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} />
+        {found.draw(s.w, s.h).map((mark, i) => <Mark key={i} mark={mark} k={k} color={s.color} thick={s.thick ? s.thick / 2 : 2} />)}
+      </g>
+    );
+  }
+  if (s.type === "pen") {
+    const points = s.points.map(([x, y]) => `${x * k},${y * k}`).join(" ");
+    return (
+      <>
+        <polyline points={points} fill="none" stroke="transparent" strokeWidth="26" />
+        <polyline points={points} fill={s.fill || "none"} fillOpacity="0.5" stroke={s.color} strokeWidth={line} strokeLinecap="round" strokeLinejoin="round" />
+      </>
+    );
+  }
+  if (s.type === "text") return <text {...label} fontSize={s.size || 24} fontWeight="600" x={s.x1 * k} y={s.y1 * k}>{s.text}</text>;
+
+  const mid = [((s.x1 + s.x2) / 2) * k, ((s.y1 + s.y2) / 2) * k];
+  const r = lengthOf(s) * k;
+  const angle = (Math.atan2(s.y2 - s.y1, s.x2 - s.x1) * 180) / Math.PI;
+  const b = boxOf(s);
+  const ends = { x1: s.x1 * k, y1: s.y1 * k, x2: s.x2 * k, y2: s.y2 * k };
+
+  if (s.type === "room")
+    return (
+      <>
+        <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={s.fill || s.color} fillOpacity={s.fill ? 0.45 : 0.07} stroke={s.color} strokeWidth="8" />
+        <text {...label} fontWeight="600" x={mid[0]} y={mid[1] - 4}>{s.text}</text>
+        <text {...label} x={mid[0]} y={mid[1] + 22}>{`${format(b.w * b.h, 2)} ${t(M2)}`}</text>
+        <text {...label} fontSize="17" x={mid[0]} y={b.y * k - 10}>{size(b.w)}</text>
+        <text {...label} fontSize="17" transform={`translate(${b.x * k - 10} ${mid[1]}) rotate(-90)`}>{size(b.h)}</text>
+      </>
+    );
+  if (s.type === "box")
+    return <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} stroke={s.color} strokeWidth={line} />;
+  if (s.type === "oval")
+    return <ellipse cx={mid[0]} cy={mid[1]} rx={(b.w * k) / 2} ry={(b.h * k) / 2} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} stroke={s.color} strokeWidth={line} />;
+  if (s.type === "door")
+    // The opening, then the leaf standing open with its swing.
+    return (
+      <g transform={`translate(${s.x1 * k} ${s.y1 * k}) rotate(${angle})`}>
+        <rect x="0" y={-r} width={r} height={r} fill="transparent" />
+        <line x1="0" y1="0" x2={r} y2="0" stroke="#fff" strokeWidth="10" />
+        <line x1="0" y1="0" x2="0" y2={-r} stroke={s.color} strokeWidth="4" />
+        <path d={`M0 ${-r} A${r} ${r} 0 0 1 ${r} 0`} fill="none" stroke={s.color} strokeWidth="2" strokeDasharray="6 5" />
+      </g>
+    );
+  if (s.type === "window")
+    return (
+      <g transform={`translate(${s.x1 * k} ${s.y1 * k}) rotate(${angle})`}>
+        <rect x="0" y="-8" width={r} height="16" fill="#fff" stroke={s.color} strokeWidth="2.5" />
+        <line x1="0" y1="0" x2={r} y2="0" stroke={s.color} strokeWidth="2" />
+        <rect x="0" y="-16" width={r} height="32" fill="transparent" />
+      </g>
+    );
+  if (s.type === "measure") {
+    // A size line with end ticks, as on a workshop drawing.
+    const turned = Math.abs(angle) > 90 ? angle + 180 : angle;
+    return (
+      <>
+        <line {...ends} stroke="transparent" strokeWidth="28" />
+        <line {...ends} stroke={s.color} strokeWidth="2" />
+        <g transform={`translate(${ends.x1} ${ends.y1}) rotate(${angle})`} stroke={s.color} strokeWidth="3"><line x1="-7" y1="7" x2="7" y2="-7" /><line x1={r - 7} y1="7" x2={r + 7} y2="-7" /></g>
+        <text {...label} fontSize="19" transform={`translate(${mid[0]} ${mid[1]}) rotate(${turned})`} y="-9">{size(lengthOf(s))}</text>
+      </>
+    );
+  }
+  const wall = s.type === "wall";
+  return (
+    <>
+      <line {...ends} stroke="transparent" strokeWidth="28" />
+      <line {...ends} stroke={s.color} strokeWidth={wall ? 8 : line} strokeLinecap={wall ? "square" : "round"} strokeDasharray={s.type === "dashed" ? "14 10" : undefined} />
+      {s.type === "arrow" && <path transform={`translate(${ends.x2} ${ends.y2}) rotate(${angle})`} d={`M${-10 - line * 2} ${-6 - line}L0 0L${-10 - line * 2} ${6 + line}`} fill="none" stroke={s.color} strokeWidth={line} strokeLinecap="round" strokeLinejoin="round" />}
+      {wall && <text {...label} x={mid[0]} y={mid[1] - 12}>{size(lengthOf(s))}</text>}
+    </>
+  );
+});
+DrawingShape.displayName = "DrawingShape";
+
+/** A small picture of a symbol, for its button. */
+export const SymbolIcon = ({ kind }) => {
+  const { w, h, draw } = symbols[kind];
+  const k = 100 / Math.max(w, h);
+  return (
+    <svg viewBox={`-4 -4 ${Math.max(w * k, 30) + 8} ${Math.max(h * k, 14) + 8}`} aria-hidden="true" className="w-full h-10">
+      {draw(w, h).map((mark, i) => <Mark key={i} mark={mark} k={k} color="currentColor" thick={1.3} />)}
+    </svg>
+  );
+};
+
+export default DrawingShape;

@@ -9,6 +9,7 @@ const ProductDesigner = lazy(() => import("./ProductDesigner"));
 const Calculator = lazy(() => import("./Calculator"));
 const RoomsPlanner = lazy(() => import("./RoomsPlanner"));
 const OrderBuilder = lazy(() => import("./OrderBuilder"));
+const ServiceRequest = lazy(() => import("./ServiceRequest"));
 
 const textLink =
   "font-semibold text-maroon underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon";
@@ -64,6 +65,15 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
     </div>,
   ];
   if (order && !madeToOrder) panels.push(order);
+  const request = !shopKeys && [
+    "request",
+    ["Ask for this service", "اطلب هذه الخدمة"],
+    <div key="request">
+      {intro(["Tell us what you need and add photos. The sheet fills in as you type, and the same details and photos come to us on WhatsApp.", "أخبرنا بما تحتاجه وأضف الصور. تمتلئ الورقة أثناء الكتابة وتصلنا التفاصيل والصور نفسها على واتساب."])}
+      <div className="min-h-[420px]">{near && <Suspense fallback={null}><ServiceRequest /></Suspense>}</div>
+    </div>,
+  ];
+  if (request && !product) panels.push(request);
   if (product)
     panels.push([
       "design",
@@ -71,10 +81,11 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
       <div key="design">
         {intro(["Upload a photo, choose the style, size and colour. Open the 3D view to see it from every side.", "ارفع صورة واختر النوع والمقاس واللون، وافتح العرض ثلاثي الأبعاد لتراه من كل الجهات."])}
         <div className="min-h-[480px]">{near && <Suspense fallback={null}><ProductDesigner product={product} style={style} /></Suspense>}</div>
-        <p className="mt-6"><Link to="/design-your-product-qatar" className={textLink}>{t(["Design another product", "صمم منتجاً آخر"])}</Link></p>
+        <p className="mt-6"><Link to="/design-your-product-qatar" className={textLink}>{t(["Design another product", "صمم منتجاً آخر"])}</Link> <Link to="/3d-model-maker-qatar" className={`${textLink} ms-6`}>{t(["Build your own in 3D", "صمم قطعتك بثلاثة أبعاد"])}</Link></p>
       </div>,
     ]);
   if (order && madeToOrder) panels.push(order);
+  if (request && product) panels.push(request);
   if (!(shopKeys && calculator === "order"))
     panels.push([
       "calculate",

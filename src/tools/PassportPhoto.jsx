@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FaCamera, FaDownload, FaMagic } from "react-icons/fa";
+import { FaCamera, FaDownload, FaMagic, FaTimes } from "react-icons/fa";
 import { PageActions } from "./PaperDesk";
 import { findBody, guessBody, moveBody } from "./body";
 import { cutOut, headOf, personMask } from "./cutout";
 import { SizeField, Slider, Swatches, Tick, classes } from "./controls";
 import { FileButton, SelectField, ShareButton, download, photoError, photoToCanvas, plainButton, primaryButton } from "./ui";
-import { clearClothes, drawOutfit, drawOutfitSample, outfitColours, outfits, tieColours } from "./outfits";
+import { clearClothes, drawNeck, drawOutfit, drawOutfitSample, outfitColours, outfits, tieColours } from "./outfits";
 import { t } from "../i18n";
 
 const sizes = [
@@ -32,6 +32,23 @@ const layout = ([w, h], paper) => {
 
 const layerOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
 
+const freshCloth = { colour: "", tieColour: tieColours[0][0], lift: 0, size: 1 };
+const freshSpot = { x: 0, y: 0, zoom: 1, turn: 0 };
+const MOST = 8; // photos kept at once
+
+/** A person kept for the sheet, small. */
+const SmallPhoto = ({ picture, ratio }) => {
+  const ref = useRef(null);
+  useEffect(() => {
+    const c = ref.current.getContext("2d");
+    const { width, height } = ref.current;
+    const k = Math.max(width / picture.width, height / picture.height);
+    c.clearRect(0, 0, width, height);
+    c.drawImage(picture, (width - picture.width * k) / 2, 0, picture.width * k, picture.height * k);
+  }, [picture, ratio]);
+  return <canvas ref={ref} width={Math.round(120 * ratio)} height="120" aria-hidden="true" className="block h-16 w-auto rounded-sm" />;
+};
+
 /** One of the clothes to choose from, shown on a plain figure. */
 const OutfitTile = ({ kind, label, on, onPick }) => {
   const ref = useRef(null);
@@ -52,20 +69,25 @@ const PassportPhoto = () => {
   const [own, setOwn] = useState([35, 45]);
   const [color, setColor] = useState("#FFFFFF");
   const [change, setChange] = useState(true);
-  const [spot, setSpot] = useState({ x: 0, y: 0, zoom: 1, turn: 0 }); // x, y: shares of the photo's own size
+  const [spot, setSpot] = useState(freshSpot); // x, y: shares of the photo's own size
   const [light, setLight] = useState(0);
   const [paper, setPaper] = useState("photo");
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [single, setSingle] = useState(null);
   const [outfit, setOutfit] = useState("none");
-  const [cloth, setCloth] = useState({ colour: "", tieColour: tieColours[0][0], lift: 0, size: 1 });
+  const [cloths, setCloths] = useState({}); // each kind of clothes keeps its own colour and fit
+  const [others, setOthers] = useState([]); // earlier photos with everything chosen for them
+  const [together, setTogether] = useState(true); // the sheet shows everyone
   const [count, setCount] = useState(0); // 0 fills the sheet
   const view = useRef(null);
   const drag = useRef(null);
+  const placed = useRef(false); // a kept photo came back with its own place
 
   // The same person ready for other clothes, with their own collar taken away.
   const bare = change ? body?.bare : null;
+  const cloth = useMemo(() => ({ ...freshCloth, ...cloths[outfit] }), [cloths, outfit]);
+  const setCloth = (next) => setCloths({ ...cloths, [outfit]: next });
 
   const [w, h] = useMemo(() => (size === "own" ? own : size.split("x").map(Number)), [size, own]);
   const person = useMemo(() => (photo && mask && change ? cutOut(photo, mask) : photo), [photo, mask, change]);
@@ -74,8 +96,10 @@ const PassportPhoto = () => {
   const fits = across * down;
   const copies = count > 0 ? Math.min(count, fits) : fits;
 
-  /** Draws the finished photo at `k` pixels per millimetre. */
-  const draw = useCallback((k) => {
+  const now = useMemo(() => ({ person, bare, mask, body, spot, light, outfit, cloth }), [person, bare, mask, body, spot, light, outfit, cloth]);
+  /** Draws the finished photo of `who` at `k` pixels per millimetre. */
+  const draw = useCallback((k, who = now) => {
+    const { person, bare, mask, body, spot, light, outfit, cloth } = who;
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = [Math.round(w * k), Math.round(h * k)];
     const c = canvas.getContext("2d");
@@ -107,7 +131,10 @@ const PassportPhoto = () => {
       };
       const frame = body ? moveBody(body, place) : guessBody(canvas.width, canvas.height, head);
       // The person's own shoulders go first, so nothing of the old clothes shows.
-      if (mask && change && body) clearClothes(figure.getContext("2d"), outfit, frame, cloth);
+      if (mask && change && body) {
+        clearClothes(figure.getContext("2d"), outfit, frame, cloth);
+        if (outfit !== "abaya") drawNeck(c, frame, cloth);
+      }
       c.drawImage(figure, 0, 0);
       drawOutfit(c, outfit, frame, { ...cloth, outline: mask ? draped(mask) : null });
     } else c.drawImage(figure, 0, 0);
@@ -118,12 +145,12 @@ const PassportPhoto = () => {
       c.fillRect(0, 0, canvas.width, canvas.height);
     }
     return canvas;
-  }, [person, bare, mask, body, w, h, color, change, spot, light, outfit, cloth]);
+  }, [now, w, h, color, change]);
 
-  /** Puts the head straight, in the right place and at the right size. */
-  const frameHead = useCallback((image, shape, found) => {
+  /** Where the picture goes so the head is straight, in the right place and at the right size. */
+  const headSpot = useCallback((image, shape, found) => {
     const outline = !found && shape && headOf(shape);
-    if (!found && !outline) { setSpot({ x: 0, y: 0, zoom: 1, turn: 0 }); return; }
+    if (!found && !outline) return freshSpot;
     const crown = found ? found.head.crown : [outline.middle, outline.top];
     const tall = found ? Math.hypot(crown[0] - found.head.chin[0], crown[1] - found.head.chin[1]) : outline.height;
     const turn = found ? Math.min(Math.max(-found.head.tilt, -0.26), 0.26) : 0;
@@ -131,14 +158,39 @@ const PassportPhoto = () => {
     const zoom = Math.min(Math.max((HEAD[1] * h) / (tall * cover), 0.5), 5);
     // The crown goes to the middle, just under the top edge.
     const down = ((HEAD[0] - 0.5) * h) / (cover * zoom);
-    setSpot({
+    return {
       x: 0.5 - (crown[0] - down * Math.sin(turn)) / image.width,
       y: 0.5 - (crown[1] - down * Math.cos(turn)) / image.height,
       zoom,
       turn: Math.round((turn * 1800) / Math.PI) / 10,
-    });
+    };
   }, [w, h]);
-  useEffect(() => { if (photo && (mask || body)) frameHead(photo, mask, body); }, [photo, mask, body, frameHead]);
+  useEffect(() => {
+    if (placed.current) { placed.current = false; return; }
+    if (photo && (mask || body)) setSpot(headSpot(photo, mask, body));
+  }, [photo, mask, body, headSpot]);
+
+  const keepNow = () => ({ id: `${Date.now()}`, photo, mask, body, spot, light, outfit, cloths, frame: `${w}x${h}`, small: draw(4) });
+  /** Brings a kept photo back to be changed; the one on screen is kept in its place. */
+  const bringBack = (who) => {
+    const mine = keepNow();
+    setOthers((all) => all.map((o) => (o.id === who.id ? mine : o)));
+    placed.current = who.frame === `${w}x${h}`;
+    setPhoto(who.photo);
+    setMask(who.mask);
+    setBody(who.body);
+    setSpot(who.spot);
+    setLight(who.light);
+    setOutfit(who.outfit);
+    setCloths(who.cloths);
+  };
+  const finishedOf = (who) => ({
+    ...who,
+    person: who.mask && change ? cutOut(who.photo, who.mask) : who.photo,
+    bare: change ? who.body?.bare : null,
+    cloth: { ...freshCloth, ...who.cloths[who.outfit] },
+    spot: who.frame === `${w}x${h}` ? who.spot : headSpot(who.photo, who.mask, who.body),
+  });
 
   useEffect(() => {
     if (!person) return undefined;
@@ -153,9 +205,17 @@ const PassportPhoto = () => {
     try {
       const image = await photoToCanvas(file, 2400);
       setProblem(null);
+      // The photo that was here stays, with its clothes and place.
+      if (photo) {
+        const mine = keepNow();
+        setOthers((all) => [...all, mine]);
+        setOutfit("none");
+        setCloths({});
+        setLight(0);
+      }
       setMask(null);
       setBody(null);
-      setSpot({ x: 0, y: 0, zoom: 1, turn: 0 });
+      setSpot(freshSpot);
       setPhoto(image);
       setBusy(true);
       let shape = null;
@@ -195,7 +255,7 @@ const PassportPhoto = () => {
     c.fillStyle = "#FFFFFF";
     c.fillRect(0, 0, canvas.width, canvas.height);
     c.scale(k, k);
-    const one = draw(k);
+    const everyone = [draw(k), ...(together ? others.map((o) => draw(k, finishedOf(o))) : [])];
     const [left, top] = [(pw - across * (w + sheet.gap) + sheet.gap) / 2, (ph - down * (h + sheet.gap) + sheet.gap) / 2];
     c.strokeStyle = "#B5B5B5";
     c.lineWidth = 0.1;
@@ -203,7 +263,7 @@ const PassportPhoto = () => {
       for (let i = 0; i < across; i++) {
         const [x, y] = [left + i * (w + sheet.gap), top + j * (h + sheet.gap)];
         if (j * across + i >= copies) continue;
-        c.drawImage(one, x, y, w, h);
+        c.drawImage(everyone[Math.floor(((j * across + i) * everyone.length) / copies)], x, y, w, h);
         c.strokeRect(x, y, w, h);
       }
     return [{ canvas, size: sheet.size }];
@@ -259,7 +319,7 @@ const PassportPhoto = () => {
                 <p className="text-sm font-medium text-gray-700">{t(["Clothes: tap one and it is fitted to your neck and shoulders", "الملابس: اضغط على أي منها لتُضبط على رقبتك وكتفيك"])}</p>
                 <div className="mt-2 -mx-4 px-4 sm:mx-0 sm:px-0 flex sm:grid sm:grid-cols-4 gap-2 relative overflow-x-auto no-scrollbar">
                   {outfits.map(([kind, label]) => (
-                    <OutfitTile key={kind} kind={kind} label={label} on={outfit === kind} onPick={() => { setOutfit(kind); setCloth({ ...cloth, colour: "", lift: 0, size: 1 }); }} />
+                    <OutfitTile key={kind} kind={kind} label={label} on={outfit === kind} onPick={() => setOutfit(kind)} />
                   ))}
                 </div>
               </div>
@@ -282,9 +342,22 @@ const PassportPhoto = () => {
               <Slider label={["Brightness", "الإضاءة"]} min={-0.5} max={0.5} value={light} onChange={setLight} />
             </div>
             <div className="flex flex-wrap gap-3">
-              {(mask || body) && <button type="button" onClick={() => frameHead(photo, mask, body)} className={plainButton}><FaMagic size={14} aria-hidden="true" /> {t(["Place the head for me", "اضبط الرأس تلقائياً"])}</button>}
-              <FileButton onFile={open}><FaCamera size={15} aria-hidden="true" /> {t(["Another photo", "صورة أخرى"])}</FileButton>
+              {(mask || body) && <button type="button" onClick={() => setSpot(headSpot(photo, mask, body))} className={plainButton}><FaMagic size={14} aria-hidden="true" /> {t(["Place the head for me", "اضبط الرأس تلقائياً"])}</button>}
+              {!busy && others.length < MOST - 1 && <FileButton onFile={open}><FaCamera size={15} aria-hidden="true" /> {t(["Add another photo", "أضف صورة أخرى"])}</FileButton>}
             </div>
+            {others.length > 0 && (
+              <div>
+                <p className="text-sm font-medium text-gray-700">{t(["Kept photos. Tap one to change it.", "الصور المحفوظة. اضغط على أي منها لتعديلها."])}</p>
+                <ul className="mt-2 flex gap-3 relative overflow-x-auto no-scrollbar py-1">
+                  {others.map((o, i) => (
+                    <li key={o.id} className="shrink-0 flex items-start gap-1">
+                      <button type="button" disabled={busy} aria-label={t([`Photo ${i + 1}`, `صورة ${i + 1}`])} onClick={() => bringBack(o)} className={`p-1 rounded-md border border-gray-300 bg-white hover:border-maroon ${classes.focus}`}><SmallPhoto picture={o.small} ratio={w / h} /></button>
+                      <button type="button" aria-label={t([`Remove photo ${i + 1}`, `إزالة الصورة ${i + 1}`])} onClick={() => setOthers((all) => all.filter((x) => x.id !== o.id))} className={`w-8 h-8 flex items-center justify-center rounded-full text-gray-600 hover:text-maroon ${classes.focus}`}><FaTimes size={13} aria-hidden="true" /></button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <div className="border-t border-gray-200 pt-5">
               <h3 className="text-lg font-semibold text-ink">{t(["One photo, for online forms", "صورة واحدة للنماذج الإلكترونية"])}</h3>
               <div className="mt-3 flex flex-wrap gap-3">
@@ -308,6 +381,7 @@ const PassportPhoto = () => {
                   ))}
                   <button type="button" aria-pressed={count === 0} onClick={() => setCount(0)} className={`min-h-[40px] px-4 rounded-full border text-sm font-semibold ${count === 0 ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700"}`}>{t([`Fill the sheet (${fits})`, `ملء الورقة (${fits})`])}</button>
                 </div>
+                {others.length > 0 && <Tick label={["Put all the kept photos on the sheet", "ضع كل الصور المحفوظة على الورقة"]} checked={together} onChange={setTogether} />}
                 <PageActions build={build} name={`photos-${w}x${h}mm`} title={t(["Passport photos", "صور شخصية"])} />
               </div>
             </div>

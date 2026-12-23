@@ -94,8 +94,17 @@ const business = {
   openingHoursSpecification: {
     "@type": "OpeningHoursSpecification",
     dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-    opens: "08:00",
-    closes: "18:00",
+    opens: "07:00",
+    closes: "23:59",
+  },
+  founder: { "@type": "Person", name: site.owner, jobTitle: "Owner and CEO" },
+  contactPoint: {
+    "@type": "ContactPoint",
+    contactType: "customer service",
+    telephone: site.phone,
+    url: `https://wa.me/${site.whatsapp}`,
+    availableLanguage: ["en", "ar"],
+    hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" },
   },
   sameAs: Object.values(site.social).filter(Boolean),
 };

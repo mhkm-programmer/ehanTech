@@ -11,7 +11,7 @@ export { toolLinks };
 /** Service menus, grouped into the header mega menus. */
 export const navGroups = [
   {
-    label: "Construction & Interiors",
+    label: "Construction",
     divisions: [
       {
         label: "Construction & Maintenance",
@@ -63,6 +63,11 @@ export const navGroups = [
           { label: "Outdoor Seating", to: "/outdoor-seating-qatar" },
         ],
       },
+    ],
+  },
+  {
+    label: "Interiors",
+    divisions: [
       {
         label: "Flooring & Interior",
         to: "/flooring-interior-qatar",
@@ -111,7 +116,7 @@ export const navGroups = [
     ],
   },
   {
-    label: "Business Services",
+    label: "Business",
     divisions: [
       {
         label: "Hospitality & Cleaning",
@@ -159,7 +164,7 @@ export const navGroups = [
     ],
   },
   {
-    label: "Shops & Retail",
+    label: "Shops",
     divisions: [
       {
         label: "Mobile & Computer",

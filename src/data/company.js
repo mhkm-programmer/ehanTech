@@ -26,22 +26,23 @@ export const registration = [
 ];
 
 export const leadership = [
-  { name: ["Eng. Ahmed Al-Mansouri", "م. أحمد المنصوري"], role: ["Managing Director", "المدير العام"] },
-  { name: ["Mohammed Hassan", "محمد حسن"], role: ["Projects Director", "مدير المشاريع"] },
-  { name: ["Sarah Khalid", "سارة خالد"], role: ["Head of Interiors", "رئيسة قسم الديكور"] },
-  { name: ["Rashid Al-Thani", "راشد آل ثاني"], role: ["Operations Manager", "مدير العمليات"] },
+  { name: [site.owner, "محمد همايون كبير ميازي"], role: ["Owner and Chief Executive Officer (CEO)", "المالك والرئيس التنفيذي"] },
 ];
 
 export const groupIntros = {
-  "Construction & Interiors": [
-    "Civil works and maintenance, aluminium and glass, tents and shades, flooring, ceilings, curtains and furniture for villas, offices and shops.",
-    "أعمال البناء والصيانة والألمنيوم والزجاج والخيام والمظلات والأرضيات والأسقف والستائر والأثاث للفلل والمكاتب والمتاجر.",
+  Construction: [
+    "Civil works and maintenance, aluminium, glass and metal, tents and shades for villas, offices and shops.",
+    "أعمال البناء والصيانة والألمنيوم والزجاج والمعادن والخيام والمظلات للفلل والمكاتب والمتاجر.",
   ],
-  "Business Services": [
+  Interiors: [
+    "Flooring, ceilings and wall panels, curtains and blinds, and furniture made to your sizes.",
+    "الأرضيات والأسقف وألواح الجدران والستائر والأثاث المصنوع حسب مقاساتك.",
+  ],
+  Business: [
     "Cleaning and housekeeping, skilled and general manpower, exhibition stands and events, plus websites and online marketing for Qatar companies.",
     "التنظيف والتدبير المنزلي، والعمالة الماهرة والعامة، وأجنحة المعارض والفعاليات، والمواقع الإلكترونية والتسويق الرقمي للشركات في قطر.",
   ],
-  "Shops & Retail": [
+  Shops: [
     "Phones, computers and repairs, typing and printing, a photo studio, and lifestyle shopping for perfume, watches, wallets and sunglasses.",
     "الهواتف والكمبيوتر والتصليح، والطباعة والخدمات المكتبية، واستوديو التصوير، والعطور والساعات والمحافظ والنظارات الشمسية.",
   ],

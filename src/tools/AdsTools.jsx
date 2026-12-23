@@ -5,6 +5,8 @@ import { drawDesign, ideasFor, layouts, sizes } from "./designs";
 import { adLines, ctas, platforms } from "./adText";
 import { CopyButton, area, tab } from "./textUi";
 import { PictureButton, Slider, Tick } from "./controls";
+import { drawLayers, pictureLayer } from "./designLayers";
+import { LayerPanel, LayerStage } from "./LayerEditor";
 import { adChannels, adSums, adTimes, areas, budgetFor, interestsFor, languages, whereToSet } from "./adPlan";
 import { SelectField, ShareButton, download, plainButton, primaryButton, toBlob } from "./ui";
 import { isArabic, t } from "../i18n";
@@ -44,9 +46,15 @@ const Fields = ({ f, set }) => (
   </div>
 );
 
+/** The design with the customer's own pictures, words and shapes over it. */
+const paint = (canvas, design) => {
+  drawDesign(canvas, design);
+  drawLayers(canvas.getContext("2d"), design.layers, canvas.width, canvas.height);
+};
+
 const Thumb = ({ design, chosen, onPick, label }) => {
   const ref = useRef(null);
-  useEffect(() => { drawDesign(ref.current, design); }, [design]);
+  useEffect(() => { paint(ref.current, design); }, [design]);
   return (
     <button type="button" aria-pressed={chosen} aria-label={label} onClick={onPick} className={`rounded-md overflow-hidden border-2 bg-white ${chosen ? "border-maroon" : "border-transparent hover:border-gray-300"}`}>
       <canvas ref={ref} className="block w-full h-auto" />
@@ -60,6 +68,8 @@ const Designs = ({ f }) => {
   const [layout, setLayout] = useState("bold");
   const [image, setImage] = useState(null);
   const [logo, setLogo] = useState(null);
+  const [layers, setLayers] = useState([]); // pictures after the first, and anything else put on top
+  const [chosen, setChosen] = useState(null);
   const [focus, setFocus] = useState({ x: 0.5, y: 0.5, zoom: 1 });
   const [brand, setBrand] = useState("");
   const [blob, setBlob] = useState(null);
@@ -76,22 +86,30 @@ const Designs = ({ f }) => {
     image,
     logo,
     focus,
+    layers,
     rtl: isArabic || /[\u0600-\u06FF]/.test(f.what + f.headline),
     palette: brand ? brandPalette(brand, shade) : ideas.palettes[shade % ideas.palettes.length],
-  }), [f, cta, ideas.emoji, ideas.palettes, shade, image, logo, focus, brand]);
+  }), [f, cta, ideas.emoji, ideas.palettes, shade, image, logo, focus, layers, brand]);
   // Thumbnails at a fixed small scale, the chosen one at full size.
   const scale = Math.min(1, 360 / Math.max(w, h));
   const thumbs = layouts.map(([key, name]) => ({ key, name, design: { ...base, layout: key, w: Math.round(w * scale), h: Math.round(h * scale) } }));
   useEffect(() => {
-    drawDesign(big.current, { ...base, layout, w, h });
+    paint(big.current, { ...base, layout, w, h });
     let live = true;
     toBlob(big.current).then((b) => live && setBlob(b));
     return () => { live = false; };
   }, [base, layout, w, h]);
+  /** The first photo fills the design's own place. The next ones go on top of it, and it stays. */
+  const takePhoto = (picture) => {
+    if (!image) { setImage(picture); setFocus({ x: 0.5, y: 0.5, zoom: 1 }); return; }
+    const layer = pictureLayer(picture, layers.length);
+    setLayers((now) => [...now, layer]);
+    setChosen(layer.id);
+  };
   const saveAll = async () => {
     const c = document.createElement("canvas");
     for (const [key, , sw, sh] of sizes) {
-      drawDesign(c, { ...base, layout, w: sw, h: sh });
+      paint(c, { ...base, layout, w: sw, h: sh });
       download(await toBlob(c), `ad-${layout}-${key}-${sw}x${sh}.png`);
     }
   };
@@ -111,8 +129,8 @@ const Designs = ({ f }) => {
         <div className="flex flex-col gap-3">
           <p className="text-sm font-semibold text-ink">{t(["Your photo", "صورتك"])}</p>
           <div className="flex flex-wrap gap-3">
-            <PictureButton max={1600} onPicture={(p) => { setImage(p); setFocus({ x: 0.5, y: 0.5, zoom: 1 }); }}>{image ? t(["Change photo", "تغيير الصورة"]) : t(["Add your photo", "أضف صورتك"])}</PictureButton>
-            {image && <button type="button" onClick={() => setImage(null)} className={plainButton}>{t(["Remove", "إزالة"])}</button>}
+            <PictureButton max={1600} onPicture={takePhoto}>{image ? t(["Add another photo", "أضف صورة أخرى"]) : t(["Add your photo", "أضف صورتك"])}</PictureButton>
+            {image && <button type="button" onClick={() => setImage(null)} className={plainButton}>{t(["Remove the first", "إزالة الأولى"])}</button>}
           </div>
           {image && (
             <>
@@ -131,6 +149,13 @@ const Designs = ({ f }) => {
           <p className="text-sm text-gray-600">{t(["The logo sits in a top corner of every size. A PNG with a clear background looks best.", "يظهر الشعار في زاوية علوية في كل المقاسات، ويفضل ملف PNG بخلفية شفافة."])}</p>
         </div>
       </div>
+      <div className="rounded-lg border border-gray-200 bg-white p-4 flex flex-col gap-3">
+        <div>
+          <p className="text-sm font-semibold text-ink">{t(["Put more on it", "أضف المزيد"])}</p>
+          <p className="mt-1 text-sm text-gray-600">{t(["Every picture and text is its own layer. Drag it on the design; pull the corner to size or turn.", "كل صورة ونص طبقة مستقلة. اسحبها على التصميم، واسحب الزاوية لتغيير الحجم أو الدوران."])}</p>
+        </div>
+        <LayerPanel layers={layers} chosen={chosen} onChoose={setChosen} onChange={setLayers} ink="#1F1D24" aspect={w / h} whole={["Cover the design", "تغطية التصميم"]} />
+      </div>
       <div>
         <p className="text-sm font-medium text-gray-700">{t(["Pick a design", "اختر تصميماً"])}</p>
         <div className="mt-2 grid grid-cols-3 lg:grid-cols-6 gap-2 items-start">
@@ -140,7 +165,11 @@ const Designs = ({ f }) => {
         </div>
       </div>
       <div className="stay max-lg:-order-1 bg-white rounded-md p-2 lg:p-0 flex justify-center">
-        <canvas ref={big} role="img" aria-label={t(label)} className="block w-full h-auto rounded-md shadow-sm max-w-[min(var(--wide),calc(34dvh*var(--shape)))] lg:max-w-[var(--wide)]" style={{ "--wide": `${Math.min(w, h > w ? 300 : 560)}px`, "--shape": w / h }} />
+        <div className="w-full max-w-[min(var(--wide),calc(34dvh*var(--shape)))] lg:max-w-[var(--wide)]" style={{ "--wide": `${Math.min(w, h > w ? 300 : 560)}px`, "--shape": w / h }}>
+          <LayerStage layers={layers} chosen={chosen} onChoose={setChosen} onChange={setLayers} aspect={w / h}>
+            <canvas ref={big} role="img" aria-label={t(label)} className="block w-full h-auto rounded-md shadow-sm" />
+          </LayerStage>
+        </div>
       </div>
       <div className="flex flex-col items-center gap-4">
         <div className="flex flex-wrap justify-center gap-3">

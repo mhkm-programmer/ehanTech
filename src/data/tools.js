@@ -30,6 +30,22 @@ export const toolPages = [
     ],
   },
   {
+    to: "/3d-model-maker-qatar",
+    steps: [
+      ["Start from a whole room or choose from more than 180 products. Press play on one to see it in 3D; each one you choose is added beside the others.", "ابدأ من غرفة كاملة أو اختر من أكثر من 180 منتجاً. اضغط زر التشغيل لمعاينة المنتج بعرض ثلاثي الأبعاد، ويُضاف كل ما تختاره بجانب ما قبله."],
+      ["Drag to place, push or pull any side to size, add rows and columns, merge parts, and open the doors and drawers.", "اسحب لتحديد المكان، وادفع أو اسحب أي جانب لتغيير المقاس، وأضف الصفوف والأعمدة، وادمج القطع، وافتح الأبواب والأدراج."],
+      ["Choose a colour style, materials and a background, then make a realistic picture. Below the design, choose how it moves and save your 3D video.", "اختر نمط الألوان والخامات والخلفية، ثم أنشئ صورة واقعية. وأسفل التصميم اختر طريقة الحركة واحفظ الفيديو."],
+      ["Send the pictures, sizes and parts list to us on WhatsApp for a price.", "أرسل الصور والمقاسات وقائمة القطع إلينا على واتساب للحصول على السعر."],
+    ],
+    photoOf: "/wardrobes-cabinets-qatar",
+    label: ["3D Model Maker", "صانع النماذج ثلاثية الأبعاد"],
+    title: ["Make Any Product in 3D Online", "صمم أي منتج بعرض ثلاثي الأبعاد"],
+    description: [
+      "Design furniture, kitchens, doors, tents, shop fittings, signs and gifts in 3D. Change sizes and materials, make a 3D video and order it in Qatar.",
+      "صمم الأثاث والمطابخ والأبواب والخيام وتجهيزات المحلات واللافتات والهدايا بعرض ثلاثي الأبعاد، وغيّر المقاسات والخامات وأنشئ فيديو واطلب التصميم في قطر.",
+    ],
+  },
+  {
     to: "/material-calculator-qatar",
     steps: [
       ["Measure the length, width and height of each room.", "قِس طول كل غرفة وعرضها وارتفاعها."],
@@ -47,31 +63,31 @@ export const toolPages = [
   {
     to: "/measuring-tools-qatar",
     steps: [
-      ["Place an object of known length in the photo, such as an A4 sheet.", "ضع في الصورة جسماً معروف الطول مثل ورقة A4."],
-      ["Take the photo straight on, not from an angle.", "التقط الصورة من الأمام مباشرة وليس بزاوية."],
-      ["Set the known length and drag the lines over what you need to measure.", "حدد الطول المعروف واسحب الخطوط فوق ما تريد قياسه."],
+      ["Stick an A4 sheet flat on the wall, door or window you want to measure.", "ألصق ورقة A4 بشكل مستوٍ على الجدار أو الباب أو النافذة."],
+      ["Open the camera and take one clear photo that shows the whole area.", "افتح الكاميرا والتقط صورة واضحة تظهر المساحة كاملة."],
+      ["Shapes are measured for you. Mark any other area and send us the sizes.", "تُقاس الأشكال تلقائياً. حدد أي مساحة أخرى وأرسل لنا المقاسات."],
     ],
     photoOf: "/carpenters-qatar",
     label: ["Measuring Tools", "أدوات القياس"],
-    title: ["Online Measuring Tape, Ruler and Scale", "شريط قياس ومسطرة ومقياس رسم"],
+    title: ["Measure With Your Phone Camera", "القياس بكاميرا الهاتف"],
     description: [
-      "Measure from a photo, use your screen as a real-size ruler, and convert drawing scales and units between metric and feet.",
-      "قِس من الصورة، واستخدم شاشتك كمسطرة بالحجم الحقيقي، وحوّل مقاييس الرسم والوحدات بين المتر والقدم.",
+      "Take a photo and get the size of doors, windows and walls. Also a real-size screen ruler, drawing scales and unit conversion.",
+      "التقط صورة واحصل على مقاس الأبواب والنوافذ والجدران، مع مسطرة بالحجم الحقيقي وتحويل مقاييس الرسم والوحدات.",
     ],
   },
   {
     to: "/floor-plan-drawing-qatar",
     steps: [
-      ["Choose the room tool and drag on the grid, or add a room by size.", "اختر أداة الغرفة واسحب على الشبكة أو أضف غرفة بالمقاس."],
-      ["Add walls, doors and notes. Lengths and areas appear by themselves.", "أضف الجدران والأبواب والملاحظات، وتظهر الأطوال والمساحات تلقائياً."],
-      ["Save the picture, or send the rooms to the material calculator.", "احفظ الصورة أو أرسل الغرف إلى حاسبة المواد."],
+      ["Start from a ready drawing, or draw rooms and walls on the grid.", "ابدأ من رسم جاهز أو ارسم الغرف والجدران على الشبكة."],
+      ["Add furniture, kitchen, bathroom or cabinet parts, then move, turn and size them.", "أضف الأثاث أو أجزاء المطبخ والحمام والخزائن ثم حركها ودوّرها وغيّر مقاسها."],
+      ["Save the picture, or send the drawing to us for a price.", "احفظ الصورة أو أرسل الرسم إلينا لعرض سعر."],
     ],
     photoOf: "/blog",
     label: ["Drawing Notepad", "لوحة الرسم"],
-    title: ["Draw a Floor Plan Online", "ارسم مخطط الغرفة عبر الإنترنت"],
+    title: ["Draw Floor Plans and Furniture Online", "ارسم المخططات والأثاث عبر الإنترنت"],
     description: [
-      "Sketch walls, rooms and doors on a to-scale grid with automatic lengths and areas, then download the plan or send it to our Doha team.",
-      "ارسم الجدران والغرف والأبواب على شبكة بمقياس مع حساب الأطوال والمساحات تلقائياً، ثم نزّل المخطط أو أرسله إلى فريقنا في الدوحة.",
+      "Draw rooms, interiors, wardrobes and kitchens to scale with ready furniture, then download the drawing or send it to our Doha team.",
+      "ارسم الغرف والديكور والخزائن والمطابخ بمقياس مع أثاث جاهز، ثم نزّل الرسم أو أرسله إلى فريقنا في الدوحة.",
     ],
   },
   {
@@ -199,14 +215,14 @@ export const toolPages = [
     steps: [
       ["Type the salary, allowances, overtime hours and deductions.", "أدخل الراتب والبدلات وساعات العمل الإضافي والاستقطاعات."],
       ["The overtime, totals and net salary are worked out for you.", "يُحسب العمل الإضافي والمجاميع وصافي الراتب تلقائياً."],
-      ["Save the slip as a PDF, or add every employee and save the WPS salary file.", "احفظ القسيمة بصيغة PDF، أو أضف جميع الموظفين واحفظ ملف الرواتب لنظام حماية الأجور."],
+      ["Add your logo and save the PDF, or make the WPS file for all staff. It is checked for mistakes first.", "أضف شعارك واحفظ ملف PDF، أو أنشئ ملف حماية الأجور لجميع الموظفين بعد فحص الأخطاء."],
     ],
     photoOf: "/typing-center-qatar",
     label: ["Salary Slip and WPS File", "قسيمة الراتب وملف حماية الأجور"],
     title: ["Salary Slip Maker and WPS SIF File for Qatar", "إنشاء قسيمة الراتب وملف SIF لنظام حماية الأجور في قطر"],
     description: [
-      "Make salary slips with overtime at 125% and 150%, absence and loan deductions, and a WPS salary information file (SIF) for all employees. Free.",
-      "أنشئ قسائم الرواتب مع العمل الإضافي بنسبة 125% و150% واستقطاعات الغياب والقروض، وملف معلومات الرواتب SIF لجميع الموظفين مجاناً.",
+      "Make salary slips with your logo, a monthly statement, and a WPS salary file (SIF) that is checked for mistakes. Check a SIF file you already have. Free.",
+      "أنشئ قسائم الرواتب بشعارك وكشفاً شهرياً وملف الرواتب SIF مع فحص الأخطاء، أو افحص ملف SIF لديك مجاناً.",
     ],
   },
   {
@@ -287,16 +303,26 @@ export const toolPages = [
   {
     to: "/language-converter-qatar",
     steps: [
-      ["Choose what to convert: digits, numbers in words, names, dates or a translation.", "اختر ما تريد تحويله: الأرقام أو المبالغ كتابةً أو الأسماء أو التواريخ أو الترجمة."],
+      ["Choose typing, translation, digits, amounts in words, names or dates.", "اختر الكتابة أو الترجمة أو الأرقام أو المبالغ كتابةً أو الأسماء أو التواريخ."],
       ["Type or paste. The result appears as you type.", "اكتب أو الصق، وتظهر النتيجة أثناء الكتابة."],
       ["Copy the result, or send long documents to us for translation.", "انسخ النتيجة، أو أرسل المستندات الطويلة إلينا لترجمتها."],
     ],
     photoOf: "/typing-center-qatar",
-    label: ["Language Converter", "محول اللغات"],
-    title: ["Arabic, English and Bangla Converter", "محول العربية والإنجليزية والبنغالية"],
+    label: ["Typing and Language Converter", "الكتابة وتحويل اللغات"],
+    title: ["Type and Convert in 20 Languages", "اكتب وحوّل بعشرين لغة"],
     description: [
-      "Convert digits between English, Arabic and Bangla, write amounts in words, spell Arabic names in English, change Hijri and Gregorian dates and translate text.",
-      "حوّل الأرقام بين الإنجليزية والعربية والبنغالية، واكتب المبالغ كتابةً، وتهجئة الأسماء العربية بالإنجليزية، وحوّل التاريخ الهجري والميلادي وترجم النصوص.",
+      "Type or speak in Arabic, Hindi, Tamil, Filipino, Thai, Bangla, Urdu and more, translate text, change digits, write amounts in words and convert Hijri dates.",
+      "اكتب أو تحدث بالعربية والهندية والتاميلية والفلبينية والتايلاندية والبنغالية والأردية وغيرها، وترجم النصوص وحوّل الأرقام والمبالغ والتاريخ الهجري.",
+    ],
+  },
+  {
+    to: "/services-in-your-language-qatar",
+    photoOf: "/typing-center-qatar",
+    label: ["Services in Your Language", "خدماتنا بلغتك"],
+    title: ["Our Services in 13 Languages", "خدماتنا بثلاث عشرة لغة"],
+    description: [
+      "Hindi, Tamil, Filipino, Thai, Bangla, Urdu, Malayalam, Nepali, Sinhala and more: what we do in Qatar, opening hours, and WhatsApp in your language.",
+      "الهندية والتاميلية والفلبينية والتايلاندية والبنغالية والأردية وغيرها: خدماتنا في قطر وساعات العمل والتواصل عبر واتساب بلغتك.",
     ],
   },
   {
@@ -333,11 +359,11 @@ export const toolPages = [
 
 /** The tools menu, in groups. */
 export const toolGroups = [
-  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/design-your-product-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar"] },
+  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/design-your-product-qatar", "/3d-model-maker-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar"] },
   { label: ["Office documents", "المستندات"], tools: ["/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
   { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
-  { label: ["Everyday", "يومياً"], tools: ["/daily-calculators-qatar"] },
+  { label: ["Everyday", "يومياً"], tools: ["/services-in-your-language-qatar", "/daily-calculators-qatar"] },
 ];
 
 /** The papers the document maker can make: address part (#…) and name. */

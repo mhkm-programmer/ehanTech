@@ -43,11 +43,11 @@ const readMask = (mask) => {
 };
 
 /**
- * The person cut out, without the collar and shoulders of their own clothes. Long
- * hair and skin beside the neck stay. A high
- * collar on the neck itself is painted over in the colour of the skin.
+ * The person cut out, without the collar and shoulders of their own clothes. Long hair
+ * beside the neck stays. A collar on the neck itself is taken away; drawNeck in
+ * outfits.js paints the skin behind it.
  */
-const withoutCollar = (photo, mask, { place, neck, above, face }) => {
+const withoutCollar = (photo, mask, { place, neck, above, lean, face, tilt, hairAt }) => {
   const out = Object.assign(document.createElement("canvas"), { width: photo.width, height: photo.height });
   const c = out.getContext("2d", { willReadFrequently: true });
   c.drawImage(photo, 0, 0);
@@ -69,54 +69,86 @@ const withoutCollar = (photo, mask, { place, neck, above, face }) => {
   // Skin in shadow keeps its tint, so tints are compared apart from brightness.
   const tint = (v) => { const sum = v[0] + v[1] + v[2] + 1; return [v[0] / sum, v[1] / sum]; };
   const near = (v, of, tints, lights) => Math.hypot(tint(v)[0] - tint(of)[0], tint(v)[1] - tint(of)[1]) < tints && Math.abs(light(v) - light(of)) < lights;
+  // One side of a face is often in bright light: skin like any part of the cheeks and chin counts too.
+  const tones = [];
+  let sunny = false;
+  for (let a = -0.9; a < 0.95; a += 0.1) for (let b = 0; b < 0.95; b += 0.1) {
+    const v = colourAt([face.x + face.rx * a, face.y + face.ry * b]);
+    if (a * a + b * b > 0.9 || v[0] < v[2] * 1.15 || light(v) < light(skin) * 0.6 || !near(v, skin, 0.1, 130)) continue;
+    if (light(v) > light(skin) * 1.3) sunny = true;
+    if (!tones.some((s) => near(v, s, 0.012, 15))) tones.push(v);
+  }
+  // In full sun skin is nearly white, but still warmer than a white shirt.
+  const burnt = (v) => sunny && light(v) > light(skin) * 1.3 && v[0] > v[2] * 1.06 && v[0] >= v[1];
+  // Those tones count only on the neck itself: beside it they may be a cream top.
+  const isSkin = (v, tints, close) => near(v, skin, tints, 130) || (close && (burnt(v) || tones.some((s) => near(v, s, 0.025, 30))));
   const cut = Object.assign(document.createElement("canvas"), { width: w, height: h });
   const g = cut.getContext("2d");
   const gone = g.createImageData(w, h);
-  const corners = [[-2.2, -above], [2.2, -above], [2.2, 0.3], [-2.2, 0.3]].map(([x, y]) => place(x, y));
+  const corners = [[-2.2, -above * 1.6], [2.2, -above * 1.6], [2.2, 0.3], [-2.2, 0.3]].map(([x, y]) => place(x, y));
   const [x0, x1] = [Math.min(...corners.map((p) => p[0])), Math.max(...corners.map((p) => p[0]))].map((v) => clamp(Math.round(v * k), 0, w - 1));
   const [y0, y1] = [Math.min(...corners.map((p) => p[1])), Math.max(...corners.map((p) => p[1]))].map((v) => clamp(Math.round(v * k), 0, h - 1));
   const [origin, right, down] = [place(0, 0), place(1, 0), place(0, 1)];
   const [ax, ay] = [[right[0] - origin[0], right[1] - origin[1]], [down[0] - origin[0], down[1] - origin[1]]];
   const uu = ax[0] ** 2 + ax[1] ** 2;
+  const hair = mean(hairAt);
+  /** The colour of the hair, in more or less light. */
+  const isHair = (v) => {
+    const lit = clamp(light(v) / (light(hair) + 1), 0.3, 1.7);
+    return Math.max(...v.map((n, i) => Math.abs(n - hair[i] * lit))) < 34;
+  };
   // Only long hair comes down to the shoulders: look for it beside the jaw.
   const solid = readMask(mask);
   const long = [-1, 1].map((side) => {
-    let n = 0;
+    let [n, hairy] = [0, 0];
     for (const across of [0.12, 0.2, 0.28]) for (const up of [0.0, 0.08]) {
       const p = place(side * (Math.max(neck, (face.rx * 0.92) / Math.sqrt(uu)) + across), -above * 0.9 - up);
-      if (solid(p)) n++;
+      if (!solid(p)) continue;
+      n++;
+      // Much lighter than the hair on the head is a shirt, not hair.
+      if (light(colourAt(p)) < light(hair) * 2.2 + 25) hairy++;
     }
-    return n > 3;
+    return n > 3 && hairy > 2;
   });
-  const patch = Object.assign(document.createElement("canvas"), { width: w, height: h });
-  const patched = g.createImageData(w, h);
   let [neckSize, covered] = [0, 0];
+  const collar = [];
   for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
       const [dx, dy] = [x / k - origin[0], y / k - origin[1]];
-      const aside = (dx * ax[0] + dy * ax[1]) / uu;
-      const across = Math.abs(aside);
       const deep = (dx * ay[0] + dy * ay[1]) / uu;
+      const aside = (dx * ax[0] + dy * ax[1]) / uu - lean * clamp(-deep / above, 0, 1.3);
+      const across = Math.abs(aside);
       const i = (y * w + x) * 4;
       const v = [data[i], data[i + 1], data[i + 2]];
-      if (across < neck + 0.05) {
-        if (deep < -above * 0.55 || deep > 0.1) continue;
+      // Clothes do not reach above the chin line, so the cheeks and jaw stay whatever their colour is.
+      const beside = Math.abs((x / k - face.x) * Math.cos(tilt) + (y / k - face.y) * Math.sin(tilt)) / face.rx;
+      if (deep < -above && beside < 0.85 + clamp((-deep / above - 1) / 0.35, 0, 1) * 0.35) continue;
+      if (across < neck + 0.02) {
+        // Under the middle of the chin there may be a beard, beside it only a collar.
+        // A white collar shows right up to the chin, unless the beard may be white too.
+        const pale = light(v) > light(skin) * 1.3 && light(hair) < light(skin) && !isSkin(v, 0.055, true);
+        const from = pale ? -above * 0.98 : across < neck * 0.6 ? -above * 0.55 : -above * 0.72;
+        if (deep < from) continue;
         neckSize++;
-        if (light(v) > 40 && !near(v, skin, 0.075, 150)) {
-          // Darker towards the sides, as a neck is.
-          const dim = 0.84 - 0.2 * (across / neck) ** 2;
-          [0, 1, 2].forEach((n) => { patched.data[i + n] = skin[n] * dim; });
-          patched.data[i + 3] = 255;
-          covered++;
-        }
+        // The jaw and the neck itself fade into the painted neck lower down.
+        const own = isSkin(v, light(v) > light(skin) ? 0.055 : 0.075, true);
+        if (!own) covered++;
+        const [start, over] = own ? [-0.5, 0.42] : [from / above, 0.12];
+        collar.push([i + 3, clamp((deep / above - start) / over, 0, 1)]);
         continue;
       }
-      if (deep < -above * 0.85) continue;
-      if (long[aside < 0 ? 0 : 1] || near(v, skin, 0.05, 110)) continue;
+      const down = long[aside < 0 ? 0 : 1];
+      if (deep < -above * (down ? 0.85 : 1.6)) continue;
+      // Level with the chin only what is beside the face goes, and never the jaw or neck.
+      if (deep < -above * 0.3 && across < neck + 0.4 && isSkin(v, 0.055)) continue;
+      if (deep < -above * 0.8 && ((x / k - face.x) / (face.rx * 1.12)) ** 2 + ((y / k - face.y) / face.ry) ** 2 < 1) continue;
+      if (down && across < 1.3 && isHair(v)) continue;
       gone.data[i + 3] = 255;
     }
+  // Skin that shows stays as it is. A neck behind a collar goes, and is painted again.
+  if (covered > neckSize * 0.12) for (const [i, much] of collar) gone.data[i] = Math.max(gone.data[i], Math.round(much * 255));
   // Specks left between the pieces of cloth go too.
-  const whole = Uint8Array.from({ length: w * h }, (_, i) => gone.data[i * 4 + 3] && 1);
+  const whole = Uint8Array.from({ length: w * h }, (_, i) => gone.data[i * 4 + 3] === 255 ? 1 : 0);
   for (let y = Math.max(y0, 5); y <= Math.min(y1, h - 6); y++)
     for (let x = Math.max(x0, 5); x <= Math.min(x1, w - 6); x++) {
       if (whole[y * w + x]) continue;
@@ -124,24 +156,29 @@ const withoutCollar = (photo, mask, { place, neck, above, face }) => {
       for (const [a, b] of [[-5, 0], [5, 0], [0, -5], [0, 5], [-4, -4], [4, 4], [-4, 4], [4, -4]]) n += whole[(y + b) * w + x + a];
       if (n > 4) gone.data[(y * w + x) * 4 + 3] = 255;
     }
+  // A soft edge, so single dots and steps do not show.
+  const hard = Uint8Array.from({ length: w * h }, (_, i) => gone.data[i * 4 + 3]);
+  for (let y = Math.max(y0, 2); y <= Math.min(y1, h - 3); y++)
+    for (let x = Math.max(x0, 2); x <= Math.min(x1, w - 3); x++) {
+      let sum = 0;
+      for (let b = -2; b <= 2; b++) for (let a = -2; a <= 2; a++) sum += hard[(y + b) * w + x + a];
+      gone.data[(y * w + x) * 4 + 3] = clamp((sum / 25 - 60) * 1.9, 0, 255);
+    }
   g.putImageData(gone, 0, 0);
-  if (covered > neckSize * 0.2) patch.getContext("2d").putImageData(patched, 0, 0);
-  c.globalCompositeOperation = "source-atop";
-  c.imageSmoothingQuality = "high";
-  c.drawImage(patch, 0, 0, out.width, out.height);
   c.globalCompositeOperation = "destination-out";
   c.imageSmoothingQuality = "high";
   c.drawImage(cut, 0, 0, out.width, out.height);
-  return out;
+  return { bare: out, skin: skin.map(Math.round) };
 };
 
 /**
  * The person's frame, in the photo's pixels:
  *   o      the base of the neck, u half the shoulder width, angle the slope of the shoulders
- *   neck   half the neck's width, chin its distance above o, rise the shoulder heights
+ *   neck   half the neck's width, chin its distance above o and lean beside it, rise the shoulder heights
  *          [left, right], all in u
  *   head   { chin, crown, tilt }, face { x, y, rx, ry }
  *   bare   the person cut out without their own collar and shoulders
+ *   skin   the colour of the face, [r, g, b], to paint what a collar used to hide
  * Null when no face is found.
  */
 export async function findBody(photo, mask) {
@@ -181,13 +218,16 @@ export async function findBody(photo, mask) {
   angle = clamp(angle, -0.3, 0.3);
   const [ax, ay] = [[Math.cos(angle), Math.sin(angle)], [-Math.sin(angle), Math.cos(angle)]];
   let o = [base[0] - ay[0] * u * 0.26, base[1] - ay[1] * u * 0.26];
-  // Shoulders raised to the ears would put the collar on the chin.
+  // A shirt needs some neck above it. Raised shoulders, a beard or a camera held high
+  // would put the collar on the chin, so the clothes start lower and the neck is painted in.
   const room = (o[0] - chin[0]) * ay[0] + (o[1] - chin[1]) * ay[1];
-  if (room < u * 0.2) o = [o[0] + ay[0] * (u * 0.2 - room), o[1] + ay[1] * (u * 0.2 - room)];
-  const above = Math.max(room, u * 0.2) / u;
+  const least = Math.max(wide * 0.56, u * 0.38);
+  if (room < least) o = [o[0] + ay[0] * (least - room), o[1] + ay[1] * (least - room)];
+  const above = Math.max(room, least) / u;
   // The neck is under the chin more than midway between the shoulders.
   const aside = (chin[0] - o[0]) * ax[0] + (chin[1] - o[1]) * ax[1];
-  o = [o[0] + ax[0] * aside * 0.45, o[1] + ax[1] * aside * 0.45];
+  o = [o[0] + ax[0] * aside * 0.65, o[1] + ax[1] * aside * 0.65];
+  const lean = (aside * 0.35) / u; // the neck runs from o to the chin
 
   const place = (x, y) => [o[0] + (ax[0] * x + ay[0] * y) * u, o[1] + (ax[1] * x + ay[1] * y) * u];
   const usual = (wide * 0.37) / u;
@@ -206,7 +246,7 @@ export async function findBody(photo, mask) {
       alongShoulder.map((x, i) => {
         let y = -0.5;
         while (y < 0.5 && !solid(place(side * x, usualHeight[i] + y))) y += 0.01;
-        return y > 0.45 || y < -0.35 ? 0 : clamp(y, -0.15, 0.09);
+        return y > 0.45 || y < -0.35 ? 0 : clamp(y, -0.05, 0.09);
       }),
     );
   }
@@ -215,10 +255,12 @@ export async function findBody(photo, mask) {
   const tall = outline ? clamp(chin[1] - outline.top, guess * 0.85, guess * 1.35) : guess * 1.05;
   const crown = [chin[0] - down[0] * tall, chin[1] - down[1] * tall];
   const face = { x: eyes[0] + down[0] * long * 0.28, y: eyes[1] + down[1] * long * 0.28, rx: wide * 0.5, ry: long * 1.5 };
+  // The hair just under the crown.
+  const hairAt = [[0, 0.07], [-0.12, 0.09], [0.12, 0.09]].map(([x, y]) => [crown[0] + (down[0] * y + down[1] * x) * tall, crown[1] + (down[1] * y - down[0] * x) * tall]);
   return {
-    o, u, angle, neck, chin: above, rise, face,
+    o, u, angle, neck, chin: above, lean, rise, face,
     head: { chin, crown, tilt },
-    bare: mask ? withoutCollar(photo, mask, { place, neck, above, face }) : null,
+    ...(mask ? withoutCollar(photo, mask, { place, neck, above, lean, face, tilt, hairAt }) : { bare: null }),
   };
 }
 

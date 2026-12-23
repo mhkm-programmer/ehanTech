@@ -44,7 +44,7 @@ const ContactPage = () => {
     {
       icon: FaClock,
       label: ["Opening hours", "ساعات العمل"],
-      value: `${t(site.hours)}${t([" (Friday closed)", " (الجمعة مغلق)"])}`,
+      value: <>{t(site.hours)}<br />{t(site.friday)}<br />{t(site.whatsappHours)}</>,
     },
   ];
 

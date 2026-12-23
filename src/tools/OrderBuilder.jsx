@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { FaCheck, FaCopy, FaDownload, FaPlus, FaTimes, FaTrash } from "react-icons/fa";
+import { FaCheck, FaCopy, FaDownload, FaPlus, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
 import { rates } from "../data/rates";
 import { shopNames, shops } from "../data/shop";
 import { site } from "../data/site";
 import { t } from "../i18n";
 import { Swatches, Tick } from "./controls";
 import { LayerPanel, LayerStage } from "./LayerEditor";
-import { newLayer } from "./designLayers";
+import { newLayer, pictureLayer } from "./designLayers";
+import FloatPreview from "./FloatPreview";
 import PhotoDrop from "./PhotoDrop";
 import SendOrder from "./SendOrder";
 import { money } from "./documents";
@@ -76,6 +77,9 @@ const findItem = (shopKeys, id) => {
   return null;
 };
 
+// These lay several photos out by themselves.
+const manyPhotos = new Set(["frame"]);
+
 const OrderBuilder = ({ shopKeys, quote = false }) => {
   // A menu link such as ?item=business-cards opens with that item chosen.
   const [params] = useSearchParams();
@@ -120,7 +124,9 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   const canvas = useRef(null);
   const keepCanvas = useCallback((c) => { canvas.current = c; }, []);
   const studio = useRef(null);
+  const root = useRef(null);
   const wayList = ways[shop] || ways.other;
+  const delivers = ["delivery", "collect"].includes(way || wayList[0][0]);
 
   useEffect(() => remember.set("order-details", who), [who]);
 
@@ -142,6 +148,20 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   // Something without a printed face gets a blank sheet once the customer draws on it.
   const board = !item.custom && layers.length > 0;
   const designed = item.custom || board;
+  /**
+   * The first photo sits in the product's own place. Another one does not push it out:
+   * it goes on top as a part that can be moved.
+   */
+  const takePhotos = (next) => {
+    const fresh = next.slice(photos.length);
+    const full = plain || (photos.length > 0 && !manyPhotos.has(item.shape));
+    if (!item.custom || !fresh.length || (!full && (fresh.length === 1 || manyPhotos.has(item.shape)))) { setPhotos(next); return; }
+    const [stays, goes] = full ? [photos, fresh] : [fresh.slice(0, 1), fresh.slice(1)];
+    const added = goes.map((image, i) => pictureLayer(image, layers.length + i));
+    setPhotos(stays);
+    setLayers((now) => [...now, ...added]);
+    setChosenLayer(added.at(-1).id);
+  };
   /** Turns the photo and the words in the form into parts that can be moved about. */
   const placeMyself = (on) => {
     setPlain(on);
@@ -207,6 +227,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     if (priced) out.push(`${t(["Total", "الإجمالي"])}: QAR ${money(total)}`);
     out.push(`${t(["Name", "الاسم"])}: ${who.name}`, `${t(["Phone", "الهاتف"])}: ${who.phone}`);
     out.push(`${t(["How", "الطريقة"])}: ${t((wayList.find(([k]) => k === (way || wayList[0][0])) || wayList[0])[1])}`);
+    if (delivers) out.push(`${t(["Delivery charge", "رسوم التوصيل"])}: ${t(["to be added, please confirm", "تُضاف، يرجى تأكيدها"])}`);
     if (who.area) out.push(`${t(["Area or address", "المنطقة أو العنوان"])}: ${who.area}`);
     if (date || time) out.push(`${t(["Preferred day", "اليوم المفضل"])}: ${[date, time && t(times.find(([k]) => k === time)[1])].filter(Boolean).join(", ")}`);
     if (notes.trim()) out.push(`${t(["Notes", "ملاحظات"])}: ${notes.trim()}`);
@@ -255,7 +276,8 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   };
 
   return (
-    <div className="flex flex-col gap-8 lg:gap-10">
+    <div ref={root} className="flex flex-col gap-8 lg:gap-10">
+      <FloatPreview source={() => canvas.current} area={root} />
       <div className="min-w-0 flex flex-col gap-4">
         {step(1, t(["Choose a product", "اختر المنتج"]))}
         {shopKeys.length > 1 && (
@@ -320,9 +342,9 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
           <div className="min-w-0 flex flex-col gap-5 p-4 sm:p-6">
             <PhotoDrop
               photos={photos}
-              onChange={setPhotos}
-              label={plain ? ["Photos to send with the order (optional)", "صور تُرسل مع الطلب (اختياري)"] : item.custom ? ["Your photo or logo", "صورتك أو شعارك"] : ["Your photos (optional)", "صورك (اختياري)"]}
-              hint={plain ? ["To put a picture on the product, use Picture below.", "لوضع صورة على المنتج استخدم زر الصورة أدناه."] : photoHint(shop, item)}
+              onChange={takePhotos}
+              label={plain ? ["Your photos", "صورك"] : item.custom ? ["Your photo or logo", "صورتك أو شعارك"] : ["Your photos (optional)", "صورك (اختياري)"]}
+              hint={plain ? ["Each photo goes on the product as its own layer. The ones before it stay.", "تُضاف كل صورة على المنتج كطبقة مستقلة وتبقى الصور السابقة."] : photoHint(shop, item)}
             />
             {item.custom && (
               <>
@@ -407,6 +429,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
               </Field>
               <SelectField label={["Preferred time", "الوقت المفضل"]} value={time} options={times} onChange={setTime} />
             </div>
+            {delivers && <p className="flex gap-2.5 text-sm text-gray-700"><FaTruck className="mt-1 shrink-0 text-maroon" aria-hidden="true" /> {t(site.delivery)}</p>}
             <Field label={["Notes", "ملاحظات"]}>
               {(id) => <textarea id={id} dir="auto" rows={2} maxLength={400} value={notes} onChange={(e) => setNotes(e.target.value)} className={`${field} py-2`} />}
             </Field>
@@ -427,7 +450,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
               {uploadsOn
                 ? t(["Your photos are uploaded to us when you press send, and the message carries their links.", "تُرفع صورك إلينا عند الإرسال، وتحمل الرسالة روابطها."])
                 : photoCount
-                  ? t(["Your order text goes first, then one more tap sends the photos to the same chat.", "يُرسل نص الطلب أولاً، ثم تُرسل الصور إلى المحادثة نفسها بضغطة أخرى."])
+                  ? t(["WhatsApp opens with your order. Come back here and one tap sends the design and photos to the same chat.", "يفتح واتساب ومعه طلبك. ارجع إلى هنا وبضغطة واحدة يُرسل التصميم والصور إلى المحادثة نفسها."])
                   : t(["Nothing is paid here. We reply with the price and when it is ready.", "لا يوجد دفع هنا. سنرد بالسعر وموعد التجهيز."])}
             </p>
           </div>

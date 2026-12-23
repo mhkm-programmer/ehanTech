@@ -19,7 +19,12 @@ export const site = {
   phoneDisplay: "+974 5075 5702",
   whatsapp: "97450755702",
   email: "info.etcts@gmail.com",
-  hours: "Sat - Thu: 8:00 AM - 6:00 PM",
+  owner: "Md Humayun Kabir Miazee",
+  // The times themselves are in hours.js.
+  hours: "Sat - Thu: 7:00 AM - 12:00 midnight",
+  friday: "Friday: emergency services",
+  whatsappHours: "WhatsApp: open 24 hours",
+  delivery: "Delivery across Qatar. The delivery charge is added and confirmed with your order.",
   address: {
     street: "Shop 304, Souq Al Haraz, Building 30, Street 850, Zone 26, Najma",
     district: "Najma, Doha",

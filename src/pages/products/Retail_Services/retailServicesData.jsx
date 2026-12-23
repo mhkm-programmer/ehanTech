@@ -158,7 +158,7 @@ export const retailPages = {
       { icon: <FaKeyboard />, title: "Application Typing", desc: "Government and company application forms." },
       { icon: <FaIdCard />, title: "ID & Residency Papers", desc: "Help preparing ID and residency documents." },
       { icon: <FaPassport />, title: "Visa Applications", desc: "Visa forms filled and printed correctly." },
-      { icon: <FaLanguage />, title: "Translation", desc: "Arabic and English document translation." },
+      { icon: <FaLanguage />, title: "Translation", desc: "Arabic and English document translation. Ask us about other languages." },
       { icon: <FaFileAlt />, title: "Letters & Contracts", desc: "Business letters, agreements and CVs." },
       { icon: <FaUserTie />, title: "Company Documents", desc: "Paperwork support for businesses." },
     ],

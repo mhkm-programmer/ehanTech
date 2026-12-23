@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useMemo } from "react";
 import { createPortal } from "react-dom";
 import {
   FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaEnvelope, FaClock,
-  FaFacebookF, FaInstagram, FaPlus, FaWhatsapp, FaArrowRight,
+  FaFacebookF, FaInstagram, FaPlus, FaWhatsapp, FaArrowRight, FaGlobe,
 } from "react-icons/fa";
 import { navGroups, companyLinks, allLinks } from "../../../data/navigation";
 import { documentMenu, getToolPage, toolGroups } from "../../../data/tools";
@@ -17,6 +17,7 @@ import ThemeMenu from "../ThemeMenu";
 /* ────────────────────────── Language ────────────────────────── */
 // Opens the same page in the other language. Arabic pages live under /ar and
 // read right to left. Plain links, because the whole page has to reload.
+const guidePage = "/services-in-your-language-qatar";
 const languages = [
   { code: "en", name: "English", short: "EN", active: !isArabic },
   { code: "ar", name: "العربية", short: "ع", active: isArabic },
@@ -150,7 +151,7 @@ const productLinks = (to) =>
   (pageShops[to] || []).flatMap((key) => shops[key].flatMap((g) => g.items)).map((item) => ({ label: item.label, to: `${to}?item=${item.id}#order` }));
 
 const menuGroups = navGroups.map((g) =>
-  g.label !== "Shops & Retail"
+  g.label !== "Shops"
     ? g
     : {
         ...g,
@@ -320,12 +321,14 @@ const HeaderCurtainsFurniture = () => {
             <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-white"><FaPhoneAlt size={11} aria-hidden="true" /> <Phone /></a>
             <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white"><FaEnvelope size={12} aria-hidden="true" /> {site.email}</a>
             <span className="flex items-center gap-2"><FaClock size={12} aria-hidden="true" /> {t(site.hours)}</span>
+            <span className="hidden min-[1360px]:flex items-center gap-2"><FaWhatsapp size={13} aria-hidden="true" /> {t(site.whatsappHours)}</span>
           </div>
           <div className="flex items-center gap-4">
             <div role="group" aria-label={t(["Language", "اللغة"])} dir="ltr" className="flex items-center gap-3 pe-4 border-e border-white/25">
               {languages.map((l) => (
                 <a key={l.code} href={pathIn(l.code, pathname)} lang={l.code} hrefLang={l.code} aria-current={l.active ? "true" : undefined} className={l.active ? "font-semibold text-white" : "hover:text-white"}>{l.name}</a>
               ))}
+              <Link to={guidePage} onClick={afterNavigate} className="flex items-center gap-1.5 hover:text-white"><FaGlobe size={12} aria-hidden="true" /> {t(["More languages", "لغات أخرى"])}</Link>
             </div>
             <ThemeMenu slim />
             <a href={site.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="p-1 hover:text-white"><FaFacebookF size={13} /></a>
@@ -491,6 +494,7 @@ const HeaderCurtainsFurniture = () => {
               })}
             </nav>
 
+            <Link to={guidePage} onClick={afterNavigate} className="shrink-0 flex items-center gap-2.5 px-5 min-h-[48px] border-t border-gray-200 text-[15px] font-semibold text-maroon"><FaGlobe size={15} aria-hidden="true" /> <bdi>हिन्दी, தமிழ், Filipino, ไทย, বাংলা, اردو</bdi></Link>
             <div className="shrink-0 p-4 border-t border-gray-200 grid grid-cols-2 gap-3 text-[15px] font-semibold">
               <Link to="/get-quotation-qatar" onClick={afterNavigate} className="col-span-2 min-h-[48px] flex items-center justify-center rounded-md bg-maroon text-white">{t(["Get a quote", "اطلب عرض سعر"])}</Link>
               <a href={`tel:${site.phone}`} className="min-h-[48px] flex items-center justify-center gap-2 rounded-md border border-gray-300"><FaPhoneAlt size={14} aria-hidden="true" /> {t(["Call", "اتصل"])}</a>
