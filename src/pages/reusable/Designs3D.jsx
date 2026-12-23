@@ -1,24 +1,38 @@
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaPlay } from "react-icons/fa";
 import { t } from "../../i18n";
 
-const FilmShow = lazy(() => import("../../tools/FilmShow"));
+const load = () => import("../../tools/FilmShow");
+const FilmShow = lazy(load);
 
-/** Designs playing in 3D. The 3D code is only fetched once the visitor gets near it. */
+/**
+ * Designs that play in 3D. Until the visitor presses play there is only a picture of the
+ * first one (public/photos/3d), so a page does not carry the 3D code for nothing.
+ */
 const Designs3D = ({ films, title, text, className = "bg-white" }) => {
-  const box = useRef(null);
-  const [near, setNear] = useState(false);
-  useEffect(() => {
-    const watcher = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setNear(true); watcher.disconnect(); } }, { rootMargin: "400px" });
-    watcher.observe(box.current);
-    return () => watcher.disconnect();
-  }, []);
-  const space = <div className="min-h-[360px] lg:min-h-[580px]" />;
+  const [playing, setPlaying] = useState(false);
+  const picture = `/photos/3d/${films[0][0]}.webp`;
+  const still = (busy) => (
+    <div className="grid lg:grid-cols-12 gap-6 lg:gap-10">
+      <button type="button" disabled={busy} onPointerEnter={load} onFocus={load} onClick={() => setPlaying(true)} className="group relative lg:col-span-8 min-w-0 rounded overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon">
+        <img src={picture} alt="" width="960" height="576" loading="lazy" decoding="async" className="block w-full h-auto" />
+        <span className={`absolute bottom-3 start-3 sm:bottom-5 sm:start-5 inline-flex items-center gap-3 min-h-[48px] px-5 rounded-md bg-maroon text-white font-semibold group-hover:bg-maroon-deep ${busy ? "opacity-70" : ""}`}>
+          <FaPlay size={14} aria-hidden="true" /> {busy ? t(["Loading…", "جارٍ التحميل…"]) : t(["Play in 3D", "شغّل العرض ثلاثي الأبعاد"])}
+        </span>
+      </button>
+      <div className="lg:col-span-4 min-w-0 self-center">
+        <p className="text-lg text-gray-700 leading-relaxed">{films.length > 1 ? t([`${films.length} designs to look at from every side, with doors and drawers that open.`, `${films.length} تصاميم تشاهدها من كل الجهات مع فتح الأبواب والأدراج.`]) : t(["Look at it from every side, with doors and drawers that open.", "شاهده من كل الجهات مع فتح الأبواب والأدراج."])}</p>
+        <Link to="/3d-model-maker-qatar" className="mt-4 inline-block font-semibold text-maroon underline underline-offset-4">{t(["Make your own design", "أنشئ تصميمك الخاص"])}</Link>
+      </div>
+    </div>
+  );
   return (
-    <section ref={box} aria-labelledby="designs-heading" className={`${className} py-14 md:py-20`}>
+    <section aria-labelledby="designs-heading" className={`${className} py-14 md:py-20`}>
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <h2 id="designs-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(title)}</h2>
         <p className="mt-4 mb-8 text-lg text-gray-600 leading-relaxed max-w-2xl">{t(text)}</p>
-        {near ? <Suspense fallback={space}><FilmShow films={films} /></Suspense> : space}
+        {playing ? <Suspense fallback={still(true)}><FilmShow films={films} /></Suspense> : still(false)}
       </div>
     </section>
   );

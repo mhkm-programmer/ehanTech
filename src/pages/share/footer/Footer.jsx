@@ -14,7 +14,6 @@ import {
 import { site } from "../../../data/site";
 import { navGroups, companyLinks, toolLinks, areasServed } from "../../../data/navigation";
 import { documentMenu } from "../../../data/tools";
-import { guides } from "../../../data/guides";
 import { t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
 
@@ -108,9 +107,6 @@ const Footer = () => {
               {list([...toolLinks.slice(1, 6), { to: "/tools", label: ["All free tools", "جميع الأدوات المجانية"] }])}
             </Column>
             <Column title={t("Company")}>{list([...companyLinks, { label: "Contact Us", to: "/contact" }])}</Column>
-            <Column title={t(["Your language", "لغتك"])}>
-              {guides.slice(0, 7).map((g) => <li key={g.code}><Link to={`/services-in-your-language-qatar#${g.code}`} lang={g.code} className={linkClass}>{g.name}</Link></li>)}
-            </Column>
           </nav>
         </div>
 

@@ -5,7 +5,7 @@ import StyleRow from "./StyleRow";
 import { movesFor } from "./modelMoves";
 import { restyle } from "./modelStyles";
 import { wholeSize } from "./modelParts";
-import { CM } from "./ModelEdit";
+import { CM } from "./modelWords";
 import { plainButton, primaryButton } from "./ui";
 import { t } from "../i18n";
 

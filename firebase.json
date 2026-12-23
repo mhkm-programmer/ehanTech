@@ -48,6 +48,18 @@
           }
         ]
       }
+    ],
+    "redirects": [
+      {
+        "source": "/services-in-your-language-qatar",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/ar/services-in-your-language-qatar",
+        "destination": "/ar",
+        "type": 301
+      }
     ]
   }
 }

@@ -6,6 +6,8 @@
 //   group   parts with the same one are merged: they are chosen and moved together
 //   opens   how it opens, one of `ways`; the parts with the same `leaf` go with it
 //   of      the name of the product it belongs to
+//   hidden, locked   not shown and not ordered; shown but not to be changed
+//   unit, slot, plan   for units made of rows and columns, see modelUnit.js
 //   text, ink, art, fill   words, their colour, a picture (data: address) on its front,
 //                          and whether the picture covers the whole front
 
@@ -124,8 +126,8 @@ export const copyParts = (parts, by = [0, 0, 0], group) => {
   };
   return parts.map((p) => {
     const made = newPart(p.kind, [...p.size], p.at.map((n, i) => n + by[i]), p);
-    const [g, leaf] = [group || again(p.group, "g"), again(p.leaf, "l")];
-    return { ...made, ...(g && { group: g }), ...(leaf && { leaf }) };
+    const [g, leaf, unit] = [group || again(p.group, "g"), again(p.leaf, "l"), again(p.unit, "u")];
+    return { ...made, locked: undefined, ...(g && { group: g }), ...(leaf && { leaf }), ...(unit && { unit }) };
   });
 };
 
@@ -222,6 +224,34 @@ export const restOn = (parts, others) => {
     omax[1] <= max[1] && omin[0] < max[0] - 0.5 && omax[0] > min[0] + 0.5 && omin[2] < max[2] - 0.5 && omax[2] > min[2] + 0.5).map(([, omax]) => omax[1]));
 };
 
+/** What lining up works on: [key, name, axis, which end: 0, 0.5 or 1]. */
+export const lines = [
+  ["left", ["Left", "يسار"], 0, 0], ["centre", ["Centre", "وسط"], 0, 0.5], ["right", ["Right", "يمين"], 0, 1],
+  ["back", ["Back", "خلف"], 2, 0], ["front", ["Front", "أمام"], 2, 1], ["floor", ["On the floor", "على الأرض"], 1, 0], ["top", ["Same top", "أعلى متساوٍ"], 1, 1],
+];
+/** Moves each of `things` (lists of parts) so that they line up with the space `[min, max]`. */
+export const lineUp = (things, [min, max], key) => {
+  const [, , axis, end] = lines.find(([k]) => k === key);
+  const edge = (a, b) => a[axis] + (b[axis] - a[axis]) * end;
+  const goal = key === "floor" ? 0 : edge(min, max);
+  return things.flatMap((parts) => {
+    const by = goal - edge(...boundsOfAll(parts));
+    return parts.map((p) => ({ ...p, at: p.at.map((n, i) => (i === axis ? n + by : n)) }));
+  });
+};
+/** Puts things side by side with the same space between each two; the outer ones stay. */
+export const spaceOut = (things) => {
+  const row = things.map((parts) => [parts, ...boundsOfAll(parts)]).sort((a, b) => a[1][0] + a[2][0] - b[1][0] - b[2][0]);
+  const [start, end] = [row[0][1][0], Math.max(row.at(-1)[2][0], ...row.map((r) => r[2][0]))];
+  const gap = Math.max((end - start - row.reduce((sum, [, min, max]) => sum + max[0] - min[0], 0)) / (row.length - 1), 0);
+  let x = start;
+  return row.flatMap(([parts, min, max]) => {
+    const by = x - min[0];
+    x += max[0] - min[0] + gap;
+    return parts.map((p) => ({ ...p, at: [p.at[0] + by, p.at[1], p.at[2]] }));
+  });
+};
+
 /** Copies in columns (sideways), rows (upwards) and lines (backwards). The first one is not in the list. */
 export const repeatParts = (parts, { columns = 1, rows = 1, lines = 1, gap = 0 }) => {
   const size = wholeSize(parts);
@@ -285,8 +315,8 @@ export const cutList = (parts) => {
   return [...list.values()];
 };
 
-/** Reads a saved design, or throws when the file is something else. */
-export const readModel = (text) => {
+/** Reads a saved design, or throws when the file is something else. `readPlan` is that of modelUnit.js. */
+export const readModel = (text, readPlan) => {
   const { ehanModel, parts } = JSON.parse(text);
   if (ehanModel !== 1 || !Array.isArray(parts) || parts.length > MOST) throw new Error("not a model");
   const number = (n) => { if (!Number.isFinite(n) || Math.abs(n) > 10000) throw new Error("bad number"); return n; };
@@ -303,6 +333,9 @@ export const readModel = (text) => {
     ...(Array.isArray(p.of) && { of: p.of.slice(0, 2).map((n) => String(n).slice(0, 60)) }),
     ...(id(p.group) && { group: p.group }),
     ...(id(p.leaf) && { leaf: p.leaf }),
+    ...(p.hidden === true && { hidden: true }),
+    ...(p.locked === true && { locked: true }),
+    ...(id(p.unit) && typeof p.slot === "string" && /^[a-z0-9,:-]{1,30}$/.test(p.slot) && { unit: p.unit, slot: p.slot, ...(p.plan && { plan: readPlan(p.plan) }) }),
     ...(p.opens && ways.some(([k]) => k === p.opens) && id(p.leaf) && { opens: p.opens }),
     ...(typeof p.text === "string" && p.text && { text: p.text.slice(0, 200), ink: colour(p.ink, "#1F1D24") }),
     ...(typeof p.art === "string" && p.art.length < 900000 && /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=]+$/i.test(p.art) && { art: p.art, fill: Boolean(p.fill) }),

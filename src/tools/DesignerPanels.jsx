@@ -3,7 +3,8 @@ import { FaArrowDown, FaArrowUp, FaEye, FaEyeSlash, FaFont, FaGripVertical, FaLo
 import { countsOf, howMany, products, sampleScene } from "./products";
 import { fonts, kindName, layerName, productLayer, refitQuad, styleDefaults, wholeQuad } from "./layers";
 import { cropQuad, isPlainLook, lookParts, masks, noCrop } from "./picture";
-import { LateField, PictureButton, PictureThumb, Section, SizeField, Slider, Stepper, Swatches, Thumb, Tick, classes } from "./controls";
+import { LateField, PictureButton, Section, SizeField, Slider, Stepper, Swatches, Tick, classes } from "./controls";
+import { PictureThumb, Thumb } from "./thumbs";
 import { DRAG, rooms } from "./rooms";
 import GridEditor from "./GridEditor";
 import { SelectField, TextField, plainButton } from "./ui";

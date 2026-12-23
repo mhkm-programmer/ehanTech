@@ -63,8 +63,8 @@ export const remove = (grid, way, i) => {
 export const merge = (grid, rect) => {
   const inside = cellsIn(grid, rect);
   const first = inside.reduce((a, b) => (b.r < a.r || (b.r === a.r && b.c < a.c) ? b : a));
-  const { type, color } = first;
-  return { ...grid, cells: [...grid.cells.filter((q) => !inside.includes(q)), { ...rect, type, ...(color && { color }) }] };
+  const { type, color, look } = first;
+  return { ...grid, cells: [...grid.cells.filter((q) => !inside.includes(q)), { ...rect, type, ...(color && { color }), ...(look && { look }) }] };
 };
 /** Cuts one cell in two. A cell that covers one column gets a new column of its own. */
 export const split = (grid, cell, way) => {

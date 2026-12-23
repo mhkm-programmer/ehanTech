@@ -6,7 +6,7 @@ import { library } from "./modelLibrary";
 import { sets } from "./modelSets";
 import { movesFor } from "./modelMoves";
 import { wholeSize } from "./modelParts";
-import { CM } from "./ModelEdit";
+import { CM } from "./modelWords";
 import { primaryButton } from "./ui";
 import { t } from "../i18n";
 

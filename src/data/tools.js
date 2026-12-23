@@ -316,16 +316,6 @@ export const toolPages = [
     ],
   },
   {
-    to: "/services-in-your-language-qatar",
-    photoOf: "/typing-center-qatar",
-    label: ["Services in Your Language", "خدماتنا بلغتك"],
-    title: ["Our Services in 13 Languages", "خدماتنا بثلاث عشرة لغة"],
-    description: [
-      "Hindi, Tamil, Filipino, Thai, Bangla, Urdu, Malayalam, Nepali, Sinhala and more: what we do in Qatar, opening hours, and WhatsApp in your language.",
-      "الهندية والتاميلية والفلبينية والتايلاندية والبنغالية والأردية وغيرها: خدماتنا في قطر وساعات العمل والتواصل عبر واتساب بلغتك.",
-    ],
-  },
-  {
     to: "/daily-calculators-qatar",
     steps: [
       ["Pick a calculator: age and dates, end of service, loan, percentage or bill split.", "اختر الحاسبة: العمر والتواريخ، مكافأة نهاية الخدمة، القرض، النسبة المئوية أو تقسيم الفاتورة."],
@@ -359,11 +349,10 @@ export const toolPages = [
 
 /** The tools menu, in groups. */
 export const toolGroups = [
-  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/design-your-product-qatar", "/3d-model-maker-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar"] },
+  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/design-your-product-qatar", "/3d-model-maker-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
   { label: ["Office documents", "المستندات"], tools: ["/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
   { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
-  { label: ["Everyday", "يومياً"], tools: ["/services-in-your-language-qatar", "/daily-calculators-qatar"] },
 ];
 
 /** The papers the document maker can make: address part (#…) and name. */

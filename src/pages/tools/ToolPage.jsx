@@ -31,7 +31,6 @@ const OrderBuilder = lazy(() => import("../../tools/OrderBuilder"));
 const PrintQuote = () => <OrderBuilder shopKeys={["printing", "photo"]} quote />;
 const LanguageTools = lazy(() => import("../../tools/LanguageTools"));
 const ModelMaker = lazy(() => import("../../tools/ModelMaker"));
-const LanguageGuide = lazy(() => import("../../tools/LanguageGuide"));
 const DailyTools = lazy(() => import("../../tools/DailyTools"));
 const WriterTools = lazy(() => import("../../tools/WriterTools"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
@@ -93,7 +92,6 @@ const content = {
   "/social-media-ads-maker-qatar": AdsTools,
   "/pdf-word-converter-qatar": FileConverter,
   "/language-converter-qatar": LanguageTools,
-  "/services-in-your-language-qatar": LanguageGuide,
   "/daily-calculators-qatar": DailyTools,
   "/text-avatar-maker-qatar": WriterTools,
 };

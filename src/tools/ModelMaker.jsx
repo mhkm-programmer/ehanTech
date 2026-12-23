@@ -1,13 +1,16 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { FaArrowsAlt, FaArrowsAltV, FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
+import { FaArrowsAlt, FaArrowsAltV, FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
 import { createModelStage, places } from "./modelStage";
-import { MOST, boundsOfAll, copyParts, cutList, innerBoards, joinParts, lookOf, newId, pushPull, readModel, repeatParts, restOn, snapBy, splitPart, stretch, turnAll, wholeSize } from "./modelParts";
+import { MOST, boundsOfAll, copyParts, cutList, innerBoards, joinParts, lineUp, lookOf, newId, pushPull, readModel, repeatParts, restOn, snapBy, spaceOut, splitPart, stretch, turnAll, wholeSize } from "./modelParts";
 import { library } from "./modelLibrary";
 import { sets } from "./modelSets";
+import { readPlan, rebuild, resizeUnit, unitFrom, unitOf, units } from "./modelUnit";
 import { restyle } from "./modelStyles";
 import ProductShelf from "./ProductShelf";
-import ModelEdit, { CM, partName, round, small } from "./ModelEdit";
-import StyleRow from "./StyleRow";
+import ModelEdit from "./ModelEdit";
+import ModelLayers from "./ModelLayers";
+import { CM, partName, round, sizeText, small, thingName } from "./modelWords";
+import { useNear } from "./useNear";
 import FloatPreview from "./FloatPreview";
 import SendOrder from "./SendOrder";
 import { orderNumber } from "./orderPhotos";
@@ -16,6 +19,7 @@ import { Tick } from "./controls";
 import { t } from "../i18n";
 
 const ModelFilm = lazy(() => import("./ModelFilm"));
+const ModelPreview = lazy(() => import("./ModelPreview"));
 
 const views = [["corner", ["3D", "ثلاثي الأبعاد"], [0.75, 0.55, 1]], ["front", ["Front", "أمام"], [0, 0.02, 1]], ["side", ["Side", "جانب"], [1, 0.02, 0.01]], ["back", ["Back", "خلف"], [-0.6, 0.4, -1]], ["top", ["Top", "أعلى"], [0, 1, 0.01]]];
 const tools = [
@@ -24,16 +28,23 @@ const tools = [
   ["pull", ["Push and pull", "دفع وسحب"], FaExpandArrowsAlt, ["Drag any side to make it longer, wider or higher.", "اسحب أي جانب لتطويله أو توسيعه أو رفعه."]],
   ["open", ["Open", "فتح"], FaDoorOpen, ["Tap a door, drawer or lid to open or close it.", "اضغط على باب أو درج أو غطاء لفتحه أو إغلاقه."]],
 ];
-const tabs = [["add", ["Products", "المنتجات"]], ["edit", ["Change", "تعديل"]], ["show", ["Picture and video", "الصورة والفيديو"]], ["order", ["Order", "الطلب"]]];
+const tabs = [["add", ["Products", "المنتجات"]], ["edit", ["Change", "تعديل"]], ["layers", ["Layers", "الطبقات"]], ["show", ["Picture", "الصورة"]], ["order", ["Order", "الطلب"]]];
 const chip = (on) => `min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-md border text-sm font-semibold transition-colors ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-800 hover:border-maroon hover:text-maroon"}`;
+const tooMany = ["This design has too many parts. Save it and start another.", "عدد القطع كبير جداً. احفظ التصميم وابدأ تصميماً آخر."];
 /** A product from the library: its parts merged, with its name on them. */
 const productOf = (parts, name, by) => copyParts(parts, by, name ? newId("g") : undefined).map((p) => (name ? { ...p, of: name } : p));
 /** The product or room a link to this page asks for, as in ?design=kitchen. */
 const asked = () => {
   const key = new URLSearchParams(window.location.search).get("design");
-  const [, , name, make] = library.find(([k]) => k === key) || [];
+  const [, , name, make] = library.find(([k]) => k === key) || units.filter(([k]) => k === key).map(([k, label, start]) => [k, "", label, start])[0] || [];
   const [, , whole] = sets.find(([k]) => k === key) || [];
   return make ? productOf(make(), name) : whole ? copyParts(whole()) : null;
+};
+/** Merged parts together, single parts one by one: [[key, parts], …]. */
+const thingsOf = (parts) => {
+  const all = new Map();
+  for (const p of parts) { const key = p.group || p.id; if (all.has(key)) all.get(key).push(p); else all.set(key, [p]); }
+  return [...all.entries()];
 };
 const first = () => { const [, , name, make] = library.find(([key]) => key === "wardrobe"); return productOf(make(), name); };
 
@@ -52,7 +63,7 @@ const reducer = (state, action) => {
 const ModelMaker = () => {
   const [history, dispatch] = useReducer(reducer, null, () => {
     let parts = null;
-    try { parts = readModel(JSON.stringify(remember.get("model", null))); } catch { /* nothing kept yet */ }
+    try { parts = readModel(JSON.stringify(remember.get("model", null)), readPlan); } catch { /* nothing kept yet */ }
     const wanted = asked();
     // What was made before stays one Undo away.
     if (wanted) return { past: parts?.length ? [parts] : [], now: wanted, future: [] };
@@ -71,26 +82,27 @@ const ModelMaker = () => {
   const [problem, setProblem] = useState(null);
   const [progress, setProgress] = useState(null); // of the realistic picture
   const [real, setReal] = useState(null); // { blob, url }
+  const [preview, setPreview] = useState(null); // what the preview shows
   const [who, setWho] = useState({ name: "", notes: "", qty: "1" });
   const [number] = useState(orderNumber);
   const root = useRef(null);
+  const [filmBox, filmNear] = useNear();
   const host = useRef(null);
   const stage = useRef(null);
   const drag = useRef(null);
   const drags = useRef(0);
   const chosen = useMemo(() => parts.filter((p) => ids.includes(p.id)), [parts, ids]);
-  const [w, h, d] = wholeSize(parts);
+  const free = useMemo(() => chosen.filter((p) => !p.locked), [chosen]); // the ones that may change
+  const seen = useMemo(() => (parts.some((p) => p.hidden) ? parts.filter((p) => !p.hidden) : parts), [parts]);
+  const unit = useMemo(() => unitOf(free, parts), [free, parts]);
+  const [w, h, d] = wholeSize(seen);
   // Small things such as mugs are moved and measured in millimetres.
   const step = Math.max(w, h, d) < 60 ? 0.1 : 1;
-  const list = useMemo(() => cutList(parts), [parts]);
-  const leaves = useMemo(() => [...new Set(parts.filter((p) => p.opens && p.leaf).map((p) => p.leaf))], [parts]);
+  const list = useMemo(() => cutList(seen), [seen]);
+  const leaves = useMemo(() => [...new Set(seen.filter((p) => p.opens && p.leaf).map((p) => p.leaf))], [seen]);
   // Merged parts are one line in the list of what is in the design, single parts one each.
-  const things = useMemo(() => {
-    const all = new Map();
-    for (const p of parts) { const key = p.group || p.id; all.set(key, [...(all.get(key) || []), p]); }
-    return [...all.entries()];
-  }, [parts]);
-  const thingName = (all) => (all.length > 1 ? t(all[0].of || ["Merged product", "منتج مدمج"]) : partName(all[0]));
+  const things = useMemo(() => thingsOf(parts), [parts]);
+  const picked = useMemo(() => thingsOf(free).map(([, all]) => all), [free]);
 
   useEffect(() => {
     try {
@@ -103,7 +115,7 @@ const ModelMaker = () => {
     watcher.observe(host.current);
     return () => { watcher.disconnect(); stage.current.dispose(); stage.current = null; };
   }, []);
-  useEffect(() => { stage.current?.show(parts, ids); }, [parts, ids]);
+  useEffect(() => { stage.current?.show(seen, ids); }, [seen, ids]);
   useEffect(() => { if (!drag.current) stage.current?.follow(); }, [w, h, d]);
   const touched = history.past.length > 0;
   useEffect(() => { if (touched) remember.set("model", { ehanModel: 1, parts }); }, [parts, touched]);
@@ -118,13 +130,29 @@ const ModelMaker = () => {
   const edit = (change, key) => { setProblem(null); dispatch({ edit: change, key }); };
   /** Puts other parts in the place of the chosen ones. */
   const swap = (next, key) => { edit((all) => { const at = new Map(next.map((p) => [p.id, p])); return all.map((p) => at.get(p.id) || p); }, key && `${ids.join()} ${key}`); };
-  const change = (make, key) => swap(chosen.map(make), key);
+  /** Undo or redo, with the same product still chosen afterwards, or the one that came back. */
+  const travel = (type) => {
+    const next = type === "undo" ? history.past.at(-1) : history.future[0];
+    if (!next) return;
+    dispatch({ type });
+    const now = new Set(parts.map((p) => p.id));
+    const same = unit ? next.filter((p) => p.unit === unit[0].unit) : next.filter((p) => ids.includes(p.id));
+    setIds((same.length ? same : next.filter((p) => !now.has(p.id))).map((p) => p.id));
+  };
+  const change = (make, key) => swap(free.map(make), key);
+  /** Puts a unit that was made again in the place of the old one. */
+  const renew = (old, made, key) => {
+    if (parts.length + made.length - old.length > MOST) { setProblem(tooMany); return; }
+    const gone = new Set(old.map((p) => p.id));
+    edit((all) => all.flatMap((p) => (p.id === old[0].id ? made : gone.has(p.id) ? [] : [p])), key && `unit ${old[0].unit} ${key}`);
+    setIds(made.map((p) => p.id));
+  };
   const insert = (made, without = []) => {
-    if (parts.length + made.length - without.length > MOST) { setProblem(["This design has too many parts. Save it and start another.", "عدد القطع كبير جداً. احفظ التصميم وابدأ تصميماً آخر."]); return false; }
+    if (parts.length + made.length - without.length > MOST) { setProblem(tooMany); return false; }
     edit((all) => [...all.filter((p) => !without.includes(p.id)), ...made]);
     return true;
   };
-  const choose = (next) => { setIds(next); if (next.length) setTab("edit"); };
+  const choose = (next) => { setIds(next); if (next.length && tab !== "layers") setTab("edit"); };
   const add = (made, name) => {
     // Beside what is there, standing on the floor: what was made before stays.
     const [min, max] = boundsOfAll(made);
@@ -143,14 +171,28 @@ const ModelMaker = () => {
     if (insert(made)) setIds(made.map((p) => p.id));
   };
   const drop = (gone) => { edit((all) => all.filter((p) => !gone.includes(p.id))); setIds((was) => was.filter((id) => !gone.includes(id))); };
-  const remove = () => drop(ids);
+  const remove = () => drop(free.map((p) => p.id));
+  /** Hides, locks or names parts, chosen or not. */
+  const setSome = (some, values, key) => { const at = new Set(some.map((p) => p.id)); edit((all) => all.map((p) => (at.has(p.id) ? { ...p, ...values } : p)), key && `${key} ${some[0].id}`); };
+  /** Lines products up with each other, or one with all the rest. `past` puts it in front of or behind them. */
+  const line = (key, past) => {
+    const rest = seen.filter((p) => !ids.includes(p.id));
+    const space = boundsOfAll(picked.length > 1 && !past ? free : rest.length ? rest : free);
+    if (past && rest.length) {
+      const deep = boundsOfAll(free).map((c) => c[2]);
+      const by = key === "front" ? space[1][2] + 2 - deep[0] : space[0][2] - 2 - deep[1];
+      change((p) => ({ ...p, at: [p.at[0], p.at[1], p.at[2] + by] }));
+    } else swap(lineUp(picked, space, key));
+  };
+  const divide = () => { const made = unitFrom(free); renew(free, made); setOpen([]); };
+  const rowsAndColumns = () => { setTab("edit"); if (!chosen.length) add(units[0][2](), units[0][1]); };
   const merge = () => {
-    const [group, of] = [newId("g"), chosen.find((p) => p.of)?.of || ["Merged product", "منتج مدمج"]];
+    const [group, of] = [newId("g"), free.find((p) => p.of)?.of || ["Merged product", "منتج مدمج"]];
     change((p) => ({ ...p, group, of }));
   };
   const separate = () => { change(({ group, ...p }) => p); setIds([]); }; // eslint-disable-line no-unused-vars
-  const join = () => { const one = joinParts(chosen); if (insert([one], ids)) setIds([one.id]); };
-  const settle = () => { const y = restOn(chosen, parts.filter((p) => !ids.includes(p.id))) - boundsOfAll(chosen)[0][1]; change((p) => ({ ...p, at: [p.at[0], p.at[1] + y, p.at[2]] })); };
+  const join = () => { const one = joinParts(free); if (insert([one], free.map((p) => p.id))) setIds([one.id]); };
+  const settle = () => { const y = restOn(free, seen.filter((p) => !ids.includes(p.id))) - boundsOfAll(free)[0][1]; change((p) => ({ ...p, at: [p.at[0], p.at[1] + y, p.at[2]] })); };
   const setOpens = (opens) => {
     const main = chosen.find((p) => p.opens) || [...chosen].sort((a, b) => b.size[0] * b.size[1] * b.size[2] - a.size[0] * a.size[1] * a.size[2])[0];
     const leaf = main.leaf || newId("l");
@@ -160,7 +202,7 @@ const ModelMaker = () => {
     }));
     if (opens) setOpen((was) => [...new Set([...was, leaf])]); // shows at once how it opens
   };
-  const grid = ({ way, ...by }) => {
+  const repeat = ({ way, ...by }) => {
     if (way === "copy") { insert(repeatParts(chosen, by)); return; }
     if (way === "boards") { insert(innerBoards(chosen, by)); return; }
     const pieces = splitPart(chosen[0], by);
@@ -176,8 +218,9 @@ const ModelMaker = () => {
     const hit = s.pick(e);
     const part = hit && parts.find((p) => p.id === hit.id);
     const start = { x: e.clientX, y: e.clientY, pointer: e.pointerId, part };
-    s.controls.enabled = !hit || tool === "open";
+    s.controls.enabled = !hit || tool === "open" || part.locked;
     if (!hit || tool === "open") { drag.current = { ...start, turning: true }; return; }
+    if (part.locked) { choose(all(part)); drag.current = { ...start, turning: true, kept: true }; return; }
     s.canvas.setPointerCapture(e.pointerId);
     const more = several || e.shiftKey || e.ctrlKey || e.metaKey;
     const whole = all(part);
@@ -187,9 +230,9 @@ const ModelMaker = () => {
     else if (!ids.includes(part.id)) next = ids.length === 1 && part.group && parts.find((p) => p.id === ids[0])?.group === part.group ? [part.id] : whole;
     else if (ids.length > 1) tap = [part.id];
     choose(next);
-    const moving = parts.filter((p) => next.includes(p.id));
+    const moving = seen.filter((p) => next.includes(p.id) && !p.locked);
     drags.current += 1;
-    drag.current = { ...start, tap, hit, moving, key: `drag ${drags.current}`, from: s.onLevel(e, hit.point.y) };
+    drag.current = { ...start, tap, hit, moving, unit: unitOf(moving, parts), key: `drag ${drags.current}`, from: s.onLevel(e, hit.point.y) };
     if (tool === "pull" && moving.length) tint(moving, hit);
   };
   /** What push and pull works on: the side of one part, or of the space merged parts take. */
@@ -212,7 +255,7 @@ const ModelMaker = () => {
       const at = s.onLevel(e, hit.point.y);
       if (!at || !g.from || at.distanceTo(g.from) > 3000) return;
       const by = [even(at.x - g.from.x), 0, even(at.z - g.from.z)];
-      const close = snapBy(shift(by), parts.filter((p) => !moving.some((m) => m.id === p.id)), step * 4);
+      const close = snapBy(shift(by), seen.filter((p) => !moving.some((m) => m.id === p.id)), step * 4);
       next = shift(by.map((n, i) => n + close[i]));
     } else if (tool === "lift") {
       const up = even(s.along(e, hit.point, s.outward(moving[0], 1, 1)));
@@ -220,7 +263,8 @@ const ModelMaker = () => {
     } else {
       const [box, axis, side] = faceOf(moving, hit);
       const by = s.along(e, hit.point, s.outward(box, axis, side));
-      next = moving.length === 1 ? [pushPull(moving[0], axis, side, by, step)] : stretch(moving, axis, Math.max(even(box.size[axis] + by), step), -side);
+      if (g.unit) next = resizeUnit(g.unit, axis, Math.max(even(box.size[axis] + by), step), side);
+      else next = moving.length === 1 ? [pushPull(moving[0], axis, side, by, step)] : stretch(moving, axis, Math.max(even(box.size[axis] + by), step), -side);
       tint(next, hit);
     }
     const at = new Map(next.map((p) => [p.id, p]));
@@ -232,7 +276,8 @@ const ModelMaker = () => {
     const tapped = e.type === "pointerup" && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5;
     if (g.turning && tapped) {
       // A tap beside the design lets go of what is chosen; turning the view does not.
-      if (!g.part) setIds([]);
+      if (g.kept) drag.current = null;
+      else if (!g.part) setIds([]);
       else if (leaves.includes(g.part.leaf)) setOpen((was) => (was.includes(g.part.leaf) ? was.filter((l) => l !== g.part.leaf) : [...was, g.part.leaf]));
     } else if (tapped && g.tap) setIds(g.tap);
     drag.current = null;
@@ -242,22 +287,22 @@ const ModelMaker = () => {
     const way = { ArrowLeft: [-1, 0, 0], ArrowRight: [1, 0, 0], ArrowUp: [0, 0, -1], ArrowDown: [0, 0, 1], PageUp: [0, 1, 0], PageDown: [0, -1, 0] }[e.key];
     const held = e.ctrlKey || e.metaKey;
     const key = e.key.toLowerCase();
-    if (chosen.length && way) {
+    if (free.length && way) {
       e.preventDefault();
-      const low = boundsOfAll(chosen)[0][1];
+      const low = boundsOfAll(free)[0][1];
       const by = [way[0] * step, Math.max(way[1] * step, -low), way[2] * step];
       change((p) => ({ ...p, at: p.at.map((n, i) => n + by[i]) }), "keys");
     } else if (chosen.length && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); remove(); }
     else if (e.key === "Escape") setIds([]);
-    else if (held && key === "z") { e.preventDefault(); dispatch({ type: e.shiftKey ? "redo" : "undo" }); }
-    else if (held && key === "y") { e.preventDefault(); dispatch({ type: "redo" }); }
-    else if (held && key === "a") { e.preventDefault(); setIds(parts.map((p) => p.id)); }
+    else if (held && key === "z") { e.preventDefault(); travel(e.shiftKey ? "redo" : "undo"); }
+    else if (held && key === "y") { e.preventDefault(); travel("redo"); }
+    else if (held && key === "a") { e.preventDefault(); setIds(seen.map((p) => p.id)); }
     else if (held && key === "d" && chosen.length) { e.preventDefault(); copy(); }
   };
 
   const reopen = async (file) => {
     try {
-      begin(readModel(await file.text()));
+      begin(readModel(await file.text(), readPlan));
     } catch {
       setProblem(["This is not a saved 3D design. Choose the .json file you saved from this page.", "هذا الملف ليس تصميماً محفوظاً. اختر ملف json الذي حفظته من هذه الصفحة."]);
     }
@@ -278,8 +323,8 @@ const ModelMaker = () => {
     }
     setProgress(null);
   };
-  const sizeText = (s) => s.map(round).join(" × ");
-  const counted = [...things.reduce((found, [, one]) => { const name = `${thingName(one)}: ${sizeText(wholeSize(one))} ${t(CM)}`; return found.set(name, (found.get(name) || 0) + 1); }, new Map())];
+  const shown = thingsOf(seen);
+  const counted = [...shown.reduce((found, [, one]) => { const name = `${thingName(one)}: ${sizeText(wholeSize(one))} ${t(CM)}`; return found.set(name, (found.get(name) || 0) + 1); }, new Map())];
   const lines = list.map(({ part, qty }) => `${qty} × ${partName(part)}: ${sizeText(part.size)} ${t(CM)}, ${t(lookOf(part.look)[1])}${part.look === "paint" || part.colour !== lookOf(part.look)[2] ? ` ${part.colour}` : ""}${part.text ? `, "${part.text.replace(/\n/g, " ")}"` : ""}`);
   const some = (every, most) => [...every.slice(0, most), ...(every.length > most ? [t([`and ${every.length - most} more`, `و${every.length - most} غيرها`])] : [])];
   const message = (links) => [
@@ -299,6 +344,16 @@ const ModelMaker = () => {
     ...(links ? ["", `${t(["Pictures", "الصور"])}:`, ...links] : []),
   ].join("\n");
   const pictures = () => (stage.current ? [["design", 0], ["front", 1], ["side", 2]].map(([name, i]) => ({ canvas: stage.current.picture(views[i][2]), name: `${number}-${name}` })) : []);
+  const openPreview = () => {
+    const from = (i) => stage.current.picture(views[i][2]);
+    const size = (...n) => `${sizeText(n)} ${t(CM)}`;
+    setPreview({
+      picture: from(0), size: size(w, h, d),
+      views: [[1, size(w, h)], [2, size(d, h)], [4, size(w, d)], [3, size(w, h)]].map(([i, text]) => [t(views[i][1]), from(i), text]),
+      products: shown.map(([, all]) => [thingName(all), `${sizeText(wholeSize(all))} ${t(CM)}`]),
+      parts: list.map(({ part, qty }) => [`${qty} × ${partName(part)}`, `${sizeText(part.size)}   ${t(lookOf(part.look)[1])}`]),
+    });
+  };
   const active = tools.find(([k]) => k === tool);
   const busy = progress !== null;
 
@@ -308,13 +363,16 @@ const ModelMaker = () => {
     <div ref={root} className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
       <div className="contents lg:block lg:col-span-7 xl:col-span-8 lg:bg-limestone lg:p-5 min-w-0">
         <div className="stay lg:sticky lg:top-24 min-w-0 bg-limestone p-2 sm:p-3 lg:p-0">
-          <div className="flex gap-2 mb-2 relative overflow-x-auto no-scrollbar xl:flex-wrap [&>*]:shrink-0">
-            {tools.map(([key, label, Icon]) => <button key={key} type="button" aria-pressed={tool === key} onClick={() => setTool(key)} className={chip(tool === key)}><Icon size={13} aria-hidden="true" /> {t(label)}</button>)}
-            <button type="button" aria-label={t(["Undo", "تراجع"])} disabled={!history.past.length} onClick={() => dispatch({ type: "undo" })} className={small}><FaUndo size={13} aria-hidden="true" /></button>
-            <button type="button" aria-label={t(["Redo", "إعادة"])} disabled={!history.future.length} onClick={() => dispatch({ type: "redo" })} className={small}><FaRedo size={13} aria-hidden="true" /></button>
-            <button type="button" disabled={!chosen.length} onClick={remove} className={small}><FaTrash size={12} aria-hidden="true" /> {t(["Remove", "إزالة"])}</button>
+          <div className="flex gap-2 mb-2 relative overflow-x-auto no-scrollbar lg:flex-wrap [&>*]:shrink-0">
+            <button type="button" disabled={!seen.length || busy} onClick={openPreview} className={`${primaryButton} !px-3.5 text-sm`}><FaExpand size={13} aria-hidden="true" /> {t(["Preview", "معاينة"])}</button>
+            <button type="button" aria-label={t(["Undo", "تراجع"])} disabled={!history.past.length} onClick={() => travel("undo")} className={small}><FaUndo size={13} aria-hidden="true" /></button>
+            <button type="button" aria-label={t(["Redo", "إعادة"])} disabled={!history.future.length} onClick={() => travel("redo")} className={small}><FaRedo size={13} aria-hidden="true" /></button>
+            <button type="button" disabled={!free.length} onClick={remove} className={small}><FaTrash size={12} aria-hidden="true" /> {t(["Delete", "حذف"])}</button>
             <button type="button" disabled={!chosen.length} onClick={copy} className={small}><FaClone size={13} aria-hidden="true" /> {t(["Copy", "نسخ"])}</button>
+            <button type="button" onClick={rowsAndColumns} className={small}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>
+            {picked.length > 1 && <button type="button" onClick={merge} className={small}>{t(["Merge", "دمج"])}</button>}
             <button type="button" aria-pressed={several} onClick={() => setSeveral(!several)} className={chip(several)}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Choose several", "اختيار عدة قطع"])}</button>
+            {tools.map(([key, label, Icon]) => <button key={key} type="button" aria-pressed={tool === key} onClick={() => setTool(key)} className={chip(tool === key)}><Icon size={13} aria-hidden="true" /> {t(label)}</button>)}
           </div>
           <div className="relative">
             <div
@@ -330,7 +388,7 @@ const ModelMaker = () => {
               onKeyDown={onKey}
               className={`w-full h-[38dvh] lg:h-[62vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${{ lift: "cursor-ns-resize", open: "cursor-pointer" }[tool] || "cursor-grab"}`}
             />
-            {!parts.length && <p className="absolute inset-0 grid place-items-center text-gray-700 pointer-events-none">{t(["Choose a product to begin.", "اختر منتجاً للبدء."])}</p>}
+            {!seen.length && <p className="absolute inset-0 grid place-items-center text-gray-700 pointer-events-none">{parts.length ? t(["Everything is hidden. Show it again in Layers.", "كل العناصر مخفية. أظهرها من الطبقات."]) : t(["Choose a product to begin.", "اختر منتجاً للبدء."])}</p>}
           </div>
           <div className="mt-2 flex gap-2 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
             {leaves.length > 0 && <button type="button" onClick={() => setOpen(open.some((l) => leaves.includes(l)) ? [] : leaves)} className={small}><FaDoorOpen size={14} aria-hidden="true" /> {open.some((l) => leaves.includes(l)) ? t(["Close all", "إغلاق الكل"]) : t(["Open all", "فتح الكل"])}</button>}
@@ -352,39 +410,30 @@ const ModelMaker = () => {
         {problem && <p role="alert" className="mx-4 sm:mx-5 mt-4 text-red-700">{t(problem)}</p>}
 
         {tab === "add" && (
-          <div className="p-4 sm:p-5 flex flex-col gap-5">
+          <div className="p-4 sm:p-5 flex flex-col gap-3">
             <div>
               <h3 className="font-bold text-ink">{t(["Add a product", "أضف منتجاً"])}</h3>
-              <p className="mt-1 mb-3 text-sm text-gray-700">{t(["Each one you choose is added beside the others.", "كل منتج تختاره يُضاف بجانب ما قبله."])}</p>
-              <ProductShelf onPick={add} />
+              <p className="mt-1 text-sm text-gray-700">{t(["Each one you choose is added beside the others.", "كل منتج تختاره يُضاف بجانب ما قبله."])}</p>
             </div>
-            <div className="border-t border-gray-200 pt-4">
-              <div className="flex items-center justify-between gap-3">
-                <h3 className="font-bold text-ink">{t(["In your design", "في تصميمك"])} ({things.length})</h3>
-                {parts.length > 0 && <button type="button" onClick={() => begin([])} className={small}>{t(["Clear all", "مسح الكل"])}</button>}
-              </div>
-              <ul className="mt-2 text-sm">
-                {things.slice(0, 60).map(([key, one]) => (
-                  <li key={key} className={`flex items-center border-b border-gray-100 ${one.every((p) => ids.includes(p.id)) ? "bg-limestone" : ""}`}>
-                    <button type="button" onClick={() => choose(one.map((p) => p.id))} className="flex-1 min-w-0 min-h-[44px] px-2 flex items-center justify-between gap-3 text-start text-gray-800 hover:text-maroon"><span className="truncate">{thingName(one)}</span><bdi dir="ltr" className="shrink-0 text-gray-600">{sizeText(wholeSize(one))}</bdi></button>
-                    <button type="button" aria-label={t([`Remove ${thingName(one)}`, `إزالة ${thingName(one)}`])} onClick={() => drop(one.map((p) => p.id))} className="shrink-0 w-11 h-11 grid place-items-center text-gray-600 hover:text-maroon"><FaTimes size={13} aria-hidden="true" /></button>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            <ProductShelf onPick={add} />
           </div>
         )}
 
         {tab === "edit" && (
-          <div className="p-4 sm:p-5 flex flex-col gap-5">
-            {parts.length > 0 && (
-              <div className="border-b border-gray-200 pb-5">
-                <h3 className="font-bold text-ink">{t(["Colour style", "نمط الألوان"])}</h3>
-                <p className="mt-1 mb-3 text-sm text-gray-700">{chosen.length ? t(["Changes what you have chosen.", "يغيّر ما اخترته."]) : t(["Changes the whole design. Choose a product to change only that one.", "يغيّر التصميم كله. اختر منتجاً لتغييره وحده."])}</p>
-                <StyleRow onPick={(key) => (chosen.length ? swap(restyle(chosen, key)) : edit((every) => restyle(every, key)))} />
-              </div>
-            )}
-            <ModelEdit chosen={chosen} onChange={change} onStretch={(axis, long) => swap(stretch(chosen, axis, long), `size ${axis}`)} onTurn={(by) => swap(turnAll(chosen, by))} onDrop={settle} onGrid={grid} onOpens={setOpens} onMerge={merge} onSplit={separate} onJoin={join} />
+          <div className="p-4 sm:p-5">
+            <ModelEdit
+              chosen={free} unit={unit} things={picked.length} locked={chosen.length > 0 && !free.length} onUnlock={() => setSome(chosen, { locked: undefined })}
+              onChange={change} onStretch={(axis, long) => (unit ? renew(unit, resizeUnit(unit, axis, long), `size ${axis}`) : swap(stretch(free, axis, long), `size ${axis}`))}
+              onTurn={(by) => swap(turnAll(free, by))} onDrop={settle} onRepeat={repeat} onOpens={setOpens} onMerge={merge} onSplit={separate} onJoin={join}
+              onUnit={(values, key) => renew(unit, rebuild(unit, values), key)} onMakeUnit={divide} onLine={line} onSpace={() => swap(spaceOut(picked))}
+              onStyle={(key) => (free.length ? swap(restyle(free, key)) : edit((every) => { const next = restyle(every, key); return every.map((p, i) => (p.locked ? p : next[i])); }))}
+            />
+          </div>
+        )}
+
+        {tab === "layers" && (
+          <div className="p-4 sm:p-5">
+            <ModelLayers things={things} ids={ids} onChoose={setIds} onSet={setSome} onDrop={(gone) => drop(gone.filter((p) => !p.locked).map((p) => p.id))} onCopy={copy} onMerge={merge} onSplit={separate} onLine={line} onClear={() => begin([])} />
           </div>
         )}
 
@@ -408,16 +457,16 @@ const ModelMaker = () => {
               {real && <img src={real.url} alt={t(["Your design", "تصميمك"])} className="mt-3 w-full h-auto rounded-sm" />}
               {busy && <div role="status" className="mt-3"><p className="text-sm font-medium">{t(["Making the picture", "جارٍ إنشاء الصورة"])}</p><div className="mt-2 h-2 rounded-full bg-gray-200 overflow-hidden"><div className="h-full bg-maroon" style={{ width: `${progress * 100}%` }} /></div></div>}
               <div className="mt-3 flex flex-wrap gap-2">
-                <button type="button" disabled={busy || !parts.length} onClick={makeReal} className={real ? small : primaryButton}><FaCamera size={14} aria-hidden="true" /> {real ? t(["Make it again", "أنشئها مرة أخرى"]) : t(["Make the picture", "أنشئ الصورة"])}</button>
+                <button type="button" disabled={busy || !seen.length} onClick={makeReal} className={real ? small : primaryButton}><FaCamera size={14} aria-hidden="true" /> {real ? t(["Make it again", "أنشئها مرة أخرى"]) : t(["Make the picture", "أنشئ الصورة"])}</button>
                 {real && <button type="button" onClick={() => download(real.blob, `${number}-3d.png`)} className={primaryButton}><FaDownload size={13} aria-hidden="true" /> {t(["Save", "حفظ"])}</button>}
                 {real && <ShareButton blob={real.blob} name={`${number}-3d.png`} />}
-                <button type="button" disabled={busy || !parts.length} onClick={async () => download(await toBlob(stage.current.picture()), `${number}.png`)} className={small}><FaDownload size={13} aria-hidden="true" /> {t(["Save a quick picture", "حفظ صورة سريعة"])}</button>
+                <button type="button" disabled={busy || !seen.length} onClick={async () => download(await toBlob(stage.current.picture()), `${number}.png`)} className={small}><FaDownload size={13} aria-hidden="true" /> {t(["Save a quick picture", "حفظ صورة سريعة"])}</button>
               </div>
             </div>
             <div className="border-t border-gray-200 pt-4">
               <h3 className="font-bold text-ink">{t(["3D video", "فيديو ثلاثي الأبعاد"])}</h3>
               <p className="mt-1 text-sm text-gray-700">{t(["Your design is playing in 3D below. Choose how it moves and save the video.", "يُعرض تصميمك في الأسفل. اختر طريقة الحركة واحفظ الفيديو."])}</p>
-              <button type="button" disabled={busy || !parts.length} onClick={() => document.getElementById("film-heading")?.scrollIntoView({ behavior: "smooth", block: "start" })} className={`${primaryButton} mt-3`}><FaVideo size={15} aria-hidden="true" /> {t(["Go to the video", "انتقل إلى الفيديو"])}</button>
+              <button type="button" disabled={busy || !seen.length} onClick={() => filmBox.current?.scrollIntoView({ behavior: "smooth", block: "start" })} className={`${primaryButton} mt-3`}><FaVideo size={15} aria-hidden="true" /> {t(["Go to the video", "انتقل إلى الفيديو"])}</button>
             </div>
           </div>
         )}
@@ -430,9 +479,9 @@ const ModelMaker = () => {
               <TextField label={["Quantity", "الكمية"]} maxLength={4} value={who.qty} onChange={(qty) => setWho({ ...who, qty })} />
             </div>
             <TextField label={["Notes: place, delivery, anything else", "ملاحظات: المكان والتوصيل وغير ذلك"]} rows={2} maxLength={400} value={who.notes} onChange={(notes) => setWho({ ...who, notes })} />
-            {parts.length > 0 && <SendOrder number={number} message={message} pictures={pictures} subject={t([`3D design ${number}`, `تصميم ثلاثي الأبعاد ${number}`])} whatsappLabel={["Order on WhatsApp", "اطلب على واتساب"]} emailLabel={["Send by email", "أرسل بالبريد"]} />}
+            {seen.length > 0 && <SendOrder number={number} message={message} pictures={pictures} subject={t([`3D design ${number}`, `تصميم ثلاثي الأبعاد ${number}`])} whatsappLabel={["Order on WhatsApp", "اطلب على واتساب"]} emailLabel={["Send by email", "أرسل بالبريد"]} />}
             <details className="border-t border-gray-200 pt-1">
-              <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Cutting list", "قائمة القطع"])} ({parts.length})</summary>
+              <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Cutting list", "قائمة القطع"])} ({seen.length})</summary>
               <ul className="mt-1 text-sm text-gray-700">
                 {list.map(({ part, qty }) => (
                   <li key={part.id}><button type="button" onClick={() => choose([part.id])} className="w-full py-2 flex justify-between gap-3 text-start border-b border-gray-100 hover:text-maroon"><span>{qty} × {partName(part)}</span><bdi dir="ltr" className="shrink-0">{sizeText(part.size)}</bdi></button></li>
@@ -449,9 +498,12 @@ const ModelMaker = () => {
       </div>
       <FloatPreview source={() => stage.current?.canvas} area={root} />
     </div>
-    <Suspense fallback={null}>
-      <ModelFilm parts={parts} place={place} photo={photo} onPlace={setPlace} title={things.length === 1 ? thingName(things[0][1]) : t(["Your 3D design", "تصميمك ثلاثي الأبعاد"])} detail={`${sizeText([w, h, d])} ${t(CM)}`} />
-    </Suspense>
+    <div ref={filmBox} className="min-h-[420px]">
+    {filmNear && <Suspense fallback={null}>
+      <ModelFilm parts={seen} place={place} photo={photo} onPlace={setPlace} title={shown.length === 1 ? thingName(shown[0][1]) : t(["Your 3D design", "تصميمك ثلاثي الأبعاد"])} detail={`${sizeText([w, h, d])} ${t(CM)}`} />
+    </Suspense>}
+    </div>
+    {preview && <Suspense fallback={null}><ModelPreview parts={seen} place={place} photo={photo} sheet={preview} message={message(null)} onClose={() => setPreview(null)} /></Suspense>}
     </>
   );
 };

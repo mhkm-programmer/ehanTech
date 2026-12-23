@@ -1,5 +1,6 @@
 // What was designed, in words: for the WhatsApp message and the printed sheets.
 
+import { ltr } from "./sheetPage";
 import { countsOf, howMany, products } from "./products";
 import { kindName } from "./layers";
 import { copiesOf, drawFlat } from "./render";
@@ -11,8 +12,6 @@ const colorName = (list, value) => {
   const found = list.find(([c]) => c.toLowerCase() === value.toLowerCase());
   return found ? t(found[1]) : value;
 };
-/** Keeps sums and sizes in reading order inside Arabic text. */
-export const ltr = (text) => `\u2066${text}\u2069`;
 const oneSize = (l) => `${ltr([...l.size, ...(l.depth >= 20 ? [l.depth] : [])].join(" x "))} ${t(["cm", "سم"])}`;
 
 /** "Drawers x 3, Open shelves x 2" */

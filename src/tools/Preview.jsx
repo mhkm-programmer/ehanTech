@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FaDownload, FaPrint, FaTimes } from "react-icons/fa";
-import { makeSheets, printSheets } from "./sheet";
+import { makeSheets } from "./sheet";
+import { printSheets } from "./sheetPage";
 import { TextField, WhatsappButton, download, plainButton, primaryButton, toBlob } from "./ui";
 import { t } from "../i18n";
 

@@ -2,14 +2,15 @@ import { Suspense, lazy, useEffect, useState } from "react";
 import { FaPlay, FaSearch } from "react-icons/fa";
 import { library, shelves } from "./modelLibrary";
 import { sets } from "./modelSets";
+import { units } from "./modelUnit";
 import { kinds, newPart } from "./modelParts";
 import { createModelStage } from "./modelStage";
 import { t } from "../i18n";
 
 const ProductPreview = lazy(() => import("./ProductPreview"));
 
-const groups = [["sets", ["Whole rooms", "غرف كاملة"]], ...shelves, ["parts", ["Basic parts", "قطع أساسية"]]];
-const everything = [...sets.map(([key, name, make, place]) => ({ key, group: "sets", name, make, place, whole: true })), ...library.map(([key, group, name, make]) => ({ key, group, name, make })), ...kinds.map(([kind, name, size]) => ({ key: `part-${kind}`, group: "parts", name, kind, make: () => [newPart(kind, [...size])] }))];
+const groups = [["sets", ["Whole rooms", "غرف كاملة"]], ["units", ["Rows and columns", "صفوف وأعمدة"]], ...shelves, ["parts", ["Basic parts", "قطع أساسية"]]];
+const everything = [...sets.map(([key, name, make, place]) => ({ key, group: "sets", name, make, place, whole: true })), ...units.map(([key, name, make]) => ({ key, group: "units", name, make })), ...library.map(([key, group, name, make]) => ({ key, group, name, make })), ...kinds.map(([kind, name, size]) => ({ key: `part-${kind}`, group: "parts", name, kind, make: () => [newPart(kind, [...size])] }))];
 /** Tashkeel and letter forms people leave out when they search. */
 const plain = (s) => s.toLowerCase().replace(/[\u064B-\u0652]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 

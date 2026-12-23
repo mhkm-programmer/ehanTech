@@ -8,13 +8,19 @@ import HomeHero from "./HomeHero";
 import TodayInDoha from "./TodayInDoha";
 import HomeServices from "./HomeServices";
 import { Link } from "react-router-dom";
-import { getToolPage, toolGroups } from "../../data/tools";
+import { getToolPage, toolPages } from "../../data/tools";
 import Designs3D from "../reusable/Designs3D";
 import { homeFilms } from "../../data/films";
 import WorkPhotos from "../reusable/WorkPhotos";
 import { site } from "../../data/site";
 import { areasServed } from "../../data/navigation";
 import { t } from "../../i18n";
+
+/** The tools people come for most; the rest are on the tools page and in the menu. */
+const homeTools = [
+  "/design-your-product-qatar", "/3d-model-maker-qatar", "/get-quotation-qatar", "/quotation-invoice-receipt-maker-qatar",
+  "/passport-photo-maker-qatar", "/cv-maker-qatar", "/pdf-word-converter-qatar", "/language-converter-qatar",
+];
 
 const Home = () => (
   <>
@@ -64,21 +70,14 @@ const Home = () => (
             "صمّم وقِس وأنشئ المستندات وأصلح الصور في متصفحك، مجاناً ودون تثبيت.",
           ])}
         </p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-x-8 gap-y-8">
-          {toolGroups.map((g) => (
-            <div key={g.label[0]}>
-              <h3 className="text-sm font-semibold text-gray-500">{t(g.label)}</h3>
-              <ul className="mt-3 border-t border-gray-200">
-                {g.tools.map(getToolPage).map((p) => (
-                  <li key={p.to} className="border-b border-gray-200">
-                    <Link to={p.to} className="block py-3 font-semibold text-maroon hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">{t(p.label)}</Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
+        <ul className="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-8 border-t border-gray-200">
+          {homeTools.map(getToolPage).map((p) => (
+            <li key={p.to} className="border-b border-gray-200">
+              <Link to={p.to} className="block py-4 font-semibold text-maroon hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">{t(p.label)}</Link>
+            </li>
           ))}
-        </div>
-        <Link to="/tools" className="mt-8 inline-block font-semibold text-ink underline underline-offset-4 hover:text-maroon">{t(["What each tool does", "ماذا تفعل كل أداة"])}</Link>
+        </ul>
+        <Link to="/tools" className="mt-8 inline-block font-semibold text-ink underline underline-offset-4 hover:text-maroon">{t([`All ${toolPages.length - 1} free tools`, `جميع الأدوات المجانية (${toolPages.length - 1})`])}</Link>
       </div>
     </section>
 
