@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FaCamera, FaPlus, FaTrashAlt } from "react-icons/fa";
+import SendOrder from "./SendOrder";
+import { orderNumber } from "./orderPhotos";
 import { sampleScene } from "./products";
 import { format } from "./calculators";
-import { FileButton, NumberField, SelectField, WhatsappButton, photoError, photoToCanvas, plainButton, primaryButton, remember } from "./ui";
+import { FileButton, NumberField, SelectField, photoError, photoToCanvas, plainButton, primaryButton, remember } from "./ui";
 import { t } from "../i18n";
 
 const CM = ["cm", "سم"];
@@ -40,6 +42,7 @@ export const PhotoMeasure = () => {
   const [problem, setProblem] = useState(false);
   const [lines, setLines] = useState(sampleLines);
   const [known, setKnown] = useState("272");
+  const [number] = useState(orderNumber);
   const boxRef = useRef(null);
   const drag = useRef(null);
 
@@ -69,6 +72,29 @@ export const PhotoMeasure = () => {
     t(["Hello Ehan Tech, I measured these from a photo:", "مرحباً إيهان تيك، هذه قياسات من صورة:"]),
     ...measured.map((l, i) => `${i + 1}: ${label(l)}`),
   ].join("\n");
+
+  /** The photo with the lines and their sizes on it. */
+  const marked = () => {
+    const canvas = Object.assign(document.createElement("canvas"), { width: picture.width, height: picture.height });
+    const c = canvas.getContext("2d");
+    c.drawImage(picture, 0, 0);
+    const unit = Math.max(picture.width, picture.height) / 100;
+    Object.assign(c, { font: `600 ${unit * 2.2}px "Readex Pro", sans-serif`, textAlign: "center", textBaseline: "middle", lineWidth: unit * 0.4 });
+    lines.forEach((l, i) => {
+      const [[x1, y1], [x2, y2]] = [l.a, l.b].map(([x, y]) => [x * picture.width, y * picture.height]);
+      c.strokeStyle = c.fillStyle = l.id ? "#14627A" : "#8A1538";
+      c.beginPath();
+      c.moveTo(x1, y1);
+      c.lineTo(x2, y2);
+      c.stroke();
+      const text = `${l.id ? `${i}: ` : ""}${label(l)}`;
+      const wide = c.measureText(text).width + unit * 2;
+      c.fillRect((x1 + x2) / 2 - wide / 2, (y1 + y2) / 2 - unit * 1.8, wide, unit * 3.6);
+      c.fillStyle = "#fff";
+      c.fillText(text, (x1 + x2) / 2, (y1 + y2) / 2);
+    });
+    return canvas;
+  };
 
   return (
     <Panel
@@ -153,7 +179,7 @@ export const PhotoMeasure = () => {
             >
               <FaPlus size={12} aria-hidden="true" /> {t(["Add a line", "أضف خطاً"])}
             </button>
-            {ready && measured.length > 0 && <WhatsappButton text={message} className={plainButton}>{t(["Send", "إرسال"])}</WhatsappButton>}
+            {ready && measured.length > 0 && <SendOrder number={number} message={() => message} pictures={() => (photo ? [{ canvas: marked(), name: `${number}-sizes` }] : [])} whatsappLabel={["Send", "إرسال"]} className={plainButton} />}
           </div>
           <p className="text-sm text-gray-600">
             {t(["Works when both lines are on the same flat surface and the photo is taken straight on. We measure on site before making anything.", "تكون النتيجة صحيحة عندما يكون الخطان على السطح نفسه والصورة ملتقطة من الأمام مباشرة. نأخذ القياسات في الموقع قبل التنفيذ."])}

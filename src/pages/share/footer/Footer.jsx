@@ -15,6 +15,8 @@ import { site } from "../../../data/site";
 import { navGroups, companyLinks, toolLinks, areasServed } from "../../../data/navigation";
 import { documentMenu } from "../../../data/tools";
 import { t } from "../../../i18n";
+import AccessMenu from "../AccessMenu";
+import LinkPicture from "../../reusable/LinkPicture";
 import Phone from "../../reusable/Phone";
 
 const socialIcons = { facebook: FaFacebookF, instagram: FaInstagram, whatsapp: FaWhatsapp };
@@ -34,7 +36,7 @@ const Column = ({ title, children }) => {
           <FaChevronDown size={12} className={`md:hidden transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
         </button>
       </h3>
-      <ul className={`${open ? "block" : "hidden"} md:block pb-4 md:pb-0 md:mt-4 space-y-3 text-[15px]`}>{children}</ul>
+      <ul className={`${open ? "block" : "hidden"} md:block pb-4 md:pb-0 md:mt-4 space-y-1.5 text-[15px]`}>{children}</ul>
     </div>
   );
 };
@@ -44,7 +46,7 @@ const Footer = () => {
   const list = (links) =>
     links.map((l) => (
       <li key={l.to}>
-        <Link to={l.to} className={linkClass}>{t(l.label)}</Link>
+        <Link to={l.to} className={`${linkClass} group flex items-center gap-3 min-h-[36px]`}><LinkPicture to={l.to} size={32} className="rounded !bg-white/10 !text-pearl" /> {t(l.label)}</Link>
       </li>
     ));
   const contact = [
@@ -115,13 +117,14 @@ const Footer = () => {
           <span className="font-semibold text-white">{t(["Areas we serve:", "المناطق التي نخدمها:"])}</span>{" "}
           {areasServed.map((a) => t(a)).join(t([", ", "، "]))}{t([" and across the State of Qatar.", " وجميع أنحاء دولة قطر."])}
         </p>
-        <div className="py-6 border-t border-white/15 flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-sm text-white/75">
+        <div className="py-6 md:pe-44 border-t border-white/15 flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-sm text-white/85">
           <p>© {year} {t(site.name)}. {t(["All rights reserved.", "جميع الحقوق محفوظة."])}</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             <li><Link to="/privacy-policy" className={linkClass}>{t(["Privacy Policy", "سياسة الخصوصية"])}</Link></li>
             <li><Link to="/terms" className={linkClass}>{t(["Terms & Conditions", "الشروط والأحكام"])}</Link></li>
-            <li><a href="/sitemap.xml" className={linkClass}>{t(["Sitemap", "خريطة الموقع"])}</a></li>
+            <li><Link to="/sitemap" className={linkClass}>{t(["Sitemap", "خريطة الموقع"])}</Link></li>
           </ul>
+          <AccessMenu up />
         </div>
       </div>
     </footer>

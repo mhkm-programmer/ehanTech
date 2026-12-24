@@ -3,6 +3,7 @@ import { useLocation } from "react-router-dom";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import ContactCta from "../reusable/ContactCta";
+import NextSteps from "./NextSteps";
 import ToolList from "../reusable/ToolList";
 import { getToolPage } from "../../data/tools";
 import { normalizePath } from "../../data/seo";
@@ -111,6 +112,7 @@ const ToolPage = () => {
           <Tool />
         </div>
       </section>
+      <NextSteps tool={page} />
       {page.steps && (
         <section className="bg-limestone py-10 md:py-20">
           <div className="max-w-7xl mx-auto px-5 sm:px-8">

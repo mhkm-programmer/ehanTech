@@ -1,6 +1,6 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
-import { getArabicService } from "../i18n";
+import { getArabicService, t } from "../i18n";
 import { normalizePath } from "../data/seo";
 import { pageFilms } from "../data/films";
 import Designs3D from "../pages/reusable/Designs3D";
@@ -12,6 +12,7 @@ import ServiceTools, { ServiceToolsLink } from "../tools/ServiceTools";
 // Lazy-loaded layout components
 const Footer = lazy(() => import("../pages/share/footer/Footer"));
 const ArabicServicePage = lazy(() => import("../pages/reusable/ArabicServicePage"));
+const ReadAloud = lazy(() => import("../pages/share/ReadAloud"));
 const ContactBubble = lazy(() => import("../pages/share/ContactBubble"));
 
 const Main = () => {
@@ -19,15 +20,31 @@ const Main = () => {
   const tools = serviceTools[normalizePath(pathname)];
   const films = pageFilms[normalizePath(pathname)];
 
+  // Screen readers are told when another page opens, and reading starts at its top.
+  const main = useRef(null);
+  const before = useRef(pathname);
+  const [opened, setOpened] = useState("");
+  useEffect(() => {
+    if (before.current === pathname) return undefined;
+    before.current = pathname;
+    if (!window.location.hash) main.current?.focus({ preventScroll: true });
+    const timer = setTimeout(() => setOpened(document.title), 500);
+    return () => clearTimeout(timer);
+  }, [pathname]);
+
   return (
     <div className="min-h-screen flex flex-col bg-white text-ink antialiased">
       {/* New pages open at the top; Back returns to where you were */}
       <ScrollRestoration />
+      <a href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); main.current?.scrollIntoView(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[1200] focus:px-5 focus:py-3 focus:rounded-md focus:bg-white focus:text-maroon focus:font-semibold focus:shadow-2xl focus:outline focus:outline-2 focus:outline-maroon">
+        {t(["Skip to the page content", "انتقل إلى محتوى الصفحة"])}
+      </a>
+      <p role="status" className="sr-only">{opened}</p>
       {/* Header */}
       <Header />
 
       {/* Main Content */}
-      <main className="flex-grow">
+      <main id="main" ref={main} tabIndex={-1} className="flex-grow outline-none scroll-mt-20">
         <Suspense fallback={<Loader />}>
           <Ready />
           {tools && <ServiceToolsLink product={tools[1]} />}
@@ -52,6 +69,7 @@ const Main = () => {
       {/* Floating Contact Shortcut */}
       <Suspense fallback={null}>
         <ContactBubble />
+        <ReadAloud />
       </Suspense>
     </div>
   );

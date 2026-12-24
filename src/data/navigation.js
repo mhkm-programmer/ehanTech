@@ -5,6 +5,7 @@
  */
 
 import { toolLinks } from "./tools.js";
+import { portfolioPages, portfolioPath } from "./portfolio.js";
 
 export { toolLinks };
 
@@ -204,6 +205,7 @@ export const companyLinks = [
   { label: "Our Services", to: "/service" },
   { label: "Portfolio", to: "/portfolio" },
   { label: "Gallery", to: "/gallery" },
+  { label: "News and Updates", to: "/updates" },
   { label: "Blog", to: "/blog" },
   { label: "FAQ", to: "/faq" },
 ];
@@ -218,6 +220,7 @@ export const allLinks = [
   ),
   ...toolLinks.map((l) => ({ ...l, group: "Tools" })),
   ...companyLinks.map((l) => ({ ...l, group: "Company" })),
+  ...portfolioPages.map((p) => ({ label: p.title, to: portfolioPath(p), group: "Portfolio" })),
   { label: "Contact Us", to: "/contact", group: "Company" },
 ];
 
@@ -241,6 +244,8 @@ export function getTrail(pathname) {
       if (item) return [{ label: div.label, to: div.to }, { label: item.label, to: item.to }];
     }
   }
+  const work = portfolioPages.find((p) => portfolioPath(p) === path);
+  if (work) return [{ label: "Portfolio", to: "/portfolio" }, { label: work.title, to: path }];
   const company = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
   return company ? [{ label: company.label, to: company.to }] : [];
 }

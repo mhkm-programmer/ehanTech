@@ -52,6 +52,12 @@
             d.style.setProperty("--accent-light", c.map(function (v) { return Math.round(v + (255 - v) * 0.5); }).join(" "));
           }
         } catch (e) {}
+        try {
+          // The visitor's accessibility choices (see src/pages/share/AccessMenu.jsx).
+          var a = JSON.parse(localStorage.getItem("ehan-access") || "{}"), l = document.documentElement.classList;
+          if (a.size) l.add(a.size === 1 ? "text-l" : "text-xl2");
+          ["contrast", "still", "links"].forEach(function (k) { if (a[k]) l.add(k); });
+        } catch (e) {}
       })();
     </script>
     <meta name="application-name" content="Ehan Tech Qatar" />

@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { FaWhatsapp, FaPhoneAlt, FaChevronRight } from "react-icons/fa";
+import HeroReveal from "./HeroReveal";
 import BackgroundVideo from "./BackgroundVideo";
 import Serration from "./Serration";
 import { getPageMedia, getPageVideo } from "../../data/media";
@@ -16,6 +17,7 @@ const PageHero = ({
   title: titleProp,
   subtitle: subtitleProp,
   image,
+  imageAlt, // describes `image`, in the visitor's language
   video,
   primaryText = ["Get a free quote", "عرض سعر مجاني"],
   primaryLink,
@@ -45,8 +47,9 @@ const PageHero = ({
   return (
     <section className="relative bg-maroon-deep text-white overflow-hidden">
       <div className="absolute inset-0 md:start-[48%] lg:start-[46%]">
-        <BackgroundVideo src={clip} poster={photo} srcSet={image ? undefined : media.srcSet} alt={isArabic ? title : media.alt} />
+        <BackgroundVideo src={clip} poster={photo} srcSet={image ? undefined : media.srcSet} alt={imageAlt || (isArabic || image ? title : media.alt)} />
         <div className="absolute inset-0 bg-maroon-deep/70 md:bg-transparent md:bg-gradient-to-r md:rtl:bg-gradient-to-l md:from-maroon-deep/35 md:to-transparent" />
+        <HeroReveal key={pathname} path={pathname} />
       </div>
 
       <div className="relative grid md:grid-cols-12 md:min-h-[440px] lg:min-h-[480px]">
@@ -59,7 +62,7 @@ const PageHero = ({
 
           <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-8 py-8 md:py-16">
             {/* Breadcrumbs */}
-            <nav aria-label="Breadcrumb">
+            <nav aria-label={t(["You are here", "موقعك الحالي"])}>
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/70">
                 <li>
                   <Link to="/" className="hover:text-white focus-visible:underline">{t("Home")}</Link>

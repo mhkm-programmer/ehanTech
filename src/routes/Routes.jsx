@@ -24,6 +24,10 @@ const AboutMePage = page(() => import("../pages/about/AboutMePage"));
 const ContactPage = page(() => import("../pages/contact/ContactPage"));
 const ServicePage = page(() => import("../pages/service/ServicePage"));
 const PortfolioPage = page(() => import("../pages/portfolio/PortfolioPage"));
+const PortfolioDetail = page(() => import("../pages/portfolio/PortfolioDetail"));
+const Updates = page(() => import("../pages/Updates"));
+const Sitemap = page(() => import("../pages/Sitemap"));
+const OrderPictures = page(() => import("../pages/OrderPictures"));
 const Gallery = page(() => import("../pages/Gallery"));
 const BlogPage = page(() => import("../pages/blogs/BlogPage"));
 const ArticlePage = page(() => import("../pages/blogs/ArticlePage"));
@@ -170,7 +174,7 @@ const router = createBrowserRouter([
         <Main />
       </div>
     ),
-    errorElement: <ErrorPage />,
+    errorElement: <ErrorPage broken />,
     children: [
 
       // --- CORE PAGES ---
@@ -180,7 +184,11 @@ const router = createBrowserRouter([
       { path: "/contact", element: <ContactPage /> },
       { path: "/service", element: <ServicePage /> },
       { path: "/portfolio", element: <PortfolioPage /> },
+      { path: "/portfolio/:slug", element: <PortfolioDetail /> },
       { path: "/gallery", element: <Gallery /> },
+      { path: "/updates", element: <Updates /> },
+      { path: "/sitemap", element: <Sitemap /> },
+      { path: "/order-pictures", element: <OrderPictures /> },
       { path: "/blog", element: <BlogPage /> },
       { path: "/blog/:slug", element: <ArticlePage /> },
       { path: "/faq", element: <FaqPage /> },
@@ -310,13 +318,10 @@ const router = createBrowserRouter([
       { path: "/watches-qatar", element: <RetailServicePage slug="watches-qatar" /> },
       { path: "/wallets-leather-qatar", element: <RetailServicePage slug="wallets-leather-qatar" /> },
       { path: "/sunglasses-qatar", element: <RetailServicePage slug="sunglasses-qatar" /> },
-    ],
-  },
 
-  // GLOBAL CATCH-ALL ROUTE (404)
-  {
-    path: "*",
-    element: <ErrorPage />,
+      // Unknown addresses, with the menus still there
+      { path: "*", element: <ErrorPage /> },
+    ],
   },
 ], { basename });
 

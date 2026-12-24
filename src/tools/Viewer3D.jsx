@@ -3,6 +3,7 @@ import { FaDoorClosed, FaDoorOpen, FaDownload, FaImage, FaMinus, FaPencilAlt, Fa
 import { backdrop, createStage, firstView, paper } from "./stage3d";
 import { useShape } from "./useShape";
 import { download, plainButton, toBlob } from "./ui";
+import { calm } from "../calm";
 import { t } from "../i18n";
 
 const views = [
@@ -69,7 +70,7 @@ const Viewer3D = ({ layer, room, fontsReady, onPlace }) => {
   /** Opens or closes the doors with a short movement. */
   const swing = () => {
     const [from, to] = [amount, amount > 0.5 ? 0 : 1];
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (calm()) {
       setAmount(to);
       return;
     }

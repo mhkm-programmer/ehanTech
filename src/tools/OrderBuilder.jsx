@@ -450,7 +450,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
               {uploadsOn
                 ? t(["Your photos are uploaded to us when you press send, and the message carries their links.", "تُرفع صورك إلينا عند الإرسال، وتحمل الرسالة روابطها."])
                 : photoCount
-                  ? t(["WhatsApp opens with your order. Come back here and one tap sends the design and photos to the same chat.", "يفتح واتساب ومعه طلبك. ارجع إلى هنا وبضغطة واحدة يُرسل التصميم والصور إلى المحادثة نفسها."])
+                  ? t(["Your order goes to our chat on WhatsApp, then one more tap sends the design and photos to the same chat.", "يصل طلبك إلى محادثتنا على واتساب، ثم بضغطة أخرى يُرسل التصميم والصور إلى المحادثة نفسها."])
                   : t(["Nothing is paid here. We reply with the price and when it is ready.", "لا يوجد دفع هنا. سنرد بالسعر وموعد التجهيز."])}
             </p>
           </div>

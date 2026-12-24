@@ -3,6 +3,7 @@
 // Swap any entry for a real project photo when one is available.
 
 import { getArticleByPath } from "./articles.js";
+import { getPortfolioPage } from "./portfolio.js";
 import { getToolPage } from "./tools.js";
 
 const u = (id, w = 1920) =>
@@ -19,6 +20,8 @@ const photos = {
   "/service": ["photo-1778074762022-c33cc42f79ae", "Two construction workers review plans on a tablet"],
   "/portfolio": ["photo-1775152495679-232c17c7dec2", "Modern architectural interior with glass dome ceiling"],
   "/gallery": ["photo-1774199496664-a9690967be5a", "Modern living room with fireplace and large windows"],
+  "/updates": ["photo-1604433203862-93bc73b0f1e9", "White high rise buildings during daytime"],
+  "/sitemap": ["photo-1782290547018-8bb89b8edf07", "Drafting table with transparent stool and wooden sawhorses"],
   "/blog": ["photo-1782290547018-8bb89b8edf07", "Drafting table with transparent stool and wooden sawhorses"],
   "/faq": ["photo-1766066014237-00645c74e9c6", "A smiling woman wearing a headset at a computer"],
   "/terms": ["photo-1681505531034-8d67054e07f6", "Two people shaking hands over a piece of paper"],
@@ -128,7 +131,7 @@ const photos = {
 
 export function getPageMedia(pathname) {
   const key = pathname.replace(/\/+$/, "") || "/";
-  const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key))?.photoOf] || photos["/"];
+  const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key) || getPortfolioPage(key))?.photoOf] || photos["/"];
   return {
     image: u(entry[0]),
     srcSet: srcSet(entry[0]),

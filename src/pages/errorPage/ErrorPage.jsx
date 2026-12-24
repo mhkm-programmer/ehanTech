@@ -1,83 +1,52 @@
 import { Link } from "react-router-dom";
+import { FaRedo, FaWhatsapp } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
+import LinkPicture from "../reusable/LinkPicture";
+import Serration from "../reusable/Serration";
 import { Ready } from "../reusable/Loader";
+import SiteSearch from "../share/SiteSearch";
+import { popular } from "../../data/products";
+import { site } from "../../data/site";
 import { t } from "../../i18n";
-import { FaHardHat, FaHome, FaBuilding, FaWhatsapp } from "react-icons/fa";
 
-const ErrorPage = () => {
+const button = "inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 rounded-md font-semibold";
+
+/** Unknown addresses, inside the normal page. `broken`: the page itself failed, so it stands alone. */
+const ErrorPage = ({ broken = false }) => {
+  const Box = broken ? "main" : "div";
   return (
-    <main
-      className="bg-white"
-    >
+    <Box>
       <Ready />
-      <PageTitle title="404 Page Not Found | Ehan Tech Qatar" />
-
-      <div
-        className="max-w-screen-xl mx-auto px-4 flex items-center justify-start min-h-screen md:px-8"
-      >
-        <div className="max-w-6xl mx-auto w-full flex flex-col-reverse md:flex-row items-center gap-12">
-          {/* Image / Icon Section */}
-          <div className="w-full md:w-1/2 flex justify-center">
-            <div className="relative">
-              {/* Large 404 background */}
-              <div className="text-[180px] md:text-[250px] font-black text-maroon/5 select-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-                404
-              </div>
-              {/* Icon */}
-              <div className="relative z-10 w-64 h-64 md:w-80 md:h-80 bg-gradient-to-br from-maroon/10 to-maroon-dark/10 rounded-full flex items-center justify-center">
-                <FaHardHat className="text-maroon text-8xl md:text-9xl" />
-              </div>
-            </div>
-          </div>
-
-          {/* Text Content */}
-          <div className="w-full md:w-1/2 text-center md:text-start space-y-6">
-            <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
-
-            <div className="inline-block bg-maroon/5 text-maroon text-xs font-bold uppercase tracking-[0.25em] px-4 py-1.5 rounded-full">
-              {t(["Error 404", "خطأ 404"])}
-            </div>
-
-            <h1 className="text-gray-900 text-3xl md:text-5xl font-black leading-tight">
-              {t(["Page not found", "الصفحة غير موجودة"])}
-            </h1>
-
-            <p className="text-gray-500 text-base md:text-lg leading-relaxed">
-              {t([
-                "This page does not exist or has moved. Go back to the homepage, or message us and we will point you to the right place.",
-                "هذه الصفحة غير موجودة أو تم نقلها. عد إلى الصفحة الرئيسية أو راسلنا وسنرشدك إلى المكان الصحيح.",
-              ])}
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Link
-                to="/"
-                className="inline-flex items-center justify-center gap-2 text-white bg-maroon hover:bg-maroon-dark px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-all duration-300 shadow-lg"
-              >
-                <FaHome size={16} />
-                {t(["Go to homepage", "الصفحة الرئيسية"])}
-              </Link>
-              <a
-                href="https://wa.me/97450755702"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 text-white bg-[#0b0c10] hover:bg-gray-800 px-6 py-3 rounded-xl font-bold uppercase text-xs tracking-wider transition-all duration-300"
-              >
-                <FaWhatsapp size={16} className="text-[#25D366]" />
-                {t(["Message us", "راسلنا"])}
-              </a>
-            </div>
-
-            <div className="pt-4 flex items-center gap-2 justify-center md:justify-start">
-              <FaBuilding className="text-maroon text-sm" />
-              <span className="text-gray-400 text-xs">
-                {t(["Serving all of Qatar", "نخدم جميع أنحاء قطر"])}
-              </span>
-            </div>
+      <PageTitle title={t(broken ? ["Something went wrong", "حدث خطأ"] : ["Page not found", "الصفحة غير موجودة"])} />
+      <section className="relative bg-maroon text-white">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 md:py-24">
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{broken ? t(["This page did not open", "لم تُفتح هذه الصفحة"]) : t(["We cannot find that page", "لم نجد هذه الصفحة"])}</h1>
+          <p className="mt-4 text-lg text-white/90 max-w-xl leading-relaxed">
+            {broken
+              ? t(["Reload to try again. If it stays like this, message us and tell us which page it was.", "أعد التحميل للمحاولة مرة أخرى. وإذا استمرت المشكلة فأخبرنا بالصفحة التي كنت تفتحها."])
+              : t(["The address may have a typing mistake, or the page has moved. Search for what you need, or pick one of these.", "قد يكون في العنوان خطأ أو أن الصفحة نُقلت. ابحث عما تحتاجه أو اختر مما يلي."])}
+          </p>
+          {!broken && <div className="mt-8 max-w-xl"><SiteSearch /></div>}
+          <div className="mt-6 flex flex-wrap gap-3">
+            {broken && <button type="button" onClick={() => window.location.reload()} className={`${button} bg-white text-maroon`}><FaRedo size={14} aria-hidden="true" /> {t(["Reload the page", "أعد تحميل الصفحة"])}</button>}
+            <a href={t(["/", "/ar"])} className={`${button} border border-white/50`}>{t("Home")}</a>
+            <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className={`${button} border border-white/50 hover:bg-white/10`}><FaWhatsapp size={18} aria-hidden="true" /> {t(["Ask us on WhatsApp", "اسألنا على واتساب"])}</a>
           </div>
         </div>
-      </div>
-    </main>
+        <Serration side="bottom" className="text-maroon absolute inset-x-0 top-full w-full h-5" />
+      </section>
+      {!broken && (
+        <section className="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20" aria-labelledby="popular-heading">
+          <h2 id="popular-heading" className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(["Often looked for", "الأكثر طلباً"])}</h2>
+          <ul className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-8">
+            {popular.map((l) => (
+              <li key={l.to}><Link to={l.to} className="group block font-semibold text-ink hover:text-maroon"><LinkPicture to={l.to} className="rounded mb-3" />{t(l.label)}</Link></li>
+            ))}
+          </ul>
+          <Link to="/sitemap" className="mt-10 inline-block font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["All pages of the site", "جميع صفحات الموقع"])}</Link>
+        </section>
+      )}
+    </Box>
   );
 };
 

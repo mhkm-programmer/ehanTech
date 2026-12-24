@@ -6,6 +6,7 @@
 // under ~160.
 
 import { articles } from "./articles.js";
+import { portfolioPages, portfolioPath } from "./portfolio.js";
 import { toolPages } from "./tools.js";
 
 export const seoPages = {
@@ -43,11 +44,19 @@ export const seoPages = {
   },
   "/terms": {
     title: "Terms & Conditions",
-    description: "Terms and conditions for using the Ehan Tech Construction and Trading Services website and services in Qatar.",
+    description: "Prices, orders, made-to-measure products, delivery, payment and use of the free tools at Ehan Tech in Qatar.",
+  },
+  "/updates": {
+    title: "News and Updates",
+    description: "What is new at Ehan Tech in Doha: new services, free tools, designs you can order and company news.",
+  },
+  "/sitemap": {
+    title: "Sitemap: All Pages",
+    description: "Every page of the Ehan Tech website in one list: services, shops, free tools, portfolio, guides and company pages.",
   },
   "/privacy-policy": {
     title: "Privacy Policy",
-    description: "How Ehan Tech Construction and Trading Services collects, uses and protects your personal information.",
+    description: "How Ehan Tech Construction and Trading Services uses the information you send, what stays on your device, and your rights in Qatar.",
   },
   "/construction-maintenance-qatar": {
     title: "Construction & Maintenance Services in Qatar",
@@ -457,6 +466,10 @@ export const seoPages = {
 
 for (const a of articles) {
   seoPages[`/blog/${a.slug}`] = { title: a.title[0], description: a.summary[0] };
+}
+
+for (const p of portfolioPages) {
+  seoPages[portfolioPath(p)] = { title: `${p.title[0]} in Qatar: Our Work`, description: p.summary[0] };
 }
 
 for (const p of toolPages) {

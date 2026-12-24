@@ -2,8 +2,10 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Entries, PaperDesk, TextArea, Wide } from "./PaperDesk";
 import { company, drawDocument, newNumber, quotedItem, units } from "./documents";
+import SendOrder from "./SendOrder";
+import { paperFonts } from "./paper";
 import { today } from "./dates";
-import { NumberField, SelectField, TextField, WhatsappButton, remember } from "./ui";
+import { NumberField, SelectField, TextField, plainButton, remember } from "./ui";
 import { navGroups } from "../data/navigation";
 import { isArabic, t } from "../i18n";
 
@@ -63,7 +65,7 @@ const GetQuotation = () => {
   ].join("\n");
 
   return (
-    <PaperDesk draw={draw} name={number} title={`${t(["Quotation", "عرض سعر"])} ${number}`} actions={<WhatsappButton text={message}>{t(["Send it to us to confirm prices", "أرسله إلينا لتأكيد الأسعار"])}</WhatsappButton>}>
+    <PaperDesk draw={draw} name={number} title={`${t(["Quotation", "عرض سعر"])} ${number}`} actions={<SendOrder number={number} message={(links) => [message, ...(links || [])].join("\n")} pictures={async () => { await paperFonts(); return draw(6).pages.map(({ canvas }, i) => ({ canvas, name: `${number}-${i + 1}` })); }} whatsappLabel={["Send it to us to confirm prices", "أرسله إلينا لتأكيد الأسعار"]} className={plainButton} />}>
       <div className="grid sm:grid-cols-2 gap-4">
         <TextField label={["Your name or company", "اسمك أو اسم شركتك"]} value={who.name} onChange={set("name")} />
         <TextField label={["Phone", "الهاتف"]} maxLength={30} value={who.phone} onChange={set("phone")} />

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { FaDownload, FaSyncAlt } from "react-icons/fa";
 import { drawDesign, ideasFor, layouts, sizes } from "./designs";
@@ -10,6 +10,8 @@ import { LayerPanel, LayerStage } from "./LayerEditor";
 import { adChannels, adSums, adTimes, areas, budgetFor, interestsFor, languages, whereToSet } from "./adPlan";
 import { SelectField, ShareButton, download, plainButton, primaryButton, toBlob } from "./ui";
 import { isArabic, t } from "../i18n";
+
+const VideoAd = lazy(() => import("./VideoAd"));
 
 // Social media ads from a few keywords: picture designs in every platform's size, and
 // ad text cut to each platform's limits. Everything is made in the browser.
@@ -393,6 +395,7 @@ const tips = [
 
 const tabs = [
   ["design", ["Ad pictures", "صور الإعلان"]],
+  ["video", ["Video ad with voice", "إعلان فيديو بصوت"]],
   ["text", ["Ad text", "نص الإعلان"]],
   ["budget", ["Budget calculator", "حاسبة الميزانية"]],
   ["audience", ["Audience", "الجمهور"]],
@@ -403,6 +406,9 @@ const AdsTools = () => {
   const { hash } = useLocation();
   const [open, setOpen] = useState(() => (tabs.some(([k]) => `#${k}` === hash) ? hash.slice(1) : "design"));
   const [f, set] = useForm();
+  // The video tab stays loaded once opened, so its pictures and voice are not lost.
+  const [filming, setFilming] = useState(open === "video");
+  useEffect(() => { if (open === "video") setFilming(true); }, [open]);
   return (
     <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-6 lg:gap-8 lg:items-start">
       <div className="flex flex-col gap-5 lg:sticky lg:top-24">
@@ -416,6 +422,7 @@ const AdsTools = () => {
           ))}
         </div>
         {open === "design" && <Designs f={f} />}
+        {filming && <div className={open === "video" ? "contents" : "hidden"}><Suspense fallback={null}><VideoAd f={f} /></Suspense></div>}
         {open === "text" && <Texts f={f} />}
         {open === "budget" && <Budget />}
         {open === "audience" && <Audience f={f} />}

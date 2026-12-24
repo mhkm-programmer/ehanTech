@@ -275,14 +275,14 @@ export const toolPages = [
     steps: [
       ["Type a few keywords: what you sell, the offer and your shop name.", "اكتب بضع كلمات: ما تبيعه والعرض واسم محلك."],
       ["Pick a design, add a product photo, and save it in the size for Facebook, Instagram, TikTok, Snapchat, X or Google.", "اختر تصميماً وأضف صورة المنتج واحفظه بمقاس فيسبوك أو إنستغرام أو تيك توك أو سناب أو إكس أو جوجل."],
-      ["Copy the ad text, already cut to each platform's length.", "انسخ نص الإعلان المقصوص مسبقاً على طول كل منصة."],
+      ["Open Video ad to join several pictures and clips with product text, music and a voice in Arabic or English. Then copy the ad text, already cut to each platform's length.", "افتح إعلان الفيديو لجمع عدة صور ومقاطع مع نص المنتج والموسيقى وصوت بالعربية أو الإنجليزية، ثم انسخ نص الإعلان المقصوص على طول كل منصة."],
     ],
     photoOf: "/digital-marketing-qatar",
     label: ["Social Media Ads Maker", "صانع إعلانات التواصل"],
     title: ["Social Media Ads Maker", "صانع إعلانات وسائل التواصل"],
     description: [
-      "Turn a few keywords into ad pictures and ad text for Facebook, Instagram, Google, TikTok, Snapchat, X and YouTube, in every size. Free, in Arabic and English.",
-      "حوّل بضع كلمات إلى صور ونصوص إعلانية لفيسبوك وإنستغرام وجوجل وتيك توك وسناب شات وإكس ويوتيوب بكل المقاسات، مجاناً وبالعربية والإنجليزية.",
+      "Make ad pictures, video ads with voice and music, and ad text for Facebook, Instagram, Google, TikTok, Snapchat, X and YouTube. Free, in Arabic and English.",
+      "أنشئ صور الإعلانات وفيديوهات بصوت وموسيقى ونصوصاً إعلانية لفيسبوك وإنستغرام وجوجل وتيك توك وسناب شات وإكس ويوتيوب، مجاناً وبالعربية والإنجليزية.",
     ],
   },
   {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { calm } from "../../calm";
 import { bannerSizes } from "../../data/media";
 
 // A muted, looping background clip with a photo poster.
@@ -12,7 +13,7 @@ const canPlayVideo = () => {
     !saveData &&
     (!effectiveType || effectiveType === "4g") &&
     window.matchMedia("(min-width: 768px)").matches &&
-    !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    !calm()
   );
 };
 

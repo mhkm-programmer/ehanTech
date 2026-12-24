@@ -1,14 +1,18 @@
 // The pictures that go with an order: the design preview and the customer's own
 // photos, as files ready to share, attach or upload.
 //
-// WhatsApp and email links carry text only. With VITE_ORDER_UPLOADS=on (see README,
-// "Order photos") the pictures are stored in the company's Firebase Storage and the
-// message carries their links, so they arrive with the order from any device.
-// Without it the order goes first and the pictures are shared right after it.
+// WhatsApp and email links carry text only. With VITE_ORDER_UPLOADS set (see README,
+// "Order photos") the pictures are stored in the company's Firebase project and the
+// message carries their link, so they arrive with the order from any device:
+//   "free"  Firestore, which needs no billing plan; /order-pictures shows them
+//   "on"    Firebase Storage
+// Without it the customer shares the pictures into the chat with one more tap.
 
 import { toBlob } from "./ui";
 
-export const uploadsOn = import.meta.env.VITE_ORDER_UPLOADS === "on" && !!import.meta.env.VITE_STORAGEBUCKET;
+const env = import.meta.env || {};
+const free = env.VITE_ORDER_UPLOADS === "free" && !!env.VITE_PROJECTID;
+export const uploadsOn = free || (env.VITE_ORDER_UPLOADS === "on" && !!env.VITE_STORAGEBUCKET);
 
 export const orderNumber = () => {
   const d = new Date();
@@ -46,9 +50,68 @@ export const toFiles = (pictures) =>
 
 export const canShare = (files) => !!files?.length && !!navigator.canShare?.({ files });
 
-/** Stores the files and gives back a link to each. Throws when any of them fails. */
+const store = () => `https://firestore.googleapis.com/v1/projects/${env.VITE_PROJECTID}/databases/(default)/documents/orders`;
+const MOST = 900 * 1024; // a Firestore document holds 1 MB
+
+/** The file itself when small enough, or a smaller JPEG of it. */
+async function shrink(file) {
+  if (file.size <= MOST) return file;
+  const bitmap = await createImageBitmap(file);
+  const canvas = document.createElement("canvas");
+  let blob = file;
+  for (let side = 2000; blob.size > MOST; side *= 0.75) {
+    const scale = Math.min(1, side / Math.max(bitmap.width, bitmap.height));
+    [canvas.width, canvas.height] = [Math.round(bitmap.width * scale), Math.round(bitmap.height * scale)];
+    const c = canvas.getContext("2d");
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, canvas.width, canvas.height);
+    c.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    blob = await toBlob(canvas, "image/jpeg", 0.82);
+  }
+  bitmap.close();
+  return new File([blob], file.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" });
+}
+
+const base64 = (file) => new Promise((resolve, reject) => {
+  const reader = new FileReader();
+  reader.onload = () => resolve(reader.result.split(",")[1]);
+  reader.onerror = reject;
+  reader.readAsDataURL(file);
+});
+
+/** Stores the files in Firestore and gives back the one page that shows them all. */
+async function uploadFree(number, files) {
+  const order = `${number}-${crypto.randomUUID()}`;
+  await Promise.all(files.map(async (whole, i) => {
+    const file = await shrink(whole);
+    const answer = await fetch(`${store()}/${order}/pictures?documentId=${i}&key=${env.VITE_APIKEY}&mask.fieldPaths=name`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout?.(25000),
+      body: JSON.stringify({ fields: {
+        name: { stringValue: file.name },
+        type: { stringValue: file.type },
+        picture: { bytesValue: await base64(file) },
+        at: { timestampValue: new Date().toISOString() },
+      } }),
+    });
+    if (!answer.ok) throw new Error(`upload ${answer.status}`);
+  }));
+  return [`${window.location.origin}/order-pictures?o=${order}&n=${files.length}`];
+}
+
+/** One stored picture as { name, src }, or null when it is not there. */
+export async function storedPicture(order, i) {
+  const answer = await fetch(`${store()}/${encodeURIComponent(order)}/pictures/${i}?key=${env.VITE_APIKEY}`);
+  if (!answer.ok) return null;
+  const { name, type, picture } = (await answer.json()).fields;
+  const kind = /^image\/(png|jpeg)$/.test(type.stringValue) ? type.stringValue : "image/jpeg";
+  return { name: name.stringValue, src: `data:${kind};base64,${picture.bytesValue}` };
+}
+
+/** Stores the files and gives back the links for the message. Throws when any of them fails. */
 export async function uploadFiles(number, files) {
-  const env = import.meta.env;
+  if (free) return uploadFree(number, files);
   const [{ getApps, initializeApp }, { getDownloadURL, getStorage, ref, uploadBytes }] = await Promise.all([import("firebase/app"), import("firebase/storage")]);
   const app = getApps()[0] || initializeApp({ apiKey: env.VITE_APIKEY, projectId: env.VITE_PROJECTID, appId: env.VITE_APPID, storageBucket: env.VITE_STORAGEBUCKET });
   const storage = getStorage(app);

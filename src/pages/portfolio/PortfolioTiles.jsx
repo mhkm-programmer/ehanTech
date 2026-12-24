@@ -1,0 +1,24 @@
+import { Link } from "react-router-dom";
+import { gallery } from "../../data/gallery";
+import { portfolioPages, portfolioPath } from "../../data/portfolio";
+import { t } from "../../i18n";
+
+/** The kinds of work, each with one of our own photos, leading to its page. */
+const PortfolioTiles = ({ without }) => (
+  <ul className="mt-8 grid grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-8">
+    {portfolioPages.filter((p) => p.slug !== without).map((p) => {
+      const photos = gallery.filter((g) => g.category === p.category);
+      return (
+        <li key={p.slug}>
+          <Link to={portfolioPath(p)} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon">
+            <img src={photos[0].thumb} alt="" loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded bg-limestone" />
+            <span className="mt-3 block text-lg font-semibold text-ink group-hover:text-maroon">{t(p.title)}</span>
+            <span className="block text-gray-600">{t([`${photos.length} photos`, `عدد الصور: ${photos.length}`])}</span>
+          </Link>
+        </li>
+      );
+    })}
+  </ul>
+);
+
+export default PortfolioTiles;

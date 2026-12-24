@@ -4,14 +4,15 @@ import ModelPlayer from "./ModelPlayer";
 import { movesFor } from "./modelMoves";
 import { makeModelSheets } from "./modelSheets";
 import { printSheets } from "./sheetPage";
-import { TextField, WhatsappButton, download, plainButton, primaryButton, toBlob } from "./ui";
+import SendOrder from "./SendOrder";
+import { TextField, download, plainButton, primaryButton, toBlob } from "./ui";
 import { t } from "../i18n";
 
 const tabs = [["live", ["Live 3D", "عرض حي"]], ["sheets", ["Drawings to print", "رسومات للطباعة"]]];
 const chip = (on) => `min-h-[44px] px-3.5 rounded-md border text-sm font-semibold ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-800 hover:border-maroon hover:text-maroon"}`;
 
 /** A full-screen look at the 3D design: playing, or as drawings with sizes to print, save or send. */
-const ModelPreview = ({ parts, place, photo, sheet, message, onClose }) => {
+const ModelPreview = ({ parts, place, photo, sheet, number, message, onClose }) => {
   const dialog = useRef(null);
   const [tab, setTab] = useState("live");
   const [move, setMove] = useState("tour");
@@ -43,7 +44,7 @@ const ModelPreview = ({ parts, place, photo, sheet, message, onClose }) => {
               <button type="button" disabled={!pages.length} onClick={() => pages.forEach(({ blob }, i) => setTimeout(() => download(blob, `ehan-tech-3d-${i + 1}.png`), i * 300))} className={plainButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save as pictures", "حفظ كصور"])}</button>
             </>
           )}
-          <WhatsappButton text={message} className={plainButton}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          <SendOrder number={number} message={message} pictures={() => makeModelSheets({ ...sheet, name: name.trim() }).map((canvas, i) => ({ canvas, name: `${number}-design-${i + 1}` }))} whatsappLabel={["Ask for a quote", "اطلب عرض سعر"]} className={plainButton} />
         </div>
         <div className="flex-1 overflow-y-auto p-3 sm:p-6">
           {tab === "live" ? (

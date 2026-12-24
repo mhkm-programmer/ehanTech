@@ -7,6 +7,7 @@ import { registration, leadership } from "../../data/company";
 import { gallery } from "../../data/gallery";
 import { navGroups } from "../../data/navigation";
 import { site } from "../../data/site";
+import { updates } from "../../data/updates";
 import { t } from "../../i18n";
 
 const principles = [
@@ -147,6 +148,25 @@ const AboutMePage = () => (
             </div>
           ))}
         </div>
+      </div>
+    </section>
+
+    {/* News */}
+    <section className="pt-20 md:pt-24">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className={h2}>{t(["What is new", "آخر المستجدات"])}</h2>
+          <Link to="/updates" className="font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["All news", "جميع الأخبار"])}</Link>
+        </div>
+        <ul className="mt-10 grid md:grid-cols-3 gap-8">
+          {updates.slice(0, 3).map((u) => (
+            <li key={u.title[0]} className="border-t-2 border-maroon pt-5">
+              <h3 className="text-xl font-semibold text-ink">{t(u.title)}</h3>
+              <p className="mt-2 text-gray-600 leading-relaxed">{t(u.text)}</p>
+              <Link to={u.to} className="mt-3 inline-block font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(u.link)}</Link>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
 

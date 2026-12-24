@@ -114,6 +114,25 @@ A new product needs an entry in `products.js` and a builder in `models.js`.
    and calculators are in `src/tools/calculators.js`. Customer photos stay in the
    browser; nothing is uploaded.
 
+### Portfolio, news and legal pages
+
+- `src/data/portfolio.js`: one page for each kind of work. Its photos come from `src/data/gallery.js` by category.
+- `src/data/updates.js`: company news, newest first. Only things that have really happened.
+- `src/data/legal.js`: the Privacy Policy and Terms. Change `legalDate` when the text changes.
+- `src/data/nextSteps.js`: what each free tool offers the customer to order next.
+
+### Pictures and words in the menus
+
+`src/pages/reusable/LinkPicture.jsx` gives every menu link its picture. A new shop product needs an icon there,
+or a drawing in `public/photos/shop/<item>.webp`. `src/data/searchWords.js` lists the everyday words, in Arabic
+and English, that lead to each page in the site search.
+
+### Accessibility
+
+`src/pages/share/AccessMenu.jsx` holds the visitor's choices (text size, contrast, no movement, underlined links)
+and `ReadAloud.jsx` reads the page aloud with the device's own voice. Use `calm()` from `src/calm.js` before starting
+any movement in code.
+
 ### Languages
 
 English pages are at `/...` and Arabic pages at `/ar/...` (right to left).
@@ -131,16 +150,34 @@ firebase deploy --only hosting
 
 Customers add photos to an order in every shop. A WhatsApp or email link can only carry text, so there are two ways the photos arrive:
 
-- **Uploads off (the default).** The order text opens in WhatsApp or email first. The customer then taps once more to share the photos, or saves and attaches them.
-- **Uploads on.** The photos go to Firebase Storage and the message carries a link to each one, so nothing is left to attach.
+- **Uploads off (the default).** On a phone the customer sees two steps: open our chat, then share the design and photos into it. On a computer the order picture is on the clipboard, ready to paste.
+- **Uploads on.** The photos go to the company's Firebase project and the message carries their link, so nothing is left to attach.
 
-To switch uploads on:
+### Free uploads (no bank card)
 
-1. In the Firebase console, open Storage and set it up. Firebase may ask for a billing plan.
-2. Put the rules in place: `firebase deploy --only storage`. They let visitors add JPEG and PNG photos up to 6 MB, and nothing else. Anyone who has a photo's link can open it.
+1. In the Firebase console open **Firestore Database** and press **Create database** (production mode, any region).
+2. Open its **Rules** tab, paste everything from `firestore.rules` and press **Publish**. Visitors can then add order pictures, and nothing else. Anyone who has an order's link can open its pictures.
+3. Add `VITE_ORDER_UPLOADS=free` to `.env.local`, then build and deploy.
+
+The link in the order opens `/order-pictures`, which shows the pictures with a button to save each one. The free plan holds 1 GB; delete old orders in the console.
+
+### Firebase Storage
+
+1. In the Firebase console, open Storage and set it up. Firebase asks for a billing plan.
+2. Put the rules in place: `firebase deploy --only storage`. They let visitors add JPEG and PNG photos up to 6 MB, and nothing else.
 3. Add `VITE_ORDER_UPLOADS=on` to `.env.local`, then build and deploy.
 
 Photos are kept until you delete them in the console.
+
+## AI voice for video ads
+
+The ads maker makes videos from pictures and clips. The customer can always record a voice or add a sound file. To add an AI voice in Arabic and English (Google Gemini, through Firebase AI Logic):
+
+1. In the Firebase console open **AI Logic**, press **Get started** and choose the **Gemini Developer API**.
+2. Turn on **App Check** for the website there, so other sites cannot use up your allowance.
+3. Add `VITE_AI_VOICE=on` to `.env.local` (and `VITE_RECAPTCHA_KEY=` with the App Check site key), then build and deploy.
+
+The script text is sent to Google to be read aloud. Without the setting the AI voice button is not shown.
 
 
 `firebase.json` serves `dist/`, where the build has written one HTML file per page.

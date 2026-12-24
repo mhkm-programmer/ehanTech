@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { FaExpand, FaPause, FaPlay } from "react-icons/fa";
 import { createModelStage } from "./modelStage";
 import { playModel } from "./modelMoves";
+import { calm } from "../calm";
 import { t } from "../i18n";
 
 const button = "w-11 h-11 shrink-0 grid place-items-center rounded-full bg-maroon text-white hover:bg-maroon-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon";
-const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Plays a 3D design like a video, over and over, while it is on the screen. Dragging it

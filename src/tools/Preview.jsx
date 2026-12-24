@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { FaDownload, FaPrint, FaTimes } from "react-icons/fa";
 import { makeSheets } from "./sheet";
 import { printSheets } from "./sheetPage";
-import { TextField, WhatsappButton, download, plainButton, primaryButton, toBlob } from "./ui";
+import SendOrder from "./SendOrder";
+import { TextField, download, plainButton, primaryButton, toBlob } from "./ui";
 import { t } from "../i18n";
 
 const Picture = ({ canvas, label, className, style }) => {
@@ -41,7 +42,7 @@ const Compare = ({ before, after }) => {
 const tabs = [["sheets", ["Presentation", "العرض"]], ["compare", ["Before and after", "قبل وبعد"]]];
 
 /** A full-screen look at the finished design, ready to print, save or send. */
-const Preview = ({ before, after, items, message, onClose }) => {
+const Preview = ({ before, after, items, number, message, onClose }) => {
   const dialog = useRef(null);
   const [tab, setTab] = useState("sheets");
   const [name, setName] = useState("");
@@ -87,7 +88,7 @@ const Preview = ({ before, after, items, message, onClose }) => {
           </div>
           <button type="button" disabled={!pages.length} onClick={() => printSheets(pages.map(({ url }) => url))} className={primaryButton}><FaPrint size={15} aria-hidden="true" /> {t(["Print or save as PDF", "طباعة أو حفظ PDF"])}</button>
           <button type="button" disabled={!pages.length} onClick={saveAll} className={plainButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save as pictures", "حفظ كصور"])}</button>
-          <WhatsappButton text={message} className={plainButton}>{t(["Ask for a quote", "اطلب عرض سعر"])}</WhatsappButton>
+          <SendOrder number={number} message={message} pictures={() => makeSheets({ before, after, items, views: views || items.map(() => null), name: name.trim() }).map((canvas, i) => ({ canvas, name: `${number}-design-${i + 1}` }))} whatsappLabel={["Ask for a quote", "اطلب عرض سعر"]} className={plainButton} />
           <button type="button" onClick={onClose} className={`${plainButton} ms-auto`}><FaTimes size={15} aria-hidden="true" /> {t(["Close", "إغلاق"])}</button>
         </div>
         <div className="flex-1 overflow-y-auto p-4 sm:p-8">

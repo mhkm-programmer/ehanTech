@@ -32,6 +32,10 @@ import { faqs } from "../src/data/faqs.js";
 import { articles, getArticleByPath } from "../src/data/articles.js";
 import { bodies } from "../src/pages/blogs/articleBodies.js";
 import { getToolPage } from "../src/data/tools.js";
+import { gallery } from "../src/data/gallery.js";
+import { getPortfolioPage, portfolioPages, portfolioPath } from "../src/data/portfolio.js";
+import { privacy, terms } from "../src/data/legal.js";
+import { updates } from "../src/data/updates.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
@@ -64,6 +68,7 @@ for (const group of navGroups) {
 }
 const otherLinks = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }];
 for (const link of otherLinks) trail[link.to] = [{ name: link.label, path: link.to }];
+const portfolioPaths = new Set(portfolioPages.map(portfolioPath));
 const isService = (path) => Boolean(trail[path]) && !otherLinks.some((l) => l.to === path);
 
 const business = {
@@ -135,7 +140,7 @@ function structuredData(path, seo, media, lang) {
     inLanguage: lang,
   });
   if (path !== "/") {
-    const here = [...(path.startsWith("/blog/") ? trail["/blog"] : []), { name: seo.title, path }];
+    const here = [...(path.startsWith("/blog/") ? trail["/blog"] : portfolioPaths.has(path) ? trail["/portfolio"] : []), { name: seo.title, path }];
     const crumbs = [{ name: "Home", path: "/" }, ...(trail[path] || here)];
     graph.push({
       "@type": "BreadcrumbList",
@@ -250,9 +255,18 @@ function bodyFor(path, seo, lang) {
   const arabic = lang === "ar" && services[path];
   if (arabic) parts.push(arabic.flat(Infinity).filter((text) => typeof text === "string" && text !== seo.description).map(p).join(""));
   if (division) parts.push(section(word(division.label, lang), links([division, ...division.items].filter((l) => l.to !== path))));
-  if (path === "/" || path === "/service") for (const d of divisions) parts.push(section(word(d.label, lang), links([d, ...d.items])));
+  if (path === "/" || path === "/service" || path === "/sitemap") for (const d of divisions) parts.push(section(word(d.label, lang), links([d, ...d.items])));
   if (path === "/faq") for (const topic of faqs) parts.push(section(topic.topic[i], topic.items.map(({ q, a }) => `<h3>${esc(q[i])}</h3>${p(a[i])}`).join("")));
   if (path === "/blog") parts.push(links(articles.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] }))));
+  if (path === "/portfolio" || path === "/sitemap") parts.push(links(portfolioPages.map((w) => ({ to: portfolioPath(w), label: w.title[i] }))));
+  const work = getPortfolioPage(path);
+  if (work) {
+    parts.push(gallery.filter((g) => g.category === work.category).map((g) => `<figure><img src="${g.thumb}" alt="${esc(g.caption[i])}" loading="lazy" /><figcaption>${esc(g.caption[i])}</figcaption></figure>`).join(""));
+    parts.push(`<ul>${[...work.choose, ...work.send].map((x) => `<li>${esc(x[i])}</li>`).join("")}</ul>`);
+  }
+  const legal = { "/terms": terms, "/privacy-policy": privacy }[path];
+  if (legal) for (const s of legal) parts.push(section(s.title[i], [...(s.text || []), ...(s.list || [])].map((x) => p(x[i])).join("")));
+  if (path === "/updates") for (const u of updates) parts.push(section(u.title[i], p(u.date) + p(u.text[i])));
   const article = getArticleByPath(path);
   if (article) for (const part of bodies[article.slug]) parts.push(section(part.heading[i], part.text.map((text) => p(text[i])).join("")));
   const tool = getToolPage(path);
@@ -287,13 +301,15 @@ for (const [path, english] of Object.entries(seoPages)) {
   }
 }
 
+// Pages that work but stay out of search engines and the sitemap
+const hidden = (title) => (html) => html
+  .replace(blockRe, () => `${START}\n    <title>${title} | Ehan Tech Qatar</title>\n    ${END}`)
+  .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />');
+writeFileSync(resolve(dist, "order-pictures.html"), hidden("Order pictures")(template));
+writeFileSync(resolve(dist, "ar", "order-pictures.html"), hidden("صور الطلب")(arabicTemplate));
+
 // Unknown addresses
-writeFileSync(
-  resolve(dist, "404.html"),
-  template
-    .replace(blockRe, () => `${START}\n    <title>Page not found | Ehan Tech Qatar</title>\n    ${END}`)
-    .replace(/<meta name="robots"[^>]*>/, '<meta name="robots" content="noindex" />')
-);
+writeFileSync(resolve(dist, "404.html"), hidden("Page not found")(template));
 
 // Sitemap and robots
 const today = new Date().toISOString().slice(0, 10);

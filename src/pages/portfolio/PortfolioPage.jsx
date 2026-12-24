@@ -5,18 +5,14 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import FilterBar from "../reusable/FilterBar";
 import ContactCta from "../reusable/ContactCta";
+import PortfolioTiles from "./PortfolioTiles";
 import RoomsPlanner from "../../tools/RoomsPlanner";
 import { categories, projects } from "../../data/projects";
 import { plainButton } from "../../tools/ui";
 import { profiles } from "../../data/profiles";
-import { gallery } from "../../data/gallery";
 import { t } from "../../i18n";
 
-const strip = ["project-2", "door1", "majlis1"].map((name) =>
-  gallery.find((p) => p.src === `/photos/${name}.webp`)
-);
-
-// Kinds of project, each linked to its service page, and the project calculator.
+// Our own work by kind, then the kinds of project we take on, each linked to its service page, and the project calculator.
 const PortfolioPage = () => {
   const [filter, setFilter] = useState("all");
   const shown = projects.filter((p) => filter === "all" || p.category === filter);
@@ -32,7 +28,17 @@ const PortfolioPage = () => {
         ]}
       />
 
-      <section className="py-20 md:py-24">
+      <section className="py-12 md:py-24">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Our work, in our own photos", "أعمالنا بصورنا"])}</h2>
+            <Link to="/gallery" className="font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["All photos", "جميع الصور"])}</Link>
+          </div>
+          <PortfolioTiles />
+        </div>
+      </section>
+
+      <section className="border-t border-gray-200 py-12 md:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
             {t(["Projects we take on", "المشاريع التي ننفذها"])}
@@ -87,27 +93,6 @@ const PortfolioPage = () => {
                     </a>
                   ))}
                 </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="bg-limestone py-20 md:py-24">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-3xl font-bold text-ink tracking-tight">{t(["Photos from our sites", "صور من مواقعنا"])}</h2>
-            <Link to="/gallery" className="font-semibold text-maroon underline underline-offset-4 hover:no-underline">
-              {t(["Open the gallery", "افتح معرض الصور"])}
-            </Link>
-          </div>
-          <ul className="mt-10 grid sm:grid-cols-3 gap-4">
-            {strip.map((p) => (
-              <li key={p.src}>
-                <figure>
-                  <img src={p.thumb} alt={t(p.caption)} loading="lazy" className="w-full aspect-[4/3] object-cover rounded" />
-                  <figcaption className="mt-3 text-gray-600">{t(p.caption)}</figcaption>
-                </figure>
               </li>
             ))}
           </ul>

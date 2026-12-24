@@ -678,7 +678,7 @@ const ProductDesigner = ({ product = "curtain", style }) => {
       )}
       {preview && (
         <Suspense fallback={null}>
-          <Preview {...preview} message={message(null)} onClose={() => setPreview(null)} />
+          <Preview {...preview} number={number} message={message} onClose={() => setPreview(null)} />
         </Suspense>
       )}
     </div>

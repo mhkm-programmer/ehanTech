@@ -1,0 +1,19 @@
+rules_version = '2';
+
+// Pictures customers send with an order (VITE_ORDER_UPLOADS=free, see README).
+// Anyone may add a picture to an order whose name cannot be guessed, and open it with
+// that name. Nobody can list, change or delete orders from the website.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /orders/{order}/pictures/{number} {
+      allow get: if true;
+      allow create: if order.size() > 40
+        && number.matches('[0-9]{1,2}')
+        && request.resource.data.keys().hasOnly(['name', 'type', 'picture', 'at'])
+        && request.resource.data.name is string && request.resource.data.name.size() < 120
+        && request.resource.data.type in ['image/jpeg', 'image/png']
+        && request.resource.data.picture is bytes
+        && request.resource.data.at is timestamp;
+    }
+  }
+}

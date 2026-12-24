@@ -503,7 +503,7 @@ const ModelMaker = () => {
       <ModelFilm parts={seen} place={place} photo={photo} onPlace={setPlace} title={shown.length === 1 ? thingName(shown[0][1]) : t(["Your 3D design", "تصميمك ثلاثي الأبعاد"])} detail={`${sizeText([w, h, d])} ${t(CM)}`} />
     </Suspense>}
     </div>
-    {preview && <Suspense fallback={null}><ModelPreview parts={seen} place={place} photo={photo} sheet={preview} message={message(null)} onClose={() => setPreview(null)} /></Suspense>}
+    {preview && <Suspense fallback={null}><ModelPreview parts={seen} place={place} photo={photo} sheet={preview} number={number} message={message} onClose={() => setPreview(null)} /></Suspense>}
     </>
   );
 };

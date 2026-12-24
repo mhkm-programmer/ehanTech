@@ -3,6 +3,7 @@ import { services } from "./servicesAr.js";
 import { navGroups } from "../data/navigation.js";
 import { toolPages } from "../data/tools.js";
 import { getArticleByPath } from "../data/articles.js";
+import { portfolioPages, portfolioPath } from "../data/portfolio.js";
 
 export { services };
 
@@ -27,6 +28,7 @@ export const words = {
   "Our Services": "خدماتنا",
   Portfolio: "أعمالنا",
   Gallery: "معرض الصور",
+  "News and Updates": "الأخبار والمستجدات",
   Blog: "المدونة",
   FAQ: "الأسئلة الشائعة",
   "Contact Us": "اتصل بنا",
@@ -167,14 +169,18 @@ const companySeo = {
   "/gallery": ["معرض الصور", "صور من أعمال إيهان تيك في قطر: مجالس وستائر ومطابخ وخزائن وأبواب وواجهات وأثاث مكتبي."],
   "/blog": ["المدونة", "نصائح وأدلة عملية من إيهان تيك عن التجديد والستائر والأرضيات والتكييف في قطر."],
   "/faq": ["الأسئلة الشائعة", "إجابات عن الأسئلة المتكررة حول خدمات إيهان تيك وعروض الأسعار والضمان والدفع في قطر."],
-  "/terms": ["الشروط والأحكام", "شروط وأحكام استخدام موقع وخدمات إيهان تيك في قطر."],
-  "/privacy-policy": ["سياسة الخصوصية", "كيف تجمع إيهان تيك معلوماتك الشخصية وتستخدمها وتحميها."],
+  "/updates": ["الأخبار والمستجدات", "جديد إيهان تيك في الدوحة: خدمات جديدة وأدوات مجانية وتصاميم يمكنك طلبها وأخبار الشركة."],
+  "/sitemap": ["خريطة الموقع: جميع الصفحات", "كل صفحات موقع إيهان تيك في قائمة واحدة: الخدمات والمتاجر والأدوات المجانية والأعمال والأدلة وصفحات الشركة."],
+  "/terms": ["الشروط والأحكام", "الأسعار والطلبات والمنتجات حسب المقاس والتوصيل والدفع واستخدام الأدوات المجانية لدى إيهان تيك في قطر."],
+  "/privacy-policy": ["سياسة الخصوصية", "كيف تستخدم إيهان تيك المعلومات التي ترسلها، وما يبقى على جهازك، وحقوقك في قطر."],
 };
 
 for (const page of toolPages) {
   words[page.label[0]] = page.label[1];
   companySeo[page.to] = [page.title[1], page.description[1]];
 }
+
+for (const p of portfolioPages) companySeo[portfolioPath(p)] = [`${p.title[1]}: من أعمالنا في قطر`, p.summary[1]];
 
 const serviceLabels = {};
 for (const group of navGroups)
