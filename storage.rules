@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Photos customers attach to an order. Anyone may add a picture to an order's own
+// folder, whose name cannot be guessed; nobody can list, change or delete from the website.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /orders/{order}/{photo} {
+      allow get: if true;
+      allow create: if order.size() > 20
+        && request.resource.size < 6 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png)');
+    }
+  }
+}

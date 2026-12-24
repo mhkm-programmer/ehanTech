@@ -1,54 +1,71 @@
-const PageTitle = ({
-  title,
-  description = "Ehan Tech Construction and Trading Services — premier Qatari enterprise delivering civil construction, aluminium & glass, tents, furniture, cleaning, manpower, events, and digital solutions since 2009.",
-  keywords = "Ehan Tech, construction Qatar, contracting Doha, aluminium glass Qatar, furniture Qatar, cleaning services, manpower supply, events Qatar, digital marketing Qatar",
-  image = "https://8upload.com/image/685c9a9746ecf/IMG-20250625-WA0038.jpg",
-  url,
-}) => {
-  const fullTitle = `${title} | Ehan Tech Qatar`;
-  const pageUrl = url || window.location.href;
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { site } from "../../data/site";
+import { normalizePath } from "../../data/seo";
+import { getPageMedia } from "../../data/media";
+import { getFullTitle, getLocalSeo, lang, pathIn } from "../../i18n";
 
-  // Update the document head directly — no packages needed
-  document.title = fullTitle;
+const DEFAULT_DESCRIPTION =
+  "Ehan Tech Construction and Trading Services: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events, digital and retail services in Qatar.";
+const DEFAULT_KEYWORDS =
+  "Ehan Tech, construction Qatar, contracting Doha, aluminium glass Qatar, curtains Qatar, furniture Qatar, cleaning services Qatar, manpower supply Qatar, events Qatar, mobile shop Qatar, printing Qatar";
 
-  // Helper to set or update meta tags
-  const setMeta = (name, content, property = false) => {
-    const attr = property ? "property" : "name";
-    let el = document.querySelector(`meta[${attr}="${name}"]`);
-    if (!el) {
-      el = document.createElement("meta");
-      el.setAttribute(attr, name);
-      document.head.appendChild(el);
-    }
-    el.setAttribute("content", content);
-  };
-
-  // Set all meta tags
-  setMeta("description", description);
-  setMeta("keywords", keywords);
-  setMeta("author", "Ehan Tech Construction and Trading Services");
-  setMeta("og:title", fullTitle, true);
-  setMeta("og:description", description, true);
-  setMeta("og:image", image, true);
-  setMeta("og:url", pageUrl, true);
-  setMeta("og:type", "website", true);
-  setMeta("og:site_name", "Ehan Tech Qatar", true);
-  setMeta("twitter:card", "summary_large_image");
-  setMeta("twitter:title", fullTitle);
-  setMeta("twitter:description", description);
-  setMeta("twitter:image", image);
-  setMeta("theme-color", "#8A1538");
-
-  // Canonical link
-  let link = document.querySelector("link[rel='canonical']");
-  if (!link) {
-    link = document.createElement("link");
-    link.setAttribute("rel", "canonical");
-    document.head.appendChild(link);
+const setMeta = (key, content, attr = "name") => {
+  let el = document.head.querySelector(`meta[${attr}="${key}"]`);
+  if (!el) {
+    el = document.createElement("meta");
+    el.setAttribute(attr, key);
+    document.head.appendChild(el);
   }
-  link.setAttribute("href", pageUrl);
+  el.setAttribute("content", content);
+};
 
-  return null; // No DOM output needed
+const setLink = (rel, href) => {
+  let el = document.head.querySelector(`link[rel="${rel}"]`);
+  if (!el) {
+    el = document.createElement("link");
+    el.setAttribute("rel", rel);
+    document.head.appendChild(el);
+  }
+  el.setAttribute("href", href);
+};
+
+// Keeps the tab title and the search/social tags in step with the current
+// route. Text comes from src/data/seo.js when the route is listed there,
+// otherwise from the props the page passes in.
+const PageTitle = ({ title, description, keywords = DEFAULT_KEYWORDS, image }) => {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    const path = normalizePath(pathname);
+    const seo = getLocalSeo(path);
+    const media = getPageMedia(path);
+
+    const pageTitle = getFullTitle(seo?.title || title || site.shortName);
+    const pageDescription = seo?.description || description || DEFAULT_DESCRIPTION;
+    const pageImage = image || media.share;
+    const pageUrl = `${site.url}${pathIn(lang, path)}`;
+
+    document.title = pageTitle;
+    setMeta("description", pageDescription);
+    setMeta("keywords", keywords);
+
+    setMeta("og:title", pageTitle, "property");
+    setMeta("og:description", pageDescription, "property");
+    setMeta("og:image", pageImage, "property");
+    setMeta("og:image:alt", media.alt, "property");
+    setMeta("og:url", pageUrl, "property");
+    setMeta("og:locale", `${lang}_QA`, "property");
+
+    setMeta("twitter:title", pageTitle);
+    setMeta("twitter:description", pageDescription);
+    setMeta("twitter:image", pageImage);
+    setMeta("twitter:image:alt", media.alt);
+
+    setLink("canonical", pageUrl);
+  }, [pathname, title, description, keywords, image]);
+
+  return null;
 };
 
 export default PageTitle;

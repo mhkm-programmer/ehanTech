@@ -1,0 +1,227 @@
+import { useRef, useState } from "react";
+import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaQrcode, FaRegSmile, FaShapes, FaTrash } from "react-icons/fa";
+import { Slider, Swatches, Tick, classes } from "./controls";
+import { extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, shapeKinds, spread, stickers } from "./designLayers";
+import { FileButton, SelectField, TextField, photoError, photoToCanvas, plainButton } from "./ui";
+import { t } from "../i18n";
+
+export const layerColours = [
+  ["#1F1D24", ["Black", "أسود"]], ["#FFFFFF", ["White", "أبيض"]], ["#8A1538", ["Maroon", "عنابي"]], ["#1F3F77", ["Blue", "أزرق"]],
+  ["#C8A464", ["Gold", "ذهبي"]], ["#C21A2A", ["Red", "أحمر"]], ["#2F6B4F", ["Green", "أخضر"]], ["#E58A1F", ["Orange", "برتقالي"]],
+];
+const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
+
+/** Lies over the product picture: tap a part to choose it, drag to move, pull the corner to size and turn. `aspect` is the picture's width over its height. */
+export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 1, children }) => {
+  const [sx, sy] = spread(aspect);
+  const layers = kept.map((l) => ({ ...l, x: l.x * sx, y: l.y * sy }));
+  const box = useRef(null);
+  const drag = useRef(null);
+  const at = (e) => {
+    const r = box.current.getBoundingClientRect();
+    return [((e.clientX - r.left) / r.width) * 400 * sx, ((e.clientY - r.top) / r.height) * 400 * sy];
+  };
+  const layer = layers.find((l) => l.id === chosen);
+  const change = (id, { x, y, ...more }) =>
+    onChange(kept.map((l) => (l.id === id ? { ...l, ...more, ...(x !== undefined && { x: x / sx }), ...(y !== undefined && { y: y / sy }) } : l)));
+  const down = (e) => {
+    const [x, y] = at(e);
+    const hit = layerAt(layers, x, y);
+    onChoose(hit?.id || null);
+    if (!hit) return;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { id: hit.id, dx: hit.x - x, dy: hit.y - y };
+  };
+  const pull = (e) => {
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    const [x, y] = at(e);
+    drag.current = { id: layer.id, pull: true, far: Math.hypot(x - layer.x, y - layer.y), angle: Math.atan2(y - layer.y, x - layer.x), size: layer.size, turn: layer.turn };
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const [x, y] = at(e);
+    if (!d.pull) {
+      // It catches on the middle lines, so centring is easy.
+      const snap = (n, long) => (Math.abs(n - long / 2) < 4 ? long / 2 : clamp(n, 0, long));
+      change(d.id, { x: snap(x + d.dx, 400 * sx), y: snap(y + d.dy, 400 * sy) });
+      return;
+    }
+    const l = layers.find(({ id }) => id === d.id);
+    let turn = d.turn + ((Math.atan2(y - l.y, x - l.x) - d.angle) * 180) / Math.PI;
+    turn = Math.round((((turn + 180) % 360) + 360) % 360 - 180);
+    if (Math.abs(turn) < 5) turn = 0;
+    change(d.id, { size: clamp((d.size * Math.hypot(x - l.x, y - l.y)) / Math.max(d.far, 4), 6, 900), turn });
+  };
+  const up = () => { drag.current = null; };
+  const keys = (e) => {
+    if (!layer) return;
+    const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+    if (step) {
+      e.preventDefault();
+      change(layer.id, { x: clamp(layer.x + step[0], 0, 400 * sx), y: clamp(layer.y + step[1], 0, 400 * sy) });
+    } else if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      onChange(kept.filter((l) => l.id !== layer.id));
+      onChoose(null);
+    }
+  };
+  const [w, h] = layer ? extent(layer) : [0, 0];
+  return (
+    <div
+      ref={box}
+      dir="ltr"
+      tabIndex={layers.length ? 0 : -1}
+      role="group"
+      aria-label={t(["Your design. Arrow keys move the chosen part.", "تصميمك. حرّك الجزء المختار بأسهم لوحة المفاتيح."])}
+      onPointerDown={layers.length ? down : undefined}
+      onPointerMove={move}
+      onPointerUp={up}
+      onPointerCancel={up}
+      onKeyDown={keys}
+      className={`relative overflow-hidden rounded-md ${classes.focus} ${layers.length ? "touch-none cursor-move select-none" : ""}`}
+    >
+      {children}
+      {layer && (
+        <div className="absolute border-2 border-dashed border-maroon pointer-events-none" style={{ left: `${layer.x / 4 / sx}%`, top: `${layer.y / 4 / sy}%`, width: `${w / 4 / sx}%`, height: `${h / 4 / sy}%`, transform: `translate(-50%, -50%) rotate(${layer.turn}deg)` }}>
+          <span onPointerDown={pull} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="absolute -right-4 -bottom-4 w-8 h-8 flex items-center justify-center pointer-events-auto cursor-nwse-resize touch-none">
+            <span className="w-4 h-4 rounded-full bg-white border-2 border-maroon shadow" />
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};
+
+const nameOf = (l) => {
+  if (l.type === "text") return l.text.trim().split("\n")[0] || t(["Text", "نص"]);
+  if (l.type === "shape") return t(shapeKinds.find(([k]) => k === l.shape)[1]);
+  return l.qr !== undefined ? t(["QR code", "رمز QR"]) : t(["Picture", "صورة"]);
+};
+const typeIcon = (l) => (l.type === "text" ? FaFont : l.type === "shape" ? FaShapes : l.qr !== undefined ? FaQrcode : FaImage);
+const tool = `min-h-[52px] px-2 flex flex-col items-center justify-center gap-1 rounded-md border border-gray-300 bg-white text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-maroon hover:text-maroon ${classes.focus}`;
+
+/** Adds texts, pictures, shapes, stickers and codes, and changes the chosen one. */
+export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1, whole = ["Cover the product", "تغطية المنتج"] }) => {
+  const [tray, setTray] = useState(null);
+  const [problem, setProblem] = useState(false);
+  const layer = layers.find((l) => l.id === chosen);
+  const i = layers.indexOf(layer);
+  const add = (type, more) => {
+    const l = newLayer(type, more);
+    onChange([...layers, l]);
+    onChoose(l.id);
+    setTray(null);
+  };
+  const change = (more) => onChange(layers.map((l) => (l.id === chosen ? { ...l, ...more } : l)));
+  const shift = (by) => {
+    const next = [...layers];
+    [next[i], next[i + by]] = [next[i + by], next[i]];
+    onChange(next);
+  };
+  const addPictures = async (files) => {
+    setProblem(false);
+    const added = [];
+    for (const file of files) {
+      try {
+        const image = await photoToCanvas(file, 1800);
+        added.push(pictureLayer(image, layers.length + added.length));
+      } catch {
+        setProblem(true);
+      }
+    }
+    if (!added.length) return;
+    onChange([...layers, ...added]);
+    onChoose(added[added.length - 1].id);
+  };
+  const setCode = async (qr) => {
+    const id = chosen;
+    const image = await qrPicture(qr);
+    onChange((now) => now.map((l) => (l.id === id ? { ...l, qr, image } : l)));
+  };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div role="group" aria-label={t(["Add to the design", "أضف إلى التصميم"])} className="grid grid-cols-5 gap-2">
+        <button type="button" onClick={() => add("text", { text: t(["Your text", "نصك هنا"]), size: 34, colour: ink, font: "plain", bold: true, back: "" })} className={tool}><FaFont size={15} aria-hidden="true" /> {t(["Text", "نص"])}</button>
+        <FileButton multiple onFile={addPictures} className={tool}><FaImage size={15} aria-hidden="true" /> {t(["Picture", "صورة"])}</FileButton>
+        <button type="button" aria-expanded={tray === "shapes"} onClick={() => setTray(tray === "shapes" ? null : "shapes")} className={tool}><FaShapes size={15} aria-hidden="true" /> {t(["Shape", "شكل"])}</button>
+        <button type="button" aria-expanded={tray === "stickers"} onClick={() => setTray(tray === "stickers" ? null : "stickers")} className={tool}><FaRegSmile size={15} aria-hidden="true" /> {t(["Sticker", "ملصق"])}</button>
+        <button type="button" onClick={async () => add("picture", { qr: "https://", image: await qrPicture("https://"), ratio: 1, size: 100, mask: "none" })} className={tool}><FaQrcode size={15} aria-hidden="true" /> {t(["QR code", "رمز QR"])}</button>
+      </div>
+      {problem && <p role="alert" className="text-red-700">{t(photoError)}</p>}
+      {tray === "shapes" && (
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {shapeKinds.map(([shape, label]) => (
+            <button key={shape} type="button" onClick={() => add("shape", { shape, colour: "#8A1538", size: shape === "line" ? 200 : 110, ratio: { line: 0.025, box: 0.6, round: 0.6, arrow: 0.6 }[shape] || 1 })} className={plainButton}>{t(label)}</button>
+          ))}
+        </div>
+      )}
+      {tray === "stickers" && (
+        <div className="grid grid-cols-7 sm:grid-cols-10 gap-1">
+          {stickers.map((s) => (
+            <button key={s} type="button" aria-label={s} onClick={() => add("text", { text: s, size: 60, colour: ink, font: "plain", bold: false, back: "" })} className={`h-11 text-2xl rounded-md hover:bg-limestone ${classes.focus}`}>{s}</button>
+          ))}
+        </div>
+      )}
+
+      {layers.length > 0 && (
+        <ul aria-label={t(["Parts of the design", "أجزاء التصميم"])} className="flex gap-2 relative overflow-x-auto no-scrollbar">
+          {layers.map((l) => {
+            const Icon = typeIcon(l);
+            return (
+              <li key={l.id} className="shrink-0">
+                <button type="button" aria-pressed={l.id === chosen} onClick={() => onChoose(l.id === chosen ? null : l.id)} className={`min-h-[44px] max-w-[10rem] px-3 inline-flex items-center gap-2 rounded-full border text-sm ${classes.focus} ${l.id === chosen ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700"}`}>
+                  <Icon size={12} className="shrink-0" aria-hidden="true" /> <span dir="auto" className="truncate">{nameOf(l)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+
+      {layer && (
+        <div className="rounded-md bg-limestone p-4 flex flex-col gap-4">
+          {layer.type === "text" && (
+            <>
+              <TextField label={["Text", "النص"]} rows={2} maxLength={400} value={layer.text} onChange={(text) => change({ text })} />
+              <div className="grid grid-cols-2 gap-4 items-end">
+                <SelectField label={["Letters", "الخط"]} value={layer.font} options={fonts} onChange={(font) => change({ font })} />
+                <Tick label={["Bold", "عريض"]} checked={layer.bold} onChange={(bold) => change({ bold })} />
+              </div>
+              <Swatches label={["Text colour", "لون النص"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />
+              <Tick label={["Colour behind the text", "لون خلف النص"]} checked={!!layer.back} onChange={(on) => change({ back: on ? "#C8A464" : "" })} />
+              {layer.back && <Swatches label={["Behind", "الخلفية"]} colors={layerColours} value={layer.back} onChange={(back) => change({ back })} />}
+            </>
+          )}
+          {layer.type === "shape" && (
+            <>
+              <Swatches label={["Colour", "اللون"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />
+              <Slider label={["Height", "الارتفاع"]} min={0.01} max={2} step={0.01} value={layer.ratio} onChange={(ratio) => change({ ratio })} />
+              <Tick label={["Outline only", "إطار فقط"]} checked={!!layer.hollow} onChange={(hollow) => change({ hollow })} />
+            </>
+          )}
+          {layer.qr !== undefined && <TextField label={["Link, phone number or text in the code", "الرابط أو الرقم أو النص داخل الرمز"]} maxLength={300} value={layer.qr} onChange={setCode} />}
+          {layer.type === "picture" && layer.qr === undefined && (
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="flex-1 min-w-[9rem]"><SelectField label={["Corners", "الزوايا"]} value={layer.mask} options={[["none", ["Square", "حادة"]], ["round", ["Rounded", "دائرية"]], ["circle", ["Circle", "دائرة"]]]} onChange={(mask) => change({ mask })} /></div>
+              <button type="button" onClick={() => { const fill = { ...layer, x: 200, y: 200, turn: 0, size: Math.max(400 * spread(aspect)[0], (400 * spread(aspect)[1]) / layer.ratio) }; onChange([fill, ...layers.filter((l) => l.id !== chosen)]); }} className={plainButton}><FaExpand size={13} aria-hidden="true" /> {t(whole)}</button>
+            </div>
+          )}
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-3 gap-4">
+            <Slider label={["Size", "الحجم"]} min={6} max={layer.type === "text" ? 160 : 600} step={1} value={layer.size} onChange={(size) => change({ size })} />
+            <Slider label={["Turn", "الدوران"]} min={-180} max={180} step={1} value={layer.turn} onChange={(turn) => change({ turn })} />
+            <Slider label={["Strength", "الوضوح"]} min={0.1} max={1} value={layer.fade} onChange={(fade) => change({ fade })} />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={i === layers.length - 1} onClick={() => shift(1)} className={plainButton}><FaArrowUp size={12} aria-hidden="true" /> {t(["Forward", "للأمام"])}</button>
+            <button type="button" disabled={i === 0} onClick={() => shift(-1)} className={plainButton}><FaArrowDown size={12} aria-hidden="true" /> {t(["Back", "للخلف"])}</button>
+            <button type="button" onClick={() => add(layer.type, { ...layer, x: layer.x + 14, y: layer.y + 14 })} className={plainButton}><FaClone size={12} aria-hidden="true" /> {t(["Copy", "نسخ"])}</button>
+            <button type="button" onClick={() => { onChange(layers.filter((l) => l.id !== chosen)); onChoose(null); }} className={plainButton}><FaTrash size={12} aria-hidden="true" /> {t(["Remove", "إزالة"])}</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

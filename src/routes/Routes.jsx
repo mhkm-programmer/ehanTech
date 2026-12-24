@@ -1,4 +1,13 @@
+import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
+import { basename } from "../i18n";
+import { toolPages } from "../data/tools";
+
+/** A page that downloads when it is first needed. `preload` starts that early (see prefetch.js). */
+const page = (load) => Object.assign(lazy(load), { preload: load });
+
+// Retail & business services (one shared page, content in retailServicesData.jsx)
+const RetailServicePage = page(() => import("../pages/products/Retail_Services/RetailServicePage"));
 
 // ============================================================================
 // 00. LAYOUTS & ERROR HANDLING
@@ -10,141 +19,148 @@ import ErrorPage from "../pages/errorPage/ErrorPage";
 // 01. CORE CORPORATE PAGES
 // ============================================================================
 import Home from "../pages/Home/Home";
-import AboutMePage from "../pages/about/AboutMePage";
-import ContactPage from "../pages/contact/ContactPage";
-import ServicePage from "../pages/service/ServicePage";
-import PortfolioPage from "../pages/portfolio/PortfolioPage";
-import Gallery from "../pages/Gallery";
-import BlogPage from "../pages/blogs/BlogPage";
-import FaqPage from "../pages/FAQ/FaqPage";
-import Terms from "../pages/terms/Terms";
+const ToolPage = page(() => import("../pages/tools/ToolPage"));
+const AboutMePage = page(() => import("../pages/about/AboutMePage"));
+const ContactPage = page(() => import("../pages/contact/ContactPage"));
+const ServicePage = page(() => import("../pages/service/ServicePage"));
+const PortfolioPage = page(() => import("../pages/portfolio/PortfolioPage"));
+const PortfolioDetail = page(() => import("../pages/portfolio/PortfolioDetail"));
+const Updates = page(() => import("../pages/Updates"));
+const Sitemap = page(() => import("../pages/Sitemap"));
+const OrderPictures = page(() => import("../pages/OrderPictures"));
+const Gallery = page(() => import("../pages/Gallery"));
+const BlogPage = page(() => import("../pages/blogs/BlogPage"));
+const ArticlePage = page(() => import("../pages/blogs/ArticlePage"));
+const FaqPage = page(() => import("../pages/FAQ/FaqPage"));
+const Terms = page(() => import("../pages/terms/Terms"));
+const PrivacyPolicy = page(() => import("../pages/terms/PrivacyPolicy"));
 
 // ============================================================================
 // 02. CONSTRUCTION & MAINTENANCE DIVISION
 // ============================================================================
-import Construction_Maintenance from "../pages/products/Construction_Maintenance/Construction_Maintenance";
-import Construction_Work from "../pages/products/Construction_Maintenance/Construction_Work";
-import Building_Maintenance from "../pages/products/Construction_Maintenance/Building_Maintenance";
-import Villa_Renovation from "../pages/products/Construction_Maintenance/Villa_Renovation";
-import Office_Renovation from "../pages/products/Construction_Maintenance/Office_Renovation";
-import Painting_Services from "../pages/products/Construction_Maintenance/Painting_Services";
-import Plumbing_Services from "../pages/products/Construction_Maintenance/Plumbing_Services";
-import Electrical_Services from "../pages/products/Construction_Maintenance/Electrical_Services";
-import Handyman_Services from "../pages/products/Construction_Maintenance/Handyman_Services";
-import AC_Maintenance from "../pages/products/Construction_Maintenance/AC_Maintenance";
-import HVAC_Services from "../pages/products/Construction_Maintenance/HVAC_Services";
-import Water_Proofing from "../pages/products/Construction_Maintenance/Water_Proofing";
-import Tile_Marble_Works from "../pages/products/Construction_Maintenance/Tile_Marble_Works";
+const Construction_Maintenance = page(() => import("../pages/products/Construction_Maintenance/Construction_Maintenance"));
+const Construction_Work = page(() => import("../pages/products/Construction_Maintenance/Construction_Work"));
+const Building_Maintenance = page(() => import("../pages/products/Construction_Maintenance/Building_Maintenance"));
+const Villa_Renovation = page(() => import("../pages/products/Construction_Maintenance/Villa_Renovation"));
+const Office_Renovation = page(() => import("../pages/products/Construction_Maintenance/Office_Renovation"));
+const Painting_Services = page(() => import("../pages/products/Construction_Maintenance/Painting_Services"));
+const Plumbing_Services = page(() => import("../pages/products/Construction_Maintenance/Plumbing_Services"));
+const Electrical_Services = page(() => import("../pages/products/Construction_Maintenance/Electrical_Services"));
+const Handyman_Services = page(() => import("../pages/products/Construction_Maintenance/Handyman_Services"));
+const AC_Maintenance = page(() => import("../pages/products/Construction_Maintenance/AC_Maintenance"));
+const HVAC_Services = page(() => import("../pages/products/Construction_Maintenance/HVAC_Services"));
+const Water_Proofing = page(() => import("../pages/products/Construction_Maintenance/Water_Proofing"));
+const Tile_Marble_Works = page(() => import("../pages/products/Construction_Maintenance/Tile_Marble_Works"));
 
 // ============================================================================
 // 03. ALUMINIUM, GLASS & METAL DIVISION
 // ============================================================================
-import Aluminium_Glass_Metal_Works from "../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Glass_Metal_Works";
-import Aluminium_Doors from "../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Doors";
-import Aluminium_Windows from "../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Windows";
-import Glass_Partitions from "../pages/products/Aluminium_Glass_Metal_Works/Glass_Partitions";
-import Glass_Doors from "../pages/products/Aluminium_Glass_Metal_Works/Glass_Doors";
-import Shower_Glass from "../pages/products/Aluminium_Glass_Metal_Works/Shower_Glass";
-import Mirror_Works from "../pages/products/Aluminium_Glass_Metal_Works/Mirror_Works";
-import Steel_Gates from "../pages/products/Aluminium_Glass_Metal_Works/Steel_Gates";
-import Sliding_Gates from "../pages/products/Aluminium_Glass_Metal_Works/Sliding_Gates";
-import Automatic_Gates from "../pages/products/Aluminium_Glass_Metal_Works/Automatic_Gates";
-import Stair_Railings from "../pages/products/Aluminium_Glass_Metal_Works/Stair_Railings";
-import Pergola_Works from "../pages/products/Aluminium_Glass_Metal_Works/Pergola_Works";
-import Car_Parking_Shades from "../pages/products/Aluminium_Glass_Metal_Works/Car_Parking_Shades";
-import Balustrades from "../pages/products/Aluminium_Glass_Metal_Works/Balustrades";
+const Aluminium_Glass_Metal_Works = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Glass_Metal_Works"));
+const Aluminium_Doors = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Doors"));
+const Aluminium_Windows = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Aluminium_Windows"));
+const Glass_Partitions = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Glass_Partitions"));
+const Glass_Doors = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Glass_Doors"));
+const Shower_Glass = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Shower_Glass"));
+const Mirror_Works = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Mirror_Works"));
+const Steel_Gates = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Steel_Gates"));
+const Sliding_Gates = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Sliding_Gates"));
+const Automatic_Gates = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Automatic_Gates"));
+const Stair_Railings = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Stair_Railings"));
+const Pergola_Works = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Pergola_Works"));
+const Car_Parking_Shades = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Car_Parking_Shades"));
+const Balustrades = page(() => import("../pages/products/Aluminium_Glass_Metal_Works/Balustrades"));
 
 // ============================================================================
 // 04. TENTS & OUTDOOR WORKS DIVISION
 // ============================================================================
 
-import Tent_Making_Installation from "../pages/products/Tents_Outdoor_Works/Tent_Making_Installation";
-import Majlis_Tents from "../pages/products/Tents_Outdoor_Works/Majlis_Tents";
-import Event_Tents from "../pages/products/Tents_Outdoor_Works/Event_Tents";
-import Warehouse_Tents from "../pages/products/Tents_Outdoor_Works/Warehouse_Tents";
-import Parking_Shades from "../pages/products/Tents_Outdoor_Works/Parking_Shades";
-import Pergola_Installation from "../pages/products/Tents_Outdoor_Works/Pergola_Installation";
-import Outdoor_Seating from "../pages/products/Tents_Outdoor_Works/Outdoor_Seating";
+const Tent_Making_Installation = page(() => import("../pages/products/Tents_Outdoor_Works/Tent_Making_Installation"));
+const Majlis_Tents = page(() => import("../pages/products/Tents_Outdoor_Works/Majlis_Tents"));
+const Event_Tents = page(() => import("../pages/products/Tents_Outdoor_Works/Event_Tents"));
+const Warehouse_Tents = page(() => import("../pages/products/Tents_Outdoor_Works/Warehouse_Tents"));
+const Parking_Shades = page(() => import("../pages/products/Tents_Outdoor_Works/Parking_Shades"));
+const Pergola_Installation = page(() => import("../pages/products/Tents_Outdoor_Works/Pergola_Installation"));
+const Outdoor_Seating = page(() => import("../pages/products/Tents_Outdoor_Works/Outdoor_Seating"));
 
 // ============================================================================
 // 05. FLOORING & INTERIOR FINISHING DIVISION
 // ============================================================================
-import Flooring_Interior_Finishing from "../pages/products/Flooring_Interior_Finishing/Flooring_Interior_Finishing";
-import SPC_Flooring from "../pages/products/Flooring_Interior_Finishing/SPC_Flooring";
-import Vinyl_Flooring from "../pages/products/Flooring_Interior_Finishing/Vinyl_Flooring";
-import Parquet_Flooring from "../pages/products/Flooring_Interior_Finishing/Parquet_Flooring";
-import Carpet_Installation from "../pages/products/Flooring_Interior_Finishing/Carpet_Installation";
-import Wallpaper_Installation from "../pages/products/Flooring_Interior_Finishing/Wallpaper_Installation";
-import Gypsum_Ceiling from "../pages/products/Flooring_Interior_Finishing/Gypsum_Ceiling";
-import Gypsum_Partition from "../pages/products/Flooring_Interior_Finishing/Gypsum_Partition";
-import False_Ceiling from "../pages/products/Flooring_Interior_Finishing/False_Ceiling";
-import Wall_Panels from "../pages/products/Flooring_Interior_Finishing/Wall_Panels";
+const Flooring_Interior_Finishing = page(() => import("../pages/products/Flooring_Interior_Finishing/Flooring_Interior_Finishing"));
+const SPC_Flooring = page(() => import("../pages/products/Flooring_Interior_Finishing/SPC_Flooring"));
+const Vinyl_Flooring = page(() => import("../pages/products/Flooring_Interior_Finishing/Vinyl_Flooring"));
+const Parquet_Flooring = page(() => import("../pages/products/Flooring_Interior_Finishing/Parquet_Flooring"));
+const Carpet_Installation = page(() => import("../pages/products/Flooring_Interior_Finishing/Carpet_Installation"));
+const Wallpaper_Installation = page(() => import("../pages/products/Flooring_Interior_Finishing/Wallpaper_Installation"));
+const Gypsum_Ceiling = page(() => import("../pages/products/Flooring_Interior_Finishing/Gypsum_Ceiling"));
+const Gypsum_Partition = page(() => import("../pages/products/Flooring_Interior_Finishing/Gypsum_Partition"));
+const False_Ceiling = page(() => import("../pages/products/Flooring_Interior_Finishing/False_Ceiling"));
+const Wall_Panels = page(() => import("../pages/products/Flooring_Interior_Finishing/Wall_Panels"));
 
 // ============================================================================
 // 06. CURTAINS & BLINDS DIVISION
 // ============================================================================
-import Curtains_Blinds_Work from "../pages/products/Curtains_Blinds_Work/Curtains_Blinds_Work";
-import Blackout_Curtains from "../pages/products/Curtains_Blinds_Work/Blackout_Curtains";
-import Bedroom_Curtains from "../pages/products/Curtains_Blinds_Work/Bedroom _Curtains"; // Note: space in your original filename
-import Living_Room_Curtains from "../pages/products/Curtains_Blinds_Work/Living_Room_Curtains";
-import Office_Curtains from "../pages/products/Curtains_Blinds_Work/Office_Curtains";
-import Hotel_Curtains from "../pages/products/Curtains_Blinds_Work/Hotel_Curtains";
-import Wave_Curtains from "../pages/products/Curtains_Blinds_Work/Wave_Curtains";
-import Roller_Blinds from "../pages/products/Curtains_Blinds_Work/Roller_Blinds";
-import Vertical_Blinds from "../pages/products/Curtains_Blinds_Work/Vertical_Blinds";
-import Venetian_Blinds from "../pages/products/Curtains_Blinds_Work/Venetian_Blinds";
+const Curtains_Blinds_Work = page(() => import("../pages/products/Curtains_Blinds_Work/Curtains_Blinds_Work"));
+const Blackout_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Blackout_Curtains"));
+const Bedroom_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Bedroom_Curtains"));
+const Living_Room_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Living_Room_Curtains"));
+const Office_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Office_Curtains"));
+const Hotel_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Hotel_Curtains"));
+const Wave_Curtains = page(() => import("../pages/products/Curtains_Blinds_Work/Wave_Curtains"));
+const Roller_Blinds = page(() => import("../pages/products/Curtains_Blinds_Work/Roller_Blinds"));
+const Vertical_Blinds = page(() => import("../pages/products/Curtains_Blinds_Work/Vertical_Blinds"));
+const Venetian_Blinds = page(() => import("../pages/products/Curtains_Blinds_Work/Venetian_Blinds"));
 
 // ============================================================================
 // 07. FURNITURE DIVISION
 // ============================================================================
-import Furniture from "../pages/products/Furniture/Furniture";
-import Home_Furniture from "../pages/products/Furniture/Home_Furniture/Home_Furniture";
-import Sofa_Sets from "../pages/products/Furniture/Home_Furniture/Sofa_Sets";
-import Custom_Beds from "../pages/products/Furniture/Home_Furniture/Custom_Beds";
-import Wardrobes_Cabinets from "../pages/products/Furniture/Home_Furniture/Wardrobes_Cabinets";
-import Office_Furniture from "../pages/products/Furniture/Office_Furniture/Office_Furniture";
-import Office_Tables from "../pages/products/Furniture/Office_Furniture/Office_Tables";
-import Office_Chairs from "../pages/products/Furniture/Office_Furniture/Office_Chairs";
+const Furniture = page(() => import("../pages/products/Furniture/Furniture"));
+const Home_Furniture = page(() => import("../pages/products/Furniture/Home_Furniture/Home_Furniture"));
+const Sofa_Sets = page(() => import("../pages/products/Furniture/Home_Furniture/Sofa_Sets"));
+const Custom_Beds = page(() => import("../pages/products/Furniture/Home_Furniture/Custom_Beds"));
+const Wardrobes_Cabinets = page(() => import("../pages/products/Furniture/Home_Furniture/Wardrobes_Cabinets"));
+const Office_Furniture = page(() => import("../pages/products/Furniture/Office_Furniture/Office_Furniture"));
+const Office_Tables = page(() => import("../pages/products/Furniture/Office_Furniture/Office_Tables"));
+const Office_Chairs = page(() => import("../pages/products/Furniture/Office_Furniture/Office_Chairs"));
 
 // ============================================================================
 // 08. HOSPITALITY & CLEANING DIVISION
 // ============================================================================
-import Hospitality_Cleaning from "../pages/products/Hospitality_Cleaning/Hospitality_Cleaning";
-import Housekeeping_Services from "../pages/products/Hospitality_Cleaning/Housekeeping_Services";
-import Office_Cleaning from "../pages/products/Hospitality_Cleaning/Office_Cleaning";
-import Deep_Cleaning from "../pages/products/Hospitality_Cleaning/Deep_Cleaning";
-import Villa_Cleaning from "../pages/products/Hospitality_Cleaning/Villa_Cleaning";
+const Hospitality_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Hospitality_Cleaning"));
+const Housekeeping_Services = page(() => import("../pages/products/Hospitality_Cleaning/Housekeeping_Services"));
+const Office_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Office_Cleaning"));
+const Deep_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Deep_Cleaning"));
+const Villa_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Villa_Cleaning"));
 
 // ============================================================================
 // 09. MANPOWER SUPPLY DIVISION
 // ============================================================================
-import Manpower_Supply from "../pages/products/Manpower_Supply/Manpower_Supply";
-import General_Labor_Supply from "../pages/products/Manpower_Supply/General_Labor_Supply";
-import Skilled_Workers from "../pages/products/Manpower_Supply/Skilled_Workers";
-import Carpenters from "../pages/products/Manpower_Supply/Carpenters";
-import Electricians from "../pages/products/Manpower_Supply/Electricians";
-import Plumbers from "../pages/products/Manpower_Supply/Plumbers";
-import Painters from "../pages/products/Manpower_Supply/Painters";
+const Manpower_Supply = page(() => import("../pages/products/Manpower_Supply/Manpower_Supply"));
+const General_Labor_Supply = page(() => import("../pages/products/Manpower_Supply/General_Labor_Supply"));
+const Skilled_Workers = page(() => import("../pages/products/Manpower_Supply/Skilled_Workers"));
+const Carpenters = page(() => import("../pages/products/Manpower_Supply/Carpenters"));
+const Electricians = page(() => import("../pages/products/Manpower_Supply/Electricians"));
+const Plumbers = page(() => import("../pages/products/Manpower_Supply/Plumbers"));
+const Painters = page(() => import("../pages/products/Manpower_Supply/Painters"));
 
 // ============================================================================
 // 10. EVENTS & EXHIBITIONS DIVISION
 // ============================================================================
-import Events_Exhibitions from "../pages/products/Events_Exhibitions/Events_Exhibitions";
-import Exhibition_Booth_Design from "../pages/products/Events_Exhibitions/Exhibition_Booth_Design";
-import Exhibition_Stall_Fabrication from "../pages/products/Events_Exhibitions/Exhibition_Stall_Fabrication";
-import Kiosk_Fabrication from "../pages/products/Events_Exhibitions/Kiosk_Fabrication";
-import Wedding_Decoration from "../pages/products/Events_Exhibitions/Wedding_Decoration";
-import Stage_Setup from "../pages/products/Events_Exhibitions/Stage_Setup";
+const Events_Exhibitions = page(() => import("../pages/products/Events_Exhibitions/Events_Exhibitions"));
+const Exhibition_Booth_Design = page(() => import("../pages/products/Events_Exhibitions/Exhibition_Booth_Design"));
+const Exhibition_Stall_Fabrication = page(() => import("../pages/products/Events_Exhibitions/Exhibition_Stall_Fabrication"));
+const Kiosk_Fabrication = page(() => import("../pages/products/Events_Exhibitions/Kiosk_Fabrication"));
+const Wedding_Decoration = page(() => import("../pages/products/Events_Exhibitions/Wedding_Decoration"));
+const Stage_Setup = page(() => import("../pages/products/Events_Exhibitions/Stage_Setup"));
 
 // ============================================================================
 // 11. DIGITAL SERVICES DIVISION
 // ============================================================================
-import Digital_Services from "../pages/products/Digital_Services/Digital_Services";
-import Website_Development from "../pages/products/Digital_Services/Website_Development";
-import Digital_Marketing from "../pages/products/Digital_Services/Digital_Marketing";
-import SEO_Services from "../pages/products/Digital_Services/SEO_Services";
-import Online_Ads_Services from "../pages/products/Digital_Services/Online_Ads_Services";
-import Tents_Outdoor_Works from "../pages/Home/Tents_Outdoor_Works";
+const Digital_Services = page(() => import("../pages/products/Digital_Services/Digital_Services"));
+const Website_Development = page(() => import("../pages/products/Digital_Services/Website_Development"));
+const Digital_Marketing = page(() => import("../pages/products/Digital_Services/Digital_Marketing"));
+const SEO_Services = page(() => import("../pages/products/Digital_Services/SEO_Services"));
+const Online_Ads_Services = page(() => import("../pages/products/Digital_Services/Online_Ads_Services"));
+const Tents_Outdoor_Works = page(() => import("../pages/products/Tents_Outdoor_Works/Tents_Outdoor_Works"));
 
 
 // ============================================================================
@@ -158,19 +174,26 @@ const router = createBrowserRouter([
         <Main />
       </div>
     ),
-    errorElement: <ErrorPage />,
+    errorElement: <ErrorPage broken />,
     children: [
 
       // --- CORE PAGES ---
       { path: "/", element: <Home /> },
       { path: "/about-us", element: <AboutMePage /> },
+      ...toolPages.map(({ to }) => ({ path: to, element: <ToolPage /> })),
       { path: "/contact", element: <ContactPage /> },
       { path: "/service", element: <ServicePage /> },
       { path: "/portfolio", element: <PortfolioPage /> },
+      { path: "/portfolio/:slug", element: <PortfolioDetail /> },
       { path: "/gallery", element: <Gallery /> },
+      { path: "/updates", element: <Updates /> },
+      { path: "/sitemap", element: <Sitemap /> },
+      { path: "/order-pictures", element: <OrderPictures /> },
       { path: "/blog", element: <BlogPage /> },
+      { path: "/blog/:slug", element: <ArticlePage /> },
       { path: "/faq", element: <FaqPage /> },
       { path: "/terms", element: <Terms /> },
+      { path: "/privacy-policy", element: <PrivacyPolicy /> },
 
       // --- CONSTRUCTION & MAINTENANCE ---
       { path: "/construction-maintenance-qatar", element: <Construction_Maintenance /> },
@@ -225,6 +248,8 @@ const router = createBrowserRouter([
       { path: "/gypsum-partition-qatar", element: <Gypsum_Partition /> },
       { path: "/false-ceiling-qatar", element: <False_Ceiling /> },
       { path: "/wall-panels-qatar", element: <Wall_Panels /> },
+      { path: "/stairs-service-qatar", element: <RetailServicePage slug="stairs-service-qatar" /> },
+      { path: "/lighting-work-qatar", element: <RetailServicePage slug="lighting-work-qatar" /> },
 
       // --- CURTAINS & BLINDS ---
       { path: "/curtains-blinds-qatar", element: <Curtains_Blinds_Work /> },
@@ -278,14 +303,26 @@ const router = createBrowserRouter([
       { path: "/digital-marketing-qatar", element: <Digital_Marketing /> },
       { path: "/online-ads-services-qatar", element: <Online_Ads_Services /> },
       { path: "/seo-services-qatar", element: <SEO_Services /> },
+
+      // Retail & business services
+      { path: "/mobile-computer-qatar", element: <RetailServicePage slug="mobile-computer-qatar" /> },
+      { path: "/mobile-accessories-shop-qatar", element: <RetailServicePage slug="mobile-accessories-shop-qatar" /> },
+      { path: "/computer-accessories-shop-qatar", element: <RetailServicePage slug="computer-accessories-shop-qatar" /> },
+      { path: "/mobile-computer-repair-qatar", element: <RetailServicePage slug="mobile-computer-repair-qatar" /> },
+      { path: "/typing-printing-studio-qatar", element: <RetailServicePage slug="typing-printing-studio-qatar" /> },
+      { path: "/typing-center-qatar", element: <RetailServicePage slug="typing-center-qatar" /> },
+      { path: "/printing-services-qatar", element: <RetailServicePage slug="printing-services-qatar" /> },
+      { path: "/photo-studio-qatar", element: <RetailServicePage slug="photo-studio-qatar" /> },
+      { path: "/lifestyle-accessories-qatar", element: <RetailServicePage slug="lifestyle-accessories-qatar" /> },
+      { path: "/perfume-attar-qatar", element: <RetailServicePage slug="perfume-attar-qatar" /> },
+      { path: "/watches-qatar", element: <RetailServicePage slug="watches-qatar" /> },
+      { path: "/wallets-leather-qatar", element: <RetailServicePage slug="wallets-leather-qatar" /> },
+      { path: "/sunglasses-qatar", element: <RetailServicePage slug="sunglasses-qatar" /> },
+
+      // Unknown addresses, with the menus still there
+      { path: "*", element: <ErrorPage /> },
     ],
   },
-
-  // GLOBAL CATCH-ALL ROUTE (404)
-  {
-    path: "*",
-    element: <ErrorPage />,
-  },
-]);
+], { basename });
 
 export default router;

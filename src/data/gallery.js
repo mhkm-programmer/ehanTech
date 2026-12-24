@@ -1,0 +1,62 @@
+// Ehan Tech's own work photos, used by Gallery, Portfolio, About and the service pages.
+// To add one: put name.webp (about 1080 px) and name-s.webp (about 560 px) in
+// public/photos, then add a line with its category and a caption pair.
+const photo = (name, category, en, ar) => ({
+  src: `/photos/${name}.webp`,
+  thumb: `/photos/${name}-s.webp`,
+  category,
+  caption: [en, ar],
+});
+
+export const galleryCategories = [
+  { key: "majlis", label: ["Majlis and seating", "المجالس والجلسات"] },
+  { key: "curtains", label: ["Curtains and blinds", "الستائر"] },
+  { key: "joinery", label: ["Kitchens and wardrobes", "المطابخ والخزائن"] },
+  { key: "walls", label: ["Feature walls", "ديكور الجدران"] },
+  { key: "doors", label: ["Doors and façades", "الأبواب والواجهات"] },
+  { key: "office", label: ["Office furniture", "الأثاث المكتبي"] },
+  { key: "outdoor", label: ["Outdoor and carpets", "الأعمال الخارجية والسجاد"] },
+];
+
+export const gallery = [
+  photo("majlis1", "majlis", "Round majlis in pale blue", "مجلس دائري باللون الأزرق الفاتح"),
+  photo("majlis5", "majlis", "Long majlis with patterned carpet", "مجلس طويل مع سجاد منقوش"),
+  photo("majlis4", "majlis", "Blue majlis with matching curtains", "مجلس أزرق مع ستائر متناسقة"),
+  photo("majlis3", "majlis", "Majlis seating with wood tables", "جلسة مجلس مع طاولات خشبية"),
+  photo("majlis2", "majlis", "Corner seating by tall windows", "جلسة زاوية أمام نوافذ عالية"),
+  photo("majlis", "majlis", "Green majlis with curtains", "مجلس أخضر مع ستائر"),
+  photo("majlis6", "majlis", "Upholstered corner sofa", "كنبة زاوية منجدة"),
+  photo("curtain5", "curtains", "Blue draped curtains with sheers", "ستائر زرقاء مع شيفون"),
+  photo("curtain3", "curtains", "Curtains for a curved bay window", "ستائر لنافذة منحنية"),
+  photo("curtain4", "curtains", "Dark curtains in a living room", "ستائر داكنة لغرفة معيشة"),
+  photo("curtain6", "curtains", "Full-height curtains with sheer layer", "ستائر بارتفاع كامل مع طبقة شيفون"),
+  photo("curtains", "curtains", "Matching pair of window curtains", "ستائر متطابقة لنافذتين"),
+  photo("curtain1", "curtains", "Wooden venetian blind on a door", "ستارة خشبية أفقية على باب"),
+  photo("cabinet-5", "joinery", "Green kitchen with island", "مطبخ أخضر مع جزيرة"),
+  photo("cabinet-6", "joinery", "Corner kitchen cabinets", "خزائن مطبخ زاوية"),
+  photo("cabinet-3", "joinery", "White kitchen with dark worktop", "مطبخ أبيض مع سطح داكن"),
+  photo("cabinet-2", "joinery", "Corner wardrobe in grey", "خزانة زاوية رمادية"),
+  photo("cabinet-1", "joinery", "Black wardrobe with mirror", "خزانة سوداء مع مرآة"),
+  photo("door3", "joinery", "Mirrored wardrobe doors", "أبواب خزانة بمرايا"),
+  photo("bed", "joinery", "Children's bunk bed with storage", "سرير أطفال بطابقين مع تخزين"),
+  photo("tv-wall3", "walls", "Lit TV wall with slatted panels", "جدار تلفاز بإضاءة وشرائح خشبية"),
+  photo("tv-wall4", "walls", "Wood-tone TV wall", "جدار تلفاز بلون الخشب"),
+  photo("tv-wall5", "walls", "Marble-effect TV wall", "جدار تلفاز بتأثير الرخام"),
+  photo("tv-wall6", "walls", "Panelled wall with metal trim", "جدار بألواح وإطارات معدنية"),
+  photo("wallpaper6", "walls", "Fluted wall panels", "ألواح جدران مضلعة"),
+  photo("project-2", "doors", "Curved stone façade with tall windows", "واجهة حجرية منحنية مع نوافذ عالية"),
+  photo("project-4", "doors", "Single-storey building exterior", "واجهة مبنى من طابق واحد"),
+  photo("door1", "doors", "White entrance doors under a glass canopy", "أبواب مدخل بيضاء تحت مظلة زجاجية"),
+  photo("door4", "doors", "Arched door in a brick wall", "باب مقوس في جدار من الطوب"),
+  photo("door2", "doors", "Aluminium and glass double door", "باب مزدوج من الألمنيوم والزجاج"),
+  photo("door5", "doors", "Decorated double door", "باب مزدوج مزخرف"),
+  photo("office-1", "office", "Meeting table for ten", "طاولة اجتماعات لعشرة أشخاص"),
+  photo("office2", "office", "Row of workstations", "صف من محطات العمل"),
+  photo("office-desk", "office", "Executive desk", "مكتب تنفيذي"),
+  photo("office-6", "office", "White reception desk", "مكتب استقبال أبيض"),
+  photo("office-5", "office", "Filing cabinet with glass doors", "خزانة ملفات بأبواب زجاجية"),
+  photo("project-1", "outdoor", "Glazed garden pavilion", "جلسة حديقة بنوافذ زجاجية"),
+  photo("carpet1", "outdoor", "Courtyard with green walls", "فناء بجدران خضراء"),
+  photo("carpet2", "outdoor", "Artificial grass with paving", "عشب صناعي مع ممرات"),
+  photo("carpet6", "outdoor", "Carpet samples", "عينات سجاد"),
+];

@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { FaChevronDown } from "react-icons/fa";
 import {
   FaFacebookF,
   FaInstagram,
@@ -6,266 +8,123 @@ import {
   FaPhoneAlt,
   FaEnvelope,
   FaMapMarkerAlt,
-  FaChevronDown,
-  FaChevronUp,
-  FaAngleRight,
-  FaBuilding,
-  FaLinkedinIn,
-  FaArrowRight,
+  FaClock,
+  FaTruck,
 } from "react-icons/fa";
-import { NavLink } from "react-router-dom";
+import { site } from "../../../data/site";
+import { navGroups, companyLinks, toolLinks, areasServed } from "../../../data/navigation";
+import { documentMenu } from "../../../data/tools";
+import { t } from "../../../i18n";
+import AccessMenu from "../AccessMenu";
+import LinkPicture from "../../reusable/LinkPicture";
+import Phone from "../../reusable/Phone";
+
+const socialIcons = { facebook: FaFacebookF, instagram: FaInstagram, whatsapp: FaWhatsapp };
+const socialNames = { facebook: "Facebook", instagram: "Instagram", whatsapp: "WhatsApp" };
+
+const linkClass =
+  "text-white/80 hover:text-white focus-visible:text-white focus-visible:underline transition-colors";
+
+/** A link column: always open from md, a fold-out on phones so the footer stays short. */
+const Column = ({ title, children }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-white/15 md:border-0">
+      <h3>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="w-full md:pointer-events-none flex items-center justify-between min-h-[52px] md:min-h-0 font-semibold text-white text-start">
+          {title}
+          <FaChevronDown size={12} className={`md:hidden transition-transform ${open ? "rotate-180" : ""}`} aria-hidden="true" />
+        </button>
+      </h3>
+      <ul className={`${open ? "block" : "hidden"} md:block pb-4 md:pb-0 md:mt-4 space-y-1.5 text-[15px]`}>{children}</ul>
+    </div>
+  );
+};
 
 const Footer = () => {
-  const [openSection, setOpenSection] = useState(null);
-
-  const scrollToTop = () => {
-    window.scrollTo(0, 0);
-  };
-
-  const corporateDivisions = [
-    {
-      title: "Engineering & Build",
-      links: [
-        { label: "Construction & Renovation", to: "/construction-work-qatar" },
-        { label: "Building Maintenance", to: "/building-maintenance-qatar" },
-        { label: "HVAC & AC Services", to: "/hvac-services-qatar" },
-        { label: "Plumbing & Electrical", to: "/electrical-services-qatar" },
-        { label: "Aluminium Doors & Windows", to: "/aluminium-doors-qatar" },
-        { label: "Steel & Automatic Gates", to: "/automatic-gates-qatar" },
-      ],
-    },
-    {
-      title: "Interior & Fit-outs",
-      links: [
-        { label: "Gypsum & False Ceilings", to: "/gypsum-ceiling-qatar" },
-        { label: "SPC, Vinyl & Parquet Flooring", to: "/spc-flooring-qatar" },
-        { label: "Glass Partitions & Doors", to: "/glass-partitions-qatar" },
-        { label: "Premium Curtains & Blinds", to: "/curtains-blinds-qatar" },
-        { label: "Custom Home Furniture", to: "/home-furniture-qatar" },
-        { label: "Office & Corporate Furniture", to: "/office-furniture-qatar" },
-      ],
-    },
-    {
-      title: "Outdoor & Events",
-      links: [
-        { label: "Majlis & Warehouse Tents", to: "/majlis-tents-qatar" },
-        { label: "Pergolas & Parking Shades", to: "/pergola-works-qatar" },
-        { label: "Exhibition Booth Design", to: "/exhibition-booth-design-qatar" },
-        { label: "Kiosk & Stall Fabrication", to: "/kiosk-fabrication-qatar" },
-        { label: "Stage Setup & Weddings", to: "/wedding-decoration-qatar" },
-        { label: "Outdoor Seating", to: "/outdoor-seating-qatar" },
-      ],
-    },
-    {
-      title: "Business Solutions",
-      links: [
-        { label: "Skilled Manpower Supply", to: "/skilled-workers-qatar" },
-        { label: "General Labor Supply", to: "/general-labor-supply-qatar" },
-        { label: "Corporate Office Cleaning", to: "/office-cleaning-qatar" },
-        { label: "Deep & Villa Cleaning", to: "/deep-cleaning-qatar" },
-        { label: "Enterprise Web Development", to: "/website-development-qatar" },
-        { label: "Digital Marketing & SEO", to: "/digital-marketing-qatar" },
-      ],
-    },
+  const year = new Date().getFullYear();
+  const list = (links) =>
+    links.map((l) => (
+      <li key={l.to}>
+        <Link to={l.to} className={`${linkClass} group flex items-center gap-3 min-h-[36px]`}><LinkPicture to={l.to} size={32} className="rounded !bg-white/10 !text-pearl" /> {t(l.label)}</Link>
+      </li>
+    ));
+  const contact = [
+    [FaPhoneAlt, ["Phone", "الهاتف"], <Phone key="phone" />, `tel:${site.phone}`],
+    [FaEnvelope, ["Email", "البريد الإلكتروني"], <span key="email" className="break-all">{site.email}</span>, `mailto:${site.email}`],
+    [FaMapMarkerAlt, ["Office", "المكتب"], `${t(site.address.street)}${t([", Doha, Qatar", "، الدوحة، قطر"])}`, "https://g.co/kgs/s1RK9fh"],
+    [FaClock, ["Opening hours", "ساعات العمل"], <span key="hours">{t(site.hours)}<br />{t(site.friday)}<br />{t(site.whatsappHours)}</span>],
+    [FaTruck, ["Delivery", "التوصيل"], t(site.delivery)],
   ];
 
   return (
-    <footer className="bg-[#0b0c10] text-gray-400 mt-20 font-sans border-t-[8px] border-[#8A1538]">
+    <footer className="bg-maroon-deep text-white mt-16 md:mt-24" aria-labelledby="footer-heading">
+      <h2 id="footer-heading" className="sr-only">{t(["Site footer", "تذييل الموقع"])}</h2>
 
-      {/* MAIN MEGA FOOTER */}
-      <div className="max-w-[1500px] mx-auto px-6 pt-20 pb-16">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 border-b border-gray-800/80 pb-16">
-
-          {/* COLUMN 1: CORPORATE IDENTITY */}
-          <div className="lg:col-span-4 pr-0 lg:pr-8">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-14 h-14 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded flex items-center justify-center shadow-lg border border-gray-700">
-                <FaBuilding className="text-white text-2xl" />
-              </div>
-              <div>
-                <h3 className="text-2xl font-black text-white tracking-wide uppercase">
-                  EHAN TECH
-                </h3>
-                <p className="text-[#fbe29f] text-[10px] font-bold uppercase tracking-[0.2em] mt-1">
-                  Construction & Trading Services
-                </p>
-              </div>
-            </div>
-
-            <p className="text-gray-400 leading-relaxed text-sm font-medium mb-8">
-              A premier enterprise in Qatar delivering world-class Engineering, Civil Construction,
-              Fit-outs, General Trading, and Business Support Services. We build the future with
-              precision, quality, and unyielding dedication.
-            </p>
-
-            <div className="space-y-5 text-sm font-semibold text-gray-300">
-              <div className="flex items-start gap-4">
-                <div className="w-8 h-8 rounded bg-gray-900 flex items-center justify-center shrink-0 border border-gray-800">
-                  <FaMapMarkerAlt className="text-[#8A1538]" />
-                </div>
-                <span className="pt-1.5 leading-snug hover:text-white transition-colors cursor-default">
-                  Building 30, Street 850<br />
-                  Zone 26, Al Mansoura<br />
-                  Doha, State of Qatar
-                </span>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="w-8 h-8 rounded bg-gray-900 flex items-center justify-center shrink-0 border border-gray-800">
-                  <FaPhoneAlt className="text-[#8A1538]" />
-                </div>
-                <a href="tel:+97450755702" className="hover:text-[#fbe29f] transition-colors pt-1">
-                  +974 5075 5702
-                </a>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className="w-8 h-8 rounded bg-gray-900 flex items-center justify-center shrink-0 border border-gray-800">
-                  <FaEnvelope className="text-[#8A1538]" />
-                </div>
-                <a href="mailto:info.etcts@gmail.com" className="hover:text-[#fbe29f] transition-colors pt-1">
-                  info.etcts@gmail.com
-                </a>
-              </div>
+      <div className="max-w-[1400px] mx-auto px-5 sm:px-6">
+        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,2.6fr)] gap-8 lg:gap-16 py-10 md:py-16">
+          {/* The company and how to reach it */}
+          <div>
+            <Link to="/" className="inline-flex items-center gap-3">
+              <img src={site.logo} alt="" width="48" height="48" className="w-12 h-12" loading="lazy" />
+              <span>
+                <span className="block text-xl font-bold leading-tight">{t(site.shortName)}</span>
+                <span className="block text-sm text-white/75">{t(site.tagline)}</span>
+              </span>
+            </Link>
+            <address className="mt-6 not-italic grid sm:grid-cols-2 lg:grid-cols-1 gap-x-8 gap-y-4 text-[15px] leading-relaxed">
+              {contact.map(([Icon, label, text, href]) => {
+                const inside = (
+                  <>
+                    <Icon size={14} className="mt-1.5 shrink-0 text-pearl" aria-hidden="true" />
+                    <span><span className="sr-only">{t(label)}: </span>{text}</span>
+                  </>
+                );
+                return href ? (
+                  <a key={label[0]} href={href} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} className="flex gap-3 text-white/85 hover:text-white">{inside}</a>
+                ) : (
+                  <p key={label[0]} className="flex gap-3 text-white/85">{inside}</p>
+                );
+              })}
+            </address>
+            <div className="mt-6 flex gap-3">
+              {[...Object.entries(site.social).filter(([key, url]) => url && socialIcons[key]), ["whatsapp", `https://wa.me/${site.whatsapp}`]].map(([key, url]) => {
+                const Icon = socialIcons[key];
+                return (
+                  <a key={key} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${site.shortName} ${socialNames[key]}`} className="w-11 h-11 rounded-md border border-white/25 flex items-center justify-center hover:bg-white hover:text-maroon-deep transition-colors">
+                    <Icon size={17} aria-hidden="true" />
+                  </a>
+                );
+              })}
             </div>
           </div>
 
-          {/* DESKTOP MEGA MENUS */}
-          <div className="hidden lg:grid grid-cols-4 col-span-8 gap-6">
-            {corporateDivisions.map((division, idx) => (
-              <div key={idx}>
-                <h4 className="text-white font-bold text-[13px] uppercase tracking-widest mb-6 flex items-center gap-2">
-                  <span className="w-2 h-2 bg-[#8A1538] rounded-sm"></span>
-                  {division.title}
-                </h4>
-                <ul className="space-y-4">
-                  {division.links.map((link, i) => (
-                    <li key={i} className="group">
-                      <NavLink
-                        to={link.to}
-                        onClick={scrollToTop}
-                        className="text-[13px] font-medium text-gray-500 hover:text-white flex items-center gap-2 transition-all duration-300"
-                      >
-                        <FaAngleRight className="text-gray-700 group-hover:text-[#8A1538] transition-colors" />
-                        <span className="group-hover:translate-x-1 transition-transform duration-300">
-                          {link.label}
-                        </span>
-                      </NavLink>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+          {/* Links */}
+          <nav aria-label={t(["Footer", "روابط التذييل"])} className="border-t border-white/15 md:border-0 grid md:grid-cols-4 md:gap-x-6 md:gap-y-10 content-start">
+            {navGroups.map((group) => (
+              <Column key={group.label} title={t(group.label)}>{list(group.divisions)}</Column>
             ))}
-          </div>
-
-          {/* MOBILE ACCORDION MENUS */}
-          <div className="lg:hidden col-span-1 space-y-3 mt-4">
-            {corporateDivisions.map((division, idx) => (
-              <div key={idx} className="border border-gray-800 rounded bg-[#111317]">
-                <button
-                  onClick={() => setOpenSection(openSection === idx ? null : idx)}
-                  className="w-full flex justify-between items-center p-4 focus:outline-none"
-                >
-                  <span className="font-bold text-white text-[13px] uppercase tracking-wider">
-                    {division.title}
-                  </span>
-                  {openSection === idx ? (
-                    <FaChevronUp className="text-[#8A1538]" />
-                  ) : (
-                    <FaChevronDown className="text-gray-600" />
-                  )}
-                </button>
-                {openSection === idx && (
-                  <div className="px-5 pb-5 bg-[#0b0c10] pt-2 border-t border-gray-800">
-                    {division.links.map((link, i) => (
-                      <NavLink
-                        key={i}
-                        to={link.to}
-                        onClick={scrollToTop}
-                        className="block py-3 text-sm text-gray-400 hover:text-[#fbe29f] border-b border-gray-800/50 last:border-0 flex items-center gap-2"
-                      >
-                        <FaAngleRight className="text-[#8A1538] text-[10px]" /> {link.label}
-                      </NavLink>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
+            <Column title={t("Documents")}>{list([...documentMenu[0].items, documentMenu[1].items[0]])}</Column>
+            <Column title={t("Tools")}>
+              {list([...toolLinks.slice(1, 6), { to: "/tools", label: ["All free tools", "جميع الأدوات المجانية"] }])}
+            </Column>
+            <Column title={t("Company")}>{list([...companyLinks, { label: "Contact Us", to: "/contact" }])}</Column>
+          </nav>
         </div>
 
-        {/* MAP & SOCIAL STRIP */}
-        <div className="pt-12 grid grid-cols-1 lg:grid-cols-3 gap-10 items-center">
-          <div className="lg:col-span-2">
-            <h4 className="text-white font-bold text-[13px] uppercase tracking-widest mb-4 flex items-center gap-2">
-              <span className="w-2 h-2 bg-[#8A1538] rounded-sm"></span> Corporate Headquarters Map
-            </h4>
-            <div className="h-32 w-full rounded border border-gray-800 overflow-hidden grayscale hover:grayscale-0 transition-all duration-700 opacity-80 hover:opacity-100">
-              <iframe
-                title="Ehan Tech Map"
-                src="https://www.google.com/maps?q=Al+Mansoura,+Street+850,+Zone+26,+Doha,+Qatar&output=embed"
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen=""
-                loading="lazy"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col lg:items-end">
-            <h4 className="text-white font-bold text-[13px] uppercase tracking-widest mb-4 flex items-center gap-2">
-              Connect With Us
-            </h4>
-            <div className="flex gap-3">
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-12 h-12 rounded bg-gray-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:bg-[#0077b5] hover:text-white hover:border-[#0077b5] transition-all duration-300"
-              >
-                <FaLinkedinIn size={18} />
-              </a>
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-12 h-12 rounded bg-gray-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2] transition-all duration-300"
-              >
-                <FaFacebookF size={18} />
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-12 h-12 rounded bg-gray-900 border border-gray-800 flex items-center justify-center text-gray-400 hover:bg-[#E4405F] hover:text-white hover:border-[#E4405F] transition-all duration-300"
-              >
-                <FaInstagram size={18} />
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* BOTTOM LEGAL BAR */}
-      <div className="bg-[#050608] border-t border-gray-900">
-        <div className="max-w-[1500px] mx-auto px-6 py-6 flex flex-col md:flex-row justify-between items-center gap-4 text-xs font-semibold tracking-wide text-gray-500">
-          <p className="text-center md:text-left">
-            &copy; {new Date().getFullYear()} EHAN TECH CONSTRUCTION AND TRADING SERVICES W.L.L. ALL RIGHTS RESERVED.
-          </p>
-          <div className="flex gap-6 uppercase">
-            <NavLink to="/about-us" onClick={scrollToTop} className="hover:text-white transition-colors">
-              About Us
-            </NavLink>
-            <NavLink to="/gallery" onClick={scrollToTop} className="hover:text-white transition-colors">
-              Gallery
-            </NavLink>
-            <NavLink to="/contact" onClick={scrollToTop} className="hover:text-white transition-colors">
-              Contact
-            </NavLink>
-            <span className="cursor-pointer hover:text-white transition-colors">Privacy Policy</span>
-          </div>
+        {/* Areas served: plain text helps local search */}
+        <p className="py-6 border-t border-white/15 text-sm text-white/75 leading-relaxed">
+          <span className="font-semibold text-white">{t(["Areas we serve:", "المناطق التي نخدمها:"])}</span>{" "}
+          {areasServed.map((a) => t(a)).join(t([", ", "، "]))}{t([" and across the State of Qatar.", " وجميع أنحاء دولة قطر."])}
+        </p>
+        <div className="py-6 md:pe-44 border-t border-white/15 flex flex-col md:flex-row gap-4 md:items-center md:justify-between text-sm text-white/85">
+          <p>© {year} {t(site.name)}. {t(["All rights reserved.", "جميع الحقوق محفوظة."])}</p>
+          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+            <li><Link to="/privacy-policy" className={linkClass}>{t(["Privacy Policy", "سياسة الخصوصية"])}</Link></li>
+            <li><Link to="/terms" className={linkClass}>{t(["Terms & Conditions", "الشروط والأحكام"])}</Link></li>
+            <li><Link to="/sitemap" className={linkClass}>{t(["Sitemap", "خريطة الموقع"])}</Link></li>
+          </ul>
+          <AccessMenu up />
         </div>
       </div>
     </footer>
