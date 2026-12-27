@@ -32,6 +32,8 @@ const OrderBuilder = lazy(() => import("../../tools/OrderBuilder"));
 const PrintQuote = () => <OrderBuilder shopKeys={["printing", "photo"]} quote />;
 const LanguageTools = lazy(() => import("../../tools/LanguageTools"));
 const ModelMaker = lazy(() => import("../../tools/ModelMaker"));
+const HomeDesigner = lazy(() => import("../../tools/HomeDesigner"));
+const PdfEditor = lazy(() => import("../../tools/PdfEditor"));
 const DailyTools = lazy(() => import("../../tools/DailyTools"));
 const WriterTools = lazy(() => import("../../tools/WriterTools"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
@@ -73,8 +75,10 @@ const Measuring = () => (
 
 const content = {
   "/tools": ToolList,
-  "/design-your-product-qatar": () => <ProductDesigner />,
+  "/design-your-product-qatar": () => { const wanted = new URLSearchParams(window.location.search); return <ProductDesigner product={wanted.get("product") || undefined} style={wanted.get("style") || undefined} />; },
   "/3d-model-maker-qatar": ModelMaker,
+  "/home-design-3d-qatar": HomeDesigner,
+  "/pdf-editor-qatar": PdfEditor,
   "/material-calculator-qatar": Calculators,
   "/measuring-tools-qatar": Measuring,
   "/floor-plan-drawing-qatar": DrawingPad,
@@ -108,7 +112,7 @@ const ToolPage = () => {
       <PageHero title={page.title} subtitle={page.description} />
       <section className="py-8 md:py-20">
         <h2 className="sr-only">{t(page.label)}</h2>
-        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <div data-still className="max-w-7xl mx-auto px-5 sm:px-8">
           <Tool />
         </div>
       </section>

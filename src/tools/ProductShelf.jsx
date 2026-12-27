@@ -3,14 +3,15 @@ import { FaPlay, FaSearch } from "react-icons/fa";
 import { library, shelves } from "./modelLibrary";
 import { sets } from "./modelSets";
 import { units } from "./modelUnit";
+import { runs } from "./modelRuns";
 import { kinds, newPart } from "./modelParts";
 import { createModelStage } from "./modelStage";
 import { t } from "../i18n";
 
 const ProductPreview = lazy(() => import("./ProductPreview"));
 
-const groups = [["sets", ["Whole rooms", "غرف كاملة"]], ["units", ["Rows and columns", "صفوف وأعمدة"]], ...shelves, ["parts", ["Basic parts", "قطع أساسية"]]];
-const everything = [...sets.map(([key, name, make, place]) => ({ key, group: "sets", name, make, place, whole: true })), ...units.map(([key, name, make]) => ({ key, group: "units", name, make })), ...library.map(([key, group, name, make]) => ({ key, group, name, make })), ...kinds.map(([kind, name, size]) => ({ key: `part-${kind}`, group: "parts", name, kind, make: () => [newPart(kind, [...size])] }))];
+const groups = [["sets", ["Whole rooms", "غرف كاملة"]], ["runs", ["L, U, round and own shapes", "أشكال L وU ودائرية وخاصة"]], ["units", ["Rows and columns", "صفوف وأعمدة"]], ...shelves, ["parts", ["Basic parts", "قطع أساسية"]]];
+const everything = [...sets.map(([key, name, make, place]) => ({ key, group: "sets", name, make, place, whole: true })), ...runs.map(([key, name, make]) => ({ key, group: "runs", name, make })), ...units.map(([key, name, make]) => ({ key, group: "units", name, make })), ...library.map(([key, group, name, make]) => ({ key, group, name, make })), ...kinds.map(([kind, name, size]) => ({ key: `part-${kind}`, group: "parts", name, kind, make: () => [newPart(kind, [...size])] }))];
 /** Tashkeel and letter forms people leave out when they search. */
 const plain = (s) => s.toLowerCase().replace(/[\u064B-\u0652]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 
@@ -47,8 +48,8 @@ const usePictures = (items) => {
 };
 
 /** The products and parts to choose from, by group or by search. */
-const ProductShelf = ({ onPick }) => {
-  const [group, setGroup] = useState("sets");
+const ProductShelf = ({ onPick, start = "sets" }) => {
+  const [group, setGroup] = useState(start);
   const [search, setSearch] = useState("");
   const [seen, setSeen] = useState(null); // the product that is playing in 3D
   const words = plain(search.trim());
@@ -57,13 +58,13 @@ const ProductShelf = ({ onPick }) => {
     : everything.filter((i) => i.group === group);
   usePictures(found);
   // The things in a whole room, and basic parts, keep their own names.
-  const pick = (item, parts) => onPick(parts, item.kind || item.whole ? null : item.name);
+  const pick = (item, parts) => onPick(parts, item.kind || item.whole ? null : item.name, item);
   return (
     <div className="flex flex-col gap-3">
       <label className="relative block">
         <span className="sr-only">{t(["Search the products", "ابحث في المنتجات"])}</span>
         <FaSearch size={14} className="absolute start-3.5 top-1/2 -translate-y-1/2 text-gray-500" aria-hidden="true" />
-        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t([`Search ${library.length + sets.length} designs`, `ابحث في ${library.length + sets.length} تصميماً`])} className="w-full min-h-[44px] ps-10 pe-3 rounded-md border border-gray-300 bg-white text-base text-ink focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
+        <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t([`Search ${library.length + sets.length + runs.length} designs`, `ابحث في ${library.length + sets.length + runs.length} تصميماً`])} className="w-full min-h-[44px] ps-10 pe-3 rounded-md border border-gray-300 bg-white text-base text-ink focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
       </label>
       {!words && (
         <div className="flex gap-2 relative overflow-x-auto no-scrollbar lg:flex-wrap [&>*]:shrink-0">

@@ -29,6 +29,8 @@ const Updates = page(() => import("../pages/Updates"));
 const Sitemap = page(() => import("../pages/Sitemap"));
 const OrderPictures = page(() => import("../pages/OrderPictures"));
 const Gallery = page(() => import("../pages/Gallery"));
+const DesignsPage = page(() => import("../pages/designs/DesignsPage"));
+const DesignPage = page(() => import("../pages/designs/DesignPage"));
 const BlogPage = page(() => import("../pages/blogs/BlogPage"));
 const ArticlePage = page(() => import("../pages/blogs/ArticlePage"));
 const FaqPage = page(() => import("../pages/FAQ/FaqPage"));
@@ -189,6 +191,8 @@ const router = createBrowserRouter([
       { path: "/updates", element: <Updates /> },
       { path: "/sitemap", element: <Sitemap /> },
       { path: "/order-pictures", element: <OrderPictures /> },
+      { path: "/designs", element: <DesignsPage /> },
+      { path: "/designs/:slug", element: <DesignPage /> },
       { path: "/blog", element: <BlogPage /> },
       { path: "/blog/:slug", element: <ArticlePage /> },
       { path: "/faq", element: <FaqPage /> },

@@ -131,7 +131,7 @@ function html(profile, lang) {
   const rows = (pairs) => `<dl>${pairs.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
 
   const pages = [
-    `<section class="page cover"><img src="${photo(profile.photo)}" alt=""><img class="logo" style="width:25mm;height:25mm" src="${asset("logo.svg")}" alt="">${teeth}<div class="text"><h1>${esc(title)}</h1><p class="sub">${esc(profile.text[i])}</p></div><p class="foot"><b>${esc(site.name)}</b><br>${esc(w.profile)}<br>${ltr(site.phoneDisplay)}</p></section>`,
+    `<section class="page cover"><img src="${photo(profile.photo)}" alt=""><img class="logo" style="width:25mm;height:25mm" src="${asset("logo.svg")}" alt="">${teeth}<div class="text"><h1>${esc(title)}</h1><p class="sub">${esc(profile.text[i])}</p></div><p class="foot"><b>${esc(site.name)}</b><br>${esc(w.profile)}<br>${ltr(site.phoneDisplay)}<br>${ltr(site.domain)}</p></section>`,
     page(`<div class="in" style="padding-top:22mm"><h2>${esc(w.about)}</h2><p class="lead">${esc(profile.about[i])}</p>${rows(registration.slice(0, 3).map(({ label, value }) => [label[i], esc(value[i])]).concat([[w.address, esc(address)]]))}
       <h2 style="margin-top:14mm;font-size:17pt">${esc(w.how)}</h2><ol class="steps">${steps.map((s, n) => `<li><b>${n + 1}</b><div><h3>${esc(s.title[i])}</h3><p>${esc(s.text[i])}</p></div></li>`).join("")}</ol>
       <h2 style="margin-top:14mm;font-size:17pt">${esc(w.areas)}</h2><p style="margin-top:3mm;font-size:11pt">${esc(areasServed.map(word).join(i ? "، " : ", "))}</p></div>`),

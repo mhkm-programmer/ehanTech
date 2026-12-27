@@ -23,6 +23,16 @@ const FONT = '"Readex Pro", system-ui, sans-serif';
 const UP = new THREE.Vector3(0, 1, 0);
 const smooth = (t) => t * t * (3 - 2 * t);
 
+/** The material of a look in a colour; the visitor sees the same one in every 3D tool. */
+export const makeMaterial = (look, colour) => {
+  const [, , , roughness, metalness, opacity, name] = lookOf(look);
+  const skin = surface(name);
+  const m = new THREE.MeshStandardMaterial({ color: colour, roughness, metalness, opacity, transparent: opacity < 1, depthWrite: opacity === 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
+  if (skin) Object.assign(m, { map: skin.map, bumpMap: skin.bump, bumpScale: skin.bumpScale || 1 });
+  if (name === "glow") { m.emissive.set(colour); m.emissiveIntensity = 0.9; }
+  return m;
+};
+
 /** The words and picture on the front of a part. `ready` is called again once a picture has loaded. */
 const printing = ({ text, ink, art, fill }, shape, ready) => {
   const canvas = document.createElement("canvas");
@@ -88,8 +98,8 @@ const swing = (part, leaf, t) => {
   return home.clone().multiply(move).multiply(home.invert());
 };
 
-export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio, 2)) => {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio, 2), clear = false) => {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, alpha: clear });
   renderer.setPixelRatio(ratio);
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.shadowMap.enabled = true;
@@ -170,14 +180,7 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
 
   const materialOf = (look, colour) => {
     const key = `${look} ${colour}`;
-    if (!materials.has(key)) {
-      const [, , , roughness, metalness, opacity, name] = lookOf(look);
-      const skin = surface(name);
-      const m = new THREE.MeshStandardMaterial({ color: colour, roughness, metalness, opacity, transparent: opacity < 1, depthWrite: opacity === 1, side: opacity < 1 ? THREE.DoubleSide : THREE.FrontSide });
-      if (skin) Object.assign(m, { map: skin.map, bumpMap: skin.bump, bumpScale: skin.bumpScale || 1 });
-      if (name === "glow") { m.emissive.set(colour); m.emissiveIntensity = 0.9; }
-      materials.set(key, m);
-    }
+    if (!materials.has(key)) materials.set(key, makeMaterial(look, colour));
     return materials.get(key);
   };
   const clearPrint = (mesh) => {
@@ -280,7 +283,7 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
       for (const [id, mesh] of meshes) if (!keep.has(id)) { drop(mesh); meshes.delete(id); }
       for (const p of next) {
         const cm = surface(lookOf(p.look)[6])?.cm || 100;
-        const form = `${p.kind} ${p.size} ${cm}`;
+        const form = `${p.kind} ${p.size} ${cm} ${p.outline || ""}`;
         let mesh = meshes.get(p.id);
         if (!mesh) {
           mesh = new THREE.Mesh();
@@ -407,6 +410,12 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
         scene.fog = new THREE.Fog(back, 1000, 5000);
       }
       settle();
+      draw();
+    },
+    /** Nothing behind the design but its shadow. The stage must have been made with `clear`. */
+    clear() {
+      stage.setPlace("white");
+      scene.background = null;
       draw();
     },
     /**

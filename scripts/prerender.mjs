@@ -15,15 +15,15 @@
  * The body gets the page heading, text and links too, so search engines can
  * read every page before any JavaScript runs; React replaces it on load.
  *
- * It also writes dist/sitemap.xml, dist/robots.txt and dist/404.html (sent
+ * It also writes dist/sitemap.xml, dist/robots.txt, dist/feed.xml, dist/llms.txt and dist/404.html (sent
  * with a real "not found" status for unknown addresses).
  * Route text lives in src/data/seo.js (English) and src/i18n (Arabic);
  * banner photos in src/data/media.js.
  */
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { seoPages, fullTitle } from "../src/data/seo.js";
+import { keywordsFor, seoPages, fullTitle } from "../src/data/seo.js";
 import { bannerSizes, getPageMedia } from "../src/data/media.js";
 import { navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
@@ -36,6 +36,10 @@ import { gallery } from "../src/data/gallery.js";
 import { getPortfolioPage, portfolioPages, portfolioPath } from "../src/data/portfolio.js";
 import { privacy, terms } from "../src/data/legal.js";
 import { updates } from "../src/data/updates.js";
+import { designGroups, designKeywords, designs, designsFor, getDesign, groupOf, similar, wordsAbout } from "../src/data/designs.js";
+import { answersFor, neighbours } from "../src/data/serviceWords.js";
+
+import { documentMenu } from "../src/data/tools.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
@@ -46,6 +50,27 @@ const END = "<!--seo:end-->";
 if (!template.includes(START) || !template.includes(END)) {
   throw new Error("dist/index.html has no <!--seo:start--> / <!--seo:end--> block");
 }
+
+/* Which files each page needs, so the browser fetches them together with the site itself. */
+const manifest = JSON.parse(readFileSync(resolve(dist, ".vite/manifest.json"), "utf8"));
+const source = (file) => readFileSync(resolve(root, "src", file), "utf8");
+const importsIn = (text, base) => Object.fromEntries([...text.matchAll(/const (\w+) = (?:page|lazy)\(\(\) => import\("([^"]+)"\)/g)].map(([, name, path]) => [name, resolve(root, base, path).slice(root.length + 1).replace(/\\/g, "/")]));
+const routesText = source("routes/Routes.jsx");
+const pageFiles = importsIn(routesText, "src/routes");
+const toolText = source("pages/tools/ToolPage.jsx");
+const toolFiles = importsIn(toolText, "src/pages/tools");
+const inManifest = (path) => path && Object.keys(manifest).find((key) => key.replace(/\.jsx?$/, "") === path.replace(/\.jsx?$/, ""));
+const filesOf = (key, found = new Set()) => { const one = manifest[key]; if (!one || one.isEntry || found.has(one.file)) return found; found.add(one.file); (one.imports || []).forEach((k) => filesOf(k, found)); return found; };
+const neededBy = (path) => {
+  const name = path.startsWith("/portfolio/") ? "PortfolioDetail" : path.startsWith("/blog/") ? "ArticlePage" : getDesign(path) ? "DesignPage" : getToolPage(path) ? "ToolPage" : routesText.match(new RegExp(`path: "${path}", element: <(\\w+)`))?.[1];
+  const files = [inManifest(pageFiles[name])];
+  // The 3D tools are large, so their parts wait until the page itself is there.
+  const tool = getToolPage(path) && toolText.match(new RegExp(`"${path}": (\\w+)`))?.[1];
+  if (tool && !["ModelMaker", "HomeDesigner"].includes(tool)) files.push(inManifest(toolFiles[tool]));
+  const found = new Set();
+  files.filter(Boolean).forEach((key) => filesOf(key, found));
+  return [...found].filter((f) => !/assets\/(react)-/.test(f));
+};
 
 const esc = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -80,7 +105,14 @@ const business = {
   foundingDate: site.founded,
   url: `${site.url}/`,
   logo: `${site.url}${site.logoPng}`,
-  image: site.defaultImage,
+  image: [site.defaultImage, `${site.url}${site.logoPng}`],
+  slogan: site.tagline,
+  hasMap: "https://g.co/kgs/s1RK9fh",
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Services in Qatar",
+    itemListElement: navGroups.flatMap((g) => g.divisions).map((d) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: d.label, url: `${site.url}${d.to}` } })),
+  },
   telephone: site.phone,
   email: site.email,
   priceRange: "$$",
@@ -107,6 +139,7 @@ const business = {
     "@type": "ContactPoint",
     contactType: "customer service",
     telephone: site.phone,
+    email: site.email,
     url: `https://wa.me/${site.whatsapp}`,
     availableLanguage: ["en", "ar"],
     hoursAvailable: { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], opens: "00:00", closes: "23:59" },
@@ -140,7 +173,8 @@ function structuredData(path, seo, media, lang) {
     inLanguage: lang,
   });
   if (path !== "/") {
-    const here = [...(path.startsWith("/blog/") ? trail["/blog"] : portfolioPaths.has(path) ? trail["/portfolio"] : []), { name: seo.title, path }];
+    const design = getDesign(path);
+    const here = design ? [...trail["/designs"], { name: design.name[i], path }] : [...(path.startsWith("/blog/") ? trail["/blog"] : portfolioPaths.has(path) ? trail["/portfolio"] : []), { name: seo.title, path }];
     const crumbs = [{ name: "Home", path: "/" }, ...(trail[path] || here)];
     graph.push({
       "@type": "BreadcrumbList",
@@ -163,6 +197,24 @@ function structuredData(path, seo, media, lang) {
       });
     }
   }
+  const design = getDesign(path);
+  if (design) {
+    graph.push({
+      "@type": "ImageObject",
+      "@id": `${pageUrl}#picture`,
+      contentUrl: media.share,
+      name: design.name[i],
+      caption: seo.description,
+      width: 800,
+      height: 600,
+      creator: { "@id": business["@id"] },
+      creditText: site.shortName,
+      copyrightNotice: site.name,
+    });
+  }
+  // What a page lists: the services of a division, or the ready designs.
+  const listed = path === "/designs" ? designs.slice(0, 60).map((d) => [d.name[i], d.path]) : navGroups.flatMap((g) => g.divisions).find((d) => d.to === path)?.items.map((l) => [word(l.label, lang), l.to]);
+  if (listed) graph.push({ "@type": "ItemList", name: seo.title, numberOfItems: listed.length, itemListElement: listed.map(([name, to], n) => ({ "@type": "ListItem", position: n + 1, name, url: urlFor(to, lang) })) });
   if (path === "/faq") {
     graph.push({
       "@type": "FAQPage",
@@ -203,14 +255,20 @@ function structuredData(path, seo, media, lang) {
 
 const titleFor = (seo, lang) => (lang === "ar" ? fullArabicTitle(seo.title) : fullTitle(seo.title));
 
+/** The page's picture, with our own cards in the language of the page. */
+const mediaFor = (path, lang) => { const design = getDesign(path); if (design) return { srcSet: `${design.picture} 800w`, share: `${site.url}${design.picture}`, alt: design.name[lang === "ar" ? 1 : 0], own: true }; const m = getPageMedia(path); return lang === "ar" ? { ...m, share: m.share.replace(`${site.url}/og/`, `${site.url}/og/ar/`) } : m; };
+
 function headFor(path, seo, lang) {
-  const media = getPageMedia(path);
+  const media = mediaFor(path, lang);
   const title = titleFor(seo, lang);
   const url = urlFor(path, lang);
   const tags = [
+    ...neededBy(path).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
+    ...(lang === "ar" ? [`<link rel="modulepreload" crossorigin href="/${manifest["src/i18n/ar.js"].file}" />`] : []),
     `<link rel="preload" as="image" imagesrcset="${esc(media.srcSet)}" imagesizes="${bannerSizes}" fetchpriority="high" />`,
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
+    `<meta name="keywords" content="${esc(getDesign(path) ? designKeywords(getDesign(path)) : keywordsFor(path))}" />`,
     `<link rel="canonical" href="${esc(url)}" />`,
     `<link rel="alternate" hreflang="en-qa" href="${esc(urlFor(path))}" />`,
     `<link rel="alternate" hreflang="ar-qa" href="${esc(urlFor(path, "ar"))}" />`,
@@ -224,8 +282,8 @@ function headFor(path, seo, lang) {
     `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:image" content="${esc(media.share)}" />`,
     `<meta property="og:image:secure_url" content="${esc(media.share)}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:width" content="${media.own ? 800 : 1200}" />`,
+    `<meta property="og:image:height" content="${media.own ? 600 : 630}" />`,
     `<meta property="og:image:alt" content="${esc(media.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
@@ -234,6 +292,7 @@ function headFor(path, seo, lang) {
     `<meta name="twitter:image:alt" content="${esc(media.alt)}" />`,
   ];
   if (site.googleVerification) tags.push(`<meta name="google-site-verification" content="${esc(site.googleVerification)}" />`);
+  for (const [name, code] of Object.entries(site.verification)) if (code) tags.push(`<meta name="${name}" content="${esc(code)}" />`);
   if (site.twitterHandle) tags.push(`<meta name="twitter:site" content="${esc(site.twitterHandle)}" />`);
   if (site.social.facebookAppId) tags.push(`<meta property="fb:app_id" content="${esc(site.social.facebookAppId)}" />`);
   tags.push(`<script type="application/ld+json">${structuredData(path, seo, media, lang)}</script>`);
@@ -248,6 +307,7 @@ function bodyFor(path, seo, lang) {
     `<ul>${list.map((l) => `<li><a href="${href(l.to)}">${esc(word(l.label, lang))}</a></li>`).join("")}</ul>`;
   const section = (title, html) => `<h2>${esc(title)}</h2>${html}`;
   const p = (text) => `<p>${esc(text)}</p>`;
+  const pictures = (list) => `<ul>${list.map((d) => `<li><a href="${href(d.path)}"><img src="${d.picture}" alt="" width="200" height="150" loading="lazy" /> ${esc(d.name[i])}</a></li>`).join("")}</ul>`;
   const parts = [];
 
   const divisions = navGroups.flatMap((g) => g.divisions);
@@ -256,6 +316,22 @@ function bodyFor(path, seo, lang) {
   if (arabic) parts.push(arabic.flat(Infinity).filter((text) => typeof text === "string" && text !== seo.description).map(p).join(""));
   if (division) parts.push(section(word(division.label, lang), links([division, ...division.items].filter((l) => l.to !== path))));
   if (path === "/" || path === "/service" || path === "/sitemap") for (const d of divisions) parts.push(section(word(d.label, lang), links([d, ...d.items])));
+  if (isService(path)) {
+    const tr = (text) => word(text, lang);
+    const name = word(trail[path].at(-1).name, lang);
+    const own = designsFor(path).slice(0, 8);
+    if (own.length) parts.push(section(i ? "تصاميم ثلاثية الأبعاد جاهزة" : "Ready 3D designs", pictures(own)));
+    parts.push(section(i ? `${name}: إجابات سريعة` : `${name}: quick answers`, answersFor(path, name, tr).map(({ q, a }) => `<h3>${esc(q[i])}</h3>${p(a[i])}`).join("")));
+    parts.push(section(i ? "يبحث الناس أيضاً عن" : "People also look for", `<ul>${neighbours(path, tr).map((l) => `<li><a href="${href(l.to)}">${esc(l.words[i])}</a></li>`).join("")}</ul>`));
+  }
+  if (path === "/designs") for (const [key, name] of designGroups) parts.push(section(name[i], pictures(designs.filter((d) => d.group === key))));
+  const design = getDesign(path);
+  if (design) {
+    const { about, facts } = wordsAbout(design);
+    const service = trail[design.service].at(-1);
+    parts.push(`<img src="${design.picture}" alt="${esc(design.name[i])}" width="800" height="600" style="max-width:100%;height:auto" />${p(about[i])}<dl>${facts.map(([n, v]) => `<dt>${esc(n[i])}</dt><dd>${esc(v[i])}</dd>`).join("")}</dl>`);
+    parts.push(`<p><a href="${href(design.service)}">${esc(word(service.name, lang))}</a>, <a href="${href("/designs")}">${esc(groupOf(design)[1][i])}</a></p>`, section(i ? "تصاميم مشابهة" : "Similar designs", pictures(similar(design))));
+  }
   if (path === "/faq") for (const topic of faqs) parts.push(section(topic.topic[i], topic.items.map(({ q, a }) => `<h3>${esc(q[i])}</h3>${p(a[i])}`).join("")));
   if (path === "/blog") parts.push(links(articles.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] }))));
   if (path === "/portfolio" || path === "/sitemap") parts.push(links(portfolioPages.map((w) => ({ to: portfolioPath(w), label: w.title[i] }))));
@@ -272,8 +348,13 @@ function bodyFor(path, seo, lang) {
   const tool = getToolPage(path);
   if (tool?.steps) parts.push(`<ol>${tool.steps.map((s) => `<li>${esc(s[i])}</li>`).join("")}</ol>`);
 
-  return `<div id="root"><main>
-      <div style="background:#8A1538;color:#fff;min-height:440px;padding:140px 8% 60px">
+  // The same heading line and banner as the page itself, so it is there at once and stays put.
+  return `<div id="root">
+    <style>.pre-top{height:36px;background:#3D0917}.pre-bar{height:72px;display:flex;align-items:center;gap:12px;padding:0 24px;max-width:1400px;margin:0 auto}.pre-bar img{width:48px;height:48px}.pre-hero{min-height:calc(100vh - 108px)}@media(max-width:1023px){.pre-top{display:none}.pre-bar{height:64px;padding:0 16px}.pre-bar img{width:40px;height:40px}.pre-hero{min-height:calc(100vh - 64px)}}</style>
+    <div class="pre-top"></div>
+    <div class="bg-white"><a href="${href("/")}" class="pre-bar text-ink"><img src="${site.logo}" alt="" width="48" height="48" /><strong style="font-size:1.25rem">${esc(lang === "ar" ? "إيهان تيك" : site.shortName)}</strong></a></div>
+    <main>
+      <div class="pre-hero" style="background:#8A1538;color:#fff;padding:56px 8% 60px">
         <h1 style="font-size:2.4rem;font-weight:700;line-height:1.15;max-width:34rem">${esc(seo.title)}</h1>
         <p style="margin-top:1rem;font-size:1.1rem;max-width:34rem">${esc(seo.description)}</p>
         <p style="margin-top:1rem"><a href="tel:${site.phone}" dir="ltr">${site.phone}</a></p>
@@ -287,8 +368,10 @@ if (!template.includes(emptyRoot)) throw new Error("dist/index.html has no empty
 const blockRe = new RegExp(`${START}[\\s\\S]*?${END}`);
 let written = 0;
 const arabicTemplate = template.replace(/<html[^>]*>/, '<html lang="ar-QA" dir="rtl">');
-for (const [path, english] of Object.entries(seoPages)) {
-  const arabic = getArabicSeo(path);
+/* Every page: those in seo.js, and one for each ready design. */
+const pages = Object.entries(seoPages).map(([path, english]) => [path, english, getArabicSeo(path)]);
+for (const d of designs) { const { title, description } = wordsAbout(d); pages.push([d.path, ...[0, 1].map((i) => ({ title: title[i], description: description[i] }))]); }
+for (const [path, english, arabic] of pages) {
   if (!arabic) throw new Error(`No Arabic title and description for ${path} (see src/i18n)`);
   const file = path === "/" ? "index.html" : `${path.slice(1)}.html`;
   for (const [target, page, seo, lang] of [
@@ -296,7 +379,7 @@ for (const [path, english] of Object.entries(seoPages)) {
     [resolve(dist, "ar", file), arabicTemplate, arabic, "ar"],
   ]) {
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, page.replace(blockRe, () => headFor(path, seo, lang)).replace(emptyRoot, () => bodyFor(path, seo, lang)));
+    writeFileSync(target, page.replace(/\s*<div id="loader"[\s\S]*?<\/svg>\s*<\/div>/, "").replace(blockRe, () => headFor(path, seo, lang)).replace(emptyRoot, () => bodyFor(path, seo, lang)));
     written++;
   }
 }
@@ -312,14 +395,16 @@ writeFileSync(resolve(dist, "ar", "order-pictures.html"), hidden("صور الط�
 writeFileSync(resolve(dist, "404.html"), hidden("Page not found")(template));
 
 // Sitemap and robots
+const paperNames = documentMenu[0].items.map((l) => l.label[0]).join(", ").toLowerCase();
 const today = new Date().toISOString().slice(0, 10);
-const priority = (p) => (p === "/" ? "1.0" : navGroups.some((g) => g.divisions.some((d) => d.to === p)) ? "0.9" : "0.7");
+const priority = (p) => (p === "/" ? "1.0" : getDesign(p) ? "0.6" : navGroups.some((g) => g.divisions.some((d) => d.to === p)) ? "0.9" : "0.7");
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${Object.keys(seoPages)
+${pages
+  .map(([p]) => p)
   .flatMap((p) => [[p, "en"], [p, "ar"]])
   .map(([p, lang]) => {
-    const m = getPageMedia(p);
+    const m = mediaFor(p, lang);
     return `  <url>
     <loc>${esc(urlFor(p, lang))}</loc>
     <xhtml:link rel="alternate" hreflang="en-qa" href="${esc(urlFor(p))}"/>
@@ -336,8 +421,54 @@ ${Object.keys(seoPages)
 `;
 writeFileSync(resolve(dist, "sitemap.xml"), sitemap);
 
-if (!existsSync(resolve(root, "public", "robots.txt"))) {
-  writeFileSync(resolve(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
-}
+// Every search engine and AI assistant may read the site.
+writeFileSync(resolve(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${site.url}/sitemap.xml\n`);
 
-console.log(`prerender: wrote ${written} pages, sitemap.xml (${written} URLs) and robots.txt`);
+// News and guides for feed readers and the services that follow them
+const items = [
+  ...updates.map((u) => ({ title: u.title, text: u.text, link: `${site.url}${u.to}`, id: `${site.url}/updates#${u.date}-${u.to.replace(/\W+/g, "-")}`, date: u.date })),
+  ...articles.map((a) => ({ title: a.title, text: a.summary, link: `${site.url}/blog/${a.slug}`, id: `${site.url}/blog/${a.slug}`, date: a.date })),
+];
+const when = (date) => { const d = new Date(date); return Number.isNaN(d.getTime()) ? "" : `\n    <pubDate>${d.toUTCString()}</pubDate>`; };
+writeFileSync(resolve(dist, "feed.xml"), `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>
+  <title>Ehan Tech: news and guides</title>
+  <link>${site.url}/</link>
+  <description>${esc(seoPages["/updates"].description)}</description>
+  <language>en-qa</language>
+  <atom:link href="${site.url}/feed.xml" rel="self" type="application/rss+xml"/>
+${items.map((x) => `  <item>
+    <title>${esc(x.title[0])}</title>
+    <link>${esc(x.link)}</link>
+    <guid isPermaLink="false">${esc(x.id)}</guid>${when(x.date)}
+    <description>${esc(x.text[0])}</description>
+  </item>`).join("\n")}
+</channel></rss>
+`);
+
+// A short guide to the site for AI assistants (llmstxt.org)
+const line = (p) => `- [${seoPages[p].title}](${site.url}${p}): ${seoPages[p].description}`;
+writeFileSync(resolve(dist, "llms.txt"), `# ${site.name}
+
+> ${seoPages["/"].description}
+
+Phone and WhatsApp: ${site.phoneDisplay}. Email: ${site.email}. Office: ${site.address.street}, Doha, Qatar.
+Hours: ${site.hours}. ${site.friday}. Every page is also in Arabic under ${site.url}/ar.
+
+${navGroups.map((g) => `## ${g.label}\n\n${g.divisions.flatMap((d) => [d, ...d.items]).map((l) => line(l.to)).filter((l, n, all) => all.indexOf(l) === n).join("\n")}`).join("\n\n")}
+
+## Ready 3D designs (${designs.length}, each with sizes and materials; all at ${site.url}/designs)
+
+${designGroups.map(([key, name]) => `- ${name[0]}: ${designs.filter((d) => d.group === key).map((d) => `[${d.name[0]}](${site.url}${d.path})`).join(", ")}`).join("\n")}
+
+## Free tools (papers include: ${paperNames})
+
+${toolLinks.map((l) => line(l.to)).join("\n")}
+
+## Company
+
+${[...companyLinks, { to: "/contact" }].map((l) => line(l.to)).join("\n")}
+`);
+rmSync(resolve(dist, ".vite"), { recursive: true, force: true }); // only needed above
+
+console.log(`prerender: wrote ${written} pages, sitemap.xml (${written} URLs), robots.txt, feed.xml and llms.txt`);

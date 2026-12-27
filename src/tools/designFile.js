@@ -17,7 +17,7 @@ export function packDesign({ scene, photo, original, plain, look, sketch, layers
   const picture = (canvas, type) => canvas && canvas.toDataURL(type, 0.88);
   return JSON.stringify({
     kind: KIND, version: 1, scene, plain, look, sketch, photo: picture(photo, "image/jpeg"), original: picture(original, "image/jpeg"),
-    layers: layers.map((l) => ({ ...l, art: picture(l.art, "image/png"), image: picture(l.image, "image/png") })),
+    layers: layers.map((l) => ({ ...l, model: undefined, art: picture(l.art, "image/png"), image: picture(l.image, "image/png") })),
   });
 }
 

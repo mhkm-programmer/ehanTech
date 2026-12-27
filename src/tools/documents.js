@@ -110,8 +110,8 @@ export const inWords = (amount, currency, lang) => {
 export const company = (lang) => ({
   name: site.name,
   more: lang === "ar"
-    ? `محل 304، سوق الحراج، مبنى 30، شارع 850، منطقة 26، نجمة، الدوحة - قطر\n\u2066${site.phoneDisplay}\u2069   ${site.email}`
-    : `${site.address.street}, Doha - Qatar\n${site.phoneDisplay}   ${site.email}`,
+    ? `محل 304، سوق الحراج، مبنى 30، شارع 850، منطقة 26، نجمة، الدوحة - قطر\n\u2066${site.phoneDisplay}\u2069   ${site.email}   ${site.domain}`
+    : `${site.address.street}, Doha - Qatar\n${site.phoneDisplay}   ${site.email}   ${site.domain}`,
 });
 
 /** A line for a service or a designed product, with its price when rates.js has one. */

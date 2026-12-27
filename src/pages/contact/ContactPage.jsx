@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import emailjs from "emailjs-com";
-import { FaWhatsapp, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaClock } from "react-icons/fa";
+import { FaWhatsapp, FaPhoneAlt, FaEnvelope, FaMapMarkerAlt, FaClock, FaGlobe } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import OfficeMap from "../reusable/OfficeMap";
 import Phone from "../reusable/Phone";
+import { sendMail } from "../share/contact";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 
@@ -23,8 +23,7 @@ const ContactPage = () => {
   const onSubmit = (e) => {
     e.preventDefault();
     setStatus("sending");
-    emailjs
-      .sendForm("service_7b92lcx", "template_k6p49ij", e.target, "wqQwMjjepKRfJ6ah-")
+    sendMail(form)
       .then(() => {
         setStatus("sent");
         setForm(empty);
@@ -36,6 +35,7 @@ const ContactPage = () => {
     { icon: FaPhoneAlt, label: ["Phone", "الهاتف"], value: <Phone />, href: `tel:${site.phone}` },
     { icon: FaWhatsapp, label: ["WhatsApp", "واتساب"], value: <Phone />, href: `https://wa.me/${site.whatsapp}` },
     { icon: FaEnvelope, label: ["Email", "البريد الإلكتروني"], value: site.email, href: `mailto:${site.email}` },
+    { icon: FaGlobe, label: ["Website", "الموقع الإلكتروني"], value: <bdi dir="ltr">{site.domain}</bdi>, href: site.url },
     {
       icon: FaMapMarkerAlt,
       label: ["Office", "المكتب"],

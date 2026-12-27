@@ -16,9 +16,3 @@ const products = navGroups.flatMap((g) => g.divisions).flatMap((d) => d.items.fl
 
 /** Everything the site search looks through. */
 export const searchLinks = [...allLinks, ...products];
-
-/** Shown before anything is typed, and on the "page not found" page. */
-export const popular = [
-  "/curtains-blinds-qatar", "/wardrobes-cabinets-qatar", "/sofa-sets-qatar", "/majlis-tents-qatar",
-  "/mobile-computer-repair-qatar", "/printing-services-qatar", "/ac-maintenance-qatar", "/design-your-product-qatar",
-].map((to) => allLinks.find((l) => l.to === to));

@@ -12,7 +12,7 @@ const field = `M140 0V55H40${Array.from({ length: POINTS }, (_, i) => {
 }).join("")}Z`;
 
 const Loader = () => (
-  <div className="flag-loader min-h-[60vh]" role="status">
+  <div className="flag-loader min-h-screen" role="status">
     <svg viewBox="0 0 140 55" aria-hidden="true">
       <rect width="140" height="55" fill="#fff" />
       <path d={field} fill="#8A1538" />

@@ -1,14 +1,12 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { site } from "../../data/site";
-import { normalizePath } from "../../data/seo";
+import { keywordsFor, normalizePath } from "../../data/seo";
 import { getPageMedia } from "../../data/media";
 import { getFullTitle, getLocalSeo, lang, pathIn } from "../../i18n";
 
 const DEFAULT_DESCRIPTION =
   "Ehan Tech Construction and Trading Services: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events, digital and retail services in Qatar.";
-const DEFAULT_KEYWORDS =
-  "Ehan Tech, construction Qatar, contracting Doha, aluminium glass Qatar, curtains Qatar, furniture Qatar, cleaning services Qatar, manpower supply Qatar, events Qatar, mobile shop Qatar, printing Qatar";
 
 const setMeta = (key, content, attr = "name") => {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
@@ -33,7 +31,7 @@ const setLink = (rel, href) => {
 // Keeps the tab title and the search/social tags in step with the current
 // route. Text comes from src/data/seo.js when the route is listed there,
 // otherwise from the props the page passes in.
-const PageTitle = ({ title, description, keywords = DEFAULT_KEYWORDS, image }) => {
+const PageTitle = ({ title, description, keywords, image }) => {
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -48,7 +46,7 @@ const PageTitle = ({ title, description, keywords = DEFAULT_KEYWORDS, image }) =
 
     document.title = pageTitle;
     setMeta("description", pageDescription);
-    setMeta("keywords", keywords);
+    setMeta("keywords", keywords || keywordsFor(path));
 
     setMeta("og:title", pageTitle, "property");
     setMeta("og:description", pageDescription, "property");

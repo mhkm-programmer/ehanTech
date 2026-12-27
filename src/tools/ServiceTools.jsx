@@ -80,7 +80,7 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
       ["See it on your photo", "شاهده على صورتك"],
       <div key="design">
         {intro(["Upload a photo, choose the style, size and colour. Open the 3D view to see it from every side.", "ارفع صورة واختر النوع والمقاس واللون، وافتح العرض ثلاثي الأبعاد لتراه من كل الجهات."])}
-        <div className="min-h-[480px]">{near && <Suspense fallback={null}><ProductDesigner product={product} style={style} /></Suspense>}</div>
+        <div data-still className="min-h-[480px]">{near && <Suspense fallback={null}><ProductDesigner product={product} style={style} /></Suspense>}</div>
         <p className="mt-6"><Link to="/design-your-product-qatar" className={textLink}>{t(["Design another product", "صمم منتجاً آخر"])}</Link> <Link to="/3d-model-maker-qatar" className={`${textLink} ms-6`}>{t(["Build your own in 3D", "صمم قطعتك بثلاثة أبعاد"])}</Link></p>
       </div>,
     ]);

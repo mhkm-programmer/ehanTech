@@ -10,6 +10,7 @@ import HomeServices from "./HomeServices";
 import { Link } from "react-router-dom";
 import { getToolPage, toolPages } from "../../data/tools";
 import Designs3D from "../reusable/Designs3D";
+import DesignBand from "../designs/DesignBand";
 import { homeFilms } from "../../data/films";
 import WorkPhotos from "../reusable/WorkPhotos";
 import { site } from "../../data/site";
@@ -18,8 +19,8 @@ import { t } from "../../i18n";
 
 /** The tools people come for most; the rest are on the tools page and in the menu. */
 const homeTools = [
-  "/design-your-product-qatar", "/3d-model-maker-qatar", "/get-quotation-qatar", "/quotation-invoice-receipt-maker-qatar",
-  "/passport-photo-maker-qatar", "/cv-maker-qatar", "/pdf-word-converter-qatar", "/language-converter-qatar",
+  "/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/get-quotation-qatar",
+  "/pdf-editor-qatar", "/quotation-invoice-receipt-maker-qatar", "/passport-photo-maker-qatar", "/cv-maker-qatar",
 ];
 
 const Home = () => (
@@ -58,8 +59,10 @@ const Home = () => (
       text={["Play a design, open its doors, look at every part, then change it to suit your home or shop.", "شغّل التصميم وافتح أبوابه وشاهد كل قطعة، ثم عدّله ليناسب منزلك أو محلك."]}
     />
 
+    <DesignBand />
+
     {/* Free planning tools */}
-    <section className="bg-white pb-20 md:pb-28" aria-labelledby="tools-heading">
+    <section className="bg-white py-16 md:py-24" aria-labelledby="tools-heading">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <h2 id="tools-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">
           {t(["Free online tools", "أدوات مجانية عبر الإنترنت"])}

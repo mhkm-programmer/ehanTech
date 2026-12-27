@@ -199,10 +199,19 @@ export const navGroups = [
   },
 ];
 
+/** The groups of the gallery of ready 3D designs (designs.js), for the menus: a link opens the group. */
+export const designLinks = [
+  ["sets", "Whole rooms and shops", "غرف ومحلات كاملة"], ["runs", "L and U shape kitchens", "مطابخ L وU"], ["homes", "Flats, villas and plans", "شقق وفلل ومخططات"], ["living", "Living room and majlis", "المعيشة والمجلس"],
+  ["bedroom", "Bedroom", "غرفة النوم"], ["kitchen", "Kitchen and dining", "المطبخ والطعام"], ["bath", "Bathroom", "الحمام"], ["office", "Office and school", "المكتب والمدرسة"], ["kids", "Children", "الأطفال"],
+  ["doors", "Doors, windows and gates", "الأبواب والنوافذ"], ["building", "Stairs and building", "السلالم والبناء"], ["outdoor", "Garden, tents and shades", "الحديقة والخيام"], ["shop", "Shop and restaurant", "المحل والمطعم"],
+  ["signs", "Signs and events", "اللافتات والفعاليات"], ["gifts", "Printing and gifts", "الطباعة والهدايا"], ["digital", "Phones and electronics", "الإلكترونيات"],
+].map(([key, en, ar]) => ({ label: [en, ar], to: `/designs?group=${key}` }));
+
 /** Company pages, shown in the header "Company" menu. */
 export const companyLinks = [
   { label: "About Us", to: "/about-us" },
   { label: "Our Services", to: "/service" },
+  { label: ["3D Designs", "تصاميم ثلاثية الأبعاد"], to: "/designs" },
   { label: "Portfolio", to: "/portfolio" },
   { label: "Gallery", to: "/gallery" },
   { label: "News and Updates", to: "/updates" },
@@ -249,3 +258,9 @@ export function getTrail(pathname) {
   const company = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
   return company ? [{ label: company.label, to: company.to }] : [];
 }
+
+/** Shown before anything is typed, and on the "page not found" page. */
+export const popular = [
+  "/curtains-blinds-qatar", "/wardrobes-cabinets-qatar", "/sofa-sets-qatar", "/majlis-tents-qatar",
+  "/mobile-computer-repair-qatar", "/printing-services-qatar", "/ac-maintenance-qatar", "/design-your-product-qatar",
+].map((to) => allLinks.find((l) => l.to === to));

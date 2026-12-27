@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { getArabicService, t } from "../i18n";
 import { normalizePath } from "../data/seo";
+import { navGroups } from "../data/navigation";
+import { useMotion } from "./useMotion";
 import { pageFilms } from "../data/films";
 import Designs3D from "../pages/reusable/Designs3D";
 import { relatedTools, serviceTools } from "../data/tools";
@@ -13,7 +15,11 @@ import ServiceTools, { ServiceToolsLink } from "../tools/ServiceTools";
 const Footer = lazy(() => import("../pages/share/footer/Footer"));
 const ArabicServicePage = lazy(() => import("../pages/reusable/ArabicServicePage"));
 const ReadAloud = lazy(() => import("../pages/share/ReadAloud"));
+const QuickEnquiry = lazy(() => import("../pages/share/QuickEnquiry"));
+const ServiceMore = lazy(() => import("../pages/reusable/ServiceMore"));
 const ContactBubble = lazy(() => import("../pages/share/ContactBubble"));
+
+const servicePaths = new Set(navGroups.flatMap((g) => g.divisions.flatMap((d) => [d.to, ...d.items.map((i) => i.to)])));
 
 const Main = () => {
   const { pathname } = useLocation();
@@ -22,6 +28,8 @@ const Main = () => {
 
   // Screen readers are told when another page opens, and reading starts at its top.
   const main = useRef(null);
+  const page = useRef(null);
+  useMotion(page, pathname);
   const before = useRef(pathname);
   const [opened, setOpened] = useState("");
   useEffect(() => {
@@ -33,7 +41,7 @@ const Main = () => {
   }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-ink antialiased">
+    <div ref={page} className="min-h-screen flex flex-col bg-white text-ink antialiased">
       {/* New pages open at the top; Back returns to where you were */}
       <ScrollRestoration />
       <a href="#main" onClick={(e) => { e.preventDefault(); main.current?.focus(); main.current?.scrollIntoView(); }} className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:start-3 focus:z-[1200] focus:px-5 focus:py-3 focus:rounded-md focus:bg-white focus:text-maroon focus:font-semibold focus:shadow-2xl focus:outline focus:outline-2 focus:outline-maroon">
@@ -58,11 +66,13 @@ const Main = () => {
             />
           )}
           {tools && <ServiceTools key={pathname} tools={tools} related={relatedTools[normalizePath(pathname)]} />}
+          {servicePaths.has(normalizePath(pathname)) && <ServiceMore key={`more ${pathname}`} path={normalizePath(pathname)} />}
         </Suspense>
       </main>
 
       {/* Footer */}
       <Suspense fallback={null}>
+        <QuickEnquiry key={pathname} />
         <Footer />
       </Suspense>
 

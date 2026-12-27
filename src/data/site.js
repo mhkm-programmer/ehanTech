@@ -11,10 +11,14 @@ export const site = {
   tagline: "Construction and Trading Services",
   // The live address, used for canonical links, sitemap and social previews.
   // It must be where the site really opens, or Google will not index it.
-  // Change it here when a custom domain is connected.
-  url: "https://mhkm-programmer.web.app",
+  // index.html has it too: change both when the domain changes.
+  url: "https://www.ehantechs.com",
+  // How the address is written where people read it: on papers, pictures and videos.
+  domain: "www.ehantechs.com",
   // Paste the code from Google Search Console > HTML tag here.
   googleVerification: "",
+  // The same for the others, each from its own webmaster page. Leave empty what you do not use.
+  verification: { "msvalidate.01": "", "yandex-verification": "", "p:domain_verify": "", "facebook-domain-verification": "", "baidu-site-verification": "", "naver-site-verification": "" },
   phone: "+97450755702",
   phoneDisplay: "+974 5075 5702",
   whatsapp: "97450755702",
@@ -34,8 +38,7 @@ export const site = {
   // The logo lives in public/: logo.svg for screens, logo-512.png where a picture file is needed.
   logo: "/logo.svg",
   logoPng: "/logo-512.png",
-  defaultImage:
-    "https://images.unsplash.com/photo-1604433203862-93bc73b0f1e9?auto=format&fit=crop&w=1200&h=630&q=75",
+  defaultImage: "https://www.ehantechs.com/og/home.jpg",
   // Add more profiles here (TikTok, Snapchat, X, LinkedIn, YouTube) once they exist.
   social: {
     facebook: "https://www.facebook.com/qatar.interior.maintenence",

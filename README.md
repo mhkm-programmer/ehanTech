@@ -43,6 +43,7 @@ The dev server runs at http://localhost:5173.
 | `npm run dev`     | Start the dev server with hot reload           |
 | `npm run build`   | Build the production site into `dist/`         |
 | `npm run preview` | Serve the production build locally             |
+| `npm run deploy`  | Build, put online, and tell the search engines  |
 | `npm run profiles`| Write the PDF company profiles again (needs Chrome) |
 | `npm run lint`    | Run ESLint (fails on any error or warning)     |
 
@@ -87,6 +88,43 @@ public/                   Static files copied as-is (data.json, redirects)
   products to a customer's photo and `video.js` records the 3D video.
 
 A new product needs an entry in `products.js` and a builder in `models.js`.
+
+### The 3D home designer
+
+- `tools/HomeDesigner.jsx` is the page, `HomePlan.jsx` the floor plan and `HomePanels.jsx` its side panels.
+- `tools/homes.js` holds the rooms, walls, doors, the ready homes and how rooms are furnished by themselves.
+- `tools/homeOps.js` splits, merges and copies rooms, walls, doors and furniture, and holds the building parts.
+- `tools/partTools.js` cuts, mirrors and adds to the parts of a product, for the 3D maker and the home designer; `PartPanels.jsx` shows its controls.
+- `tools/homeStage.js` draws a home in 3D, lets people walk in it, and holds the films; `HomeFilm.jsx` records them.
+- `tools/homeSheet.js` draws the plan with its sizes for printing.
+- `?home=villa` (or another key of `templates`) opens the page with that home.
+
+### Ready 3D designs and their pages
+
+- `tools/modelLibrary.js`, `modelLibraryMore.js`, `modelRuns.js`, `modelSets.js` and `homes.js` hold the designs.
+- Each has a page at `/designs/…`. Its facts are in `data/designList.js`, its words are made in `data/designs.js`, and all the
+  pictures are in one file, `scripts/designs.pack`, which the build unpacks to `dist/designs`. A new design works in the
+  tools at once; it gets a page when it has a row in `designList.js` and a picture in the pack.
+- `tools/designPresets.js` makes the ready designs of the product designer; `modelStyles.js` holds the colour styles.
+- Choosing another product takes the place of the last one, unless "Add it beside" is on (`ReplaceChoice.jsx`).
+- `DesignConnect.jsx` is the bar under each design tool; `advert.js` draws the advert.
+
+### Movement
+
+`layouts/useMotion.js` lets parts of a page rise as they come into view. Put `data-still` on anything that should not move.
+Visitors who ask their device, or the accessibility menu, for less movement see none of it.
+
+### Cabinets in any shape
+
+`tools/modelRuns.js` makes kitchens, wardrobes, counters and seats along any line: straight, L, U, round or drawn.
+`ShapeBuilder.jsx` is its panel, used by the 3D maker and the home designer.
+
+### The PDF editor
+
+`tools/pdfEdit.js` opens, paints and writes PDFs; `PdfEditor.jsx` is the page. Words in Arabic, Bangla, Hindi and the
+other scripts are laid on the page as sharp pictures, so every PDF reader shows them right. Words are found as soon as a
+file opens. Pages that are pictures are read by `tools/ocr.js` (Tesseract, on the visitor's device): English and Arabic from
+`public/ocr`, other languages from the jsdelivr.net library the first time.
 
 ### Papers and pictures
 
@@ -142,9 +180,23 @@ Write page text as `t(["English", "العربية"])`, and use Tailwind's `ms-`,
 ## Deploying
 
 ```bash
-npm run build
-firebase deploy --only hosting
+npm run deploy
 ```
+
+This builds the site, puts it online and tells Bing, Yandex and other search engines about every page. (The three steps are
+`npm run build`, `firebase deploy --only hosting` and `npm run indexnow`.) Google does not take part in it.
+
+## Getting found
+
+The address of the site is `url` in `src/data/site.js` and once in `index.html`. The build writes the sitemap, `robots.txt`,
+`feed.xml`, `llms.txt`, and the title, description, keywords, share picture and structured data of every page.
+
+1. **Google Search Console**: add `ehantechs.com`, put the code in `googleVerification` in `src/data/site.js` (or verify by DNS), deploy, then submit `https://www.ehantechs.com/sitemap.xml`.
+2. **Bing Webmaster Tools**: import the site from Search Console. Yandex, Pinterest and the others have a place in `verification`.
+3. **Google Business Profile**: set the website to `https://www.ehantechs.com`. For a local company this counts most.
+4. **Links from other sites** cannot be made by code. Put the address on Facebook, Instagram and every profile, list the company in Qatar business directories, and ask suppliers and customers to link to it. "Copy link for your website" at the foot of each page gives them the link. Do not buy links: Google marks sites down for it.
+
+Share pictures are in `public/og` (1200 by 630, Arabic ones in `public/og/ar`). A new tool needs one of each, named like its address.
 
 ## Order photos
 

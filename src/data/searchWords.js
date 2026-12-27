@@ -51,5 +51,8 @@ export const everyday = [
   ["موقع ويب إعلان تسويق website marketing ads video", /digital|website|seo-|ads/],
   ["إزالة خلفية remove background png", /background/],
   ["رقم اتصال عنوان موقعكم phone number address location map", /\/contact/],
+  ["architect house home villa flat apartment floor plan room building design 3d walkthrough interior معماري مهندس منزل بيت شقة فيلا مخطط تصميم غرفة مبنى عمارة", /home-design|floor-plan|3d-model/],
+  ["pdf edit editor sign signature acrobat تعديل محرر توقيع بي دي اف", /pdf-editor|pdf-word/],
+  ["l shape u shape half circle round custom kitchen cabinet شكل حرف نصف دائرة مطبخ زاوية", /3d-model|wardrobes-cabinets/],
   ["توصيل دفع ضمان delivery payment warranty", /\/faq/],
 ];

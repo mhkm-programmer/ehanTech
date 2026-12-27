@@ -4,10 +4,14 @@
 
 import { getArticleByPath } from "./articles.js";
 import { getPortfolioPage } from "./portfolio.js";
+import { site } from "./site.js";
 import { getToolPage } from "./tools.js";
 
 const u = (id, w = 1920) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;
+
+/** A card in public/og, made for each tool and the home page. A new tool needs one, 1200 by 630. */
+const card = (path) => (path === "/" ? `${site.url}/og/home.jpg` : getToolPage(path) ? `${site.url}/og/${path.slice(1)}.jpg` : null);
 
 /** The banner photo in several widths, so a phone does not download the desktop one. */
 export const bannerSizes = "(min-width: 768px) 56vw, 100vw";
@@ -136,7 +140,8 @@ export function getPageMedia(pathname) {
     image: u(entry[0]),
     srcSet: srcSet(entry[0]),
     thumb: `${u(entry[0], 800)}&h=600`,
-    share: `${u(entry[0], 1200)}&h=630`,
+    // What WhatsApp, Facebook and the others show: our own card for the tools and the home page.
+    share: card(key) || `${u(entry[0], 1200)}&h=630`,
     alt: entry[1],
   };
 }

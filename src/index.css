@@ -217,3 +217,40 @@ a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]) { --teeth: rgb(var(-
   button:active, a:active { scale: none !important; }
 }
 html.still .reveal { display: none; }
+
+/* ── Movement ──
+   Parts of a page rise as they come into view (src/layouts/useMotion.js), pictures lean
+   towards the pointer, and a line under the top edge shows how far down the page one is. */
+.to-rise { opacity: 0; }
+.to-rise.risen { animation: come-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) var(--late, 0ms) both; }
+@keyframes come-up { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+@media print { .to-rise { opacity: 1; } }
+
+.band { overflow-x: auto; scrollbar-width: none; }
+.band::-webkit-scrollbar { display: none; }
+.band-row { display: flex; gap: 1rem; width: max-content; padding: 0.5rem 1rem 1rem; }
+.band-copy { display: none; }
+.design-card { transition: transform 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.25s, border-color 0.15s; }
+.read-line { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.still) .band { overflow: hidden; }
+  html:not(.still) .band-copy { display: block; }
+  html:not(.still) .band-row { animation: band 80s linear infinite; }
+  .band:is(:hover, :focus-within) .band-row { animation-play-state: paused !important; }
+  @keyframes band { to { transform: translateX(calc(-50% - 0px)); } }
+
+  @media (hover: hover) {
+    .design-card:hover { transform: translateY(-5px) rotate(-0.4deg); box-shadow: 0 16px 28px -14px rgb(0 0 0 / 0.35); }
+  }
+  .connect { background-image: linear-gradient(100deg, transparent 35%, rgb(255 255 255 / 0.14) 50%, transparent 65%); background-size: 250% 100%; animation: sheen 6s ease-in-out infinite; }
+  @keyframes sheen { 0%, 55% { background-position: 130% 0; } 100% { background-position: -130% 0; } }
+  .ringing { animation: ringing 5s ease-out infinite; }
+  @keyframes ringing { 0%, 70% { box-shadow: 0 0 0 0 rgb(21 122 60 / 0.55), 0 10px 15px -3px rgb(0 0 0 / 0.2); } 100% { box-shadow: 0 0 0 18px rgb(21 122 60 / 0), 0 10px 15px -3px rgb(0 0 0 / 0.2); } }
+
+  @supports (animation-timeline: scroll()) {
+    .read-line { display: block; position: absolute; inset-inline: 0; bottom: 0; z-index: 60; height: 3px; background: rgb(var(--accent)); transform-origin: 0 50%; animation: read-line linear; animation-timeline: scroll(root); }
+    [dir="rtl"] .read-line { transform-origin: 100% 50%; }
+    @keyframes read-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  }
+}

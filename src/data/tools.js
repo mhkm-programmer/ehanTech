@@ -32,8 +32,8 @@ export const toolPages = [
   {
     to: "/3d-model-maker-qatar",
     steps: [
-      ["Start from a whole room or choose from more than 180 products. Press play on one to see it in 3D; each one you choose is added beside the others.", "ابدأ من غرفة كاملة أو اختر من أكثر من 180 منتجاً. اضغط زر التشغيل لمعاينة المنتج بعرض ثلاثي الأبعاد، ويُضاف كل ما تختاره بجانب ما قبله."],
-      ["Drag to place, push or pull any side to size, add rows and columns, merge parts, and open the doors and drawers.", "اسحب لتحديد المكان، وادفع أو اسحب أي جانب لتغيير المقاس، وأضف الصفوف والأعمدة، وادمج القطع، وافتح الأبواب والأدراج."],
+      ["Start from a whole room or choose from more than 300 products. Press play on one to see it in 3D; the one you choose takes the place of the last, or stands beside it if you like.", "ابدأ من غرفة كاملة أو اختر من أكثر من 300 منتج. اضغط زر التشغيل لمعاينة المنتج بعرض ثلاثي الأبعاد، ويحل ما تختاره محل السابق أو يوضع بجانبه."],
+      ["Drag to place, push or pull any side to size, add rows and columns, cut or merge parts, and add shelves, doors, handles, legs or your own shapes.", "اسحب لتحديد المكان، وادفع أو اسحب أي جانب لتغيير المقاس، وأضف الصفوف والأعمدة، وقسّم القطع أو ادمجها، وأضف رفوفاً وأبواباً ومقابض وأرجلاً أو أشكالك الخاصة."],
       ["Choose a colour style, materials and a background, then make a realistic picture. Below the design, choose how it moves and save your 3D video.", "اختر نمط الألوان والخامات والخلفية، ثم أنشئ صورة واقعية. وأسفل التصميم اختر طريقة الحركة واحفظ الفيديو."],
       ["Send the pictures, sizes and parts list to us on WhatsApp for a price.", "أرسل الصور والمقاسات وقائمة القطع إلينا على واتساب للحصول على السعر."],
     ],
@@ -41,8 +41,25 @@ export const toolPages = [
     label: ["3D Model Maker", "صانع النماذج ثلاثية الأبعاد"],
     title: ["Make Any Product in 3D Online", "صمم أي منتج بعرض ثلاثي الأبعاد"],
     description: [
-      "Design furniture, kitchens, doors, tents, shop fittings, signs and gifts in 3D. Change sizes and materials, make a 3D video and order it in Qatar.",
-      "صمم الأثاث والمطابخ والأبواب والخيام وتجهيزات المحلات واللافتات والهدايا بعرض ثلاثي الأبعاد، وغيّر المقاسات والخامات وأنشئ فيديو واطلب التصميم في قطر.",
+      "Design L, U, half-circle or custom shape kitchens and cabinets, furniture, doors, tents and signs in 3D. Change sizes, make a 3D video and order it.",
+      "صمم المطابخ والخزائن بحرف L أو U أو نصف دائرة أو بشكل خاص، والأثاث والأبواب والخيام بعرض ثلاثي الأبعاد، وغيّر المقاسات وأنشئ فيديو واطلب التصميم.",
+    ],
+  },
+  {
+    to: "/home-design-3d-qatar",
+    steps: [
+      ["Start from a ready room, flat, villa or building, or draw your own rooms on the plan.", "ابدأ من غرفة أو شقة أو فيلا أو مبنى جاهز، أو ارسم غرفك على المخطط."],
+      ["Add doors, windows and furniture: beds, tables, chairs, cabinets, carpets, dressing tables, kitchens and more. Change every size, material and colour.", "أضف الأبواب والنوافذ والأثاث: الأسرّة والطاولات والكراسي والخزائن والسجاد والتسريحات والمطابخ وغيرها، وغيّر كل مقاس وخامة ولون."],
+      ["Split or merge rooms, change one wall at a time, and tap furniture twice to change, cut or copy a single part of it. Add walls, columns, stairs or your own shapes.", "قسّم الغرف أو ادمجها، وغيّر كل جدار وحده، واضغط على الأثاث مرتين لتغيير جزء منه أو قصّه أو نسخه. وأضف جدراناً وأعمدة وأدراجاً أو أشكالك الخاصة."],
+      ["See it in 3D, walk through the rooms, and save a 3D video.", "شاهده بعرض ثلاثي الأبعاد وتجوّل في الغرف واحفظ فيديو ثلاثي الأبعاد."],
+      ["Save the plans as a PDF, or send the design to us on WhatsApp or email for a price.", "احفظ المخططات بصيغة PDF أو أرسل التصميم إلينا على واتساب أو بالبريد لمعرفة السعر."],
+    ],
+    photoOf: "/villa-renovation-qatar",
+    label: ["3D Home Designer", "مصمم المنازل ثلاثي الأبعاد"],
+    title: ["Design a Room, Flat or Villa in 3D", "صمّم غرفة أو شقة أو فيلا بعرض ثلاثي الأبعاد"],
+    description: [
+      "Free architect tool: draw a room, flat, villa or building, furnish it, change every material, walk through it in 3D and save a 3D video or PDF plans.",
+      "أداة معمارية مجانية: ارسم غرفة أو شقة أو فيلا أو مبنى وأثثه وغيّر الخامات وتجوّل فيه بعرض ثلاثي الأبعاد واحفظ فيديو أو مخططات PDF.",
     ],
   },
   {
@@ -286,6 +303,21 @@ export const toolPages = [
     ],
   },
   {
+    to: "/pdf-editor-qatar",
+    steps: [
+      ["Open a PDF or a picture, or start with an empty page.", "افتح ملف PDF أو صورة، أو ابدأ بصفحة فارغة."],
+      ["Change the words that are there, add text in any language, erase, highlight, draw, sign and add pictures. Move, turn, add or delete pages.", "غيّر الكلمات الموجودة، وأضف نصاً بأي لغة، وامسح وظلل وارسم ووقّع وأضف الصور. انقل الصفحات أو دوّرها أو أضفها أو احذفها."],
+      ["Save the new PDF on your device. Nothing is uploaded.", "احفظ ملف PDF الجديد على جهازك دون رفع أي شيء."],
+    ],
+    photoOf: "/typing-center-qatar",
+    label: ["PDF Editor", "محرر PDF"],
+    title: ["PDF Editor for Every Language", "محرر PDF بكل اللغات"],
+    description: [
+      "Edit a PDF free: change its text, type in Arabic, English, Bangla, Hindi, Urdu, Tamil and more, sign, highlight, erase, add pictures and move pages.",
+      "عدّل ملفات PDF مجاناً: غيّر النص واكتب بالعربية والإنجليزية والبنغالية والهندية والأردية وغيرها، ووقّع وظلل وامسح وأضف الصور وانقل الصفحات.",
+    ],
+  },
+  {
     to: "/pdf-word-converter-qatar",
     steps: [
       ["Choose what to do: merge, split, PDF to Word, Word to PDF, PDF to picture, picture to PDF or make a PDF smaller.", "اختر المطلوب: دمج أو تقسيم أو PDF إلى وورد أو وورد إلى PDF أو PDF إلى صورة أو صورة إلى PDF أو تصغير PDF."],
@@ -349,8 +381,8 @@ export const toolPages = [
 
 /** The tools menu, in groups. */
 export const toolGroups = [
-  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/design-your-product-qatar", "/3d-model-maker-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
-  { label: ["Office documents", "المستندات"], tools: ["/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/salary-slip-wps-qatar"] },
+  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
+  { label: ["Office documents", "المستندات"], tools: ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
   { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
 ];
@@ -373,21 +405,22 @@ export const documentMenu = [
   { label: ["Quotations and invoices", "عروض الأسعار والفواتير"], items: paperKinds.map(([kind, label]) => ({ label, to: `${maker}#${kind}` })) },
   {
     label: ["Letters and files", "الخطابات والملفات"],
-    items: ["/letter-maker-qatar", "/cv-maker-qatar", "/salary-slip-wps-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar"].map((to) => ({ label: toolPages.find((p) => p.to === to).label, to })),
+    items: ["/letter-maker-qatar", "/cv-maker-qatar", "/salary-slip-wps-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar"].map((to) => ({ label: toolPages.find((p) => p.to === to).label, to })),
   },
 ];
 
 /** Tools shown first on the pages of the services they belong to. */
-const office = ["/pdf-word-converter-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/quotation-invoice-receipt-maker-qatar", "/salary-slip-wps-qatar", "/language-converter-qatar", "/text-qr-barcode-tools-qatar", "/daily-calculators-qatar"];
+const office = ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/quotation-invoice-receipt-maker-qatar", "/salary-slip-wps-qatar", "/language-converter-qatar", "/text-qr-barcode-tools-qatar", "/daily-calculators-qatar"];
 const pictures = ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
 export const relatedTools = {
   "/typing-printing-studio-qatar": [...office.slice(0, 3), ...pictures],
   "/typing-center-qatar": [...office, "/passport-photo-maker-qatar"],
-  "/printing-services-qatar": ["/print-design-quotation-qatar", "/pdf-word-converter-qatar", ...pictures, "/text-qr-barcode-tools-qatar", "/quotation-invoice-receipt-maker-qatar"],
+  "/printing-services-qatar": ["/print-design-quotation-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", ...pictures, "/text-qr-barcode-tools-qatar", "/quotation-invoice-receipt-maker-qatar"],
   "/photo-studio-qatar": pictures,
   "/digital-marketing-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
   "/online-ads-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
   "/digital-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
+  ...Object.fromEntries(["/construction-maintenance-qatar", "/construction-work-qatar", "/villa-renovation-qatar", "/office-renovation-qatar", "/building-maintenance-qatar", "/flooring-interior-qatar", "/furniture-qatar", "/home-furniture-qatar", "/office-furniture-qatar", "/wardrobes-cabinets-qatar"].map((to) => [to, ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/floor-plan-drawing-qatar", "/material-calculator-qatar"]])),
 };
 
 /** Menu entries. Labels are in English; ar.js adds the Arabic ones. */

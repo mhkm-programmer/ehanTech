@@ -1,7 +1,8 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { FaSearch } from "react-icons/fa";
-import { popular, searchLinks } from "../../data/products";
+import { popular } from "../../data/navigation";
+import { searchLinks } from "../../data/products";
 import { everyday } from "../../data/searchWords";
 import LinkPicture from "../reusable/LinkPicture";
 import { t } from "../../i18n";

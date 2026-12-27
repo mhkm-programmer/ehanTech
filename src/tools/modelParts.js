@@ -7,6 +7,9 @@
 //   opens   how it opens, one of `ways`; the parts with the same `leaf` go with it
 //   of      the name of the product it belongs to
 //   hidden, locked   not shown and not ordered; shown but not to be changed
+//   outline   for a plate (seen from above) or a cutout (seen from the front): its corners
+//             as shares of the width and of the depth or height
+//   recipe, role   for cabinets that follow a line, see modelRuns.js
 //   unit, slot, plan   for units made of rows and columns, see modelUnit.js
 //   text, ink, art, fill   words, their colour, a picture (data: address) on its front,
 //                          and whether the picture covers the whole front
@@ -44,6 +47,8 @@ export const kinds = [
   ["shirt", ["T-shirt", "تيشيرت"], [54, 72, 5]],
   ["heart", ["Heart", "قلب"], [40, 38, 5]],
   ["star", ["Star", "نجمة"], [40, 40, 5]],
+  ["plate", ["Flat board, any outline", "لوح أفقي بأي شكل"], [120, 4, 80]],
+  ["cutout", ["Upright board, any outline", "لوح قائم بأي شكل"], [120, 100, 4]],
 ];
 
 /** [key, name, colour, roughness, metalness, opacity, surface (see modelTextures.js)] */
@@ -307,7 +312,7 @@ export const joinParts = (parts) => {
 export const cutList = (parts) => {
   const list = new Map();
   for (const p of parts) {
-    const key = [p.kind, p.name?.[0], ...p.size.map((n) => Math.round(n * 10)), p.look, p.colour].join("|");
+    const key = [p.kind, p.name?.[0], ...p.size.map((n) => Math.round(n * 10)), p.look, p.colour, p.outline].join("|");
     const row = list.get(key) || { part: p, qty: 0 };
     row.qty += 1;
     list.set(key, row);
@@ -315,8 +320,10 @@ export const cutList = (parts) => {
   return [...list.values()];
 };
 
-/** Reads a saved design, or throws when the file is something else. `readPlan` is that of modelUnit.js. */
-export const readModel = (text, readPlan) => {
+const isOutline = (o) => Array.isArray(o) && o.length > 2 && o.length <= 400 && o.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => n >= 0 && n <= 1));
+
+/** Reads a saved design, or throws when the file is something else. `readPlan` is that of modelUnit.js, `readRecipe` of modelRuns.js. */
+export const readModel = (text, readPlan, readRecipe) => {
   const { ehanModel, parts } = JSON.parse(text);
   if (ehanModel !== 1 || !Array.isArray(parts) || parts.length > MOST) throw new Error("not a model");
   const number = (n) => { if (!Number.isFinite(n) || Math.abs(n) > 10000) throw new Error("bad number"); return n; };
@@ -333,6 +340,9 @@ export const readModel = (text, readPlan) => {
     ...(Array.isArray(p.of) && { of: p.of.slice(0, 2).map((n) => String(n).slice(0, 60)) }),
     ...(id(p.group) && { group: p.group }),
     ...(id(p.leaf) && { leaf: p.leaf }),
+    ...(isOutline(p.outline) && { outline: p.outline.map((o) => [...o]) }),
+    ...(["frame", "front", "top", "metal"].includes(p.role) && { role: p.role }),
+    ...(p.recipe && readRecipe && { recipe: readRecipe(p.recipe) }),
     ...(p.hidden === true && { hidden: true }),
     ...(p.locked === true && { locked: true }),
     ...(id(p.unit) && typeof p.slot === "string" && /^[a-z0-9,:-]{1,30}$/.test(p.slot) && { unit: p.unit, slot: p.slot, ...(p.plan && { plan: readPlan(p.plan) }) }),

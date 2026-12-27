@@ -1,18 +1,24 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { FaArrowsAlt, FaArrowsAltV, FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
 import { createModelStage, places } from "./modelStage";
-import { MOST, boundsOfAll, copyParts, cutList, innerBoards, joinParts, lineUp, lookOf, newId, pushPull, readModel, repeatParts, restOn, snapBy, spaceOut, splitPart, stretch, turnAll, wholeSize } from "./modelParts";
+import { MOST, boundsOfAll, copyParts, cutList, lookOf, newId, newPart, kinds, pushPull, readModel, snapBy, stretch, wholeSize } from "./modelParts";
+import { partActions, tooMany } from "./partTools";
 import { library } from "./modelLibrary";
 import { sets } from "./modelSets";
-import { readPlan, rebuild, resizeUnit, unitFrom, unitOf, units } from "./modelUnit";
+import { readPlan, resizeUnit, unitOf, units } from "./modelUnit";
+import { makeRun, readRecipe, recipeOf, remakeRun, runs } from "./modelRuns";
 import { restyle } from "./modelStyles";
 import ProductShelf from "./ProductShelf";
+import ReplaceChoice from "./ReplaceChoice";
 import ModelEdit from "./ModelEdit";
+import ShapeBuilder from "./ShapeBuilder";
+import ReadyLooks from "./ReadyLooks";
 import ModelLayers from "./ModelLayers";
 import { CM, partName, round, sizeText, small, thingName } from "./modelWords";
 import { useNear } from "./useNear";
 import FloatPreview from "./FloatPreview";
 import SendOrder from "./SendOrder";
+import DesignConnect from "./DesignConnect";
 import { orderNumber } from "./orderPhotos";
 import { FileButton, ShareButton, TextField, download, photoError, photoToCanvas, primaryButton, remember, toBlob } from "./ui";
 import { Tick } from "./controls";
@@ -28,15 +34,14 @@ const tools = [
   ["pull", ["Push and pull", "دفع وسحب"], FaExpandArrowsAlt, ["Drag any side to make it longer, wider or higher.", "اسحب أي جانب لتطويله أو توسيعه أو رفعه."]],
   ["open", ["Open", "فتح"], FaDoorOpen, ["Tap a door, drawer or lid to open or close it.", "اضغط على باب أو درج أو غطاء لفتحه أو إغلاقه."]],
 ];
-const tabs = [["add", ["Products", "المنتجات"]], ["edit", ["Change", "تعديل"]], ["layers", ["Layers", "الطبقات"]], ["show", ["Picture", "الصورة"]], ["order", ["Order", "الطلب"]]];
+const tabs = [["add", ["Products", "المنتجات"]], ["shape", ["Shapes", "الأشكال"]], ["edit", ["Change", "تعديل"]], ["layers", ["Layers", "الطبقات"]], ["show", ["Picture", "الصورة"]], ["order", ["Order", "الطلب"]]];
 const chip = (on) => `min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-md border text-sm font-semibold transition-colors ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-800 hover:border-maroon hover:text-maroon"}`;
-const tooMany = ["This design has too many parts. Save it and start another.", "عدد القطع كبير جداً. احفظ التصميم وابدأ تصميماً آخر."];
 /** A product from the library: its parts merged, with its name on them. */
 const productOf = (parts, name, by) => copyParts(parts, by, name ? newId("g") : undefined).map((p) => (name ? { ...p, of: name } : p));
 /** The product or room a link to this page asks for, as in ?design=kitchen. */
 const asked = () => {
   const key = new URLSearchParams(window.location.search).get("design");
-  const [, , name, make] = library.find(([k]) => k === key) || units.filter(([k]) => k === key).map(([k, label, start]) => [k, "", label, start])[0] || [];
+  const [, , name, make] = library.find(([k]) => k === key) || [...units, ...runs].filter(([k]) => k === key).map(([k, label, start]) => [k, "", label, start])[0] || [];
   const [, , whole] = sets.find(([k]) => k === key) || [];
   return make ? productOf(make(), name) : whole ? copyParts(whole()) : null;
 };
@@ -63,7 +68,7 @@ const reducer = (state, action) => {
 const ModelMaker = () => {
   const [history, dispatch] = useReducer(reducer, null, () => {
     let parts = null;
-    try { parts = readModel(JSON.stringify(remember.get("model", null)), readPlan); } catch { /* nothing kept yet */ }
+    try { parts = readModel(JSON.stringify(remember.get("model", null)), readPlan, readRecipe); } catch { /* nothing kept yet */ }
     const wanted = asked();
     // What was made before stays one Undo away.
     if (wanted) return { past: parts?.length ? [parts] : [], now: wanted, future: [] };
@@ -71,6 +76,7 @@ const ModelMaker = () => {
   });
   const parts = history.now;
   const [ids, setIds] = useState([]); // the parts that are chosen
+  const [beside, setBeside] = useState(false); // another product stands beside the last one instead of taking its place
   const [several, setSeveral] = useState(false); // each tap adds to what is chosen
   const [tool, setTool] = useState("move");
   const [tab, setTab] = useState("add");
@@ -95,6 +101,7 @@ const ModelMaker = () => {
   const free = useMemo(() => chosen.filter((p) => !p.locked), [chosen]); // the ones that may change
   const seen = useMemo(() => (parts.some((p) => p.hidden) ? parts.filter((p) => !p.hidden) : parts), [parts]);
   const unit = useMemo(() => unitOf(free, parts), [free, parts]);
+  const recipe = useMemo(() => recipeOf(free, parts), [free, parts]);
   const [w, h, d] = wholeSize(seen);
   // Small things such as mugs are moved and measured in millimetres.
   const step = Math.max(w, h, d) < 60 ? 0.1 : 1;
@@ -128,8 +135,6 @@ const ModelMaker = () => {
   useEffect(() => { look(views[0][2]); }, [look]);
 
   const edit = (change, key) => { setProblem(null); dispatch({ edit: change, key }); };
-  /** Puts other parts in the place of the chosen ones. */
-  const swap = (next, key) => { edit((all) => { const at = new Map(next.map((p) => [p.id, p])); return all.map((p) => at.get(p.id) || p); }, key && `${ids.join()} ${key}`); };
   /** Undo or redo, with the same product still chosen afterwards, or the one that came back. */
   const travel = (type) => {
     const next = type === "undo" ? history.past.at(-1) : history.future[0];
@@ -139,12 +144,18 @@ const ModelMaker = () => {
     const same = unit ? next.filter((p) => p.unit === unit[0].unit) : next.filter((p) => ids.includes(p.id));
     setIds((same.length ? same : next.filter((p) => !now.has(p.id))).map((p) => p.id));
   };
-  const change = (make, key) => swap(free.map(make), key);
-  /** Puts a unit that was made again in the place of the old one. */
-  const renew = (old, made, key) => {
-    if (parts.length + made.length - old.length > MOST) { setProblem(tooMany); return; }
-    const gone = new Set(old.map((p) => p.id));
-    edit((all) => all.flatMap((p) => (p.id === old[0].id ? made : gone.has(p.id) ? [] : [p])), key && `unit ${old[0].unit} ${key}`);
+  const actions = partActions({
+    parts, ids, step, fail: setProblem, onOpened: (leaf) => setOpen((was) => [...new Set([...was, leaf])]), // shows at once how it opens
+    commit: (next, chooses, key) => { if (next !== parts) edit(() => next, key); if (chooses) setIds(chooses); },
+  });
+  const { swap, onChange: change, onCopy: copy, onMerge: merge, onSplit: separate, onLine: line } = actions;
+  /** Makes a fitted cabinet, kitchen or seat again after its shape changed. */
+  const reshape = (next, key) => {
+    const made = remakeRun(free, next);
+    if (parts.length + made.length - free.length > MOST) { setProblem(tooMany); return; }
+    const gone = new Set(free.map((p) => p.id));
+    const at = parts.findIndex((p) => gone.has(p.id));
+    edit((all) => [...all.slice(0, at), ...made, ...all.slice(at).filter((p) => !gone.has(p.id))], key && `shape ${free[0].group} ${key}`);
     setIds(made.map((p) => p.id));
   };
   const insert = (made, without = []) => {
@@ -152,7 +163,7 @@ const ModelMaker = () => {
     edit((all) => [...all.filter((p) => !without.includes(p.id)), ...made]);
     return true;
   };
-  const choose = (next) => { setIds(next); if (next.length && tab !== "layers") setTab("edit"); };
+  const choose = (next) => { setIds(next); if (next.length && !["layers", "shape"].includes(tab)) setTab("edit"); };
   const add = (made, name) => {
     // Beside what is there, standing on the floor: what was made before stays.
     const [min, max] = boundsOfAll(made);
@@ -164,51 +175,28 @@ const ModelMaker = () => {
     setIds(next.map((p) => p.id));
     look(views[0][2]);
   };
-  const begin = (next) => { edit(() => next); setIds([]); setOpen([]); look(views[0][2]); };
-  const copy = () => {
-    const size = wholeSize(chosen);
-    const made = copyParts(chosen, [round(size[0] + Math.min(Math.max(size[0] * 0.1, 1), 20)), 0, 0]);
-    if (insert(made)) setIds(made.map((p) => p.id));
+  /** Another product takes the place of the chosen one, or of the only one there is. */
+  const pick = (made, name, item) => {
+    const old = beside || item?.kind ? [] : free.length ? free : things.length === 1 && !parts[0].locked ? parts : [];
+    if (!old.length) { add(made, name); return; }
+    const gone = new Set(old.map((p) => p.id));
+    const [from, to] = [boundsOfAll(old), boundsOfAll(made)];
+    const alone = old.length === parts.length;
+    const by = [0, 1, 2].map((i) => (i === 1 || alone ? 0 : round((from[0][i] + from[1][i] - to[0][i] - to[1][i]) / 2)));
+    const next = productOf(made, name, by);
+    if (!insert(next, [...gone])) return;
+    setIds(next.map((p) => p.id));
+    setOpen([]);
+    if (alone) look(views[0][2]);
   };
+  const begin = (next) => { edit(() => next); setIds([]); setOpen([]); look(views[0][2]); };
   const drop = (gone) => { edit((all) => all.filter((p) => !gone.includes(p.id))); setIds((was) => was.filter((id) => !gone.includes(id))); };
   const remove = () => drop(free.map((p) => p.id));
   /** Hides, locks or names parts, chosen or not. */
   const setSome = (some, values, key) => { const at = new Set(some.map((p) => p.id)); edit((all) => all.map((p) => (at.has(p.id) ? { ...p, ...values } : p)), key && `${key} ${some[0].id}`); };
-  /** Lines products up with each other, or one with all the rest. `past` puts it in front of or behind them. */
-  const line = (key, past) => {
-    const rest = seen.filter((p) => !ids.includes(p.id));
-    const space = boundsOfAll(picked.length > 1 && !past ? free : rest.length ? rest : free);
-    if (past && rest.length) {
-      const deep = boundsOfAll(free).map((c) => c[2]);
-      const by = key === "front" ? space[1][2] + 2 - deep[0] : space[0][2] - 2 - deep[1];
-      change((p) => ({ ...p, at: [p.at[0], p.at[1], p.at[2] + by] }));
-    } else swap(lineUp(picked, space, key));
-  };
-  const divide = () => { const made = unitFrom(free); renew(free, made); setOpen([]); };
+  /** A plain part of any form, with the size the visitor will change. */
+  const addPart = (kind) => { const [, name, size] = kinds.find(([k]) => k === kind); add([newPart(kind, size, [0, 0, 0], { name })]); setTab("edit"); };
   const rowsAndColumns = () => { setTab("edit"); if (!chosen.length) add(units[0][2](), units[0][1]); };
-  const merge = () => {
-    const [group, of] = [newId("g"), free.find((p) => p.of)?.of || ["Merged product", "منتج مدمج"]];
-    change((p) => ({ ...p, group, of }));
-  };
-  const separate = () => { change(({ group, ...p }) => p); setIds([]); }; // eslint-disable-line no-unused-vars
-  const join = () => { const one = joinParts(free); if (insert([one], free.map((p) => p.id))) setIds([one.id]); };
-  const settle = () => { const y = restOn(free, seen.filter((p) => !ids.includes(p.id))) - boundsOfAll(free)[0][1]; change((p) => ({ ...p, at: [p.at[0], p.at[1] + y, p.at[2]] })); };
-  const setOpens = (opens) => {
-    const main = chosen.find((p) => p.opens) || [...chosen].sort((a, b) => b.size[0] * b.size[1] * b.size[2] - a.size[0] * a.size[1] * a.size[2])[0];
-    const leaf = main.leaf || newId("l");
-    edit((all) => all.map((p) => {
-      if (ids.includes(p.id)) return { ...p, leaf: opens ? leaf : undefined, opens: opens && p.id === main.id ? opens : undefined };
-      return p.leaf === leaf ? { ...p, opens: undefined } : p;
-    }));
-    if (opens) setOpen((was) => [...new Set([...was, leaf])]); // shows at once how it opens
-  };
-  const repeat = ({ way, ...by }) => {
-    if (way === "copy") { insert(repeatParts(chosen, by)); return; }
-    if (way === "boards") { insert(innerBoards(chosen, by)); return; }
-    const pieces = splitPart(chosen[0], by);
-    if (!pieces) setProblem(["The pieces would be too small. Use fewer, or a smaller gap.", "ستكون الأجزاء صغيرة جداً. قلّل العدد أو الفراغ."]);
-    else if (insert(pieces, ids)) setIds(pieces.map((p) => p.id));
-  };
   const all = (part) => (part.group ? parts.filter((p) => p.group === part.group).map((p) => p.id) : [part.id]);
 
   /* The finger on the design */
@@ -302,7 +290,7 @@ const ModelMaker = () => {
 
   const reopen = async (file) => {
     try {
-      begin(readModel(await file.text(), readPlan));
+      begin(readModel(await file.text(), readPlan, readRecipe));
     } catch {
       setProblem(["This is not a saved 3D design. Choose the .json file you saved from this page.", "هذا الملف ليس تصميماً محفوظاً. اختر ملف json الذي حفظته من هذه الصفحة."]);
     }
@@ -412,21 +400,39 @@ const ModelMaker = () => {
         {tab === "add" && (
           <div className="p-4 sm:p-5 flex flex-col gap-3">
             <div>
-              <h3 className="font-bold text-ink">{t(["Add a product", "أضف منتجاً"])}</h3>
-              <p className="mt-1 text-sm text-gray-700">{t(["Each one you choose is added beside the others.", "كل منتج تختاره يُضاف بجانب ما قبله."])}</p>
+              <h3 className="mb-2 font-bold text-ink">{t(["Choose a product", "اختر منتجاً"])}</h3>
+              <ReplaceChoice beside={beside} onChange={setBeside} />
+              <p className="mt-2 text-sm text-gray-700">{beside ? t(["Each one you choose is added beside the others.", "كل منتج تختاره يُضاف بجانب ما قبله."]) : t(["The one you choose takes the place of the last one.", "المنتج الذي تختاره يحل محل السابق."])}</p>
             </div>
-            <ProductShelf onPick={add} />
+            <details className="border-y border-gray-200 py-1">
+              <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Build it from your own parts", "ابنِه من قطعك الخاصة"])}</summary>
+              <p className="text-sm text-gray-700">{t(["Each part is added beside the design. Change its size, then merge the parts.", "تُضاف كل قطعة بجانب التصميم. غيّر مقاسها ثم ادمج القطع."])}</p>
+              <div className="my-3 flex flex-wrap gap-1.5">{kinds.map(([key, name]) => <button key={key} type="button" onClick={() => addPart(key)} className={`${small} !min-h-[38px]`}>{t(name)}</button>)}</div>
+            </details>
+            <ProductShelf onPick={pick} />
+          </div>
+        )}
+
+        {tab === "shape" && (
+          <div className="p-4 sm:p-5">
+            <ShapeBuilder value={recipe} onChange={reshape} onAdd={(made) => { const run = makeRun(made); if (run.length) pick(run, run[0].of); }} />
+            {recipe && <button type="button" onClick={() => setIds([])} className={`${small} mt-4`}><FaPlus size={12} aria-hidden="true" /> {t(["Make another one", "اصنع واحداً آخر"])}</button>}
           </div>
         )}
 
         {tab === "edit" && (
           <div className="p-4 sm:p-5">
+            {picked.length === 1 && (
+              <details open className="mb-5 pb-4 border-b border-gray-200">
+                <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Ready designs of this product", "تصاميم جاهزة لهذا المنتج"])}</summary>
+                <ReadyLooks key={`${free[0].group || free[0].id} ${free.length}`} parts={free} onPick={(key) => swap(restyle(free, key))} />
+              </details>
+            )}
+            {recipe && <button type="button" onClick={() => setTab("shape")} className={`${small} mb-4`}><FaExpandArrowsAlt size={13} aria-hidden="true" /> {t(["Change its shape and sizes", "غيّر الشكل والمقاسات"])}</button>}
             <ModelEdit
-              chosen={free} unit={unit} things={picked.length} locked={chosen.length > 0 && !free.length} onUnlock={() => setSome(chosen, { locked: undefined })}
-              onChange={change} onStretch={(axis, long) => (unit ? renew(unit, resizeUnit(unit, axis, long), `size ${axis}`) : swap(stretch(free, axis, long), `size ${axis}`))}
-              onTurn={(by) => swap(turnAll(free, by))} onDrop={settle} onRepeat={repeat} onOpens={setOpens} onMerge={merge} onSplit={separate} onJoin={join}
-              onUnit={(values, key) => renew(unit, rebuild(unit, values), key)} onMakeUnit={divide} onLine={line} onSpace={() => swap(spaceOut(picked))}
-              onStyle={(key) => (free.length ? swap(restyle(free, key)) : edit((every) => { const next = restyle(every, key); return every.map((p, i) => (p.locked ? p : next[i])); }))}
+              {...actions} chosen={free} unit={unit} things={picked.length} locked={chosen.length > 0 && !free.length} onUnlock={() => setSome(chosen, { locked: undefined })}
+              onMakeUnit={() => { actions.onMakeUnit(); setOpen([]); }}
+              onStyle={(key) => (free.length ? actions.onStyle(key) : edit((every) => { const next = restyle(every, key); return every.map((p, i) => (p.locked ? p : next[i])); }))}
             />
           </div>
         )}
@@ -498,6 +504,7 @@ const ModelMaker = () => {
       </div>
       <FloatPreview source={() => stage.current?.canvas} area={root} />
     </div>
+    <DesignConnect disabled={!seen.length || busy} name={shown.length === 1 ? thingName(shown[0][1]) : t(["Your 3D design", "تصميمك ثلاثي الأبعاد"])} number={number} message={message} pictures={pictures} subject={t([`3D design ${number}`, `تصميم ثلاثي الأبعاد ${number}`])} />
     <div ref={filmBox} className="min-h-[420px]">
     {filmNear && <Suspense fallback={null}>
       <ModelFilm parts={seen} place={place} photo={photo} onPlace={setPlace} title={shown.length === 1 ? thingName(shown[0][1]) : t(["Your 3D design", "تصميمك ثلاثي الأبعاد"])} detail={`${sizeText([w, h, d])} ${t(CM)}`} />

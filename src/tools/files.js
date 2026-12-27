@@ -1,15 +1,19 @@
 // PDF, Word and picture conversions done in the browser: nothing is uploaded.
 // The libraries are large, so each is loaded only when a conversion needs it.
 
-const pdfLib = () => import("pdf-lib");
+export const pdfLib = () => import("pdf-lib");
 let pdfjsReady;
-const pdfjs = () => {
-  pdfjsReady ||= Promise.all([import("pdfjs-dist"), import("pdfjs-dist/build/pdf.worker.min.mjs?url")]).then(([lib, worker]) => {
+export const pdfjs = () => {
+  // The "legacy" build also runs on phones and browsers that are a few years old.
+  pdfjsReady ||= Promise.all([import("pdfjs-dist/legacy/build/pdf.min.mjs"), import("pdfjs-dist/legacy/build/pdf.worker.min.mjs?url")]).then(([lib, worker]) => {
     lib.GlobalWorkerOptions.workerSrc = worker.default;
     return lib;
   });
   return pdfjsReady;
 };
+
+/** What pdf.js needs for scans and for letters that are not in the file (vite.config.js puts them there). */
+export const pdfExtras = () => { const at = `${window.location.origin}/pdfjs`; return { cMapUrl: `${at}/cmaps/`, cMapPacked: true, standardFontDataUrl: `${at}/standard_fonts/`, wasmUrl: `${at}/wasm/`, iccUrl: `${at}/iccs/` }; };
 
 export const bytesOf = (file) => file.arrayBuffer();
 const pdfBlob = (bytes) => new Blob([bytes], { type: "application/pdf" });
@@ -66,7 +70,7 @@ export async function splitAll(file) {
 /** Each page drawn as a picture. `scale` 2 is about 150 dpi for A4. */
 export async function pdfToCanvases(file, { scale = 2, pages, onPage } = {}) {
   const lib = await pdfjs();
-  const task = lib.getDocument({ data: new Uint8Array(await bytesOf(file)) });
+  const task = lib.getDocument({ ...pdfExtras(), data: new Uint8Array(await bytesOf(file)) });
   const doc = await task.promise;
   const list = pages || [...Array(doc.numPages).keys()];
   const out = [];
@@ -90,7 +94,7 @@ export async function pdfToCanvases(file, { scale = 2, pages, onPage } = {}) {
 /** The words of each page, joined into lines and paragraphs by their position. */
 export async function pdfText(file) {
   const lib = await pdfjs();
-  const task = lib.getDocument({ data: new Uint8Array(await bytesOf(file)) });
+  const task = lib.getDocument({ ...pdfExtras(), data: new Uint8Array(await bytesOf(file)) });
   const doc = await task.promise;
   const pages = [];
   for (let i = 1; i <= doc.numPages; i++) {

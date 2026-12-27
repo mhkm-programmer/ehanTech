@@ -73,7 +73,7 @@ const ModelLayers = ({ things, ids, onChoose, onSet, onDrop, onCopy, onMerge, on
           {picked.length === 1 && chosen.length > 1 && <button type="button" disabled={!free} onClick={onSplit} className={small}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Separate the parts", "افصل القطع"])}</button>}
         </div>
       )}
-      <button type="button" onClick={onClear} className={`${small} self-start`}>{t(["Clear all", "مسح الكل"])}</button>
+      {onClear && <button type="button" onClick={onClear} className={`${small} self-start`}>{t(["Clear all", "مسح الكل"])}</button>}
     </div>
   );
 };

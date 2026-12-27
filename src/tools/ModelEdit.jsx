@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { FaCompressArrowsAlt, FaImage, FaLockOpen, FaObjectGroup, FaRedoAlt, FaSquare, FaThLarge, FaUndoAlt } from "react-icons/fa";
+import { FaCompressArrowsAlt, FaExchangeAlt, FaImage, FaLockOpen, FaMinus, FaPlus, FaObjectGroup, FaRedoAlt, FaSquare, FaThLarge, FaUndoAlt } from "react-icons/fa";
 import { CM, partName, round, small } from "./modelWords";
-import { boundsOfAll, lines, lookOf, looks, ways, wholeSize } from "./modelParts";
+import { boundsOfAll, kinds, lines, lookOf, looks, ways, wholeSize } from "./modelParts";
+import { ComponentShelf, CutBox, OpeningBox } from "./PartPanels";
 import ModelGrid from "./ModelGrid";
 import StyleRow from "./StyleRow";
 import { FileButton, SelectField, TextField, photoError, photoToCanvas } from "./ui";
@@ -34,6 +35,7 @@ const Fold = ({ title, children, open }) => (
 );
 const sizeNames = [["Width", "العرض"], ["Height", "الارتفاع"], ["Depth", "العمق"]];
 const spotNames = [["Left, right", "يمين ويسار"], ["From floor", "عن الأرض"], ["Front, back", "أمام وخلف"]];
+const fromNames = [["From the left", "من اليسار"], ["From the bottom", "من الأسفل"], ["From the back", "من الخلف"]];
 const grids = [
   ["copy", ["Copies of it", "نسخ منها"]],
   ["split", ["Cut it into pieces", "تقسيمها إلى أجزاء"]],
@@ -41,7 +43,7 @@ const grids = [
 ];
 
 /** The materials and colours used in what is chosen; changing one changes every part that has it. */
-const Colours = ({ chosen, onChange }) => {
+export const Colours = ({ chosen, onChange }) => {
   const [at, setAt] = useState(0);
   const used = [...new Map(chosen.map((p) => [`${p.look} ${p.colour}`, p])).values()];
   const now = used[Math.min(at, used.length - 1)];
@@ -68,8 +70,10 @@ const Colours = ({ chosen, onChange }) => {
 /**
  * Changes what is chosen: one part, or several together. `unit` is the chosen product when it
  * has rows and columns of its own (modelUnit.js), and `things` how many products are chosen.
+ * In the home designer `whole` is true for a whole piece of furniture, and `origin` is the
+ * corner that places are measured from. The rest are the actions of partTools.js.
  */
-const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch, onTurn, onDrop, onRepeat, onOpens, onMerge, onSplit, onJoin, onUnit, onMakeUnit, onLine, onSpace, onStyle }) => {
+const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch, onTurn, onDrop, onRepeat, onOpens, onMerge, onSplit, onJoin, onUnit, onMakeUnit, onLine, onSpace, onStyle, onSize, onGrow, onMirror, onCut, onOpening, onAdd, onAlike, whole, origin }) => {
   const [grid, setGrid] = useState({ way: "copy", columns: 3, rows: 1, lines: 1, gap: 5 });
   const [bad, setBad] = useState(false);
   const styles = <StyleRow onPick={onStyle} />;
@@ -88,8 +92,8 @@ const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch
   const one = chosen.length === 1 ? chosen[0] : null;
   const size = one ? one.size : wholeSize(chosen);
   const [min, max] = boundsOfAll(chosen);
-  const at = one ? one.at : [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
-  const merged = chosen.every((p) => p.group && p.group === chosen[0].group);
+  const at = origin ? min.map((n, i) => n - origin[i]) : one ? one.at : [(min[0] + max[0]) / 2, min[1], (min[2] + max[2]) / 2];
+  const merged = whole || chosen.every((p) => p.group && p.group === chosen[0].group);
   const opener = chosen.find((p) => p.opens);
   const set = (values, key) => onChange((p) => ({ ...p, ...values }), key);
   const addArt = async (file) => {
@@ -108,12 +112,19 @@ const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch
       {one
         ? <TextField label={["Part", "القطعة"]} maxLength={40} value={partName(one)} onChange={(v) => set({ name: [v, v] }, "name")} />
         : <p className="font-bold text-ink">{merged && chosen[0].of ? t(chosen[0].of) : t([`${chosen.length} parts chosen`, `${chosen.length} قطع مختارة`])}</p>}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => onGrow(1.1)} className={small}><FaPlus size={11} aria-hidden="true" /> {t(["Bigger", "أكبر"])}</button>
+        <button type="button" onClick={() => onGrow(1 / 1.1)} className={small}><FaMinus size={11} aria-hidden="true" /> {t(["Smaller", "أصغر"])}</button>
+        <button type="button" onClick={onMirror} className={small}><FaExchangeAlt size={13} aria-hidden="true" /> {t(["Mirror", "عكس"])}</button>
+        {onAlike && (one ? !whole : !merged) && <button type="button" onClick={onAlike} className={small}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Choose all like it", "اختر كل المماثل"])}</button>}
+      </div>
+      {one && <SelectField label={["Shape", "الشكل"]} value={one.kind} options={kinds.map(([k, name]) => [k, name])} onChange={(kind) => set({ kind, outline: undefined, unit: undefined, slot: undefined, plan: undefined, recipe: undefined })} />}
       {!one && (
         <div className="flex flex-wrap gap-2">
           {merged
             ? <button type="button" onClick={onSplit} className={small}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Separate the parts", "افصل القطع"])}</button>
             : <button type="button" onClick={onMerge} className={small}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Merge into one product", "ادمجها في منتج واحد"])}</button>}
-          {chosen.length < 9 && <button type="button" onClick={onJoin} className={small}><FaSquare size={12} aria-hidden="true" /> {t(["Make one solid board", "اجعلها لوحاً واحداً"])}</button>}
+          {!whole && chosen.length < 9 && <button type="button" onClick={onJoin} className={small}><FaSquare size={12} aria-hidden="true" /> {t(["Make one solid board", "اجعلها لوحاً واحداً"])}</button>}
         </div>
       )}
       {unit
@@ -124,10 +135,16 @@ const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch
             <p className="mt-1.5 text-sm text-gray-600">{t(["Builds it again as shelves, doors and drawers, as wide and as high, for you to arrange. Undo brings it back.", "يعيد بناءه كرفوف وأبواب وأدراج بالعرض والارتفاع نفسه لترتبها كما تريد. زر التراجع يعيده كما كان."])}</p>
           </div>
         )}
-      <Fold title={["Size and place", "المقاس والمكان"]} open>
+      <Fold title={["Add a component to it", "أضف قطعة إليه"]} open={Boolean(whole)}><ComponentShelf onAdd={onAdd} /></Fold>
+      <Fold title={["Cut or split it", "تقسيمه أو قصّه"]}><CutBox key={chosen[0].id} size={size} onCut={onCut} /></Fold>
+      {one?.kind === "box" && one.size[2] <= one.size[1] * 2 && <Fold title={["Cut an opening in it", "افتح فتحة فيه"]}><OpeningBox key={`${one.id} ${one.size}`} size={one.size} onOpening={onOpening} /></Fold>}
+      <Fold title={whole ? ["Size", "المقاس"] : ["Size and place", "المقاس والمكان"]} open>
+      <div className="flex flex-wrap gap-1.5">
+        {[[["Narrower", "أضيق"], 0, 0.9], [["Wider", "أعرض"], 0, 1.1], [["Lower", "أقصر"], 1, 0.9], [["Taller", "أطول"], 1, 1.1], [["Shallower", "أقل عمقاً"], 2, 0.9], [["Deeper", "أعمق"], 2, 1.1]].map(([name, axis, by]) => <button key={name[0]} type="button" onClick={() => onSize(axis, by)} className={`${small} !min-h-[38px]`}>{t(name)}</button>)}
+      </div>
       <div className="grid grid-cols-3 gap-2">
         {sizeNames.map((label, i) => <Amount key={i} label={label} value={size[i]} onChange={(n) => (one ? onChange((p) => ({ ...p, size: p.size.map((s, k) => (k === i ? n : s)) }), `size ${i}`) : onStretch(i, n))} />)}
-        {spotNames.map((label, i) => <Amount key={i} label={label} min={i === 1 ? 0 : -3000} value={at[i]} onChange={(n) => onChange((p) => ({ ...p, at: p.at.map((s, k) => (k === i ? Math.max(s + n - at[i], i === 1 ? 0 : -Infinity) : s)) }), `at ${i}`)} />)}
+        {!whole && (origin ? fromNames : spotNames).map((label, i) => <Amount key={i} label={label} min={i === 1 && !origin ? 0 : -3000} value={at[i]} onChange={(n) => onChange((p) => ({ ...p, at: p.at.map((s, k) => (k === i ? Math.max(s + n - at[i], i === 1 ? 0 : -Infinity) : s)) }), `at ${i}`)} />)}
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" onClick={() => onTurn(-15)} className={small}><FaUndoAlt size={12} aria-hidden="true" /> 15°</button>
@@ -135,20 +152,20 @@ const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch
         <button type="button" onClick={() => onTurn(90)} className={small}><FaRedoAlt size={12} aria-hidden="true" /> 90°</button>
         <button type="button" onClick={onDrop} className={small}><FaCompressArrowsAlt size={13} aria-hidden="true" /> {t(["Set down on what is below", "أنزلها على ما تحتها"])}</button>
       </div>
-      <div>
+      {onLine && <div>
         <p className="mb-2 text-sm font-medium text-gray-700">{things > 1 ? t(["Line them up", "محاذاة المنتجات"]) : t(["Line up with the rest", "محاذاة مع الباقي"])}</p>
         <div className="flex flex-wrap gap-1.5">
           {lines.map(([key, name]) => <button key={key} type="button" onClick={() => onLine(key)} className={`${small} !min-h-[38px]`}>{t(name)}</button>)}
           {things > 2 && <button type="button" onClick={onSpace} className={`${small} !min-h-[38px]`}>{t(["Equal spaces", "مسافات متساوية"])}</button>}
         </div>
-      </div>
+      </div>}
       </Fold>
       <Fold title={["Material and colour", "الخامة واللون"]} open>
         <Colours key={chosen[0].group || chosen[0].id} chosen={chosen} onChange={onChange} />
         <div><p className="mb-2 text-sm font-medium text-gray-700">{t(["Or a ready colour style", "أو نمط ألوان جاهز"])}</p>{styles}</div>
       </Fold>
       {(one || (!merged && chosen.length < 9)) && <SelectField label={["How it opens", "طريقة الفتح"]} value={opener?.opens || ""} options={ways} onChange={onOpens} />}
-      <Fold title={["Repeat or cut", "تكرار أو تقسيم"]}>
+      <Fold title={["Make more of it", "تكرار"]}>
         <SelectField label={["Make", "أنشئ"]} value={grid.way} options={grids.filter(([k]) => k !== "split" || one)} onChange={(way) => setGrid({ ...grid, way })} />
         <div className={`grid ${grid.way === "copy" ? "grid-cols-2 min-[400px]:grid-cols-4" : grid.way === "split" ? "grid-cols-3" : "grid-cols-2"} gap-2`}>
           <Amount label={["Columns", "أعمدة"]} unit={null} min={1} max={30} value={grid.columns} onChange={(n) => setGrid({ ...grid, columns: Math.round(n) })} />

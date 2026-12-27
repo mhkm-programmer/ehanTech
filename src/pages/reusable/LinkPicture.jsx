@@ -1,12 +1,4 @@
-import {
-  FaBatteryFull, FaBatteryHalf, FaBolt, FaBook, FaBroom, FaBullhorn, FaCalculator, FaCamera, FaCameraRetro, FaCar, FaCopy,
-  FaCropAlt, FaCube, FaDatabase, FaDesktop, FaDownload, FaDraftingCompass, FaEnvelopeOpenText, FaEraser, FaFan, FaFileAlt,
-  FaFileInvoiceDollar, FaFilePdf, FaFileWord, FaFire, FaGamepad, FaGift, FaHdd, FaHeadphones, FaHistory, FaIdCard, FaImage,
-  FaKeyboard, FaLanguage, FaLayerGroup, FaMagic, FaMemory, FaMicrochip, FaMobileAlt, FaMoneyCheckAlt, FaNetworkWired, FaPalette,
-  FaPen, FaPencilRuler, FaPlug, FaPortrait, FaPrint, FaQrcode, FaReceipt, FaRing, FaRulerCombined, FaSearch, FaServer, FaShieldAlt,
-  FaShoppingCart, FaSmile, FaTachometerAlt, FaTint, FaTools, FaTruck, FaTv, FaUserCircle, FaUserTie, FaVideo, FaVirusSlash, FaVolumeUp, FaWifi,
-  FaWindows,
-} from "react-icons/fa";
+import { useEffect, useState } from "react";
 import { getPageMedia } from "../../data/media";
 import { getToolPage } from "../../data/tools";
 
@@ -22,52 +14,50 @@ const drawn = new Set(
 /** Products shown by one of our 3D designs, in public/photos/3d. */
 const solid = { wardrobe: "wardrobe", "tv-cabinet": "tv", "show-rack": "shoewall", bed: "set-bedroom", sofa: "sofa3", office: "desk", curtain: "curtainset" };
 
-const icons = {
-  phone: FaMobileAlt, charger: FaPlug, cable: FaBolt, earphones: FaHeadphones, speaker: FaVolumeUp, powerbank: FaBatteryFull, "engraved-powerbank": FaBatteryFull,
-  holder: FaCar, screen: FaShieldAlt, lens: FaCamera, ring: FaRing, popsocket: FaRing, "airpods-case": FaHeadphones, "charging-stand": FaBolt, strap: FaMobileAlt,
-  desktop: FaDesktop, "gaming-pc": FaGamepad, "all-in-one": FaTv, "custom-pc": FaServer, keyboard: FaKeyboard, monitor: FaTv, printer: FaPrint, headset: FaHeadphones,
-  webcam: FaVideo, drive: FaHdd, ram: FaMemory, gpu: FaMicrochip, board: FaMicrochip, battery: FaBatteryHalf, cooling: FaFan, router: FaWifi, hdmi: FaPlug,
-  "screen-repair": FaMobileAlt, "battery-repair": FaBatteryHalf, port: FaPlug, water: FaTint, "keyboard-repair": FaKeyboard, "board-repair": FaMicrochip, windows: FaWindows,
-  software: FaDownload, virus: FaVirusSlash, data: FaDatabase, ssd: FaHdd, "ram-upgrade": FaMemory, cleaning: FaBroom, hardware: FaTools, network: FaNetworkWired,
-  "printer-repair": FaPrint, speed: FaTachometerAlt, oud: FaFire, "leather-gift": FaGift, "gift-boxes": FaGift, "car-stickers": FaCar, pens: FaPen,
-  "passport-photos": FaPortrait, editing: FaMagic, restoration: FaHistory, background: FaEraser, "photo-cushion": FaImage, "photo-shoot": FaCameraRetro,
-  typing: FaKeyboard, translation: FaLanguage, forms: FaFileAlt, "pdf-word": FaFileWord, "id-card": FaIdCard, "cv-service": FaUserTie, "print-bw": FaPrint,
-  "print-colour": FaPalette, scan: FaSearch, lamination: FaLayerGroup, binding: FaBook, "kitchen-cabinet": FaTools, "storage-cabinet": FaServer, dressing: FaUserCircle, table: FaPencilRuler,
+const groupPicture = { sets: "set-living", runs: "run-kitchen-l", homes: "home-villa", living: "sofa3", bedroom: "tuftedbed", kitchen: "islandmarble", bath: "ledvanity", office: "executivel", kids: "housebed", doors: "archdoor", building: "stairs", outdoor: "pergola", shop: "cashdesk", signs: "entrancearch", gifts: "mug", digital: "gamingdesk" };
+
+let drawings = null; // linkIcons.js, once it is here
+let coming = null;
+/** The icons, or null until they have arrived. */
+const useIcons = (needed) => {
+  const [icons, setIcons] = useState(drawings);
+  useEffect(() => {
+    if (!needed || drawings) return undefined;
+    let live = true;
+    coming ||= import("./linkIcons").then((m) => { drawings = m; });
+    coming.then(() => live && setIcons(drawings), () => {});
+    return () => { live = false; };
+  }, [needed]);
+  return drawings || icons;
 };
 
-const toolIcons = {
-  "/tools": FaTools, "/design-your-product-qatar": FaPalette, "/3d-model-maker-qatar": FaCube, "/material-calculator-qatar": FaCalculator, "/measuring-tools-qatar": FaRulerCombined,
-  "/floor-plan-drawing-qatar": FaDraftingCompass, "/get-quotation-qatar": FaFileInvoiceDollar, "/quotation-invoice-receipt-maker-qatar": FaReceipt, "/cv-maker-qatar": FaUserTie,
-  "/letter-maker-qatar": FaEnvelopeOpenText, "/passport-photo-maker-qatar": FaPortrait, "/background-remover-qatar": FaEraser, "/image-tools-qatar": FaImage,
-  "/image-resize-pdf-tools-qatar": FaCropAlt, "/salary-slip-wps-qatar": FaMoneyCheckAlt, "/text-qr-barcode-tools-qatar": FaQrcode, "/photo-restoration-qatar": FaHistory,
-  "/print-design-quotation-qatar": FaPrint, "/social-media-ads-maker-qatar": FaBullhorn, "/pdf-word-converter-qatar": FaFilePdf, "/language-converter-qatar": FaLanguage,
-  "/daily-calculators-qatar": FaCalculator, "/text-avatar-maker-qatar": FaSmile,
-};
-const paperIcons = { invoice: FaFileInvoiceDollar, quotation: FaFileAlt, receipt: FaReceipt, delivery: FaTruck, order: FaShoppingCart };
-
-/** What to show for an address: { src } or { Icon }. `width` is the width of the photo to fetch. */
+/** What to show for an address: { src } or { icon }, which picks a drawing from linkIcons.js. `width` is the width of the photo to fetch. */
 const pictureOf = (to, width) => {
   const [path, rest = ""] = to.split(/[?#]/);
   const id = /[?&]item=([\w-]+)/.exec(to)?.[1];
   if (id) {
     if (drawn.has(id)) return { src: `/photos/shop/${id}.webp` };
     if (solid[id]) return { src: `/photos/3d/${solid[id]}.webp` };
-    return { Icon: icons[id] || FaCopy };
+    return { icon: (all) => all.icons[id] || all.FaCopy };
   }
-  if (getToolPage(path)) return { Icon: paperIcons[rest] || toolIcons[path] || FaTools };
+  // Ready 3D designs show themselves; a group shows one of its own.
+  if (path === "/designs") return { src: `/designs/${groupPicture[/group=(\w+)/.exec(rest)?.[1]] || "set-majlis"}.webp` };
+  if (getToolPage(path)) return { icon: (all) => all.paperIcons[rest] || all.toolIcons[path] || all.FaTools };
   return { src: getPageMedia(path).thumb.replace("w=800", `w=${width}`).replace("h=600", `h=${width}`) };
 };
 
 /** Decorative: the link's own words say what it is. `size` is in pixels; without it the picture fills its box. */
 const LinkPicture = ({ to, size, className = "rounded" }) => {
-  const { src, Icon } = pictureOf(to, size ? Math.min(size * 2, 480) : 360);
+  const { src, icon } = pictureOf(to, size ? Math.min(size * 2, 480) : 360);
+  const all = useIcons(!src);
+  const Icon = icon && all && icon(all);
   const style = size ? { width: size, height: size } : undefined;
   const fit = size ? "shrink-0" : "w-full aspect-square";
   return src ? (
     <img src={src} alt="" width={size || 360} height={size || 360} style={style} loading="lazy" decoding="async" className={`object-cover bg-limestone ${fit} ${className}`} />
   ) : (
     <span aria-hidden="true" style={style} className={`flex items-center justify-center bg-maroon/10 text-maroon ${fit} ${className}`}>
-      <Icon className={size ? "w-1/2 h-1/2" : "w-1/3 h-1/3"} />
+      {Icon && <Icon className={size ? "w-1/2 h-1/2" : "w-1/3 h-1/3"} />}
     </span>
   );
 };

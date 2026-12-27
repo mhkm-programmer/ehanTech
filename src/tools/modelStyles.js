@@ -24,6 +24,12 @@ export const styles = [
   ["industrial", ["Industrial", "صناعي"], { wood: ["walnut"], paint: ["paint", "#4A4D52"], metal: ["darkmetal"], cloth: ["leather"], stone: ["brick"], accent: ["leather", "#3A2A22"] }],
   ["blush", ["Soft rose", "وردي ناعم"], { wood: ["oak", "#D9BFA0"], paint: ["paint", "#F1DEDB"], metal: ["gold"], cloth: ["velvet", "#D9A6A8"], stone: ["marble"], accent: ["fabric", "#F6EFE8"] }],
   ["garden", ["Garden", "حديقة"], { wood: ["rattan"], paint: ["paint", "#DDE3D2"], metal: ["darkmetal"], cloth: ["canvas", "#F1EADB"], stone: ["granite"], accent: ["fabric", "#6D8757"] }],
+  ["royal", ["Royal navy", "كحلي ملكي"], { wood: ["walnut"], paint: ["paint", "#1F2A44"], metal: ["gold"], cloth: ["velvet", "#1F2A44"], stone: ["marble"], accent: ["velvet", "#C8A464"] }],
+  ["scandi", ["Light Nordic", "إسكندنافي فاتح"], { wood: ["oak", "#E0C9A6"], paint: ["white", "#FFFFFF"], metal: ["white"], cloth: ["fabric", "#E9E6E0"], stone: ["tile", "#F4F2EE"], accent: ["fabric", "#C9D3CF"] }],
+  ["terracotta", ["Terracotta", "تراكوتا"], { wood: ["teak"], paint: ["paint", "#C98B7A"], metal: ["copper"], cloth: ["fabric", "#B5573C"], stone: ["brick", "#C27A5B"], accent: ["fabric", "#F1DEC9"] }],
+  ["hotel", ["Hotel lobby", "ردهة فندق"], { wood: ["walnut", "#5A3E2B"], paint: ["paint", "#E8DFD0"], metal: ["gold"], cloth: ["leather", "#8B6B4E"], stone: ["darkmarble"], accent: ["velvet", "#5B2A38"] }],
+  ["office", ["Clean office", "مكتب عملي"], { wood: ["ash"], paint: ["white"], metal: ["steel"], cloth: ["fabric", "#5B6168"], stone: ["granite"], accent: ["fabric", "#3F6A85"] }],
+  ["candy", ["Bright for children", "ألوان مرحة للأطفال"], { wood: ["oak", "#EBCFA3"], paint: ["paint", "#7FC8C2"], metal: ["white"], cloth: ["fabric", "#F2B84B"], stone: ["tile", "#FFFFFF"], accent: ["fabric", "#EE8472"] }],
 ];
 
 /** The same parts in the materials of a style. */

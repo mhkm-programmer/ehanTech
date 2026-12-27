@@ -16,7 +16,7 @@ export const canRecord = () => Boolean(typeHere() && HTMLCanvasElement.prototype
  * in the host and gives { canvas, frame(p), backdrop(), dispose() }, with p from 0 to 1.
  * Returns { done, stop }. `done` gives { blob, extension }, or null when stopped.
  */
-function film({ begin, title, detail, tall, seconds = 10, onProgress }) {
+export function film({ begin, title, detail, tall, seconds = 10, onProgress }) {
   const [W, H] = tall ? [1080, 1350] : [1280, 720];
   const strip = tall ? 190 : 120;
   const host = document.createElement("div");
@@ -35,7 +35,7 @@ function film({ begin, title, detail, tall, seconds = 10, onProgress }) {
         c.textAlign = atEnd ? "end" : "start";
         c.font = `${weight} ${size}px ${FONT}`;
         c.fillStyle = color;
-        c.fillText(text, rtl !== Boolean(atEnd) ? W - 40 : 40, y, atEnd ? W * 0.32 : W * 0.6);
+        c.fillText(text, rtl !== Boolean(atEnd) ? W - 40 : 40, y, atEnd ? W * 0.46 : W * 0.46);
       };
       const frame = (p) => {
         show.frame(p);
@@ -50,7 +50,7 @@ function film({ begin, title, detail, tall, seconds = 10, onProgress }) {
         write(title, 34, 700, "#1F1D24", H - strip + 58);
         write(detail, 24, 400, "#5B6168", H - strip + 94);
         write(site.shortName, 34, 700, "#8A1538", H - strip + 58, true);
-        write(`\u2066${site.phoneDisplay}\u2069`, 24, 400, "#5B6168", H - strip + 94, true);
+        write(`\u2066${site.phoneDisplay}   ${site.domain}\u2069`, 24, 400, "#5B6168", H - strip + 94, true);
       };
       frame(0);
       const type = typeHere();

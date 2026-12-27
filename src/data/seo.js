@@ -7,7 +7,9 @@
 
 import { articles } from "./articles.js";
 import { portfolioPages, portfolioPath } from "./portfolio.js";
+import { getTrail } from "./navigation.js";
 import { toolPages } from "./tools.js";
+import { everyday } from "./searchWords.js";
 
 export const seoPages = {
   "/": {
@@ -33,6 +35,10 @@ export const seoPages = {
   "/gallery": {
     title: "Gallery",
     description: "Photos of Ehan Tech work in Qatar: majlis seating, curtains, kitchens, wardrobes, doors, feature walls and office furniture.",
+  },
+  "/designs": {
+    title: "3D Designs in Qatar: Kitchens, Majlis, Shops, Villas",
+    description: "Browse over 350 ready 3D designs of kitchens, wardrobes, majlis, doors, tents, shops, signs, flats and villas. Change any of them free and ask for a price.",
   },
   "/blog": {
     title: "Blog",
@@ -489,4 +495,14 @@ export function fullTitle(title) {
 
 export function getSeo(pathname) {
   return seoPages[normalizePath(pathname)] || null;
+}
+
+/** Search words of a page, from where it stands in the menus: what it is, its division, and the place. */
+export function keywordsFor(path) {
+  const names = getTrail(path).map((step) => (Array.isArray(step.label) ? step.label[0] : step.label)).reverse();
+  const title = seoPages[path]?.title.replace(/ in Qatar| Qatar$/g, "");
+  const main = [...new Set([...names, title].filter(Boolean))];
+  // The everyday words people use for it, in English and Arabic.
+  const said = path === "/" ? [] : everyday.filter(([, rule]) => rule.test(path)).slice(0, 2).flatMap(([words]) => words.split(" ")).slice(0, 14);
+  return [...new Set([...main.flatMap((n) => [n, `${n} Qatar`, `${n} Doha`]), ...said, "Ehan Tech", "ehantechs.com"])].join(", ");
 }

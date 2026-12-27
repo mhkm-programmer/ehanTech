@@ -14,6 +14,7 @@ const slab = (shape, d, bevel = 0, curveSegments = 24) => {
 /** A turned form from [radius, height] points, as shares of the width and height. */
 const turned = (points, [w, h, d]) => new THREE.LatheGeometry(points.map(([r, y]) => new THREE.Vector2(r, y)), 56).scale(w, h, d);
 
+const square = [[0, 0], [1, 0], [1, 1], [0, 1]];
 const makers = {
   box: ([w, h, d]) => new RoundedBoxGeometry(w, h, d, 1, Math.min(0.35, Math.min(w, h, d) * 0.12)).translate(0, h / 2, 0),
   soft: ([w, h, d]) => new RoundedBoxGeometry(w, h, d, 5, Math.min(w, h, d) * 0.36).translate(0, h / 2, 0),
@@ -126,12 +127,15 @@ const makers = {
     const [a, r] = [(i * Math.PI) / 5, i % 2 ? 0.21 : 0.5];
     return [Math.sin(a) * r * w, h / 2 + Math.cos(a) * r * h];
   })), d, d * 0.2),
+  // Any outline: `plate` lies flat and is seen from above, `cutout` stands and is seen from the front.
+  plate: ([w, h, d], outline = square) => new THREE.ExtrudeGeometry(flat(outline.map(([x, z]) => [(x - 0.5) * w, (0.5 - z) * d])), { depth: h, bevelEnabled: false }).rotateX(-Math.PI / 2),
+  cutout: ([w, h, d], outline = square) => slab(flat(outline.map(([x, y]) => [(x - 0.5) * w, y * h])), d, 0.2),
 };
 /** Round forms keep the surface running round them; on the others it lies flat on each side. */
 const wraps = new Set(["cylinder", "tube", "cone", "sphere", "dome", "cup", "bowl", "vase", "bottle", "handle"]);
 
 /** Lays a surface that repeats every `cm` over a form, its grain along the longest side. */
-const cover = (geometry, kind, size, cm, shift) => {
+export const cover = (geometry, kind, size, cm, shift) => {
   const { position: p, normal: n } = geometry.attributes;
   const uv = new Float32Array(p.count * 2);
   if (wraps.has(kind) && geometry.attributes.uv) {
@@ -154,8 +158,8 @@ const cover = (geometry, kind, size, cm, shift) => {
   geometry.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
 };
 
-export const formOf = ({ kind, size, id }, cm = 100) => {
-  const geometry = (makers[kind] || makers.box)(size);
+export const formOf = ({ kind, size, id, outline }, cm = 100) => {
+  const geometry = (makers[kind] || makers.box)(size, outline);
   // A shift of its own, so two boards side by side do not show the same grain.
   let shift = 0;
   for (const letter of id) shift = (shift * 31 + letter.charCodeAt(0)) % 997;

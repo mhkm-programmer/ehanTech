@@ -3,6 +3,7 @@
 // lids really open, so cabinets are made hollow, from boards.
 
 import { lookOf, newPart } from "./modelParts";
+import { more } from "./modelLibraryMore";
 
 /** Names used again and again. */
 const N = {
@@ -13,8 +14,8 @@ const N = {
   lid: ["Lid", "غطاء"], bar: ["Bar", "قضيب"], screen: ["Screen", "شاشة"], pole: ["Pole", "عمود"], cloth: ["Cloth", "قماش"], rail: ["Rail", "درابزين"], plant: ["Plant", "نبات"], pot: ["Pot", "أصيص"],
   bottom: ["Bottom", "القاع"], worktop: ["Worktop", "سطح العمل"], tap: ["Tap", "صنبور"], basin: ["Basin", "حوض"], step: ["Step", "درجة"], strap: ["Strap", "حزام"], cushion: ["Cushion", "وسادة مقعد"],
 };
-const part = (name, kind, size, at, look, more = {}) => newPart(kind, size, at, { name: N[name] || name, look, colour: lookOf(look)[2], ...more });
-const box = (name, size, at, look, more) => part(name, "box", size, at, look, more);
+export const part = (name, kind, size, at, look, more = {}) => newPart(kind, size, at, { name: N[name] || name, look, colour: lookOf(look)[2], ...more });
+export const box = (name, size, at, look, more) => part(name, "box", size, at, look, more);
 /** The same thing at each place. */
 const each = (places, make) => places.flatMap(make);
 const corners = (w, d) => [[-w, -d], [w, -d], [-w, d], [w, d]];
@@ -27,7 +28,7 @@ let leaves = 0;
 const leafId = () => `leaf${(leaves += 1)}`;
 
 /** A hollow cabinet from boards, with `cols` spaces side by side and `rows` one above the other. */
-const cabinet = ([w, h, d], [x, y, z], look, { cols = 1, rows = 1, inner = look, top = true, t = 1.8 } = {}) => [
+export const cabinet = ([w, h, d], [x, y, z], look, { cols = 1, rows = 1, inner = look, top = true, t = 1.8 } = {}) => [
   ...each([-1, 1], (s) => box("side", [t, h, d], [x + (s * (w - t)) / 2, y, z], look)),
   box("bottom", [w - t * 2, t, d], [x, y, z], look),
   ...(top ? [box("top", [w - t * 2, t, d], [x, y + h - t, z], look)] : []),
@@ -36,7 +37,7 @@ const cabinet = ([w, h, d], [x, y, z], look, { cols = 1, rows = 1, inner = look,
   ...Array.from({ length: rows - 1 }, (_, i) => box("shelf", [w - t * 2, t, d - 3], [x, y + (h * (i + 1)) / rows, z - 0.5], inner)),
 ];
 /** Doors side by side over a front that ends at `z`. */
-const doors = ([w, h], [x, y, z], n, look, { grip = "steel", glass, high = 0.5, slide, long = Math.min(18, h * 0.3) } = {}) =>
+export const doors = ([w, h], [x, y, z], n, look, { grip = "steel", glass, high = 0.5, slide, long = Math.min(18, h * 0.3) } = {}) =>
   Array.from({ length: n }, (_, i) => {
     // Of two sliding doors the one in front slides over the other.
     const leaf = slide && i % 2 === 0 ? undefined : leafId();
@@ -54,7 +55,7 @@ const doors = ([w, h], [x, y, z], n, look, { grip = "steel", glass, high = 0.5, 
     ];
   }).flat();
 /** Drawers in rows and columns, with real boxes behind the fronts. */
-const drawers = ([w, h, d], [x, y, z], [cols, rows], look, { grip = "steel" } = {}) =>
+export const drawers = ([w, h, d], [x, y, z], [cols, rows], look, { grip = "steel" } = {}) =>
   Array.from({ length: cols * rows }, (_, n) => {
     const leaf = leafId();
     const [wide, high] = [w / cols, h / rows];
@@ -100,6 +101,24 @@ export const shelves = [
 
 /** [key, group, name, () => parts] */
 export const library = [
+  /* Things a room or a home needs, for homes.js */
+  ["rug", "living", ["Rug", "سجادة"], () => [box(["Rug", "سجادة"], [240, 1.5, 170], [0, 0, 0], "fabric", paint("#8A1538")), box(["Rug", "سجادة"], [220, 1.8, 150], [0, 0, 0], "fabric", paint("#D8C39A")), box(["Rug", "سجادة"], [196, 2, 126], [0, 0, 0], "fabric", paint("#8A1538"))]],
+  ["rugplain", "living", ["Plain rug", "سجادة سادة"], () => [box(["Rug", "سجادة"], [240, 1.8, 170], [0, 0, 0], "fabric", paint("#CFC5B4"))]],
+  ["ruground", "living", ["Round rug", "سجادة دائرية"], () => [part(["Rug", "سجادة"], "cylinder", [200, 1.5, 200], [0, 0, 0], "fabric", paint("#8FA3B0")), part(["Rug", "سجادة"], "cylinder", [170, 1.8, 170], [0, 0, 0], "fabric", paint("#EDE7DC"))]],
+  ["plantbig", "living", ["Large plant", "نبتة كبيرة"], () => plant([0, 0, 0], 150)],
+  ["plantsmall", "living", ["Small plant", "نبتة صغيرة"], () => plant([0, 0, 0], 60)],
+  ["tvstand", "living", ["TV on a stand", "تلفاز على حامل"], () => [...cabinet([160, 40, 40], [0, 8, 0], "oak", { cols: 3 }), ...doors([160, 40], [0, 8, 20], 3, "oak", { grip: "" }), ...legs([150, 34], 8, 5, "darkmetal"), box("screen", [140, 80, 4], [0, 54, -6], "darkglass", paint("#101215")), box("base", [50, 6, 20], [0, 48, -6], "darkmetal")]],
+  ["chandelier", "living", ["Chandelier", "ثريا"], () => [part("pole", "cylinder", [2, 60, 2], [0, 40, 0], "gold"), part("frame", "tube", [80, 5, 80], [0, 34, 0], "gold"), box("bar", [76, 2, 2], [0, 35, 0], "gold"), box("bar", [2, 2, 76], [0, 35, 0], "gold"), ...each(Array.from({ length: 8 }, (_, i) => (i * Math.PI) / 4), (a) => [part("pole", "cylinder", [1.6, 14, 1.6], [Math.sin(a) * 34, 26, Math.cos(a) * 34], "gold"), part("light", "sphere", [10, 10, 10], [Math.sin(a) * 34, 16, Math.cos(a) * 34], "light")]), part("light", "sphere", [18, 18, 18], [0, 20, 0], "light")]],
+  ["pendant", "kitchen", ["Hanging lamp", "مصباح معلق"], () => [part("pole", "cylinder", [1.4, 60, 1.4], [0, 24, 0], "darkmetal"), part("cloth", "cone", [40, 24, 40], [0, 4, 0], "darkmetal"), part("light", "sphere", [12, 12, 12], [0, 0, 0], "light")]],
+  ["fan", "living", ["Ceiling fan", "مروحة سقف"], () => [part("pole", "cylinder", [3, 30, 3], [0, 12, 0], "white"), part("body", "cylinder", [24, 12, 24], [0, 0, 0], "white"), ...[0, 90, 180, 270].map((turn) => ({ ...box("panel", [16, 1, 58], [Math.sin((turn * Math.PI) / 180) * 40, 5, Math.cos((turn * Math.PI) / 180) * 40], "oak"), turn }))]],
+  ["splitac", "living", ["Split air conditioner", "مكيف سبليت"], () => [box("body", [95, 30, 22], [0, 0, 0], "gloss"), box("panel", [88, 4, 1], [0, 3, 11.4], "plastic")]],
+  ["basin", "bath", ["Wash basin", "مغسلة"], () => [part("pole", "cylinder", [18, 66, 18], [0, 0, -8], "gloss"), part("basin", "bowl", [56, 18, 44], [0, 66, 0], "gloss"), part("tap", "cylinder", [2.4, 20, 2.4], [0, 82, -18], "steel"), box("tap", [2.2, 2.2, 13], [0, 100, -12], "steel")]],
+  ["washer", "bath", ["Washing machine", "غسالة"], () => [box("body", [60, 85, 58], [0, 0, 0], "gloss"), part("door", "disc", [40, 40, 3], [0, 24, 30], "darkglass"), part("frame", "ring", [46, 46, 4], [0, 21, 30], "steel"), box("panel", [54, 9, 1], [0, 73, 29.4], "plastic")]],
+  ["car", "outdoor", ["Car", "سيارة"], () => [part("body", "soft", [182, 62, 455], [0, 26, 0], "gloss", paint("#8A1538")), part("body", "soft", [164, 58, 236], [0, 74, -24], "darkglass"), part("roof", "soft", [158, 10, 176], [0, 126, -26], "gloss", paint("#8A1538")), ...each([[-82, 142], [82, 142], [-82, -142], [82, -142]], ([x, z]) => [{ ...part(["Wheel", "عجلة"], "disc", [66, 66, 22], [x, 0, z], "black"), turn: 90 }, { ...part(["Wheel", "عجلة"], "disc", [40, 40, 23], [x, 13, z], "steel"), turn: 90 }]), ...each([-62, 62], (x) => [box("light", [30, 9, 3], [x, 58, 226], "light"), box("light", [30, 8, 3], [x, 60, -226], "gloss", paint("#B3261E"))])]],
+  ["tree", "outdoor", ["Tree", "شجرة"], () => [part("post", "cylinder", [18, 190, 18], [0, 0, 0], "teak"), part("plant", "bush", [220, 200, 220], [0, 150, 0], "leaves"), part("plant", "bush", [140, 130, 140], [50, 280, 20], "leaves")]],
+  ["palm", "outdoor", ["Palm tree", "نخلة"], () => [part("post", "cylinder", [28, 420, 28], [0, 0, 0], "teak"), ...Array.from({ length: 9 }, (_, i) => ({ ...part("plant", "soft", [26, 14, 190], [Math.sin((i * Math.PI) / 4.5) * 88, 404 + (i % 2) * 22, Math.cos((i * Math.PI) / 4.5) * 88], "leaves"), turn: i * 40 })), part("plant", "sphere", [50, 40, 50], [0, 400, 0], "leaves")]],
+  ["hedge", "outdoor", ["Hedge", "سياج أخضر"], () => [part("plant", "soft", [200, 90, 50], [0, 0, 0], "leaves")]],
+  ["poolbig", "outdoor", ["Swimming pool", "مسبح"], () => [...each([-1, 1], (s) => [box("side", [640, 14, 40], [0, 0, s * 180], "stone"), box("side", [40, 14, 320], [s * 300, 0, 0], "stone")]), box(["Water", "ماء"], [560, 8, 320], [0, 0, 0], "gloss", paint("#4FB3C8"))]],
   /* Living room */
   ["sofa3", "living", ["Sofa for three", "كنبة ثلاثية"], () => [
     part("base", "soft", [210, 24, 88], [0, 14, 0], "fabric"), ...each([-62, 0, 62], (x) => part("cushion", "soft", [61, 16, 66], [x, 37, 8], "fabric")),
@@ -363,3 +382,5 @@ export const library = [
   ["tablet", "digital", ["Tablet pay stand", "حامل جهاز لوحي للدفع"], () => [part("base", "cylinder", [22, 1.5, 22], [0, 0, 0], "white"), box("pole", [4, 14, 2], [0, 1.5, -2], "white"), part("body", "soft", [27, 19, 1.6], [0, 13, 0], "white"), box("screen", [24.4, 16.4, 0.3], [0, 14.3, 0.8], "darkglass", { colour: "#101215", text: "TAP TO PAY", ink: "#FFFFFF" })]],
   ["homespeaker", "digital", ["TV and speakers", "تلفاز وسماعات"], () => [box("screen", [146, 83, 3.5], [0, 46, 0], "darkglass", paint("#0E1013")), box("base", [60, 1.6, 26], [0, 40, 0], "steel"), box("pole", [30, 6, 4], [0, 41, -2], "steel"), ...cabinet([190, 32, 40], [0, 8, 0], "oak", { cols: 3 }), ...doors([190, 32], [0, 8, 20], 3, "white", { grip: "" }), ...legs([180, 34], 8, 4, "oak"), box(["Sound bar", "مكبر صوت"], [90, 6, 9], [0, 41.6, 14], "black"), ...each([-116, 116], (x) => [box("body", [24, 100, 28], [x, 0, 0], "black"), ...each([14, 42, 70], (y) => part(["Sound cone", "مخروط الصوت"], "ring", [18, 18, 1.4], [x, y, 14.4], "steel"))])]],
 ];
+
+library.push(...more({ part, box, each, corners, spread, along, paint, cabinet, doors, drawers, legs, plant, chair }));

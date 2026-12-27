@@ -92,7 +92,7 @@ export const newPage = (title, name, number, count) => {
   c.fillRect(M, 148, W - 2 * M, 2);
   c.fillRect(M, H - 92, W - 2 * M, 2);
   write(c, t(["Approximate preview. Sizes and colours are confirmed with you before anything is made.", "معاينة تقريبية. نؤكد المقاسات والألوان معك قبل التنفيذ."]), M, H - 80, 1000, { size: 19, color: GREY });
-  write(c, `${ltr(site.phoneDisplay)}   ${ltr(site.email)}`, M, H - 50, 1000, { size: 19, color: GREY });
+  write(c, `${ltr(site.phoneDisplay)}   ${ltr(site.email)}   ${ltr(site.domain)}`, M, H - 50, 1000, { size: 19, color: GREY });
   write(c, ltr(`${number} / ${count}`), 1400, H - 66, W - 1400 - M, { size: 20, color: GREY, end: true });
   return { canvas, c };
 };

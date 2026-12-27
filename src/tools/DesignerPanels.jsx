@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { Link } from "react-router-dom";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { FaArrowDown, FaArrowUp, FaEye, FaEyeSlash, FaFont, FaGripVertical, FaLock, FaLockOpen, FaShapes } from "react-icons/fa";
 import { countsOf, howMany, products, sampleScene } from "./products";
 import { fonts, kindName, layerName, productLayer, refitQuad, styleDefaults, wholeQuad } from "./layers";
@@ -7,15 +8,20 @@ import { LateField, PictureButton, Section, SizeField, Slider, Stepper, Swatches
 import { PictureThumb, Thumb } from "./thumbs";
 import { DRAG, rooms } from "./rooms";
 import GridEditor from "./GridEditor";
-import { SelectField, TextField, plainButton } from "./ui";
+import ReadyDesigns from "./ReadyDesigns";
+import ReplaceChoice from "./ReplaceChoice";
+import StyleRow from "./StyleRow";
+import { restyle } from "./modelStyles";
+import { SelectField, TextField, plainButton, remember } from "./ui";
 import { t } from "../i18n";
 
+const ProductShelf = lazy(() => import("./ProductShelf"));
 const { focus, tile, iconButton } = classes;
 const basicColors = [["#FFFFFF", ["White", "أبيض"]], ["#1B1C20", ["Black", "أسود"]], ["#8A1538", ["Maroon", "عنابي"]], ["#C8A464", ["Gold", "ذهبي"]], ["#1F2A44", ["Navy", "كحلي"]], ["#1F7A5C", ["Green", "أخضر"]]];
 
 /* ── Edit ─────────────────────────────────────────────────── */
 
-const EditProduct = ({ layer, change, resize, onAdd, placing, onPlacing }) => {
+const EditProduct = ({ layer, change, resize, onProduct, beside, onBeside, placing, onPlacing }) => {
   const { name, style, size: [w, h] } = layer;
   const product = products[name];
   const flat = name === "floor" || name === "ceiling";
@@ -24,7 +30,12 @@ const EditProduct = ({ layer, change, resize, onAdd, placing, onPlacing }) => {
   return (
     <div>
       <Section title={["Product and colour", "المنتج واللون"]} open>
-        <SelectField label={["Product. Choosing another adds it and keeps this one.", "المنتج. اختيار منتج آخر يضيفه ويُبقي هذا."]} value={name} options={Object.entries(products).map(([key, p]) => [key, p.label])} onChange={(next) => onAdd(next)} />
+        <SelectField label={["Product", "المنتج"]} value={name} options={Object.entries(products).map(([key, p]) => [key, p.label])} onChange={(next) => onProduct(next)} />
+        <ReplaceChoice beside={beside} onChange={onBeside} />
+        <div>
+          <h4 className="mb-2 text-sm font-medium text-gray-700">{t(["Ready designs", "تصاميم جاهزة"])}</h4>
+          <ReadyDesigns key={name} name={name} style={style} color={layer.color} onPick={(next, values) => resize({ style: next, ...(next !== style && { grid: undefined }), ...values })} />
+        </div>
         <fieldset>
           <legend className="text-sm font-medium text-gray-700">{t(["Style", "النوع"])}</legend>
           <div className="mt-2 grid grid-cols-3 gap-2">
@@ -119,10 +130,24 @@ const EditText = ({ layer, change, changeText }) => (
 );
 
 const edges = [["Left", "اليسار"], ["Top", "الأعلى"], ["Right", "اليمين"], ["Bottom", "الأسفل"]];
-const EditPicture = ({ layer, change, cropTo, onBackground }) => {
+/** Turning and colouring a product that came from the 3D library. */
+const EditModel = ({ model, onModel }) => {
+  const { turn, high, parts } = model;
+  return (
+    <Section title={["3D product", "المنتج ثلاثي الأبعاد"]} open>
+      <Slider label={["Turn it round", "أدره"]} min={-180} max={180} step={5} value={turn} onChange={(n) => onModel({ turn: n }, "turn 3d")} />
+      <Slider label={["Look from higher or lower", "انظر من أعلى أو أسفل"]} min={0} max={80} step={2} value={high} onChange={(n) => onModel({ high: n }, "high 3d")} />
+      <div><p className="mb-2 text-sm font-medium text-gray-700">{t(["Colour style", "نمط الألوان"])}</p><StyleRow onPick={(key) => onModel({ parts: restyle(parts, key) })} /></div>
+      <Link to="/3d-model-maker-qatar" onClick={() => remember.set("model", { ehanModel: 1, parts })} className={`${plainButton} self-start`}>{t(["Change its parts in the 3D maker", "عدّل أجزاءه في الصانع ثلاثي الأبعاد"])}</Link>
+    </Section>
+  );
+};
+
+const EditPicture = ({ layer, change, cropTo, onBackground, onModel }) => {
   const crop = layer.crop || noCrop;
   return (
     <div>
+      {layer.model && <EditModel model={layer.model} onModel={onModel} />}
       <div className="flex flex-wrap gap-2 pb-4">
         <PictureButton onPicture={(image) => change((l) => ({ image, crop: undefined, quad: refitQuad(cropQuad(l.quad, l.crop), l.image, image) }))}>{t(["Replace picture", "استبدال الصورة"])}</PictureButton>
         <button type="button" onClick={onBackground} className={plainButton}>{t(["Use as background", "استخدمها كخلفية"])}</button>
@@ -154,13 +179,13 @@ const Look = ({ look, onLook }) => (
 
 const places = [["left", ["Left", "يسار"]], ["centre", ["Centre", "وسط"]], ["right", ["Right", "يمين"]], ["top", ["Top", "أعلى"]], ["middle", ["Middle", "منتصف"]], ["bottom", ["Bottom", "أسفل"]]];
 
-export const EditPanel = ({ layer, change, changeText, resize, onAdd, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
+export const EditPanel = ({ layer, change, changeText, resize, onProduct, beside, onBeside, onModel, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
   if (!layer) return <p className="text-gray-600">{t(["Choose an item on the picture or in the Layers tab, or add a new one.", "اختر عنصراً من الصورة أو من تبويب الطبقات، أو أضف عنصراً جديداً."])}</p>;
   return (
     <>
-      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, onAdd, placing, onPlacing }} />}
+      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, onProduct, beside, onBeside, placing, onPlacing }} />}
       {layer.type === "text" && <EditText key={layer.id} {...{ layer, change, changeText }} />}
-      {layer.type === "image" && <EditPicture key={layer.id} {...{ layer, change, cropTo, onBackground }} />}
+      {layer.type === "image" && <EditPicture key={layer.id} {...{ layer, change, cropTo, onBackground, onModel }} />}
       {layer.type === "shape" && <Swatches label={["Colour", "اللون"]} colors={basicColors} value={layer.color} onChange={(color) => change({ color }, "color")} />}
       {layer.type === "cutout" && <button type="button" onClick={onCutMore} className={plainButton}>{t(["Add to or erase this piece", "أضف إلى هذا الجزء أو امسح منه"])}</button>}
       {layer.type !== "cutout" && (
@@ -191,12 +216,27 @@ export const EditPanel = ({ layer, change, changeText, resize, onAdd, cropTo, on
 const blank = { width: 1200, height: 800 };
 const shapes = [["box", ["Box", "مربع"]], ["circle", ["Circle", "دائرة"]], ["line", ["Line", "خط"]], ["arrow", ["Arrow", "سهم"]]];
 
+/** The whole 3D library, fetched when it is opened. */
+const MoreModels = ({ onModel }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-t border-gray-200 pt-4">
+      <h3 className="text-sm font-semibold text-ink">{t(["More products in 3D", "منتجات أخرى ثلاثية الأبعاد"])}</h3>
+      <p className="mt-1 mb-3 text-sm text-gray-700">{t(["Furniture, kitchens, doors, tents, shop fittings, signs and gifts. Put one on your photo, turn it and change its colours.", "أثاث ومطابخ وأبواب وخيام وتجهيزات محلات ولافتات وهدايا. ضعها على صورتك وأدرها وغيّر ألوانها."])}</p>
+      {open ? <Suspense fallback={<p className="text-gray-600">{t(["Loading…", "جارٍ التحميل…"])}</p>}><ProductShelf start="living" onPick={onModel} /></Suspense> : <button type="button" onClick={() => setOpen(true)} className={plainButton}>{t(["Show the 3D products", "اعرض المنتجات ثلاثية الأبعاد"])}</button>}
+    </div>
+  );
+};
+
 /** Lets an item be dragged onto the picture with a mouse. Touch screens tap it instead. */
 const draggable = (item) => ({ draggable: true, onDragStart: (e) => { e.dataTransfer.setData(DRAG, item); e.dataTransfer.effectAllowed = "copy"; } });
 
-export const AddPanel = ({ onProduct, onText, onPicture, onShape, onRoom }) => (
+export const AddPanel = ({ onProduct, onModel, beside, onBeside, onText, onPicture, onShape, onRoom }) => (
   <>
-    <p className="text-sm text-gray-600">{t(["Click an item to add it, or drag it onto the picture.", "انقر على العنصر لإضافته أو اسحبه إلى الصورة."])}</p>
+    <div>
+      <ReplaceChoice beside={beside} onChange={onBeside} />
+      <p className="mt-2 text-sm text-gray-600">{beside ? t(["Click a product to add it to the picture.", "انقر على المنتج لإضافته إلى الصورة."]) : t(["Click a product and it takes the place of the last one. Drag it onto the picture to add it.", "انقر على المنتج ليحل محل السابق، أو اسحبه إلى الصورة لإضافته."])}</p>
+    </div>
     <div>
       <h3 className="text-sm font-medium text-gray-700">{t(["Ready rooms, with everything in them", "غرف جاهزة بكل محتوياتها"])}</h3>
       <div className="mt-2 flex flex-wrap gap-2">
@@ -210,6 +250,15 @@ export const AddPanel = ({ onProduct, onText, onPicture, onShape, onRoom }) => (
         <button key={kind} type="button" {...draggable(`shape ${kind}`)} onClick={() => onShape(kind)} className={`${plainButton} !px-3`}>{t(label)}</button>
       ))}
     </div>
+    <div className="rounded-md bg-limestone p-3">
+      <h3 className="text-sm font-semibold text-ink">{t(["L, U, half circle or your own shape", "حرف L أو U أو نصف دائرة أو شكل خاص"])}</h3>
+      <p className="mt-1 text-sm text-gray-700">{t(["Kitchens and cabinets in special shapes are made in the 3D maker. There you can also put them in your photo.", "المطابخ والخزائن بالأشكال الخاصة تُصمم في الصانع ثلاثي الأبعاد، ويمكنك هناك وضعها في صورتك."])}</p>
+      <div className="mt-2 flex flex-wrap gap-2">
+        {[["run-kitchen-l", ["L kitchen", "مطبخ L"]], ["run-kitchen-u", ["U kitchen", "مطبخ U"]], ["run-cabinet-round", ["Half circle", "نصف دائرة"]], ["run-kitchen-own", ["Own shape", "شكل خاص"]]].map(([key, label]) => (
+          <Link key={key} to={`/3d-model-maker-qatar?design=${key}`} className={`${plainButton} !px-3 text-sm`}>{t(label)}</Link>
+        ))}
+      </div>
+    </div>
     <div>
       <h3 className="text-sm font-medium text-gray-700">{t(["Products", "المنتجات"])}</h3>
       <div className="mt-2 grid grid-cols-2 gap-2">
@@ -221,6 +270,7 @@ export const AddPanel = ({ onProduct, onText, onPicture, onShape, onRoom }) => (
         ))}
       </div>
     </div>
+    <MoreModels onModel={onModel} />
   </>
 );
 

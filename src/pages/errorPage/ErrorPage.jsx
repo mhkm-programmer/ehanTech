@@ -1,14 +1,15 @@
+import { Suspense, lazy } from "react";
 import { Link } from "react-router-dom";
 import { FaRedo, FaWhatsapp } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
 import LinkPicture from "../reusable/LinkPicture";
 import Serration from "../reusable/Serration";
 import { Ready } from "../reusable/Loader";
-import SiteSearch from "../share/SiteSearch";
-import { popular } from "../../data/products";
+import { popular } from "../../data/navigation";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 
+const SiteSearch = lazy(() => import("../share/SiteSearch"));
 const button = "inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 rounded-md font-semibold";
 
 /** Unknown addresses, inside the normal page. `broken`: the page itself failed, so it stands alone. */
@@ -26,7 +27,7 @@ const ErrorPage = ({ broken = false }) => {
               ? t(["Reload to try again. If it stays like this, message us and tell us which page it was.", "أعد التحميل للمحاولة مرة أخرى. وإذا استمرت المشكلة فأخبرنا بالصفحة التي كنت تفتحها."])
               : t(["The address may have a typing mistake, or the page has moved. Search for what you need, or pick one of these.", "قد يكون في العنوان خطأ أو أن الصفحة نُقلت. ابحث عما تحتاجه أو اختر مما يلي."])}
           </p>
-          {!broken && <div className="mt-8 max-w-xl"><SiteSearch /></div>}
+          {!broken && <div className="mt-8 max-w-xl"><Suspense fallback={null}><SiteSearch /></Suspense></div>}
           <div className="mt-6 flex flex-wrap gap-3">
             {broken && <button type="button" onClick={() => window.location.reload()} className={`${button} bg-white text-maroon`}><FaRedo size={14} aria-hidden="true" /> {t(["Reload the page", "أعد تحميل الصفحة"])}</button>}
             <a href={t(["/", "/ar"])} className={`${button} border border-white/50`}>{t("Home")}</a>

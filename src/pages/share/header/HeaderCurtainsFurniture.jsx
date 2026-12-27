@@ -1,20 +1,22 @@
 import { NavLink, Link, useLocation } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaEnvelope, FaClock,
-  FaFacebookF, FaInstagram, FaPlus, FaWhatsapp, FaArrowRight,
+  FaFacebookF, FaInstagram, FaWhatsapp, FaArrowRight, FaChevronLeft, FaChevronRight,
 } from "react-icons/fa";
-import { navGroups, companyLinks } from "../../../data/navigation";
+import { companyLinks, designLinks, navGroups, popular } from "../../../data/navigation";
 import { documentMenu, getToolPage, toolGroups } from "../../../data/tools";
-import { popular, productLinks } from "../../../data/products";
+import { productLinks } from "../../../data/products";
 import { site } from "../../../data/site";
 import { isArabic, pathIn, t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
 import LinkPicture from "../../reusable/LinkPicture";
 import AccessMenu from "../AccessMenu";
-import SiteSearch from "../SiteSearch";
 import ThemeMenu from "../ThemeMenu";
+
+// The search knows every product, so it is fetched when someone wants to search.
+const SiteSearch = lazy(() => import("../SiteSearch"));
 
 /* ────────────────────────── Language ────────────────────────── */
 // Opens the same page in the other language. Arabic pages live under /ar and
@@ -53,98 +55,77 @@ const LanguageSwitch = () => {
 };
 
 /* ─────────────────────── Menu data ─────────────────────── */
-// Shop pages list their products; a product opens the page's order form with it chosen.
-const menuGroups = navGroups.map((g) =>
-  g.label !== "Shops"
-    ? g
-    : {
-        ...g,
-        sections: g.divisions.map((d) => ({ ...d, pages: d.items.map((page) => ({ ...page, products: productLinks(page.to) })) })),
-      },
-);
+// Five menus. Each has parts on the left and, for the part that is pointed at, everything in
+// it on the right: { label, parts: [{ label, to, items, heading, more }] }.
+const services = navGroups.filter((g) => g.label !== "Shops");
+const shops = navGroups.find((g) => g.label === "Shops");
+const toolLink = (to) => { const p = getToolPage(to); return { label: p.label, to: p.to, text: p.description }; };
+const design = ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"];
 
-const toolsGroup = {
-  label: "Tools",
-  all: { label: ["All tools", "جميع الأدوات"], to: "/tools" },
-  divisions: toolGroups.filter((g) => g.label[0] !== "Office documents").map((g) => ({ label: g.label, items: g.tools.map(getToolPage).map((p) => ({ label: p.label, to: p.to })) })),
-};
+const menus = [
+  { label: ["Services", "الخدمات"], all: { label: ["All services", "كل الخدمات"], to: "/service" }, parts: services.flatMap((g) => g.divisions.map((d, i) => ({ ...d, heading: i ? null : g.label }))) },
+  {
+    label: ["Design in 3D", "صمّم بأبعاد ثلاثية"], all: { label: ["All 3D designs", "كل التصاميم ثلاثية الأبعاد"], to: "/designs" },
+    parts: [
+      { label: ["Design it yourself", "صمّم بنفسك"], to: "/tools", tiles: design.map(toolLink) },
+      { label: ["Ready 3D designs", "تصاميم جاهزة"], to: "/designs", items: designLinks },
+    ],
+  },
+  // A product opens the order form of its shop with it chosen.
+  { label: ["Shops", "المحلات"], parts: shops.divisions.flatMap((d) => d.items.map((page, i) => ({ ...page, heading: i ? null : d.label, items: productLinks(page.to), order: `${page.to}#order` }))) },
+  {
+    label: ["Papers and tools", "المستندات والأدوات"], all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" },
+    parts: [...documentMenu.map((g, i) => ({ ...g, heading: i ? null : "Documents" })), ...toolGroups.filter((g) => g.label[0] !== "Office documents").map((g) => ({ label: g.label, items: g.tools.filter((to) => !design.includes(to)).map(toolLink) })).filter((g) => g.items.length).map((g, i) => ({ ...g, heading: i ? null : "Tools" }))],
+  },
+  { label: "Company", links: [...companyLinks, { label: "Contact Us", to: "/contact" }] },
+];
 
-const documentsGroup = { label: "Documents", divisions: documentMenu };
+/* ─────────────────────── Desktop menu ─────────────────────── */
+const askAbout = (name) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t([`Hello Ehan Tech, I would like a quote for ${name}.`, `مرحباً إيهان تيك، أرغب في عرض سعر بخصوص: ${name}`]))}`;
 
-/* ─────────────────────── Desktop mega menu ─────────────────────── */
-const SHOW = 7;
-
-/** Shops: each shop with its products, under its division. */
-const ShopMenu = ({ group, onNavigate }) => (
-  <div className="max-w-[1400px] mx-auto px-6 py-7 space-y-7">
-    {group.sections.map((d) => (
-      <div key={d.to}>
-        <Link to={d.to} onClick={onNavigate} className="inline-flex items-center gap-2 text-base font-bold text-gray-900 hover:text-maroon">
-          {t(d.label)} <FaArrowRight size={9} className="rtl:rotate-180" />
-        </Link>
-        <div className="mt-3 grid grid-cols-4 gap-x-8 gap-y-6">
-          {d.pages.map((page) => (
-            <div key={page.to}>
-              <Link to={page.to} onClick={onNavigate} className="flex items-center gap-3 text-[15px] font-semibold text-maroon pb-2 mb-2 border-b border-gray-200 hover:border-maroon transition-colors">
-                <LinkPicture to={page.to} size={44} /> {t(page.label)}
-              </Link>
-              <ul className="space-y-0.5">
-                {page.products.slice(0, SHOW).map((l) => (
-                  <li key={l.to}>
-                    <Link to={l.to} onClick={onNavigate} className="flex items-center gap-2.5 py-1 text-[14.5px] text-gray-700 hover:text-maroon transition-colors"><LinkPicture to={l.to} size={32} /> {t(l.label)}</Link>
-                  </li>
-                ))}
-                {page.products.length > SHOW && (
-                  <li>
-                    <Link to={`${page.to}#order`} onClick={onNavigate} className="inline-flex items-center gap-1.5 py-1 text-[14.5px] font-semibold text-maroon hover:underline">
-                      {t([`All ${page.products.length} products`, `كل المنتجات (${page.products.length})`])} <FaArrowRight size={9} className="rtl:rotate-180" />
-                    </Link>
-                  </li>
-                )}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    ))}
-  </div>
-);
-
-const MegaMenu = ({ group, onNavigate }) => {
-  const cols = group.divisions.length;
-  const grid = cols >= 6 ? "grid-cols-3 xl:grid-cols-6" : cols === 5 ? "grid-cols-5" : cols === 4 ? "grid-cols-4" : "grid-cols-3";
+const MegaMenu = ({ menu, onNavigate }) => {
+  const [at, setAt] = useState(0);
+  const timer = useRef(null);
+  const part = menu.parts[at];
+  // A moment's wait, so the way from the left side to the right one does not open what it crosses.
+  const point = (i) => { clearTimeout(timer.current); timer.current = setTimeout(() => setAt(i), 90); };
+  useEffect(() => () => clearTimeout(timer.current), []);
   return (
-    <div className="max-w-[1400px] mx-auto px-6 py-8">
-      <div className={`grid ${grid} gap-x-8 gap-y-8`}>
-        {group.divisions.map((d) => (
-          <div key={d.to || t(d.label)}>
-            {d.to ? (
-              <Link
-                to={d.to}
-                onClick={onNavigate}
-                className="group/title flex items-center gap-2 text-[15px] font-semibold text-maroon pb-2.5 mb-2.5 border-b border-gray-200 hover:border-maroon transition-colors"
-              >
-                <LinkPicture to={d.to} size={44} /> {t(d.label)}
-                <FaArrowRight size={9} className="opacity-0 group-hover/title:opacity-100 rtl:rotate-180 transition-opacity" />
-              </Link>
-            ) : (
-              <p className="text-[15px] font-semibold text-maroon pb-2.5 mb-2.5 border-b border-gray-200">{t(d.label)}</p>
-            )}
-            <ul className="space-y-0.5">
-              {d.items.map((item) => (
-                <li key={item.to}>
-                  <Link to={item.to} onClick={onNavigate} className="flex items-center gap-2.5 py-1 text-[14.5px] text-gray-700 hover:text-maroon"><LinkPicture to={item.to} size={32} /> {t(item.label)}</Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <div className="max-w-[1400px] mx-auto grid grid-cols-[290px_minmax(0,1fr)]">
+      <ul className="py-4 ps-6 pe-3 bg-limestone max-h-[74vh] overflow-y-auto">
+        {menu.parts.map((p, i) => (
+          <li key={p.to || t(p.label)}>
+            {p.heading && <p className="px-3 pt-3 pb-1 text-xs font-semibold text-gray-600">{t(p.heading)}</p>}
+            <button type="button" aria-expanded={i === at} onPointerEnter={() => point(i)} onPointerLeave={() => clearTimeout(timer.current)} onFocus={() => setAt(i)} onClick={() => setAt(i)} className={`w-full min-h-[44px] px-3 py-1.5 flex items-center gap-3 rounded-md text-start text-[15px] font-medium transition-colors ${i === at ? "bg-white text-maroon shadow-sm" : "text-gray-800 hover:text-maroon"}`}>
+              {p.to && <LinkPicture to={p.to} size={32} />}
+              <span className="flex-1">{t(p.label)}</span>
+              <FaChevronRight size={9} aria-hidden="true" className={`rtl:rotate-180 transition-opacity ${i === at ? "opacity-100" : "opacity-30"}`} />
+            </button>
+          </li>
         ))}
+        {menu.all && <li className="mt-2 pt-2 border-t border-gray-300"><Link to={menu.all.to} onClick={onNavigate} className="px-3 min-h-[44px] flex items-center gap-2 text-[15px] font-semibold text-maroon hover:underline">{t(menu.all.label)} <FaArrowRight size={10} aria-hidden="true" className="rtl:rotate-180" /></Link></li>}
+      </ul>
+      <div key={at} className="menu-part py-6 ps-8 pe-6 max-h-[74vh] overflow-y-auto relative">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-gray-200">
+          {part.to ? (
+            <Link to={part.to} onClick={onNavigate} className="group inline-flex items-center gap-2.5 text-xl font-bold text-ink hover:text-maroon">{t(part.label)} <FaArrowRight size={12} aria-hidden="true" className="text-maroon transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" /></Link>
+          ) : <p className="text-xl font-bold text-ink">{t(part.label)}</p>}
+          <a href={askAbout(t(part.label))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-md bg-[#157A3C] text-white text-sm font-semibold hover:bg-[#11642F]"><FaWhatsapp size={17} aria-hidden="true" /> {t(["Ask us about it", "اسألنا عنه"])}</a>
+        </div>
+        {part.tiles ? (
+          <ul className="grid grid-cols-2 gap-4">
+            {part.tiles.map((l) => (
+              <li key={l.to}><Link to={l.to} onClick={onNavigate} className="h-full p-4 flex gap-4 rounded-md border border-gray-200 hover:border-maroon group"><LinkPicture to={l.to} size={64} /><span><span className="block text-base font-semibold text-ink group-hover:text-maroon">{t(l.label)}</span><span className="block mt-1 text-sm text-gray-600 leading-snug line-clamp-3">{t(l.text)}</span></span></Link></li>
+            ))}
+          </ul>
+        ) : (
+          <ul className="grid grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1">
+            {part.items.map((l) => (
+              <li key={l.to}><Link to={l.to} onClick={onNavigate} className="group flex items-center gap-3 py-1.5 text-[15px] text-gray-800 hover:text-maroon"><LinkPicture to={l.to} size={44} className="rounded transition-transform duration-200 group-hover:scale-105" /> {t(l.label)}</Link></li>
+            ))}
+          </ul>
+        )}
       </div>
-      {group.all && (
-        <Link to={group.all.to} onClick={onNavigate} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline">
-          {t(group.all.label)} <FaArrowRight size={10} className="rtl:rotate-180" />
-        </Link>
-      )}
     </div>
   );
 };
@@ -167,9 +148,10 @@ const HeaderCurtainsFurniture = () => {
   const [openMenu, setOpenMenu] = useState(null); // desktop menu label
   const [searching, setSearching] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
-  const [openGroup, setOpenGroup] = useState(null); // phone menu: open group and division
-  const [openDivision, setOpenDivision] = useState(null);
+  const [phone, setPhone] = useState([]); // phone menu: the menu that is open, and the part of it
+  const [slim, setSlim] = useState(false); // further down the page the bar gets a shadow
   const closeTimer = useRef(null);
+  const drawerList = useRef(null);
   const closeButton = useRef(null);
   const menuButton = useRef(null);
   const { pathname } = useLocation();
@@ -180,6 +162,15 @@ const HeaderCurtainsFurniture = () => {
     setDrawerOpen(false);
     setSearching(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setSlim(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  useEffect(() => { drawerList.current?.scrollTo(0, 0); }, [phone]);
+  useEffect(() => { if (!drawerOpen) setPhone([]); }, [drawerOpen]);
 
   // Escape closes menus; lock page scroll while the phone menu is open.
   useEffect(() => {
@@ -219,12 +210,13 @@ const HeaderCurtainsFurniture = () => {
   const hoverClose = () => { closeTimer.current = setTimeout(() => setOpenMenu(null), 150); };
 
   const here = (to) => to?.split(/[?#]/)[0] === pathname;
-  const isActive = (m) => (m.links ? m.links.some((l) => here(l.to)) : m.divisions.some((d) => here(d.to) || d.items.some((i) => here(i.to))));
-  const big = [...menuGroups, documentsGroup, toolsGroup];
-  const menus = [...big, { label: "Company", links: [...companyLinks, { label: "Contact Us", to: "/contact" }] }];
+  const isActive = (m) => (m.links ? m.links.some((l) => l.to !== "/designs" && here(l.to)) : m.parts.some((d) => here(d.to) || (d.items || d.tiles).some((i) => here(i.to))));
+  const nameOf = (m) => (Array.isArray(m.label) ? m.label[0] : m.label);
+  const [openPhone, part] = [menus[phone[0]], menus[phone[0]]?.parts?.[phone[1]]];
 
   return (
     <header className="sticky top-0 lg:-top-9 z-50 text-gray-900">
+      <span aria-hidden="true" className="read-line" />
       {/* ── 1. Contact line: scrolls away, the main bar stays ── */}
       <div className="hidden lg:block relative z-10 h-9 bg-maroon-deep text-white/80 text-[13px]">
         <div className="h-full max-w-[1400px] mx-auto px-6 flex justify-between items-center">
@@ -249,22 +241,22 @@ const HeaderCurtainsFurniture = () => {
       </div>
 
       {/* ── 2. Main bar: brand, menus and actions in one row ── */}
-      <div className="relative bg-white border-b border-gray-200 shadow-sm">
+      <div className={`relative bg-white border-b border-gray-200 transition-shadow duration-300 ${slim ? "shadow-lg shadow-ink/10" : "shadow-sm"}`}>
         <div className="max-w-[1400px] h-16 lg:h-[72px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 xl:gap-4">
           <Brand onClick={afterNavigate} />
 
           <nav aria-label={t(["Main", "القائمة الرئيسية"])} className="hidden xl:block self-stretch" onMouseLeave={hoverClose}>
             <ul className="h-full flex">
               {menus.map((m) => {
-                const isOpen = openMenu === m.label;
+                const isOpen = openMenu === nameOf(m);
                 return (
-                  <li key={m.label} className={`h-full ${m.links ? "relative" : ""}`} onMouseEnter={() => hoverOpen(m.label)}>
+                  <li key={nameOf(m)} className={`h-full ${m.links ? "relative" : ""}`} onMouseEnter={() => hoverOpen(nameOf(m))}>
                     <button
                       type="button"
                       aria-haspopup="true"
                       aria-expanded={isOpen}
-                      onClick={() => toggle(m.label)}
-                      className={`h-full px-2 min-[1360px]:px-3 2xl:px-4 flex items-center gap-1.5 text-[14.5px] font-medium whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-maroon ${
+                      onClick={() => toggle(nameOf(m))}
+                      className={`h-full px-2.5 min-[1360px]:px-3.5 2xl:px-4 flex items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-maroon ${
                         isOpen || isActive(m) ? "border-b-maroon text-maroon" : "border-b-transparent text-gray-800 hover:text-maroon"
                       }`}
                     >
@@ -290,9 +282,7 @@ const HeaderCurtainsFurniture = () => {
                     )}
                     {/* The other menus use the full width */}
                     {!m.links && isOpen && (
-                      <div className="absolute inset-x-0 top-full bg-white border-b border-gray-200 shadow-xl z-50 max-h-[78vh] overflow-y-auto animate-menuIn">
-                        {m.sections ? <ShopMenu group={m} onNavigate={afterNavigate} /> : <MegaMenu group={m} onNavigate={afterNavigate} />}
-                      </div>
+                      <div className="absolute inset-x-0 top-full bg-white border-b border-gray-200 shadow-xl z-50 animate-menuIn"><MegaMenu menu={m} onNavigate={afterNavigate} /></div>
                     )}
                   </li>
                 );
@@ -301,7 +291,10 @@ const HeaderCurtainsFurniture = () => {
           </nav>
 
           <div className="flex items-center shrink-0 gap-1 sm:gap-2">
-            <button type="button" aria-label={t(["Search", "بحث"])} aria-expanded={searching} onClick={() => { setOpenMenu(null); setSearching(!searching); }} className={iconButton}>
+            <button type="button" onClick={() => { setOpenMenu(null); setSearching(!searching); }} aria-expanded={searching} className="hidden xl:flex items-center gap-2.5 h-11 w-52 min-[1360px]:w-64 px-3.5 rounded-md border border-gray-300 bg-limestone text-[15px] text-gray-700 hover:border-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">
+              <FaSearch size={14} aria-hidden="true" className="text-maroon" /> {t(["What do you need?", "ماذا تحتاج؟"])}
+            </button>
+            <button type="button" aria-label={t(["Search", "بحث"])} aria-expanded={searching} onClick={() => { setOpenMenu(null); setSearching(!searching); }} className={`xl:!hidden ${iconButton}`}>
               {searching ? <FaTimes size={17} aria-hidden="true" /> : <FaSearch size={16} aria-hidden="true" />}
             </button>
             <div className="lg:hidden"><LanguageSwitch /></div>
@@ -320,7 +313,7 @@ const HeaderCurtainsFurniture = () => {
 
         {searching && (
           <div className="absolute inset-x-0 top-full bg-white border-b border-gray-200 shadow-xl z-50 animate-menuIn">
-            <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5"><SiteSearch focus onNavigate={afterNavigate} /></div>
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5"><Suspense fallback={<div className="h-12" />}><SiteSearch focus onNavigate={afterNavigate} /></Suspense></div>
           </div>
         )}
       </div>
@@ -346,78 +339,53 @@ const HeaderCurtainsFurniture = () => {
               </div>
             </div>
 
-            <nav aria-label={t(["Menu", "القائمة"])} className="flex-1 overflow-y-auto overscroll-contain">
-              {drawerOpen && (
-                <div className="p-4 border-b border-gray-200">
-                  <SiteSearch onNavigate={afterNavigate} />
-                  <ul aria-label={t(["Often looked for", "الأكثر طلباً"])} className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3">
-                    {popular.map((l) => (
-                      <li key={l.to}>
-                        <Link to={l.to} onClick={afterNavigate} className="block text-center text-xs leading-tight text-gray-800"><LinkPicture to={l.to} className="rounded-md mb-1.5" />{t(l.label)}</Link>
-                      </li>
-                    ))}
-                  </ul>
+            <nav ref={drawerList} aria-label={t(["Menu", "القائمة"])} className="flex-1 overflow-y-auto overscroll-contain">
+              {drawerOpen && !openPhone && (
+                <div className="menu-part">
+                  <div className="p-4 border-b border-gray-200">
+                    <Suspense fallback={<div className="h-12" />}><SiteSearch onNavigate={afterNavigate} /></Suspense>
+                    <ul aria-label={t(["Often looked for", "الأكثر طلباً"])} className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3">
+                      {popular.map((l) => (
+                        <li key={l.to}>
+                          <Link to={l.to} onClick={afterNavigate} className="block text-center text-xs leading-tight text-gray-800"><LinkPicture to={l.to} className="rounded-md mb-1.5" />{t(l.label)}</Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                  <NavLink to="/" end onClick={afterNavigate} className={({ isActive: a }) => `flex items-center px-5 min-h-[56px] text-[17px] font-semibold border-b border-gray-200 ${a ? "text-maroon" : ""}`}>{t("Home")}</NavLink>
+                  {menus.map((m, i) => (
+                    <button key={nameOf(m)} type="button" onClick={() => setPhone([i])} className={`w-full flex items-center justify-between px-5 min-h-[56px] text-[17px] font-semibold text-start border-b border-gray-200 ${isActive(m) ? "text-maroon" : ""}`}>
+                      {t(m.label)} <FaChevronRight size={12} aria-hidden="true" className="opacity-50 rtl:rotate-180" />
+                    </button>
+                  ))}
                 </div>
               )}
-              <NavLink to="/" end onClick={afterNavigate} className={({ isActive: a }) => `flex items-center px-5 min-h-[56px] text-[17px] font-medium border-b border-gray-200 ${a ? "text-maroon" : ""}`}>
-                {t("Home")}
-              </NavLink>
-              {menus.map((m) => {
-                const gOpen = openGroup === m.label;
-                // Shops list each shop page with its products; other groups their divisions and pages.
-                const rows = m.links ? [] : m.sections ? m.sections.flatMap((d) => d.pages.map((p) => ({ label: p.label, to: p.to, items: p.products }))) : m.divisions;
-                return (
-                  <div key={m.label} className="border-b border-gray-200">
-                    <button
-                      type="button"
-                      aria-expanded={gOpen}
-                      onClick={() => { setOpenGroup(gOpen ? null : m.label); setOpenDivision(null); }}
-                      className={`w-full flex items-center justify-between px-5 min-h-[56px] text-[17px] font-medium text-start ${gOpen || isActive(m) ? "text-maroon" : ""}`}
-                    >
-                      {t(m.label)}
-                      <FaChevronDown size={12} aria-hidden="true" className={`opacity-60 transition-transform ${gOpen ? "rotate-180" : ""}`} />
-                    </button>
-                    {gOpen && (
-                      <div className="pb-3 bg-gray-50">
-                        {m.links?.map((l) => (
-                          <Link key={l.to} to={l.to} onClick={afterNavigate} className={`flex items-center gap-3 px-5 min-h-[52px] text-base ${here(l.to) ? "text-maroon font-semibold" : "text-gray-700"}`}><LinkPicture to={l.to} size={36} /> {t(l.label)}</Link>
-                        ))}
-                        {rows.map((d) => {
-                          const key = d.to || t(d.label);
-                          const dOpen = openDivision === key;
-                          return (
-                            <div key={key}>
-                              <button
-                                type="button"
-                                aria-expanded={dOpen}
-                                onClick={() => setOpenDivision(dOpen ? null : key)}
-                                className={`w-full flex items-center gap-3 px-5 min-h-[52px] text-base text-start ${dOpen ? "font-semibold text-gray-900" : "text-gray-700"}`}
-                              >
-                                {d.to && <LinkPicture to={d.to} size={36} />}
-                                <span className="flex-1">{t(d.label)}</span>
-                                <FaPlus size={11} aria-hidden="true" className={`opacity-50 shrink-0 transition-transform ${dOpen ? "rotate-45" : ""}`} />
-                              </button>
-                              {dOpen && (
-                                <ul className="ms-8 me-5 mb-3 border-s-2 border-maroon">
-                                  {d.to && (
-                                    <li><Link to={d.to} onClick={afterNavigate} className="flex items-center ps-4 min-h-[44px] font-semibold text-maroon">{t(["Overview", "نظرة عامة"])}</Link></li>
-                                  )}
-                                  {d.items.map((i) => (
-                                    <li key={i.to}>
-                                      <Link to={i.to} onClick={afterNavigate} className={`flex items-center gap-3 ps-4 min-h-[48px] ${i.to === pathname ? "text-maroon font-semibold" : "text-gray-700"}`}><LinkPicture to={i.to} size={36} /> {t(i.label)}</Link>
-                                    </li>
-                                  ))}
-                                </ul>
-                              )}
-                            </div>
-                          );
-                        })}
-                        {m.all && <Link to={m.all.to} onClick={afterNavigate} className="flex items-center ps-8 min-h-[48px] font-semibold text-maroon">{t(m.all.label)}</Link>}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
+              {openPhone && (
+                <div key={phone.join()} className="menu-part pb-4">
+                  <button type="button" onClick={() => setPhone(part ? [phone[0]] : [])} className="sticky top-0 z-10 w-full px-4 min-h-[56px] flex items-center gap-3 bg-limestone border-b border-gray-200 text-[17px] font-bold text-start">
+                    <FaChevronLeft size={13} aria-hidden="true" className="text-maroon rtl:rotate-180" /> {t(part ? part.label : openPhone.label)}
+                    <span className="sr-only">{t(["Go back", "رجوع"])}</span>
+                  </button>
+                  {!part && openPhone.links?.map((l) => (
+                    <Link key={l.to} to={l.to} onClick={afterNavigate} className={`flex items-center gap-3 px-5 min-h-[56px] text-base border-b border-gray-100 ${here(l.to) ? "text-maroon font-semibold" : "text-gray-800"}`}><LinkPicture to={l.to} size={40} /> {t(l.label)}</Link>
+                  ))}
+                  {!part && openPhone.parts?.map((p, i) => (
+                    <div key={p.to || t(p.label)}>
+                      {p.heading && <p className="px-5 pt-4 pb-1 text-sm font-semibold text-gray-600">{t(p.heading)}</p>}
+                      <button type="button" onClick={() => setPhone([phone[0], i])} className="w-full flex items-center gap-3 px-5 min-h-[56px] text-base font-medium text-start border-b border-gray-100">
+                        {p.to && <LinkPicture to={p.to} size={40} />}<span className="flex-1">{t(p.label)}</span><FaChevronRight size={11} aria-hidden="true" className="opacity-40 rtl:rotate-180" />
+                      </button>
+                    </div>
+                  ))}
+                  {!part && openPhone.all && <Link to={openPhone.all.to} onClick={afterNavigate} className="flex items-center px-5 min-h-[56px] font-semibold text-maroon">{t(openPhone.all.label)}</Link>}
+                  {part && (
+                    <>
+                      {part.to && <Link to={part.to} onClick={afterNavigate} className="flex items-center px-5 min-h-[52px] font-semibold text-maroon border-b border-gray-100">{t(["See the whole page", "افتح الصفحة كاملة"])}</Link>}
+                      {(part.items || part.tiles).map((l) => <Link key={l.to} to={l.to} onClick={afterNavigate} className={`flex items-center gap-3 px-5 min-h-[56px] text-base border-b border-gray-100 ${l.to === pathname ? "text-maroon font-semibold" : "text-gray-800"}`}><LinkPicture to={l.to} size={40} /> {t(l.label)}</Link>)}
+                    </>
+                  )}
+                </div>
+              )}
             </nav>
 
             <div className="shrink-0 p-4 border-t border-gray-200 grid grid-cols-2 gap-3 text-[15px] font-semibold">
@@ -432,8 +400,10 @@ const HeaderCurtainsFurniture = () => {
 
       <style>{`
         @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        @keyframes menuPart { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
         .animate-menuIn { animation: menuIn .18s ease-out; }
-        @media (prefers-reduced-motion: reduce) { .animate-menuIn { animation: none; } }
+        .menu-part { animation: menuPart .2s ease-out; }
+        @media (prefers-reduced-motion: reduce) { .animate-menuIn, .menu-part { animation: none; } }
       `}</style>
     </header>
   );
