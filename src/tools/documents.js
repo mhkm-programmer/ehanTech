@@ -57,7 +57,7 @@ export const sums = ({ items, discount, tax, paid }) => {
 
 const small = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ");
 const tens = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
-const english = (n) => {
+export const english = (n) => {
   if (n < 20) return small[n];
   if (n < 100) return tens[Math.floor(n / 10)] + (n % 10 ? `-${small[n % 10]}` : "");
   if (n < 1000) return `${small[Math.floor(n / 100)]} hundred${n % 100 ? ` and ${english(n % 100)}` : ""}`;
@@ -74,7 +74,7 @@ const underThousand = (n) => {
   const r = n % 100;
   return and([hundreds[Math.floor(n / 100)], r < 20 ? ones[r] : and([ones[r % 10], tensAr[Math.floor(r / 10)]])]);
 };
-const arabic = (n) => {
+export const arabic = (n) => {
   if (!n) return "صفر";
   const part = (count, [one, two, few, many]) => {
     if (!count) return "";

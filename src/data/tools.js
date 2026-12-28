@@ -2,6 +2,8 @@
 // Plain data only (no JSX): scripts/prerender.mjs imports it too.
 
 /** Tool pages. Texts are [english, arabic] pairs; photoOf borrows a banner. */
+import { furniturePages } from "./furniturePages.js";
+
 export const toolPages = [
   {
     to: "/tools",
@@ -243,6 +245,21 @@ export const toolPages = [
     ],
   },
   {
+    to: "/cheque-writer-qatar",
+    steps: [
+      ["Choose the country and the bank, then write who it is for, the amount and the date.", "اختر الدولة والبنك، ثم اكتب اسم المستفيد والمبلغ والتاريخ."],
+      ["Once for each cheque book, press Fit it to my cheque: give its size, add a photo of a blank leaf and tap where each thing is written.", "مرة واحدة لكل دفتر شيكات اضغط اضبطه على شيكي: أدخل المقاس وأضف صورة ورقة فارغة واضغط على مكان كل كتابة."],
+      ["Correct your printer once with the measuring sheet, test on plain paper, then print on the real cheque and sign it by hand.", "صحّح طابعتك مرة واحدة بورقة القياس، وجرّب على ورق عادي، ثم اطبع على الشيك الأصلي ووقّع بيدك."],
+    ],
+    photoOf: "/typing-center-qatar",
+    label: ["Cheque Writer", "كتابة الشيكات"],
+    title: ["Cheque Writing and Printing Tool for Qatar Banks", "أداة كتابة وطباعة الشيكات لبنوك قطر"],
+    description: [
+      "Write and print cheques for any bank in Qatar, the GCC, India, Pakistan, Bangladesh and more. Amount in words in English or Arabic. Free and private.",
+      "اكتب واطبع الشيكات لأي بنك في قطر والخليج والهند وباكستان وبنغلاديش وغيرها، مع المبلغ كتابة بالعربية أو الإنجليزية. مجاني وخاص.",
+    ],
+  },
+  {
     to: "/text-qr-barcode-tools-qatar",
     steps: [
       ["Choose a tool: Arabic or Bangla typing, text case, QR code or barcode.", "اختر الأداة: الكتابة بالعربية أو البنغالية، حالة الأحرف، رمز QR أو الباركود."],
@@ -382,7 +399,7 @@ export const toolPages = [
 /** The tools menu, in groups. */
 export const toolGroups = [
   { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
-  { label: ["Office documents", "المستندات"], tools: ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/salary-slip-wps-qatar"] },
+  { label: ["Office documents", "المستندات"], tools: ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
   { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
 ];
@@ -405,12 +422,12 @@ export const documentMenu = [
   { label: ["Quotations and invoices", "عروض الأسعار والفواتير"], items: paperKinds.map(([kind, label]) => ({ label, to: `${maker}#${kind}` })) },
   {
     label: ["Letters and files", "الخطابات والملفات"],
-    items: ["/letter-maker-qatar", "/cv-maker-qatar", "/salary-slip-wps-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar"].map((to) => ({ label: toolPages.find((p) => p.to === to).label, to })),
+    items: ["/cheque-writer-qatar", "/letter-maker-qatar", "/cv-maker-qatar", "/salary-slip-wps-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar"].map((to) => ({ label: toolPages.find((p) => p.to === to).label, to })),
   },
 ];
 
 /** Tools shown first on the pages of the services they belong to. */
-const office = ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/quotation-invoice-receipt-maker-qatar", "/salary-slip-wps-qatar", "/language-converter-qatar", "/text-qr-barcode-tools-qatar", "/daily-calculators-qatar"];
+const office = ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/quotation-invoice-receipt-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar", "/language-converter-qatar", "/text-qr-barcode-tools-qatar", "/daily-calculators-qatar"];
 const pictures = ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
 export const relatedTools = {
   "/typing-printing-studio-qatar": [...office.slice(0, 3), ...pictures],
@@ -420,7 +437,7 @@ export const relatedTools = {
   "/digital-marketing-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
   "/online-ads-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
   "/digital-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
-  ...Object.fromEntries(["/construction-maintenance-qatar", "/construction-work-qatar", "/villa-renovation-qatar", "/office-renovation-qatar", "/building-maintenance-qatar", "/flooring-interior-qatar", "/furniture-qatar", "/home-furniture-qatar", "/office-furniture-qatar", "/wardrobes-cabinets-qatar"].map((to) => [to, ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/floor-plan-drawing-qatar", "/material-calculator-qatar"]])),
+  ...Object.fromEntries(["/construction-maintenance-qatar", "/construction-work-qatar", "/villa-renovation-qatar", "/office-renovation-qatar", "/building-maintenance-qatar", "/flooring-interior-qatar", "/furniture-qatar", "/home-furniture-qatar", "/office-furniture-qatar", "/wardrobes-cabinets-qatar", ...furniturePages.map((f) => f.to)].map((to) => [to, ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/floor-plan-drawing-qatar", "/material-calculator-qatar"]])),
 };
 
 /** Menu entries. Labels are in English; ar.js adds the Arabic ones. */
@@ -504,6 +521,14 @@ export const serviceTools = {
   "/office-furniture-qatar": ["fit", "desk", "desk"],
   "/office-tables-qatar": ["fit", "desk", "meeting"],
   "/office-chairs-qatar": ["fit", "desk", "chair"],
+  "/executive-desks-qatar": ["fit", "desk", "desk"],
+  "/office-workstations-qatar": ["fit", "desk", "desk"],
+  "/reception-desks-qatar": ["fit", "desk", "desk"],
+  "/meeting-tables-qatar": ["fit", "desk", "meeting"],
+  "/office-storage-cabinets-qatar": ["fit", "wardrobe", "hinged"],
+  "/office-sofas-waiting-seats-qatar": ["fit", "sofa", "straight"],
+  "/training-school-furniture-qatar": ["fit", "desk", "desk"],
+  "/office-pods-partitions-qatar": ["glass", "glass", "framed"],
   // Cleaning
   "/hospitality-cleaning-qatar": ["cleaning"],
   "/housekeeping-services-qatar": ["cleaning"],

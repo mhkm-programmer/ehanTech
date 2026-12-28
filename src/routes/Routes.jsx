@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { createBrowserRouter } from "react-router-dom";
 import { basename } from "../i18n";
 import { toolPages } from "../data/tools";
+import { furniturePages } from "../data/furniturePages";
 
 /** A page that downloads when it is first needed. `preload` starts that early (see prefetch.js). */
 const page = (load) => Object.assign(lazy(load), { preload: load });
@@ -31,6 +32,8 @@ const OrderPictures = page(() => import("../pages/OrderPictures"));
 const Gallery = page(() => import("../pages/Gallery"));
 const DesignsPage = page(() => import("../pages/designs/DesignsPage"));
 const DesignPage = page(() => import("../pages/designs/DesignPage"));
+const MakePage = page(() => import("../pages/make/MakePage"));
+const FurniturePage = page(() => import("../pages/products/Furniture/FurniturePage"));
 const BlogPage = page(() => import("../pages/blogs/BlogPage"));
 const ArticlePage = page(() => import("../pages/blogs/ArticlePage"));
 const FaqPage = page(() => import("../pages/FAQ/FaqPage"));
@@ -191,6 +194,7 @@ const router = createBrowserRouter([
       { path: "/updates", element: <Updates /> },
       { path: "/sitemap", element: <Sitemap /> },
       { path: "/order-pictures", element: <OrderPictures /> },
+      { path: "/make/:slug", element: <MakePage /> },
       { path: "/designs", element: <DesignsPage /> },
       { path: "/designs/:slug", element: <DesignPage /> },
       { path: "/blog", element: <BlogPage /> },
@@ -276,6 +280,7 @@ const router = createBrowserRouter([
       { path: "/wardrobes-cabinets-qatar", element: <Wardrobes_Cabinets /> },
       { path: "/office-tables-qatar", element: <Office_Tables /> },
       { path: "/office-chairs-qatar", element: <Office_Chairs /> },
+      ...furniturePages.map(({ to }) => ({ path: to, element: <FurniturePage /> })),
 
       // --- HOSPITALITY & CLEANING ---
       { path: "/hospitality-cleaning-qatar", element: <Hospitality_Cleaning /> },

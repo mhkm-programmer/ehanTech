@@ -223,12 +223,14 @@ export function printPages(pages) {
   document.body.append(frame);
   const page = frame.contentDocument;
   page.open();
-  page.write(`<style>@page{size:${w}mm ${h}mm;margin:0}body{margin:0}img{display:block;width:${w}mm;height:${h - 0.5}mm;break-after:page}img:last-child{break-after:auto}</style>`);
+  page.write(`<style>@page{size:${w}mm ${h}mm;margin:0}body{margin:0}div{width:${w}mm;height:${h - 0.5}mm;overflow:hidden;break-after:page}div:last-child{break-after:auto}img{display:block;width:${w}mm;height:${h}mm}</style>`);
   page.close();
   const pictures = pages.map(({ canvas }) => {
     const img = page.createElement("img");
     img.src = canvas.toDataURL("image/jpeg", 0.95);
-    page.body.append(img);
+    const sheet = page.createElement("div"); // a little shorter than the page, so no empty page follows; the picture keeps its true size
+    sheet.append(img);
+    page.body.append(sheet);
     return img.decode();
   });
   Promise.all(pictures).then(() => {

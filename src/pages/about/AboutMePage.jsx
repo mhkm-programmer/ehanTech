@@ -131,7 +131,7 @@ const AboutMePage = () => (
     {/* Divisions */}
     <section className="bg-limestone py-20 md:py-24">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <h2 className={h2}>{t(["Thirteen divisions", "ثلاثة عشر قسماً"])}</h2>
+        <h2 className={h2}>{t(["Fourteen divisions", "أربعة عشر قسماً"])}</h2>
         <div className="mt-10 grid md:grid-cols-3 gap-10">
           {navGroups.map((g) => (
             <div key={g.label}>

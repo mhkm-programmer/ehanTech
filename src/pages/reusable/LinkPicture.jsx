@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { getPageMedia } from "../../data/media";
+import { getMakePage } from "../../data/makePages";
 import { getToolPage } from "../../data/tools";
 
 // The small picture beside a link in the menus, the search, the footer and the tools:
@@ -34,9 +35,11 @@ const useIcons = (needed) => {
 /** What to show for an address: { src } or { icon }, which picks a drawing from linkIcons.js. `width` is the width of the photo to fetch. */
 const pictureOf = (to, width) => {
   const [path, rest = ""] = to.split(/[?#]/);
-  const id = /[?&]item=([\w-]+)/.exec(to)?.[1];
+  const id = (/[?&]item=([\w-]+)/.exec(to) || /^\/make\/([\w-]+)-qatar$/.exec(path))?.[1];
   if (id) {
     if (drawn.has(id)) return { src: `/photos/shop/${id}.webp` };
+    if (getMakePage(id)?.picture) return { src: getMakePage(id).picture };
+    if (id === "tawla") return { src: "/designs/tawlasteel.webp" };
     if (solid[id]) return { src: `/photos/3d/${solid[id]}.webp` };
     return { icon: (all) => all.icons[id] || all.FaCopy };
   }

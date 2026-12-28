@@ -3,7 +3,7 @@
 //   products: [key, group, address, English, Arabic, [width, height, depth] in cm, materials, [doors, drawers], parts]
 //   homes:    [key, "homes", address, English, Arabic, [square metres, floors], [[kind of room, how many], …]]
 
-export const lookNames = {"oak":["Oak wood","خشب بلوط"],"walnut":["Walnut wood","خشب جوز"],"teak":["Teak wood","خشب ساج"],"ash":["Grey wood","خشب رمادي"],"white":["White paint","دهان أبيض"],"black":["Black paint","دهان أسود"],"paint":["Any colour","أي لون"],"gloss":["Shiny paint","دهان لامع"],"plastic":["Plastic","بلاستيك"],"steel":["Steel","فولاذ"],"darkmetal":["Black metal","معدن أسود"],"gold":["Gold metal","معدن ذهبي"],"mirror":["Mirror","مرآة"],"glass":["Clear glass","زجاج شفاف"],"frosted":["Frosted glass","زجاج مصنفر"],"darkglass":["Dark glass","زجاج داكن"],"marble":["White marble","رخام أبيض"],"darkmarble":["Dark marble","رخام داكن"],"granite":["Granite","جرانيت"],"stone":["Concrete","خرسانة"],"brick":["Brick","طوب"],"tile":["Tiles","بلاط"],"fabric":["Fabric","قماش"],"velvet":["Velvet","مخمل"],"leather":["Leather","جلد"],"canvas":["Tent cloth","قماش خيام"],"rattan":["Rattan","راتان"],"card":["Cardboard","كرتون"],"paper":["Paper","ورق"],"grass":["Artificial grass","عشب صناعي"]};
+export const lookNames = {"oak":["Oak wood","خشب بلوط"],"walnut":["Walnut wood","خشب جوز"],"teak":["Teak wood","خشب ساج"],"ash":["Grey wood","خشب رمادي"],"white":["White paint","دهان أبيض"],"black":["Black paint","دهان أسود"],"paint":["Any colour","أي لون"],"gloss":["Shiny paint","دهان لامع"],"plastic":["Plastic","بلاستيك"],"steel":["Steel","فولاذ"],"darkmetal":["Black metal","معدن أسود"],"gold":["Gold metal","معدن ذهبي"],"mirror":["Mirror","مرآة"],"glass":["Clear glass","زجاج شفاف"],"frosted":["Frosted glass","زجاج مصنفر"],"darkglass":["Dark glass","زجاج داكن"],"marble":["White marble","رخام أبيض"],"darkmarble":["Dark marble","رخام داكن"],"granite":["Granite","جرانيت"],"stone":["Concrete","خرسانة"],"brick":["Brick","طوب"],"tile":["Tiles","بلاط"],"fabric":["Fabric","قماش"],"velvet":["Velvet","مخمل"],"leather":["Leather","جلد"],"canvas":["Tent cloth","قماش خيام"],"rattan":["Rattan","راتان"],"card":["Cardboard","كرتون"],"paper":["Paper","ورق"],"grass":["Artificial grass","عشب صناعي"],"light":["Light","إضاءة"]};
 
 export const roomNames = {"living":["Living room","غرفة المعيشة"],"majlis":["Majlis","مجلس"],"bedroom":["Bedroom","غرفة نوم"],"kitchen":["Kitchen","مطبخ"],"dining":["Dining room","غرفة الطعام"],"bath":["Bathroom","حمام"],"hall":["Hall","ممر"],"dressing":["Dressing room","غرفة ملابس"],"office":["Office","مكتب"],"prayer":["Prayer room","مصلى"],"laundry":["Laundry","غرفة غسيل"],"maid":["Maid's room","غرفة العاملة"],"store":["Store","مخزن"],"stairs":["Stairs","الدرج"],"shop":["Shop","محل"],"kids":["Children's room","غرفة أطفال"],"cafe":["Cafe or restaurant","مقهى أو مطعم"],"salon":["Salon","صالون"],"waiting":["Reception and waiting","استقبال وانتظار"],"classroom":["Classroom","فصل دراسي"],"void":["Open to below","مفتوح للأسفل"],"balcony":["Balcony or terrace","شرفة أو تراس"],"garden":["Garden","حديقة"],"parking":["Parking","موقف سيارات"]};
 
@@ -256,6 +256,9 @@ export const rows = [
   ["mabkhara","living","incense-burner-on-a-stand","Incense burner on a stand","مبخرة على حامل",[40,88,40],["gold","walnut"],[0,0],8],
   ["artset","living","set-of-framed-pictures","Set of framed pictures","مجموعة لوحات بإطارات",[174,82,3],["gold","paper"],[0,0],6],
   ["bar","living","drinks-and-coffee-cabinet","Drinks and coffee cabinet","خزانة مشروبات وقهوة",[90,180,44],["walnut","gold","glass"],[4,0],27],
+  ["tawlamajlis","living","majlis-tawla-with-shelf","Majlis tawla with shelf","طاولة مجلس مع رف",[90,38,90],["walnut","gold"],[0,0],10],
+  ["tawlanest","living","pair-of-side-tawlas","Pair of side tawlas","طاولتان جانبيتان",[93,50,71],["walnut","marble","darkmetal"],[0,0],18],
+  ["tawlaconsole","living","entrance-tawla-with-drawers","Entrance tawla with drawers","كونسول مدخل بأدراج",[130,82,38],["walnut","white","darkmetal"],[0,2],16],
   ["tuftedbed","bedroom","tufted-king-bed","Tufted king bed","سرير كنج كابتونيه",[214,130,226],["fabric","velvet","gold"],[0,0],29],
   ["platformbed","bedroom","low-platform-bed","Low platform bed","سرير منخفض بمنصة",[280,82,234],["fabric","oak","walnut"],[0,0],9],
   ["loftbed","bedroom","loft-bed-with-desk","Loft bed with desk","سرير علوي مع مكتب",[206,183,97],["white","fabric","oak"],[0,3],39],
@@ -271,6 +274,11 @@ export const rows = [
   ["diningmarble","kitchen","oval-marble-table-six-chairs","Oval marble table, six chairs","طاولة رخام مع ستة كراسي",[270,91,192],["walnut","velvet","gold"],[0,0],60],
   ["diningbench","kitchen","family-table-with-benches","Family table with benches","طاولة عائلية مع مقاعد طويلة",[200,98,166],["darkmetal","teak","white"],[0,0],13],
   ["breakfastbar","kitchen","breakfast-bar-with-stools","Breakfast bar with stools","بار إفطار مع كراسي",[160,105,83],["darkmetal","walnut","leather"],[0,0],9],
+  ["tawlasteel","kitchen","tawla-steel-frame-and-wood","Tawla, steel frame and wood","طاولة حديد وخشب",[262,93,168],["fabric","oak","darkmetal"],[0,0],46],
+  ["tawlalive","kitchen","tawla-of-natural-solid-wood","Tawla of natural solid wood","طاولة خشب طبيعي",[220,76,100],["walnut","darkmetal"],[0,0],4],
+  ["tawlaround","kitchen","round-tawla-one-post","Round tawla, one post","طاولة دائرية بعمود واحد",[202,93,202],["fabric","oak","darkmetal"],[0,0],28],
+  ["tawlamarble","kitchen","tawla-marble-and-gold-steel","Tawla, marble and gold steel","طاولة رخام وحديد ذهبي",[200,76,100],["marble","gold"],[0,0],10],
+  ["tawlaclassic","kitchen","all-wood-tawla","All wood tawla","طاولة خشب كاملة",[180,76,90],["teak"],[0,0],9],
   ["ledvanity","bath","floating-vanity-lit-mirror","Floating vanity, lit mirror","مغسلة معلقة بمرآة مضاءة",[122,179,54],["walnut","white","gloss"],[0,2],23],
   ["cornershower","bath","corner-shower-with-frame","Corner shower with frame","شاور زاوية بإطار",[102,210,106],["darkmetal","tile","glass"],[1,0],14],
   ["jacuzzi","bath","whirlpool-bath","Whirlpool bath","جاكوزي",[206,89,254],["teak","gloss"],[0,0],11],
@@ -284,6 +292,20 @@ export const rows = [
   ["safe","office","steel-safe","Steel safe","خزنة حديد",[60,90,61],["darkmetal","steel","gold"],[1,0],9],
   ["serverrack","office","server-rack","Server rack","خزانة سيرفرات",[60,200,84],["black","darkmetal","steel"],[1,0],32],
   ["officepod","office","meeting-pod-for-four","Meeting pod for four","كابينة اجتماعات لأربعة",[220,230,161],["fabric","darkmetal","walnut"],[1,0],15],
+  ["execchair","office","executive-high-back-chair","Executive high-back chair","كرسي مدير بظهر عالٍ",[67,150,62],["leather","steel","black"],[0,0],18],
+  ["meshchair","office","mesh-chair-with-head-rest","Mesh chair with head rest","كرسي شبك مع مسند رأس",[67,140,61],["fabric","black","darkmetal"],[0,0],19],
+  ["staffchair","office","staff-chair-without-arms","Staff chair without arms","كرسي موظف بدون ذراعين",[63,100,62],["fabric","darkmetal","black"],[0,0],13],
+  ["visitorchair","office","visitor-chair","Visitor chair","كرسي زوار",[54,94,50],["fabric","steel","black"],[0,0],8],
+  ["trainingchair","office","training-chair-with-writing-board","Training chair with writing board","كرسي تدريب مع لوح كتابة",[62,94,64],["fabric","oak","steel"],[0,0],9],
+  ["counterstool","office","high-counter-chair","High counter chair","كرسي كاونتر مرتفع",[59,112,57],["leather","steel","black"],[0,0],14],
+  ["roundmeeting","office","round-meeting-table-four-chairs","Round meeting table, four chairs","طاولة اجتماعات دائرية وأربعة كراسي",[233,102,233],["fabric","ash","steel"],[0,0],56],
+  ["sixstation","office","six-person-workstation","Six-person workstation","محطة عمل لستة أشخاص",[419,122,241],["fabric","white","darkmetal"],[0,0],135],
+  ["receptioncurve","office","curved-reception-desk","Curved reception desk","مكتب استقبال منحنٍ",[330,109,165],["walnut","marble","light"],[0,0],5],
+  ["receptionsmall","office","small-reception-with-logo","Small reception with logo","استقبال صغير مع شعار",[166,112,66],["gloss","walnut","white"],[0,0],8],
+  ["credenza","office","low-office-cabinet","Low office cabinet","خزانة مكتب منخفضة",[182,83,50],["walnut","darkmetal","white"],[4,0],15],
+  ["pedestal","office","mobile-drawer-unit","Mobile drawer unit","وحدة أدراج متحركة",[41,62,54],["steel","white","paint"],[0,3],18],
+  ["trainingtable","office","training-tables-and-chairs","Training tables and chairs","طاولات وكراسي تدريب",[160,94,238],["fabric","ash","steel"],[0,0],52],
+  ["filerack","office","open-file-shelves","Open file shelves","رفوف ملفات مفتوحة",[119,200,37],["card","oak","darkmetal"],[0,0],42],
   ["carbed","kids","racing-car-bed","Racing car bed","سرير على شكل سيارة",[133,88,239],["black","gloss","fabric"],[0,0],17],
   ["housebed","kids","house-frame-bed","House frame bed","سرير على شكل بيت",[102,192,202],["oak","fabric"],[0,0],17],
   ["kidstable","kids","children-s-table-and-chairs","Children's table and chairs","طاولة أطفال مع كراسي",[118,52,118],["oak","gloss","white"],[0,0],25],
@@ -301,6 +323,7 @@ export const rows = [
   ["column","building","classic-column","Classic column","عمود كلاسيكي",[74,290,74],["marble"],[0,0],21],
   ["guardhouse","building","security-guard-cabin","Security guard cabin","غرفة حارس أمن",[230,238,230],["darkmetal","white","glass"],[1,0],19],
   ["partitionwood","building","wood-and-glass-partition","Wood and glass partition","قاطع خشب وزجاج",[302,256,8],["walnut","frosted"],[0,0],9],
+  ["tawlawork","building","steel-workshop-tawla","Steel workshop tawla","طاولة ورشة حديد",[200,90,75],["steel","white"],[0,2],16],
   ["sailshade","outdoor","shade-sail","Shade sail","مظلة شراعية",[490,300,402],["canvas","darkmetal","teak"],[0,0],7],
   ["outdoorkitchen","outdoor","outdoor-kitchen-with-roof","Outdoor kitchen with roof","مطبخ خارجي مع سقف",[406,268,260],["teak","stone","steel"],[3,0],46],
   ["firepit","outdoor","fire-pit-with-seats","Fire pit with seats","موقد نار مع جلسات",[360,80,360],["teak","canvas","stone"],[0,0],15],
@@ -310,6 +333,7 @@ export const rows = [
   ["carportdouble","outdoor","double-car-shade-curved","Double car shade, curved","مظلة سيارتين مقوسة",[520,279,542],["canvas","black","gloss"],[0,0],27],
   ["ramadantent","outdoor","ramadan-tent-large","Ramadan tent, large","خيمة رمضانية كبيرة",[640,388,480],["canvas","gold","walnut"],[0,0],28],
   ["planterdivider","outdoor","planter-divider-with-trellis","Planter divider with trellis","حاجز أحواض مع تعريشة",[206,190,44],["teak"],[0,0],23],
+  ["tawlagarden","outdoor","garden-tawla-with-benches","Garden tawla with benches","طاولة حديقة مع مقاعد",[180,75,177],["darkmetal","teak"],[0,0],35],
   ["cashdesk","shop","cash-desk-with-till","Cash desk with till","كاونتر كاشير",[160,138,69],["walnut","white","black"],[0,0],41],
   ["accessorywall","shop","accessories-display-wall","Accessories display wall","جدار عرض إكسسوارات",[240,246,45],["white","paper","steel"],[0,4],98],
   ["glasseswall","shop","eyewear-display-wall","Eyewear display wall","جدار عرض نظارات",[220,220,46],["white","darkglass","glass"],[0,6],89],

@@ -9,6 +9,7 @@ import { articles } from "./articles.js";
 import { portfolioPages, portfolioPath } from "./portfolio.js";
 import { getTrail } from "./navigation.js";
 import { toolPages } from "./tools.js";
+import { furniturePages } from "./furniturePages.js";
 import { everyday } from "./searchWords.js";
 
 export const seoPages = {
@@ -476,6 +477,10 @@ for (const a of articles) {
 
 for (const p of portfolioPages) {
   seoPages[portfolioPath(p)] = { title: `${p.title[0]} in Qatar: Our Work`, description: p.summary[0] };
+}
+
+for (const f of furniturePages) {
+  seoPages[f.to] = { title: f.title[0], description: f.description[0] };
 }
 
 for (const p of toolPages) {

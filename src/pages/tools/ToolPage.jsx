@@ -2,7 +2,6 @@ import { lazy, useState } from "react";
 import { useLocation } from "react-router-dom";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
-import ContactCta from "../reusable/ContactCta";
 import NextSteps from "./NextSteps";
 import ToolList from "../reusable/ToolList";
 import { getToolPage } from "../../data/tools";
@@ -19,6 +18,7 @@ const GetQuotation = lazy(() => import("../../tools/GetQuotation"));
 const DocumentMaker = lazy(() => import("../../tools/DocumentMaker"));
 const CvMaker = lazy(() => import("../../tools/CvMaker"));
 const LetterMaker = lazy(() => import("../../tools/LetterMaker"));
+const ChequeWriter = lazy(() => import("../../tools/ChequeWriter"));
 const PassportPhoto = lazy(() => import("../../tools/PassportPhoto"));
 const BackgroundRemover = lazy(() => import("../../tools/BackgroundRemover"));
 const ImageTools = lazy(() => import("../../tools/ImageTools"));
@@ -86,6 +86,7 @@ const content = {
   "/quotation-invoice-receipt-maker-qatar": DocumentMaker,
   "/cv-maker-qatar": CvMaker,
   "/letter-maker-qatar": LetterMaker,
+  "/cheque-writer-qatar": ChequeWriter,
   "/passport-photo-maker-qatar": PassportPhoto,
   "/background-remover-qatar": BackgroundRemover,
   "/image-tools-qatar": ImageLab,
@@ -129,7 +130,6 @@ const ToolPage = () => {
           </div>
         </section>
       )}
-      <ContactCta />
     </>
   );
 };

@@ -2,6 +2,7 @@
 // [heading, sentence, addresses]; an address is a service page, or a product of a
 // shop page as "/page?item=product". Say only what we really offer: no prices here.
 import { pageShops, shops } from "./shop.js";
+import { getMakePage } from "./makePages.js";
 import { getTrail } from "./navigation.js";
 
 const print = (id) => `/printing-services-qatar?item=${id}`;
@@ -20,6 +21,7 @@ export const nextSteps = {
   "/quotation-invoice-receipt-maker-qatar": [["Have your papers printed as books", "اطبع أوراقك على شكل دفاتر"], ["We print invoices and receipts with copies and numbers, and make the stamp to go with them.", "نطبع الفواتير والسندات بنسخ وأرقام متسلسلة، ونصنع الختم المناسب لها."], [print("bill-book"), print("stamps"), print("letterheads"), print("business-cards")]],
   "/cv-maker-qatar": [["Ready for the interview?", "هل أنت جاهز للمقابلة؟"], ["We check and improve your CV, print it, and take the photo that goes on it.", "نراجع سيرتك الذاتية ونحسنها ونطبعها ونلتقط الصورة المناسبة لها."], [typing("cv-service"), photo("passport-photos"), typing("translation"), typing("print-colour")]],
   "/letter-maker-qatar": [["From letter to official paper", "من الرسالة إلى ورقة رسمية"], ["We translate and print your letter, on your own letterhead with your stamp.", "نترجم رسالتك ونطبعها على ورقك الرسمي مع ختمك."], [typing("translation"), print("letterheads"), print("stamps"), print("envelopes")]],
+  "/cheque-writer-qatar": [["More for your accounts desk", "المزيد لقسم الحسابات"], ["We print receipt and payment voucher books with your logo and numbers, and make company stamps.", "نطبع دفاتر سندات القبض والصرف بشعارك وأرقام متسلسلة، ونصنع أختام الشركات."], [print("bill-book"), print("stamps"), print("letterheads"), "/quotation-invoice-receipt-maker-qatar"]],
   "/passport-photo-maker-qatar": [["Want them printed?", "هل تريد طباعتها؟"], ["Send the sheet and collect real photo prints, or have new photos taken in our studio.", "أرسل الصفحة واستلم صوراً مطبوعة، أو التقط صوراً جديدة في الاستوديو."], [photo("passport-photos"), photo("photo-prints"), typing("forms"), typing("lamination")]],
   "/background-remover-qatar": [["Put your cut-out on something real", "ضع صورتك على منتج حقيقي"], ["Send the picture and we print it on the product you choose.", "أرسل الصورة ونطبعها على المنتج الذي تختاره."], [print("tshirts"), print("stickers"), print("mugs"), photo("collage")]],
   "/image-tools-qatar": [["Print the picture you edited", "اطبع الصورة التي عدّلتها"], ["As a photo, in a frame or as a gift with a name on it.", "كصورة أو في إطار أو كهدية تحمل اسماً."], [photo("photo-prints"), photo("framed"), photo("photo-mug"), photo("photo-calendar")]],
@@ -40,5 +42,5 @@ export const stepLink = (address) => {
   const [page, id] = address.split("?item=");
   if (!id) return { label: getTrail(page).at(-1).label, to: page, page };
   const item = pageShops[page].flatMap((key) => shops[key].flatMap((g) => g.items)).find((x) => x.id === id);
-  return { label: item.label, to: `${address}#order`, page };
+  return { label: item.label, to: getMakePage(id)?.to || `${address}#order`, page };
 };

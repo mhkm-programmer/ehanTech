@@ -1,5 +1,50 @@
 // Article text by slug. Every text is an [english, arabic] pair.
 export const bodies = {
+  "how-to-write-a-cheque-in-qatar": [
+    {
+      heading: ["Start with the name and the date", "ابدأ بالاسم والتاريخ"],
+      text: [
+        ["Write the full name exactly as it is on the other person's bank account or commercial registration. A missing \"W.L.L.\" or a short form of a name can be enough for a bank to send the cheque back.", "اكتب الاسم الكامل تماماً كما هو في الحساب البنكي أو السجل التجاري للمستفيد، فاختصار الاسم أو نقص كلمة منه قد يكفي لإرجاع الشيك."],
+        ["Many cheque leaves have eight boxes for the date: two for the day, two for the month and four for the year. A post-dated cheque is common for rent. Under Law No. 7 of 2010 the bank should wait for the written date, so choose a day on which the money will be in the account.", "في كثير من الشيكات ثماني خانات للتاريخ: اثنتان لليوم واثنتان للشهر وأربع للسنة. الشيك المؤجل شائع في الإيجار، وبموجب القانون رقم 7 لسنة 2010 يجب أن ينتظر البنك التاريخ المكتوب، فاختر يوماً يكون فيه المبلغ متوفراً في الحساب."],
+      ],
+    },
+    {
+      heading: ["Make the figures and the words agree", "طابق الأرقام مع الكتابة"],
+      text: [
+        ["Write 12,345.50 as \"Twelve Thousand Three Hundred and Forty-Five Qatari Riyals and Fifty Dirhams Only\". Begin at the left edge and end with \"Only\" (in Arabic, لا غير), so nothing can be added.", "يُكتب مبلغ 12,345.50 هكذا: فقط اثنا عشر ألفاً وثلاثمائة وخمسة وأربعون ريال قطري وخمسون درهم لا غير. ابدأ من أول السطر واختم بعبارة لا غير حتى لا يُضاف شيء."],
+        ["Our free cheque writer does this for you in English and Arabic, and prints it in the right places on your own cheque.", "أداة كتابة الشيكات المجانية لدينا تكتب ذلك بالعربية والإنجليزية وتطبعه في مكانه الصحيح على شيكك."],
+      ],
+    },
+    {
+      heading: ["Cross it, sign it, keep a record", "سطّره ووقّعه واحتفظ بسجل"],
+      text: [
+        ["Two lines with \"A/C payee only\" in the corner tell the bank to pay into the named person's account, not in cash at the counter. Sign as you signed at the bank, and never sign a blank cheque.", "خطان مع عبارة للمستفيد الأول فقط في الزاوية يعنيان إيداع المبلغ في حساب المستفيد لا صرفه نقداً. وقّع كما وقّعت لدى البنك، ولا توقّع شيكاً فارغاً أبداً."],
+        ["Write down the cheque number, date, name and amount. Issuing a cheque without enough money in the account is a serious matter in Qatar, and since Law No. 1 of 2024 a bank can pay the part that is there. For a dispute, ask a lawyer or your bank: this page is general information.", "سجّل رقم الشيك وتاريخه واسم المستفيد والمبلغ. إصدار شيك دون رصيد كافٍ أمر خطير في قطر، ومنذ القانون رقم 1 لسنة 2024 يمكن للبنك دفع الجزء المتوفر. عند وجود نزاع اسأل محامياً أو البنك، فهذه الصفحة معلومات عامة."],
+      ],
+    },
+  ],
+  "choosing-a-tawla-hadid-or-khashab": [
+    {
+      heading: ["What steel and wood each do well", "ما يميز الحديد والخشب"],
+      text: [
+        ["A steel (hadid) frame is thin and strong, so a long table can stand without a leg in the middle. Wood (khashab) is warmer to touch, easier to repair and matches doors and floors. Most people in Doha ask for both: a wooden top on steel legs.", "إطار الحديد نحيف وقوي، فتقف الطاولة الطويلة بلا رجل في الوسط. والخشب أدفأ ملمساً وأسهل إصلاحاً ويتناسق مع الأبواب والأرضيات. كثيرون يجمعون بينهما: سطح خشبي على أرجل حديد."],
+        ["Air conditioning dries wood and summer humidity swells it. A solid top needs fixings that let it move a little, or it can crack. Ask for this before the top is screwed down.", "التكييف يجفف الخشب ورطوبة الصيف تمدده. يحتاج السطح الصلب إلى تثبيت يسمح بحركة بسيطة وإلا قد يتشقق، فاطلب ذلك قبل تثبيته."],
+      ],
+    },
+    {
+      heading: ["Sizes that work", "مقاسات مناسبة"],
+      text: [
+        ["Count 60 cm of edge for each person. Six people need about 180 × 90 cm, eight about 220 × 95 cm. Keep 90 cm free behind the chairs. A round table of 120 cm seats four and saves the corners of a small room.", "احسب 60 سم من الحافة لكل شخص. ستة أشخاص يحتاجون نحو 180 × 90 سم، وثمانية نحو 220 × 95 سم. اترك 90 سم خلف الكراسي. طاولة دائرية بقطر 120 سم تكفي أربعة وتوفر زوايا الغرفة الصغيرة."],
+        ["In a majlis the table should be a little lower than the seat, usually 35 to 45 cm. For the garden choose slats and painted steel, and keep the feet off wet ground.", "في المجلس تكون الطاولة أخفض قليلاً من المقعد، عادة من 35 إلى 45 سم. وللحديقة اختر الشرائح والحديد المدهون وأبعد الأرجل عن الأرض المبتلة."],
+      ],
+    },
+    {
+      heading: ["Try it before you order", "جرّبها قبل الطلب"],
+      text: [
+        ["Mark the size on the floor with tape and walk round it for a day. Then set the same size, top and legs in our 3D tawla maker and send it to us for a price.", "حدد المقاس على الأرض بشريط لاصق وتحرك حوله يوماً. ثم اختر المقاس والسطح والأرجل نفسها في مصمم الطاولات ثلاثي الأبعاد وأرسلها إلينا لمعرفة السعر."],
+      ],
+    },
+  ],
   "villa-renovation-checklist-qatar": [
     {
       heading: ["Write the scope down, room by room", "اكتب نطاق العمل غرفة بغرفة"],

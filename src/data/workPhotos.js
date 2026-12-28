@@ -38,5 +38,10 @@ export const workPhotos = {
   "/wardrobes-cabinets-qatar": ["cabinet-1", "cabinet-2", "door3", "cabinet-6"],
   "/office-furniture-qatar": ["office-1", "office2", "office-5", "office-6"],
   "/office-tables-qatar": ["office-1", "office-desk", "office-6", "office2"],
+  "/executive-desks-qatar": ["office-desk", "office-1", "office-5"],
+  "/office-workstations-qatar": ["office2", "office-1"],
+  "/reception-desks-qatar": ["office-6", "office2"],
+  "/meeting-tables-qatar": ["office-1", "office-desk"],
+  "/office-storage-cabinets-qatar": ["office-5", "cabinet-2", "office-desk"],
   "/office-chairs-qatar": ["office-1", "office2"],
 };

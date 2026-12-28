@@ -15,8 +15,8 @@ const HomeServices = () => (
         </h2>
         <p className="mt-4 text-lg text-gray-600 leading-relaxed">
           {t([
-            "Thirteen divisions and one team, so a single call covers the build, the fit-out and the people who keep it running.",
-            "ثلاثة عشر قسماً وفريق واحد، فمكالمة واحدة تغطي البناء والتجهيز ومن يحافظ على سير العمل.",
+            "Fourteen divisions and one team, so a single call covers the build, the fit-out and the people who keep it running.",
+            "أربعة عشر قسماً وفريق واحد، فمكالمة واحدة تغطي البناء والتجهيز ومن يحافظ على سير العمل.",
           ])}
         </p>
       </div>

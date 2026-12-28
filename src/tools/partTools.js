@@ -2,7 +2,7 @@
 // adding ready components. Used by the 3D Model Maker and by the home designer.
 // Nothing here needs a browser. Parts are described in modelParts.js.
 
-import { MOST, boundsOf, boundsOfAll, copyParts, innerBoards, joinParts, lineUp, lookOf, newId, newPart, repeatParts, restOn, spaceOut, splitPart, stretch, turnAll } from "./modelParts";
+import { MOST, kinds, boundsOf, boundsOfAll, copyParts, innerBoards, joinParts, lineUp, lookOf, newId, newPart, repeatParts, restOn, spaceOut, splitPart, stretch, turnAll } from "./modelParts";
 import { rebuild, resizeUnit, unitFrom, unitOf } from "./modelUnit";
 import { restyle } from "./modelStyles";
 
@@ -202,7 +202,10 @@ export const addComponent = (parts, key, chosen) => straight(chosen, (all, back)
   const s = { x: (min[0] + max[0]) / 2, z: (min[2] + max[2]) / 2, y: min[1], f: max[2], w: max[0] - min[0], h: max[1] - min[1], d: max[2] - min[2] };
   const big = biggest(all);
   const like = { look: big.look, colour: big.colour };
-  const [, name, make] = made.find(([k]) => k === key);
+  const form = key.startsWith("own:") && kinds.find(([k]) => k === key.slice(4));
+  // A plain form is made to suit what it stands on.
+  const fit = form && Math.min(1, Math.max(s.w, 10) / form[2][0], Math.max(s.d, 10) / form[2][2]);
+  const [, name, make] = form ? [key, form[1], () => [0, [[form[0], form[2].map((n) => n * fit), [s.x, s.y + s.h, s.z], like]]]] : made.find(([k]) => k === key);
   const [raise, list] = make(s, like);
   const group = chosen[0].group || newId("g");
   const of = chosen[0].of || chosen[0].name;

@@ -24,7 +24,6 @@ export const retailPages = {
     intro:
       "We design, build and renew indoor staircases for villas, offices and shops. Choose solid wood, steel with wooden steps, marble cladding or a floating stair, then add glass or steel railings and soft lighting under each step.",
     photos: true,
-    why: ["Measured on Site", "3D View Before Work", "Even, Safe Steps", "Railings Included"],
     features: [
       { icon: <FaTree />, title: "Wooden Staircases", desc: "Oak, walnut and beech steps, finished to match your floor." },
       { icon: <FaGripLines />, title: "Steel Staircases", desc: "Straight, L-shaped and spiral steel frames with wood or stone steps." },
@@ -46,7 +45,6 @@ export const retailPages = {
     intro:
       "We plan, supply and install lighting for homes, majlis rooms, shops, offices and gardens. We set out the positions, run the wiring and fit every light, from a single chandelier to the lighting of a whole villa.",
     photos: true,
-    why: ["Light Plan First", "Neat Hidden Wiring", "Tested Before Handover", "Energy-Saving LEDs"],
     features: [
       { icon: <FaGem />, title: "Chandeliers & Pendants", desc: "Safe hanging and wiring, including high ceilings." },
       { icon: <FaLightbulb />, title: "Spotlights", desc: "Recessed and surface spotlights, evenly spaced." },

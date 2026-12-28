@@ -1,7 +1,8 @@
 import { lazy, Suspense } from "react";
-import { FaWhatsapp, FaCheckCircle, FaArrowRight } from "react-icons/fa";
+import { FaCheckCircle, FaArrowRight } from "react-icons/fa";
 import { Link, NavLink } from "react-router-dom";
 import { pageShops, shops } from "../../../data/shop";
+import { getMakePage } from "../../../data/makePages";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
 import ErrorPage from "../../errorPage/ErrorPage";
@@ -10,15 +11,6 @@ import { getPageMedia } from "../../../data/media";
 import { retailPages } from "./retailServicesData";
 
 const ItemPicture = lazy(() => import("../../../tools/ItemPicture"));
-
-const WHATSAPP = "97450755702";
-
-const whyChoose = [
-  "Quality Products",
-  "Fair Prices",
-  "Friendly Staff",
-  "Fast Service",
-];
 
 /**
  * Shared page for the retail & business-service sections
@@ -33,9 +25,6 @@ const RetailServicePage = ({ slug }) => {
   const children = (page.children || []).map((s) => ({ slug: s, ...retailPages[s] }));
   // Shop pages list what can be ordered; each opens the order form with it chosen.
   const groups = (pageShops[`/${slug}`] || []).flatMap((key) => shops[key]);
-  const whatsappLink = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-    `Hello Ehan Tech, I'm interested in ${page.title}.`
-  )}`;
 
   return (
     <div className="font-sans text-gray-800 bg-white">
@@ -96,7 +85,7 @@ const RetailServicePage = ({ slug }) => {
         <section className="py-14 md:py-20 px-5 sm:px-6 bg-white">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-3xl font-bold text-gray-900">What you can order</h2>
-            <p className="mt-3 text-gray-600 max-w-2xl">Tap a product to choose its options, add your photo or logo, and send the order on WhatsApp. The pictures are samples.</p>
+            <p className="mt-3 text-gray-600 max-w-2xl">Tap a product to design it or choose its options, add your photo or logo, and send the order on WhatsApp. The pictures are samples.</p>
             <div className="mt-8 space-y-8">
               {groups.map((g) => (
                 <div key={g.label[0]}>
@@ -105,7 +94,7 @@ const RetailServicePage = ({ slug }) => {
                     {g.items.map((item, n) => (
                       <li key={item.id}>
                         <Link
-                          to={`?item=${item.id}#order`}
+                          to={getMakePage(item.id)?.to || `?item=${item.id}#order`}
                           className="group h-full block bg-cream rounded-xl border border-transparent hover:border-maroon transition-colors"
                         >
                           <span className="block aspect-square"><Suspense fallback={null}><ItemPicture item={item} index={n} /></Suspense></span>
@@ -137,45 +126,7 @@ const RetailServicePage = ({ slug }) => {
         </section>
       )}
 
-      <section className="bg-cream py-14 md:py-20 px-5 sm:px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-10 text-gray-900">Why Choose Ehan Tech?</h2>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8">
-            {(page.why || whyChoose).map((item) => (
-              <div key={item} className="bg-white p-4 sm:p-6 rounded-xl shadow">
-                <FaCheckCircle className="text-maroon mx-auto mb-3" size={28} />
-                <h3 className="font-semibold text-gray-900">{item}</h3>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       <WorkPhotos className="bg-white" />
-
-      <section className="py-14 md:py-20 bg-gradient-to-r from-maroon to-maroon-dark text-white text-center px-6">
-        <h2 className="text-2xl md:text-4xl font-bold mb-4">Looking for {page.title}?</h2>
-        <p className="text-lg mb-6 max-w-xl mx-auto text-gray-200">
-          Message us on WhatsApp for prices and availability, or visit our contact page.
-        </p>
-        <div className="flex justify-center gap-4 flex-wrap">
-          <a
-            href={whatsappLink}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-2 bg-white text-maroon font-bold px-5 py-3 sm:px-8 sm:py-4 rounded-xl uppercase text-sm tracking-wider hover:bg-gray-100 transition-all shadow-xl"
-          >
-            <FaWhatsapp size={20} className="text-[#25D366]" /> Chat on WhatsApp
-          </a>
-          <NavLink
-            to="/contact"
-            onClick={() => window.scrollTo(0, 0)}
-            className="border-2 border-white text-white px-5 py-3 sm:px-8 sm:py-4 rounded-xl font-bold uppercase tracking-wider hover:bg-white hover:text-maroon transition-all"
-          >
-            Contact Us
-          </NavLink>
-        </div>
-      </section>
     </div>
   );
 };

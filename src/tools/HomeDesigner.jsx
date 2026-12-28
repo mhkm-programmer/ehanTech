@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowUp, FaBuilding, FaClone, FaCube, FaDownload, FaExpand, FaFilePdf, FaFolderOpen, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaTrash, FaUndo, FaVideo, FaWalking } from "react-icons/fa";
+import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowUp, FaBuilding, FaClone, FaCube, FaCut, FaDownload, FaExpand, FaFilePdf, FaFolderOpen, FaMinus, FaObjectGroup, FaPencilAlt, FaPlus, FaRedo, FaSave, FaTrash, FaUndo, FaVideo, FaWalking } from "react-icons/fa";
 import HomePlan from "./HomePlan";
 import ProductShelf from "./ProductShelf";
 import ShapeBuilder from "./ShapeBuilder";
@@ -24,7 +24,7 @@ import { t } from "../i18n";
 
 const HomeFilm = lazy(() => import("./HomeFilm"));
 
-const tabs = [["start", ["Start", "البداية"]], ["rooms", ["Rooms", "الغرف"]], ["things", ["Add", "إضافة"]], ["change", ["Change", "تعديل"]], ["outside", ["Outside", "الخارج"]], ["order", ["Order", "الطلب"]]];
+const tabs = [["start", ["Start", "البداية"]], ["rooms", ["Rooms", "الغرف"]], ["things", ["+ Add", "+ إضافة"]], ["change", ["Change", "تعديل"]], ["outside", ["Outside", "الخارج"]], ["order", ["Order", "الطلب"]]];
 const corners = [["corner", ["Corner", "زاوية"], [0.45, 0.95, 1]], ["front", ["Front", "أمام"], [0, 0.35, 1]], ["back", ["Back", "خلف"], [-0.45, 0.8, -1]], ["top", ["Top", "أعلى"], [0, 1, 0.02]]];
 const chip = (on) => `min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-md border text-sm font-semibold transition-colors ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-800 hover:border-maroon hover:text-maroon"}`;
 const make = (key) => templates.find(([k]) => k === key)[2]();
@@ -56,7 +56,8 @@ const HomeDesigner = () => {
   const floor = home.floors[active];
   const [view, setView] = useState("3d"); // plan, 3d or walk
   const [whole, setWhole] = useState(false); // with the roof and the floors above
-  const [low, setLow] = useState(false);
+  const [low, setLow] = useState(true);
+  const [near, setNear] = useState(false); // the chosen furniture is looked at from close by, to change its parts
   const [beside, setBeside] = useState(true); // new furniture is added, or takes the place of the chosen piece
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("start");
@@ -74,6 +75,7 @@ const HomeDesigner = () => {
   const stage = useRef(null);
   const drag = useRef(null);
   const drags = useRef(0);
+  const panel = useRef(null);
   const steps = useRef(new Set()); // the walking keys and buttons held down
 
   const edit = useCallback((change, key) => { setProblem(null); dispatch({ edit: change, key }); }, []);
@@ -83,6 +85,7 @@ const HomeDesigner = () => {
   const thing = selected?.kind === "thing" ? floor.things.find((q) => q.id === selected.id) : null;
   const several = useMemo(() => (thing ? floor.things.filter((q) => (selected.ids || [thing.id]).includes(q.id)) : []), [thing, floor, selected]);
   const partIds = thing && several.length === 1 && selected.parts?.length ? selected.parts : null;
+  const close = near && Boolean(thing) && several.length === 1 && view === "3d";
   const [many, setMany] = useState(false); // each tap adds to the furniture that is chosen
   const choose = (next, more = many) => {
     setSelected((was) => {
@@ -108,12 +111,15 @@ const HomeDesigner = () => {
   const look = useCallback((from) => { stage.current?.resize(); stage.current?.look(from); }, []);
   // A new home, another floor or another way of looking brings it all into view again.
   const [shown, setShown] = useState(0);
-  useEffect(() => { look(whole ? [0.6, 0.45, 1] : corners[0][2]); }, [look, whole, active, shown]);
+  const closeTo = close ? thing.id : null;
+  useEffect(() => { stage.current?.close(closeTo); look(whole ? [0.6, 0.45, 1] : closeTo ? [0.55, 0.5, 1] : corners[0][2]); }, [look, whole, active, shown, closeTo]);
   useEffect(() => {
     if (view === "walk") { stage.current?.resize(); stage.current?.walk(true, room?.id); host.current?.focus({ preventScroll: true }); }
     else if (stage.current?.walking()) { stage.current.walk(false); setOpen(false); look(corners[0][2]); }
     else if (view === "3d") stage.current?.resize();
   }, [view, active]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Something else to change is read from its beginning.
+  useEffect(() => { if (panel.current) panel.current.scrollTop = 0; }, [tab, selected?.id]);
   const touched = history.past.length > 0;
   useEffect(() => { if (touched) remember.set("home", { ehanHome: 1, ...home }); }, [home, touched]);
   useEffect(() => { if (window.location.search.includes("home=")) window.history.replaceState(window.history.state, "", window.location.pathname); }, []);
@@ -137,7 +143,7 @@ const HomeDesigner = () => {
   }, [view]);
   const walkKeys = { ArrowUp: "ahead", w: "ahead", ArrowDown: "back", s: "back", ArrowLeft: "left", ArrowRight: "right", a: "sideleft", d: "sideright" };
 
-  const start = (next) => { edit(() => next); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
+  const start = (next) => { setNear(false); edit(() => next); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
   const travel = (type) => { dispatch({ type }); };
   const change = (list, id) => (values, key) => editFloor((f) => ({ ...f, [list]: f[list].map((o) => (o.id === id ? { ...o, ...values } : o)) }), key && `${id} ${key}`);
   /** New furniture stands in the chosen room, else in the largest one. */
@@ -154,6 +160,8 @@ const HomeDesigner = () => {
     const placed = { ...made, x: x + near * 30, z: z + near * 30 };
     editFloor((f) => ({ ...f, things: [...f.things, placed] }));
     setSelected({ kind: "thing", id: placed.id });
+    setNear(false);
+    if (whole) setWhole(false); // it could not be seen under the roof
     if (view === "walk") setView("3d");
   };
   const addRoom = () => {
@@ -203,7 +211,7 @@ const HomeDesigner = () => {
     const all = parts.map((p) => p.id);
     const whole = act(all, (next, _, key) => setAll(next, undefined, key));
     return {
-      ...whole, setAll, onAdd: act(all, setAll).onAdd, onAlike: undefined, onLine: undefined,
+      ...whole, setAll, onAdd: (key) => { act(all, setAll).onAdd(key); setNear(true); }, onAlike: undefined, onLine: undefined,
       onTurn: (by) => change("things", thing.id)({ turn: (thing.turn + by + 360) % 360 }),
       onSplit: () => putThings([thing], takeApart(thing)),
       onCut: (how) => { const made = cutThing(thing, how); if (made) putThings([thing], made); else setProblem(["This shape cannot be cut this way. Try another direction, or cut one of its parts.", "لا يمكن تقسيم هذا الشكل بهذه الطريقة. جرّب اتجاهاً آخر أو قسّم إحدى قطعه."]); },
@@ -230,6 +238,20 @@ const HomeDesigner = () => {
     if (view === "walk") { drag.current = { walk: true, x: e.clientX, y: e.clientY }; e.currentTarget.setPointerCapture(e.pointerId); return; }
     const hit = whole ? null : s.pick(e);
     drag.current = { x: e.clientX, y: e.clientY, hit, pointer: e.pointerId };
+    if (close) {
+      // Close by, each tap chooses a part, and dragging moves it.
+      const id = hit?.thing && partAt(thing, hit.at);
+      if (!id) return;
+      const held = partIds || [];
+      const next = many || e.shiftKey ? (held.includes(id) ? held.filter((k) => k !== id) : [...held, id]) : held.includes(id) ? held : [id];
+      s.controls.enabled = false;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      drags.current += 1;
+      Object.assign(drag.current, { q: thing, piece: next, from: s.onLevel(e, hit.point.y), high: hit.point.y, key: `part ${drags.current}` });
+      setSelected({ kind: "thing", id: thing.id, ...(next.length && { parts: next }) });
+      setTab("change");
+      return;
+    }
     if (hit?.thing) {
       const q = floor.things.find((o) => o.id === hit.thing);
       s.controls.enabled = false;
@@ -253,6 +275,14 @@ const HomeDesigner = () => {
     g.moved = true;
     const at = stage.current.onLevel(e, g.high);
     if (!at || !g.from || at.distanceTo(g.from) > 6000) return;
+    if (g.piece) {
+      const a = (g.q.turn * Math.PI) / 180;
+      const [dx, dz] = [at.x - g.from.x, at.z - g.from.z];
+      const by = [dx * Math.cos(a) - dz * Math.sin(a), 0, dx * Math.sin(a) + dz * Math.cos(a)].map(Math.round);
+      const moved = withParts(g.q, partsOf(g.q).map((p) => (g.piece.includes(p.id) && !p.locked ? { ...p, at: p.at.map((n, i) => n + by[i]) } : p)));
+      editFloor((f) => ({ ...f, things: f.things.map((o) => (o.id === g.q.id ? moved : o)) }), g.key);
+      return;
+    }
     const by = [at.x - g.from.x, at.z - g.from.z].map((n) => Math.round(n / 5) * 5);
     editFloor((f) => ({ ...f, things: f.things.map((o) => { const q = g.all.includes(o.id) && g.was.find((k) => k.id === o.id); return q ? { ...o, x: q.x + by[0], z: q.z + by[1] } : o; }) }), g.key);
   };
@@ -261,7 +291,13 @@ const HomeDesigner = () => {
     drag.current = null;
     if (!g || g.walk) return;
     if (stage.current) stage.current.controls.enabled = true;
-    if (e.type === "pointerup" && g.q && !g.moved && g.part) { setSelected({ kind: "thing", id: g.q.id, parts: [g.part] }); setTab("change"); return; }
+    if (e.type === "pointerup" && whole && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 6) {
+      const k = stage.current?.storeyAt(e);
+      if (k !== null && k !== undefined) { setLevel(k); setWhole(false); setTab("change"); }
+      return;
+    }
+    if (close) { if (!g.hit && !g.piece && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 6) setSelected({ kind: "thing", id: thing.id }); return; }
+    if (e.type === "pointerup" && g.q && !g.moved && g.part) { setNear(true); setSelected({ kind: "thing", id: g.q.id, parts: [g.part] }); setTab("change"); return; }
     if (e.type !== "pointerup" || g.q || Math.hypot(e.clientX - g.x, e.clientY - g.y) > 5 || whole) return;
     if (g.hit?.hole) choose({ kind: "hole", id: g.hit.hole });
     else if (g.hit?.room) choose({ kind: "room", id: g.hit.room });
@@ -277,7 +313,7 @@ const HomeDesigner = () => {
     if (command && key === "z") { e.preventDefault(); travel(e.shiftKey ? "redo" : "undo"); return; }
     if (command && key === "y") { e.preventDefault(); travel("redo"); return; }
     if (view === "walk") { if (walkKeys[key] && !command) { e.preventDefault(); steps.current.add(walkKeys[key]); } return; }
-    if (e.key === "Escape") { setTool(""); setSelected(null); return; }
+    if (e.key === "Escape") { setTool(""); if (close) { setNear(false); setSelected({ kind: "thing", id: thing.id }); } else setSelected(null); return; }
     if (!selected) return;
     if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); remove(); return; }
     const by = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key];
@@ -329,6 +365,17 @@ const HomeDesigner = () => {
   const pictures = () => [...(failed ? [] : [{ canvas: picture(), name: `${number}-3d` }]), ...sheets().slice(0, 5).map((canvas, k) => ({ canvas, name: `${number}-plan-${k}` }))];
 
   const inWalk = view === "walk";
+  const actions = thing && several.length === 1 ? thingActions() : null;
+  /** The buttons over the picture, for what is chosen: [key, name, icon, what it does, the main one]. */
+  const quick = (() => {
+    if (several.length > 1) return [["merge", ["Merge", "دمج"], FaObjectGroup, onSeveral.merge, true], ["copy", ["Copy", "نسخ"], FaClone, onSeveral.copy], ["drop", ["Delete", "حذف"], FaTrash, remove]];
+    if (!actions) return [];
+    const back = ["back", ["Back to the home", "العودة إلى المنزل"], FaArrowLeft, () => { setNear(false); setSelected({ kind: "thing", id: thing.id }); }, true];
+    const sizes = [["big", ["Bigger", "أكبر"], FaPlus, () => actions.onGrow(1.1)], ["small", ["Smaller", "أصغر"], FaMinus, () => actions.onGrow(1 / 1.1)]];
+    if (partIds) return [...(close ? [back] : []), ["wide", ["Wider", "أعرض"], FaPlus, () => actions.onSize(0, 1.15)], ["high", ["Taller", "أطول"], FaArrowUp, () => actions.onSize(1, 1.15)], ...sizes, ["cut", ["Cut in 2", "قسّم إلى 2"], FaCut, () => actions.onCut({ axis: 0, count: 2 })], ["copy", ["Copy", "نسخ"], FaClone, actions.onCopy], ["drop", ["Delete", "حذف"], FaTrash, remove]];
+    const parts = view === "3d" ? [["parts", ["Change its parts", "غيّر قطعها"], FaPencilAlt, () => { setNear(true); setTab("change"); }, true]] : [];
+    return [...(close ? [back] : parts), ...sizes, ["turn", ["Turn", "تدوير"], FaRedo, () => actions.onTurn(45)], ["copy", ["Copy", "نسخ"], FaClone, copyThing], ["drop", ["Delete", "حذف"], FaTrash, remove]];
+  })();
   const padButton = "w-12 h-12 grid place-items-center rounded-full bg-white/90 text-ink shadow border border-gray-300 touch-none select-none active:bg-maroon active:text-white";
   return (
     <>
@@ -360,6 +407,15 @@ const HomeDesigner = () => {
                   onSelect={choose} onEdit={editFloor} onTool={setTool} className="w-full h-[44dvh] lg:h-[64vh] rounded overflow-hidden border border-gray-300"
                 />
               )}
+              {view === "3d" && whole && <p className="absolute inset-x-0 top-2 mx-auto w-fit max-w-[92%] px-4 py-2 rounded-full bg-ink/85 text-white text-sm font-medium text-center pointer-events-none">{t(["Tap a floor to open it and change what is inside.", "اضغط على طابق لفتحه وتعديل ما بداخله."])}</p>}
+              {view !== "walk" && !whole && quick.length > 0 && (
+                <div role="group" aria-label={t(["Change what is chosen", "تعديل المحدد"])} className="absolute inset-x-1 top-1.5 z-10 flex justify-center pointer-events-none">
+                  <div className="max-w-full flex items-center gap-1 p-1 rounded-lg bg-white/95 shadow-lg border border-gray-300 overflow-x-auto no-scrollbar pointer-events-auto [&>*]:shrink-0">
+                    {quick.map(([key, label, Icon, act, main]) => <button key={key} type="button" onClick={act} className={`min-h-[42px] px-2.5 inline-flex items-center gap-1.5 rounded-md text-sm font-semibold whitespace-nowrap ${main ? "bg-maroon text-white hover:bg-maroon-dark" : "text-ink hover:bg-limestone hover:text-maroon"}`}><Icon size={13} aria-hidden="true" /> {t(label)}</button>)}
+                  </div>
+                </div>
+              )}
+              {close && !partIds && <p className="absolute inset-x-0 bottom-2 mx-auto w-fit max-w-[92%] px-4 py-2 rounded-full bg-ink/85 text-white text-sm font-medium text-center pointer-events-none">{t(["Tap any part to change it. Drag beside it to turn.", "اضغط على أي قطعة لتعديلها، واسحب خارجها للتدوير."])}</p>}
               {!floor.rooms.length && view !== "plan" && <p className="absolute inset-0 grid place-items-center text-gray-700 pointer-events-none">{t(["This floor is empty. Add a room to begin.", "هذا الطابق فارغ. أضف غرفة للبدء."])}</p>}
               {inWalk && (
                 <div dir="ltr" className="absolute bottom-3 left-1/2 -translate-x-1/2 grid grid-cols-3 gap-2">
@@ -390,7 +446,7 @@ const HomeDesigner = () => {
             {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`flex-1 shrink-0 min-h-[48px] px-2.5 text-sm font-semibold whitespace-nowrap border-b-2 ${tab === key ? "border-maroon text-maroon" : "border-transparent text-gray-700 hover:text-maroon"}`}>{t(label)}</button>)}
           </div>
           {problem && <p role="alert" className="mx-4 sm:mx-5 mt-4 text-red-700">{t(problem)}</p>}
-          <div className="p-4 sm:p-5 lg:max-h-[82vh] lg:overflow-y-auto relative">
+          <div ref={panel} className="p-4 sm:p-5 lg:max-h-[82vh] lg:overflow-y-auto relative">
             {tab === "start" && (
               <div className="flex flex-col gap-5">
                 <div>
@@ -435,9 +491,9 @@ const HomeDesigner = () => {
             )}
             {tab === "change" && (
               <ChangePanel
-                key={selected?.id || "none"} floor={floor} onFloor={editFloor} onFail={setProblem} onSelect={(next) => { choose(next, false); if (next.kind === "room") setShown((n) => n + 1); }}
+                key={selected?.id || "none"} onAdd={() => setTab("things")} floor={floor} onFloor={editFloor} onFail={setProblem} onSelect={(next) => { choose(next, false); if (next.kind === "room") setShown((n) => n + 1); }}
                 side={room ? selected.side : undefined} onSide={(side) => setSelected({ kind: "room", id: room.id, side })} onAddHole={(made) => { editFloor((f) => ({ ...f, holes: [...f.holes, made] })); choose({ kind: "hole", id: made.id }, false); }}
-                several={several} onSeveral={onSeveral} partIds={partIds} onParts={(parts) => setSelected({ kind: "thing", id: thing.id, ...(parts && { parts }) })} actions={thing && several.length === 1 ? thingActions() : null}
+                several={several} onSeveral={onSeveral} partIds={partIds} onParts={(parts) => setSelected({ kind: "thing", id: thing.id, ...(parts && { parts }) })} actions={actions}
                 room={room} hole={hole} thing={thing}
                 onRoom={room && change("rooms", room.id)} onHole={hole && change("holes", hole.id)} onThing={thing && change("things", thing.id)}
                 onFurnish={() => furnishRoom(room)} onEmpty={() => editFloor((f) => ({ ...f, things: f.things.filter((q) => !inside([q.x, q.z], room.points)) }))} onCopy={copyThing} onRemove={remove}

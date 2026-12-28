@@ -18,8 +18,8 @@ const ServicePage = () => (
     <PageHero
       title={["Our services", "خدماتنا"]}
       subtitle={[
-        "Thirteen divisions covering construction, interiors, business services and shops, from one company in Doha.",
-        "ثلاثة عشر قسماً تغطي البناء والديكور وخدمات الأعمال والمتاجر من شركة واحدة في الدوحة.",
+        "Fourteen divisions covering construction, interiors, business services and shops, from one company in Doha.",
+        "أربعة عشر قسماً تغطي البناء والديكور وخدمات الأعمال والمتاجر من شركة واحدة في الدوحة.",
       ]}
     />
 

@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaQrcode, FaRegSmile, FaShapes, FaTrash } from "react-icons/fa";
 import { Slider, Swatches, Tick, classes } from "./controls";
-import { extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, shapeKinds, spread, stickers } from "./designLayers";
+import { covered, extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, retext, shapeKinds, spread, stickers } from "./designLayers";
 import { FileButton, SelectField, TextField, photoError, photoToCanvas, plainButton } from "./ui";
 import { t } from "../i18n";
 
@@ -95,11 +95,11 @@ export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 
 };
 
 const nameOf = (l) => {
-  if (l.type === "text") return l.text.trim().split("\n")[0] || t(["Text", "نص"]);
+  if (["text", "arc"].includes(l.type)) return l.text.trim().split("\n")[0] || t(["Text", "نص"]);
   if (l.type === "shape") return t(shapeKinds.find(([k]) => k === l.shape)[1]);
   return l.qr !== undefined ? t(["QR code", "رمز QR"]) : t(["Picture", "صورة"]);
 };
-const typeIcon = (l) => (l.type === "text" ? FaFont : l.type === "shape" ? FaShapes : l.qr !== undefined ? FaQrcode : FaImage);
+const typeIcon = (l) => (["text", "arc"].includes(l.type) ? FaFont : l.type === "shape" ? FaShapes : l.qr !== undefined ? FaQrcode : FaImage);
 const tool = `min-h-[52px] px-2 flex flex-col items-center justify-center gap-1 rounded-md border border-gray-300 bg-white text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-maroon hover:text-maroon ${classes.focus}`;
 
 /** Adds texts, pictures, shapes, stickers and codes, and changes the chosen one. */
@@ -185,7 +185,7 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
         <div className="rounded-md bg-limestone p-4 flex flex-col gap-4">
           {layer.type === "text" && (
             <>
-              <TextField label={["Text", "النص"]} rows={2} maxLength={400} value={layer.text} onChange={(text) => change({ text })} />
+              <TextField label={["Text", "النص"]} rows={2} maxLength={400} value={layer.text} onChange={(text) => change(retext(layer, text, spread(aspect)[0]))} />
               <div className="grid grid-cols-2 gap-4 items-end">
                 <SelectField label={["Letters", "الخط"]} value={layer.font} options={fonts} onChange={(font) => change({ font })} />
                 <Tick label={["Bold", "عريض"]} checked={layer.bold} onChange={(bold) => change({ bold })} />
@@ -193,6 +193,17 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
               <Swatches label={["Text colour", "لون النص"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />
               <Tick label={["Colour behind the text", "لون خلف النص"]} checked={!!layer.back} onChange={(on) => change({ back: on ? "#C8A464" : "" })} />
               {layer.back && <Swatches label={["Behind", "الخلفية"]} colors={layerColours} value={layer.back} onChange={(back) => change({ back })} />}
+            </>
+          )}
+          {layer.type === "arc" && (
+            <>
+              <TextField label={["Words round the circle", "الكلمات حول الدائرة"]} rows={1} maxLength={80} value={layer.text} onChange={(text) => change({ text })} />
+              <div className="grid grid-cols-2 gap-4 items-end">
+                <SelectField label={["Letters", "الخط"]} value={layer.font} options={fonts} onChange={(font) => change({ font })} />
+                <Tick label={["Along the bottom", "في الأسفل"]} checked={!!layer.low} onChange={(low) => change({ low })} />
+              </div>
+              <Slider label={["Letter size", "حجم الحروف"]} min={6} max={80} step={1} value={layer.letter} onChange={(letter) => change({ letter })} />
+              <Swatches label={["Colour", "اللون"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />
             </>
           )}
           {layer.type === "shape" && (
@@ -205,6 +216,7 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
           {layer.qr !== undefined && <TextField label={["Link, phone number or text in the code", "الرابط أو الرقم أو النص داخل الرمز"]} maxLength={300} value={layer.qr} onChange={setCode} />}
           {layer.type === "picture" && layer.qr === undefined && (
             <div className="flex flex-wrap items-end gap-3">
+              <FileButton onFile={async (file) => { try { const image = await photoToCanvas(file, 1800); setProblem(false); change(layer.slot ? { image: covered(image, layer.ratio), sample: false } : { image, ratio: image.height / image.width, sample: false }); } catch { setProblem(true); } }} className={plainButton}><FaImage size={13} aria-hidden="true" /> {t(["Change the picture", "تغيير الصورة"])}</FileButton>
               <div className="flex-1 min-w-[9rem]"><SelectField label={["Corners", "الزوايا"]} value={layer.mask} options={[["none", ["Square", "حادة"]], ["round", ["Rounded", "دائرية"]], ["circle", ["Circle", "دائرة"]]]} onChange={(mask) => change({ mask })} /></div>
               <button type="button" onClick={() => { const fill = { ...layer, x: 200, y: 200, turn: 0, size: Math.max(400 * spread(aspect)[0], (400 * spread(aspect)[1]) / layer.ratio) }; onChange([fill, ...layers.filter((l) => l.id !== chosen)]); }} className={plainButton}><FaExpand size={13} aria-hidden="true" /> {t(whole)}</button>
             </div>

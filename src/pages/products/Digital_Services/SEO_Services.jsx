@@ -1,5 +1,4 @@
-import { FaSearch, FaChartLine, FaGlobe, FaTools, FaLaptop, FaPenFancy, FaBullhorn, FaCog, FaLink, FaWhatsapp, FaCheckCircle } from "react-icons/fa";
-import { NavLink } from "react-router-dom";
+import { FaSearch, FaChartLine, FaGlobe, FaTools, FaLaptop, FaPenFancy, FaBullhorn, FaCog, FaLink, FaCheckCircle } from "react-icons/fa";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
@@ -86,57 +85,6 @@ const SEO_Services = () => {
 
       <WorkPhotos className="bg-white" />
 
-      <section className="bg-cream py-14 md:py-20 px-5 sm:px-6">
-        <div className="max-w-6xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-6 text-gray-900">
-            Why Choose Ehan Tech?
-          </h2>
-          <p className="max-w-3xl mx-auto text-gray-500 mb-10">
-            We deliver measurable SEO results with data-driven strategies and transparent reporting.
-          </p>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8">
-            {[
-              "Results-Driven",
-              "White Hat SEO",
-              "Transparent Reporting",
-              "Affordable Packages",
-              "Local Market Expertise",
-              "Written Quotation",
-              "Dedicated Support",
-              "Satisfaction Guaranteed",
-            ].slice(0, 4).map((item, index) => (
-              <div key={index} className="bg-white p-4 sm:p-6 rounded-xl shadow">
-                <FaCheckCircle className="text-maroon mx-auto mb-3" size={28} />
-                <h3 className="font-semibold text-gray-900">{item}</h3>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="py-20 bg-gradient-to-r from-maroon to-maroon-dark text-white text-center px-6">
-        <h2 className="text-2xl md:text-4xl font-bold mb-4">
-          Want to Rank Higher in Qatar Search Results?
-        </h2>
-        <p className="text-lg mb-6 max-w-xl mx-auto text-gray-200">
-          Contact Ehan Tech for professional SEO services across all of Qatar.
-        </p>
-        <div className="flex justify-center gap-4 flex-wrap">
-          <a
-            href="https://wa.me/97450755702"
-            className="inline-flex items-center gap-2 bg-white text-maroon font-bold px-5 py-3 sm:px-8 sm:py-4 rounded-xl uppercase text-sm tracking-wider hover:bg-gray-100 transition-all shadow-xl"
-          >
-            <FaWhatsapp size={20} className="text-[#25D366]" /> Boost Your Rankings
-          </a>
-          <NavLink
-            to="/contact"
-            className="border-2 border-white text-white px-5 py-3 sm:px-8 sm:py-4 rounded-xl font-bold uppercase tracking-wider hover:bg-white hover:text-maroon transition-all"
-          >
-            Contact Us
-          </NavLink>
-        </div>
-        <p className="mt-6 text-gray-200 text-sm">Serving all of Qatar • Free site visit • Written quotation</p>
-      </section>
     </div>
   );
 };

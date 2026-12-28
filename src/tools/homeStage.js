@@ -118,6 +118,7 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
   let home = null;
   let storeys = []; // { group, shell, top, things: Map, doors: [], key, walls }
   let view = { active: 0, whole: false, low: false };
+  let alone = null; // the piece of furniture that is looked at from close by, without the home
   let time = "day";
   let walking = null; // { x, z, yaw, pitch }
   const forms = new Map(); // parts → { meshes, uses }
@@ -291,9 +292,11 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
   const show = () => {
     const last = storeys.length - 1;
     storeys.forEach((s, k) => {
-      const seen = view.whole || k <= view.active;
+      const seen = alone ? k === view.active : view.whole || k <= view.active;
       s.group.visible = seen;
-      s.top.visible = seen && (view.whole || k < view.active || Boolean(walking));
+      s.shell.visible = !alone;
+      for (const [id, one] of s.things) one.group.visible = !alone || id === alone;
+      s.top.visible = seen && !alone && (view.whole || k < view.active || Boolean(walking));
       s.cap.visible = !view.whole && !walking && k === view.active;
       s.group.position.y = levelOf(home, k);
       for (const mesh of s.top.children) mesh.castShadow = !mesh.material.transparent && (view.whole || k < view.active || Boolean(walking));
@@ -302,6 +305,8 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
     });
   };
   const boundary = () => {
+    const near = alone && home?.floors[view.active]?.things.find((q) => q.id === alone);
+    if (near) { const [w, h, d] = sizeOf(near); const long = Math.hypot(w, d); return { x: near.x, z: near.z, w: long, d: long, h, low: levelOf(home, view.active) + near.y }; }
     const all = (home?.floors || []).slice(0, view.whole ? undefined : view.active + 1).flatMap((f) => f.rooms.filter((r) => r.walls === "full" || f.rooms.length < 3)).map((r) => spanOf(r.points));
     if (!all.length) return { x: 0, z: 0, w: 600, d: 500, h: 300 };
     const [x0, z0, x1, z1] = [0, 1, 2, 3].map((i) => Math[i < 2 ? "min" : "max"](...all.map((a) => a[i])));
@@ -314,8 +319,8 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
     const from = new THREE.Vector3(...l.from).applyAxisAngle(new THREE.Vector3(0, 1, 0), turn).normalize();
     sun.color.set(l.sun);
     sun.intensity = l.power;
-    sun.position.set(b.x, b.h / 2, b.z).addScaledVector(from, reach * 3);
-    sun.target.position.set(b.x, b.h / 2, b.z);
+    sun.position.set(b.x, (b.low || 0) + b.h / 2, b.z).addScaledVector(from, reach * 3);
+    sun.target.position.set(b.x, (b.low || 0) + b.h / 2, b.z);
     sun.target.updateMatrixWorld();
     Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: reach, far: reach * 6 });
     sun.shadow.camera.updateProjectionMatrix();
@@ -435,7 +440,7 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
         const c = new THREE.Vector3((i & 1 ? 0.5 : -0.5) * b.w, ((i >> 1) & 1 ? 0.5 : -0.5) * b.h, (i >> 2 ? 0.5 : -0.5) * b.d);
         far = Math.max(far, c.dot(dir) + Math.max(Math.abs(c.dot(right)) / camera.aspect, Math.abs(c.dot(over))) * (1.12 / tan));
       }
-      controls.target.set(b.x, b.h / 2, b.z);
+      controls.target.set(b.x, (b.low || 0) + b.h / 2, b.z);
       camera.position.copy(controls.target).addScaledVector(dir, far * zoom);
       controls.maxDistance = far * 5;
       controls.update();
@@ -476,12 +481,16 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
       }
       later();
     },
+    /** Looks at one piece of furniture from close by, with nothing else in the way; null brings the home back. */
+    close(id) { alone = id; show(); light(); later(); },
+    /** The storey under the finger, when the whole building is shown. */
+    storeyAt(e) { aim(e); const hit = ray.intersectObjects(storeys.map((s) => s.group), true).find((h) => h.object.visible); return hit ? hit.object.userData.floor ?? null : null; },
     /** What is under the finger in the storey being worked on: { thing | hole | room, point }. */
     pick(e) {
       aim(e);
       const s = storeys[view.active];
       if (!s) return null;
-      const hits = ray.intersectObjects([s.stuff, s.shell], true).filter((h) => h.object.visible);
+      const hits = ray.intersectObjects(alone ? [s.things.get(alone)?.group].filter(Boolean) : [s.stuff, s.shell], true).filter((h) => h.object.visible);
       const hit = hits.find((h) => h.object.userData.thing || h.object.userData.hole || h.object.userData.room);
       const wall = hits[0];
       if (!hit || (wall && wall !== hit && wall.distance < hit.distance - 1 && !wall.object.material.transparent && !view.low)) return wall ? { point: wall.point, wall: !wall.object.userData.thing } : null;
@@ -545,6 +554,8 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
     raise(k, by, seen) { const s = storeys[k]; if (s) { s.group.position.y = levelOf(home, k) + by; if (seen !== undefined) s.group.visible = seen; } },
     /** A picture from here, or from a direction, without the frame round what is chosen. */
     picture(from, whole) {
+      const single = alone;
+      if (whole !== undefined) alone = null;
       const kept = [camera.position.clone(), controls.target.clone(), mark.visible, { ...view }];
       mark.visible = false;
       if (whole !== undefined) { view = { ...view, whole, low: false }; show(); light(); }
@@ -555,6 +566,7 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
       camera.position.copy(kept[0]);
       controls.target.copy(kept[1]);
       mark.visible = kept[2];
+      alone = single;
       if (whole !== undefined) { view = kept[3]; show(); light(); }
       if (walking) eye(); else controls.update();
       draw();

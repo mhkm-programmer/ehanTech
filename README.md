@@ -196,6 +196,16 @@ The address of the site is `url` in `src/data/site.js` and once in `index.html`.
 3. **Google Business Profile**: set the website to `https://www.ehantechs.com`. For a local company this counts most.
 4. **Links from other sites** cannot be made by code. Put the address on Facebook, Instagram and every profile, list the company in Qatar business directories, and ask suppliers and customers to link to it. "Copy link for your website" at the foot of each page gives them the link. Do not buy links: Google marks sites down for it.
 
+## Products made live, furniture pages and cheques
+
+- `src/data/makePages.js`: one page at `/make/<item>-qatar` for each printing, typing and photo product in `src/data/shop.js`.
+  Their sizes are in `src/tools/printFormats.js`, the ready designs in `src/tools/printTemplates.js`, the editor is `src/tools/PrintStudio.jsx`
+  and the sample pictures are `public/photos/make/<item>.webp`.
+- `src/data/furniturePages.js`: the words of the custom tawla page and each office furniture page. Banners: `public/photos/pages`.
+  The table maker is `src/tools/TawlaMaker.jsx`.
+- `src/tools/cheque.js`: countries, banks, money words and the usual places on a cheque. What a customer sets for a cheque book stays in their browser.
+  `src/tools/ChequeSetup.jsx` fits it to a real cheque: size and photo, the places to write, and the printer (feeding, measuring sheet, test).
+
 Share pictures are in `public/og` (1200 by 630, Arabic ones in `public/og/ar`). A new tool needs one of each, named like its address.
 
 ## Order photos

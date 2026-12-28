@@ -3,6 +3,7 @@ import { services } from "./servicesAr.js";
 import { navGroups } from "../data/navigation.js";
 import { toolPages } from "../data/tools.js";
 import { getArticleByPath } from "../data/articles.js";
+import { furniturePages } from "../data/furniturePages.js";
 import { portfolioPages, portfolioPath } from "../data/portfolio.js";
 
 export { services };
@@ -180,6 +181,8 @@ for (const page of toolPages) {
   words[page.label[0]] = page.label[1];
   companySeo[page.to] = [page.title[1], page.description[1]];
 }
+
+for (const f of furniturePages) { words[f.label[0]] = f.label[1]; companySeo[f.to] = [f.title[1], f.description[1]]; }
 
 for (const p of portfolioPages) companySeo[portfolioPath(p)] = [`${p.title[1]}: من أعمالنا في قطر`, p.summary[1]];
 

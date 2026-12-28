@@ -5,6 +5,7 @@
 import { getArticleByPath } from "./articles.js";
 import { getPortfolioPage } from "./portfolio.js";
 import { site } from "./site.js";
+import { getFurniturePage } from "./furniturePages.js";
 import { getToolPage } from "./tools.js";
 
 const u = (id, w = 1920) =>
@@ -133,8 +134,13 @@ const photos = {
   "/sunglasses-qatar": ["photo-1610136649349-0f646f318053", "Black framed sunglasses on white table"],
 };
 
+/** Banners made from our own 3D designs, in public/photos/pages: 1600 by 900 and a small one, 800 by 600. */
+const ours = (f) => { const at = `/photos/pages/${f.picture}`; return { image: `${at}.webp`, srcSet: `${at}-s.webp 800w, ${at}.webp 1600w`, thumb: `${at}-s.webp`, share: `${site.url}${at}.jpg`, alt: `${f.label[0]} by Ehan Tech Qatar, 3D design`, altAr: `${f.label[1]} من إيهان تيك قطر، تصميم ثلاثي الأبعاد` }; };
+
 export function getPageMedia(pathname) {
   const key = pathname.replace(/\/+$/, "") || "/";
+  const own = getFurniturePage(key);
+  if (own) return ours(own);
   const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key) || getPortfolioPage(key))?.photoOf] || photos["/"];
   return {
     image: u(entry[0]),

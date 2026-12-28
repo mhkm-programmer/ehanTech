@@ -86,13 +86,13 @@ export const SizeField = ({ label, value, unit = CM, whole, onChange }) => {
 };
 
 /** A size passed on when the visitor leaves the field or presses Enter. */
-export const LateField = ({ label, value, min = 0, max = 5000, onChange }) => {
+export const LateField = ({ label, value, min = 0, max = 5000, unit = CM, onChange }) => {
   const [typed, setTyped] = useState(null);
   const n = parseFloat(typed);
   return (
     <NumberField
       label={label}
-      unit={CM}
+      unit={unit}
       value={typed ?? String(value)}
       invalid={typed !== null && !(n >= min && n <= max)}
       onChange={setTyped}

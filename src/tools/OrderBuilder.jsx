@@ -1,6 +1,6 @@
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
-import { FaCheck, FaCopy, FaDownload, FaPlus, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
+import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { FaArrowRight, FaCheck, FaCopy, FaDownload, FaPlus, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
 import { rates } from "../data/rates";
 import { shopNames, shops } from "../data/shop";
 import { site } from "../data/site";
@@ -9,12 +9,16 @@ import { Swatches, Tick } from "./controls";
 import { LayerPanel, LayerStage } from "./LayerEditor";
 import { newLayer, pictureLayer } from "./designLayers";
 import FloatPreview from "./FloatPreview";
+import { formatOf } from "./printFormats";
+import { getMakePage, makePath } from "../data/makePages";
 import PhotoDrop from "./PhotoDrop";
 import SendOrder from "./SendOrder";
 import { money } from "./documents";
 import { copyCanvas, orderNumber, uploadsOn } from "./orderPhotos";
 import { darkFace, drawItem, previewColours, wordy } from "./shopPreview";
 import { SelectField, TextField, download, plainButton, remember, toBlob } from "./ui";
+
+const PrintStudio = lazy(() => import("./PrintStudio"));
 
 // Three steps: choose a product; answer its questions, add photos, a logo or a name
 // and watch the preview; then send the whole order on WhatsApp or by email.
@@ -80,10 +84,11 @@ const findItem = (shopKeys, id) => {
 // These lay several photos out by themselves.
 const manyPhotos = new Set(["frame"]);
 
-const OrderBuilder = ({ shopKeys, quote = false }) => {
+/** `only` is the one item of a product page: the list of products is left out. */
+const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   // A menu link such as ?item=business-cards opens with that item chosen.
   const [params] = useSearchParams();
-  const asked = params.get("item");
+  const asked = only || params.get("item");
   const start = (asked && findItem(shopKeys, asked)) || [shopKeys[0], 0];
   const [shop, setShop] = useState(start[0]);
   const groups = shops[shop];
@@ -111,6 +116,8 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   const [layers, setLayers] = useState([]); // the customer's own parts, see designLayers.js
   const [chosenLayer, setChosenLayer] = useState(null);
   const [plain, setPlain] = useState(false); // the sample design is off
+  const [design, setDesign] = useState(null); // what was made in the print studio
+  const [round, setRound] = useState(0); // a new one for each product that is added
   const [extra, setExtra] = useState([]); // questions the customer added: [name, answer]
   const [cart, setCart] = useState([]);
   const [who, setWho] = useState(() => remember.get("order-details", { name: "", phone: "", area: "" }));
@@ -130,7 +137,12 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
 
   useEffect(() => remember.set("order-details", who), [who]);
 
+  const format = useMemo(() => formatOf(item.id, Object.fromEntries(item.fields.map((q) => [q.key, answers[q.key] ?? q.options?.[0][1]]))), [item, answers]);
+  // The drawing code for sending comes with the studio, so it is there once a design is.
+  const pictures3 = useRef(null);
+  useEffect(() => { if (format) import("./PrintStudio").then((m) => { pictures3.current = m.designPictures; }); }, [format]);
   const pickShop = (key) => {
+    setDesign(null);
     setShop(key);
     setGroup(0);
     setItemId(shops[key][0].items[0].id);
@@ -138,16 +150,18 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     setAllItems(false);
   };
   const pickItem = (id) => {
+    setDesign(null);
     setItemId(id);
     setAnswers({});
     setQty(1);
   };
 
   const chosen = item.fields.map((q) => [q.label, answers[q.key] ?? (q.options ? q.options[0][1] : "")]).filter(([, v]) => (Array.isArray(v) ? v[0] : v));
-  const personal = photos.length > 0 || !!name.trim() || !!line2.trim() || layers.length > 0 || extra.some(([, v]) => v.trim());
+  const made = format && design?.touched ? design : null;
+  const personal = !!made || photos.length > 0 || !!name.trim() || !!line2.trim() || layers.length > 0 || extra.some(([, v]) => v.trim());
   // Something without a printed face gets a blank sheet once the customer draws on it.
   const board = !item.custom && layers.length > 0;
-  const designed = item.custom || board;
+  const designed = !format && (item.custom || board);
   /**
    * The first photo sits in the product's own place. Another one does not push it out:
    * it goes on top as a part that can be moved.
@@ -155,7 +169,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   const takePhotos = (next) => {
     const fresh = next.slice(photos.length);
     const full = plain || (photos.length > 0 && !manyPhotos.has(item.shape));
-    if (!item.custom || !fresh.length || (!full && (fresh.length === 1 || manyPhotos.has(item.shape)))) { setPhotos(next); return; }
+    if (format || !item.custom || !fresh.length || (!full && (fresh.length === 1 || manyPhotos.has(item.shape)))) { setPhotos(next); return; }
     const [stays, goes] = full ? [photos, fresh] : [fresh.slice(0, 1), fresh.slice(1)];
     const added = goes.map((image, i) => pictureLayer(image, layers.length + i));
     setPhotos(stays);
@@ -181,7 +195,13 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   };
   const current = () => {
     const details = [...chosen];
-    if (item.custom) {
+    if (made) {
+      const { name: company, line, phone, more } = made.info;
+      details.push([["Size", "المقاس"], made.format.size.map((n) => Math.round(n) / 10).join(" × ") + " cm"]);
+      if (made.format.clear) details.push([["Colour", "اللون"], previewColours.find(([c]) => c === made.colour)?.[1] || made.colour]);
+      details.push([["On the design", "على التصميم"], [company, line, phone, more].filter((v) => v.trim()).join(" | ")]);
+    }
+    if (item.custom && !format) {
       details.push([["Colour", "اللون"], previewColours.find(([c]) => c === colour)?.[1] || colour]);
       if (name.trim()) details.push([["Name or text", "الاسم أو النص"], name.trim()]);
       if (wordy.has(item.shape) && line2.trim()) details.push([["Second line", "السطر الثاني"], line2.trim()]);
@@ -192,9 +212,11 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     extra.filter(([, v]) => v.trim()).forEach(([label, v]) => details.push([label.trim() ? [label.trim(), label.trim()] : ["Note", "ملاحظة"], v.trim()]));
     // The pictures in the design go along in full quality too.
     const used = layers.filter((l) => l.type === "picture" && l.qr === undefined).map((l) => l.image);
-    return { key: `${item.id}-${Date.now()}`, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, photos: [...new Set([...photos, ...used])], price: priceOf(item.id) };
+    return { key: `${item.id}-${Date.now()}`, made, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, photos: [...new Set([...photos, ...used])], price: priceOf(item.id) };
   };
   const addToOrder = () => {
+    setDesign(null);
+    setRound(round + 1);
     setCart([...cart, { ...current(), preview: personal && designed && canvas.current ? copyCanvas(canvas.current) : null }]);
     setName("");
     setLine2("");
@@ -211,7 +233,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   // whenever the customer has put a photo, a text or an answer on it.
   const open = !cart.length || personal || Object.keys(answers).length > 0;
   const lines = open ? [...cart, current()] : cart;
-  const photoCount = lines.reduce((n, l) => n + l.photos.length, 0);
+  const photoCount = lines.reduce((n, l) => n + l.photos.length + (l.made ? 1 + l.made.sides.length : 0), 0);
   const priced = lines.every((l) => l.price !== undefined);
   const total = lines.reduce((s, l) => s + (l.price || 0) * l.qty, 0);
   const show = (v) => (Array.isArray(v) ? t(v) : v);
@@ -250,6 +272,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
     lines.flatMap((l, i) => {
       const shown = l.preview || (open && i === lines.length - 1 && designed && personal ? canvas.current : null);
       return [
+        ...(l.made && pictures3.current ? pictures3.current(l.made).map((p) => ({ canvas: p.canvas, name: `${number}-${i + 1}-${l.id}-${p.name}` })) : []),
         ...(shown ? [{ canvas: shown, name: `${number}-${i + 1}-${l.id}-design` }] : []),
         ...l.photos.map((p, n) => ({ canvas: p, name: `${number}-${i + 1}-${l.id}-photo-${n + 1}` })),
       ];
@@ -261,6 +284,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
   const savePicture = async () => canvas.current && download(await toBlob(canvas.current), `${number}-${item.id}.png`);
 
 
+  const first = only ? 1 : 2;
   const items = (groups[group] || groups[0]).items;
   const row = "-mx-5 px-5 sm:mx-0 sm:px-0 flex sm:flex-wrap gap-2 relative overflow-x-auto no-scrollbar";
   const step = (n, label) => (
@@ -277,8 +301,8 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
 
   return (
     <div ref={root} className="flex flex-col gap-8 lg:gap-10">
-      <FloatPreview source={() => canvas.current} area={root} />
-      <div className="min-w-0 flex flex-col gap-4">
+      {!format && <FloatPreview source={() => canvas.current} area={root} />}
+      {!only && <div className="min-w-0 flex flex-col gap-4">
         {step(1, t(["Choose a product", "اختر المنتج"]))}
         {shopKeys.length > 1 && (
           <div role="group" aria-label={t(["Shop", "المتجر"])} className={row}>
@@ -304,13 +328,19 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
         {items.length > 6 && !allItems && (
           <button type="button" onClick={() => setAllItems(true)} className={`sm:hidden ${plainButton}`}>{t([`Show all ${items.length}`, `عرض الكل (${items.length})`])}</button>
         )}
-      </div>
+      </div>}
 
       <div ref={studio} className="min-w-0 flex flex-col gap-4 scroll-mt-20 lg:scroll-mt-24">
-        {step(2, item.custom ? t(["Make it yours", "صمّمه على ذوقك"]) : t(["Tell us the details", "أخبرنا بالتفاصيل"]))}
-        <div className="rounded-lg border border-gray-200 bg-white lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start">
+        {step(first, item.custom ? t(["Make it yours", "صمّمه على ذوقك"]) : t(["Tell us the details", "أخبرنا بالتفاصيل"]))}
+        {!only && getMakePage(item.id) && !format && <Link to={makePath(item.id)} className="self-start inline-flex items-center gap-2 min-h-[44px] font-semibold text-maroon underline underline-offset-4">{t(["Make it live on its own page", "أنشئه مباشرة في صفحته"])} <FaArrowRight size={11} aria-hidden="true" className="rtl:rotate-180" /></Link>}
+        {format && (
+          <div className="rounded-lg border border-gray-200 bg-white">
+            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${round}`} format={format} name={t(item.label)} onChange={setDesign} /></Suspense>
+          </div>
+        )}
+        <div className={`rounded-lg border border-gray-200 bg-white ${format ? "" : "lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start"}`}>
           {/* The preview stays in view while the options below it are changed. */}
-          <div className={`sticky top-16 lg:top-24 z-20 flex ${layers.length ? "flex-col gap-1" : "gap-4"} lg:flex-col lg:gap-4 items-center p-3 sm:p-4 lg:p-6 bg-white rounded-t-lg border-b lg:border-b-0 border-gray-200 shadow-[0_6px_12px_-8px_rgba(0,0,0,0.25)] lg:shadow-none`}>
+          {!format && <div className={`sticky top-16 lg:top-24 z-20 flex ${layers.length ? "flex-col gap-1" : "gap-4"} lg:flex-col lg:gap-4 items-center p-3 sm:p-4 lg:p-6 bg-white rounded-t-lg border-b lg:border-b-0 border-gray-200 shadow-[0_6px_12px_-8px_rgba(0,0,0,0.25)] lg:shadow-none`}>
             <div className={`shrink-0 lg:w-full lg:max-w-[460px] ${layers.length ? "w-[min(80vw,38dvh)]" : "w-32 min-[400px]:w-40"}`}>
             <LayerStage layers={layers} chosen={chosenLayer} onChoose={setChosenLayer} onChange={setLayers}>
             <Preview
@@ -337,16 +367,16 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
               </p>
               <button type="button" onClick={savePicture} className="mt-1 min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline"><FaDownload size={12} aria-hidden="true" /> {t(["Save preview", "حفظ المعاينة"])}</button>
             </div>
-          </div>
+          </div>}
 
           <div className="min-w-0 flex flex-col gap-5 p-4 sm:p-6">
             <PhotoDrop
               photos={photos}
               onChange={takePhotos}
-              label={plain ? ["Your photos", "صورك"] : item.custom ? ["Your photo or logo", "صورتك أو شعارك"] : ["Your photos (optional)", "صورك (اختياري)"]}
-              hint={plain ? ["Each photo goes on the product as its own layer. The ones before it stay.", "تُضاف كل صورة على المنتج كطبقة مستقلة وتبقى الصور السابقة."] : photoHint(shop, item)}
+              label={format ? ["Other photos or files for us (optional)", "صور أخرى لنا (اختياري)"] : plain ? ["Your photos", "صورك"] : item.custom ? ["Your photo or logo", "صورتك أو شعارك"] : ["Your photos (optional)", "صورك (اختياري)"]}
+              hint={format ? ["A design you like, or a picture of the place.", "تصميم يعجبك أو صورة للمكان."] : plain ? ["Each photo goes on the product as its own layer. The ones before it stay.", "تُضاف كل صورة على المنتج كطبقة مستقلة وتبقى الصور السابقة."] : photoHint(shop, item)}
             />
-            {item.custom && (
+            {item.custom && !format && (
               <>
                 {!plain && <div className={wordy.has(item.shape) ? "grid sm:grid-cols-2 gap-4" : ""}>
                   <TextField label={wordy.has(item.shape) ? ["Company or name", "اسم الشركة أو الاسم"] : ["Name or text on it", "الاسم أو النص عليه"]} rows={2} value={name} maxLength={160} onChange={setName} />
@@ -355,14 +385,14 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
                 <Swatches label={["Colour", "اللون"]} colors={previewColours} value={colour} onChange={setColour} />
               </>
             )}
-            <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
+            {!format && <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
               <div>
                 <h4 className="font-bold text-ink">{t(["Design it freely", "صمّم بحرية"])}</h4>
                 <p className="mt-1 text-sm text-gray-600">{t(["Add as many texts, pictures and shapes as you like. Drag them on the product; pull the corner to size or turn.", "أضف ما تشاء من النصوص والصور والأشكال. اسحبها على المنتج، واسحب الزاوية لتغيير الحجم أو الدوران."])}</p>
               </div>
               {item.custom && <Tick label={["Start from a plain product and place everything myself", "ابدأ بمنتج فارغ وأضع كل شيء بنفسي"]} checked={plain} onChange={placeMyself} />}
               <LayerPanel layers={layers} chosen={chosenLayer} onChoose={setChosenLayer} onChange={setLayers} ink={darkFace(item.custom ? item.shape : "slip", colour, plain || board) ? "#FFFFFF" : "#1F1D24"} />
-            </div>
+            </div>}
             <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
               {item.fields.map((q) =>
                 q.options ? (
@@ -391,7 +421,7 @@ const OrderBuilder = ({ shopKeys, quote = false }) => {
       </div>
 
       <div className="min-w-0 flex flex-col gap-4">
-        {step(3, quote ? t(["Send for a quotation", "أرسل لطلب عرض السعر"]) : t(["Send your order", "أرسل طلبك"]))}
+        {step(first + 1, quote ? t(["Send for a quotation", "أرسل لطلب عرض السعر"]) : t(["Send your order", "أرسل طلبك"]))}
         <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-6 grid lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] gap-6 lg:gap-10 items-start">
           <div className="min-w-0">
             <p className="font-bold text-ink">{t(["Your order", "طلبك"])} <span className="text-sm font-medium text-gray-500" dir="ltr">{number}</span></p>

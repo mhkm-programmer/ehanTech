@@ -26,9 +26,12 @@ export const designGroups = [
 
 /** The service page a design belongs to: the first of these that its key matches, else its group's. */
 const services = [
+  [/^counterstool$/, "/office-chairs-qatar"], [/^tawla/, "/custom-tawla-tables-qatar"], [/^reception|set-reception/, "/reception-desks-qatar"], [/workstation|cubicle|sixstation|set-office/, "/office-workstations-qatar"], [/^manager|executive|set-manager|standdesk/, "/executive-desks-qatar"],
+  [/^(meeting|boardroom|roundmeeting)$/, "/meeting-tables-qatar"], [/^(filing|filerack|lockers|credenza|pedestal|bookwall|safe|serverrack)$/, "/office-storage-cabinets-qatar"], [/visitorsofa|^waiting/, "/office-sofas-waiting-seats-qatar"],
+  [/^(trainingtable|trainingchair|schooldesk|classroom|whiteboard)$/, "/training-school-furniture-qatar"], [/phonebooth|officepod/, "/office-pods-partitions-qatar"],
   [/^run-seat|sofa|majlis|chester|recliner|armchair|corner$|ottoman|daybed/, "/sofa-sets-qatar"], [/^run-(kitchen|wardrobe|cabinet|shelves|island)|wardrobe|walkin|bookshelf|shelves|cabinet|tv$|slattv|floattv|^display$|chest$|islanddrawers|dishes|pantry|tallunit|hood|ovenwall/, "/wardrobes-cabinets-qatar"],
   [/^run-counter|counter|cashdesk|reception/, "/office-renovation-qatar"], [/bed$|bunk|cot/, "/custom-beds-qatar"], [/curtain/, "/curtains-blinds-qatar"], [/shower/, "/shower-glass-qatar"], [/mirror|vanity|hollywood/, "/mirror-installation-qatar"],
-  [/partition|phonebooth|officepod|divider/, "/glass-partitions-qatar"], [/officechair|waiting/, "/office-chairs-qatar"], [/desk|manager|workstation|meeting|boardroom|executive|cubicle/, "/office-tables-qatar"],
+  [/partition|phonebooth|officepod|divider/, "/glass-partitions-qatar"], [/(office|exec|mesh|staff|visitor)chair$/, "/office-chairs-qatar"], [/desk|meeting/, "/office-tables-qatar"],
   [/glassdoor|bifold|frenchwindow|steeldoor|shopfront/, "/glass-doors-qatar"], [/window/, "/aluminium-windows-qatar"], [/slidinggate|garage|shutter/, "/sliding-gates-qatar"], [/gate|fence|boundary/, "/steel-gates-qatar"], [/wooddoor|doubledoor|archdoor|pivotdoor|barndoor|securitydoor|mashrabiya/, "/carpenters-qatar"], [/slidingdoor/, "/aluminium-doors-qatar"],
   [/glassrail/, "/balustrades-qatar"], [/stairs|spiral|ramp/, "/stairs-service-qatar"], [/pergola|gazebo|sailshade|umbrella/, "/pergola-works-qatar"], [/carport/, "/car-parking-shades-qatar"], [/tent|popup|desert/, "/tents-outdoor-works-qatar"], [/pool|fountain|jacuzzi/, "/construction-work-qatar"],
   [/kiosk|foodcart/, "/kiosk-fabrication-qatar"], [/exhibition|set-event|stepandrepeat|promotable/, "/exhibition-booth-design-qatar"], [/wedding|balloons|photobooth|cake|roundtableevent/, "/wedding-decoration-qatar"], [/stage|podium|ledscreen|dancefloor|entrancearch|crowdline/, "/stage-setup-qatar"],
@@ -46,8 +49,13 @@ export const designs = rows.map(([key, group, slug, en, ar, size, made, opens, p
 const bySlug = new Map(designs.map((d) => [d.slug, d]));
 export const getDesign = (path) => { const m = /^\/designs\/([\w-]+)$/.exec(path.replace(/\/+$/, "")); return (m && bySlug.get(m[1])) || null; };
 export const groupOf = (d) => designGroups.find(([key]) => key === d.group);
+/** Pages that also show the designs of more special ones. */
+const wider = {
+  "/office-furniture-qatar": ["/executive-desks-qatar", "/office-workstations-qatar", "/reception-desks-qatar", "/meeting-tables-qatar", "/office-chairs-qatar", "/office-tables-qatar", "/office-storage-cabinets-qatar"],
+  "/office-tables-qatar": ["/executive-desks-qatar", "/meeting-tables-qatar"], "/furniture-qatar": ["/custom-tawla-tables-qatar"], "/home-furniture-qatar": ["/custom-tawla-tables-qatar"],
+};
 /** The designs made by a service, or its group's. */
-export const designsFor = (path) => designs.filter((d) => d.service === path);
+export const designsFor = (path) => designs.filter((d) => d.service === path || wider[path]?.includes(d.service));
 /** Others to look at: of the same service first, then of the same group. */
 export const similar = (d, most = 8) => {
   const near = (list) => { const at = list.indexOf(d); return [...list.slice(at + 1), ...list.slice(0, at)]; };

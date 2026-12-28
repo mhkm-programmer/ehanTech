@@ -5,6 +5,9 @@
 //   text     text, colour, font, bold, back (a colour behind it, or "")
 //   picture  image, ratio (height / width), mask: none | round | circle; qr: the code's text
 //   shape    shape, colour, ratio, hollow
+//   arc      text, colour, font, bold, letter (height of the letters), low (along the bottom): words round a circle `size` wide
+// `role` says which of the customer's details a layer shows (printTemplates.js), `side` "left" or
+// "right" that a text keeps that edge when its words change, `slot` that a picture keeps its shape.
 
 export const fonts = [
   ["plain", ["Modern", "عصري"], '"Readex Pro", system-ui, sans-serif'],
@@ -29,11 +32,29 @@ const linesOf = (l) => (l.text || " ").split("\n");
 
 /** Width and height of a layer before it is turned. */
 export const extent = (l) => {
+  if (l.type === "arc") return [l.size, l.size];
   if (l.type !== "text") return [l.size, l.size * l.ratio];
   const c = measure();
   c.font = fontOf(l);
   const pad = l.back ? l.size * 0.5 : l.size * 0.1;
   return [Math.max(...linesOf(l).map((line) => c.measureText(line).width), l.size * 0.4) + pad, linesOf(l).length * l.size * 1.25 + (l.back ? l.size * 0.2 : 0)];
+};
+
+/** A text layer with other words; one that is lined up at a side stays there. `sx` as in `spread`. */
+export const retext = (l, text, sx = 1) => {
+  const next = { ...l, text };
+  if (l.type !== "text" || !l.side) return next;
+  const by = (extent(next)[0] - extent(l)[0]) / 2;
+  return { ...next, x: l.x + (l.side === "left" ? by : -by) / sx };
+};
+/** A picture cut to a shape: `ratio` is height over width. */
+export const covered = (image, ratio) => {
+  const [w, h] = [image.width, image.height];
+  const [cw, ch] = h / w > ratio ? [w, w * ratio] : [h / ratio, h];
+  const canvas = document.createElement("canvas");
+  [canvas.width, canvas.height] = [Math.max(Math.round(cw), 1), Math.max(Math.round(ch), 1)];
+  canvas.getContext("2d").drawImage(image, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, canvas.width, canvas.height);
+  return canvas;
 };
 
 /**
@@ -114,6 +135,24 @@ export const drawLayer = (c, l) => {
     c.textBaseline = "middle";
     const lines = linesOf(l);
     lines.forEach((line, i) => c.fillText(line, 0, (i - (lines.length - 1) / 2) * l.size * 1.25));
+  } else if (l.type === "arc") {
+    c.font = `${l.bold ? 700 : 400} ${l.letter}px ${fonts.find(([k]) => k === l.font)?.[2] || fonts[0][2]}`;
+    c.fillStyle = l.colour;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    // Joined writing keeps its words whole; other letters turn one by one.
+    const pieces = /[\u0600-\u06FF]/.test(l.text) ? l.text.split(/(\s+)/).filter(Boolean).reverse() : [...l.text];
+    const r = l.size / 2 - l.letter / 2;
+    const wide = pieces.map((p) => c.measureText(p).width + l.letter * 0.1);
+    let angle = -wide.reduce((a, b) => a + b, 0) / r / 2;
+    pieces.forEach((p, i) => {
+      const a = angle + wide[i] / r / 2;
+      angle += wide[i] / r;
+      c.save();
+      if (l.low) { c.rotate(-a); c.translate(0, r); } else { c.rotate(a); c.translate(0, -r); }
+      c.fillText(p, 0, 0);
+      c.restore();
+    });
   } else if (l.type === "picture") {
     if (l.mask && l.mask !== "none") {
       outline(c, l.mask, w, h);

@@ -3,7 +3,6 @@ import { FaCheck } from "react-icons/fa";
 import PageHero from "./PageHero";
 import PageTitle from "./PageTitle";
 import ProcessSteps from "./ProcessSteps";
-import ContactCta from "./ContactCta";
 import { navGroups } from "../../data/navigation";
 import { getPageMedia } from "../../data/media";
 import { normalizePath } from "../../data/seo";
@@ -71,7 +70,6 @@ const ArabicServicePage = () => {
       </section>
 
       <ProcessSteps />
-      <ContactCta />
     </>
   );
 };

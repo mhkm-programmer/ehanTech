@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { FaCut, FaPlus } from "react-icons/fa";
 import { components, fills } from "./partTools";
+import { kinds } from "./modelParts";
 import { round, small } from "./modelWords";
 import { Slider, Stepper, LateField } from "./controls";
 import { SelectField } from "./ui";
@@ -53,7 +54,13 @@ export const OpeningBox = ({ size: [w, h], onOpening }) => {
 
 /** Ready components that are put on what is chosen. */
 export const ComponentShelf = ({ onAdd }) => (
+  <div className="flex flex-col gap-3">
   <div className="flex flex-wrap gap-1.5">
     {components.map(([key, name]) => <button key={key} type="button" onClick={() => onAdd(key)} className={`${small} !min-h-[38px]`}><FaPlus size={10} aria-hidden="true" /> {t(name)}</button>)}
+  </div>
+  <p className="text-sm font-medium text-gray-700">{t(["Or any shape, put on top of it", "أو أي شكل يوضع فوقه"])}</p>
+  <div className="flex flex-wrap gap-1.5">
+    {kinds.map(([key, name]) => <button key={key} type="button" onClick={() => onAdd(`own:${key}`)} className={`${small} !min-h-[38px]`}>{t(name)}</button>)}
+  </div>
   </div>
 );

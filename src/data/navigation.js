@@ -6,6 +6,7 @@
 
 import { toolLinks } from "./tools.js";
 import { portfolioPages, portfolioPath } from "./portfolio.js";
+import { officePages } from "./furniturePages.js";
 
 export { toolLinks };
 
@@ -109,9 +110,16 @@ export const navGroups = [
           { label: "Sofa Sets", to: "/sofa-sets-qatar" },
           { label: "Custom Beds", to: "/custom-beds-qatar" },
           { label: "Wardrobes & Cabinets", to: "/wardrobes-cabinets-qatar" },
-          { label: "Office Furniture", to: "/office-furniture-qatar" },
-          { label: "Office Tables", to: "/office-tables-qatar" },
+          { label: "Custom Tawla Tables", to: "/custom-tawla-tables-qatar" },
+        ],
+      },
+      {
+        label: "Office Furniture",
+        to: "/office-furniture-qatar",
+        items: [
           { label: "Office Chairs", to: "/office-chairs-qatar" },
+          { label: "Office Tables", to: "/office-tables-qatar" },
+          ...officePages.map((f) => ({ label: f.label[0], to: f.to })),
         ],
       },
     ],
@@ -261,6 +269,6 @@ export function getTrail(pathname) {
 
 /** Shown before anything is typed, and on the "page not found" page. */
 export const popular = [
-  "/curtains-blinds-qatar", "/wardrobes-cabinets-qatar", "/sofa-sets-qatar", "/majlis-tents-qatar",
+  "/curtains-blinds-qatar", "/custom-tawla-tables-qatar", "/wardrobes-cabinets-qatar", "/office-furniture-qatar",
   "/mobile-computer-repair-qatar", "/printing-services-qatar", "/ac-maintenance-qatar", "/design-your-product-qatar",
 ].map((to) => allLinks.find((l) => l.to === to));

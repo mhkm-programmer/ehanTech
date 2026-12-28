@@ -10,6 +10,7 @@
 // Prices: put them in src/data/rates.js as "shop:<id>": [price, "pc"]. An item without
 // one says "Price on WhatsApp".
 
+import { furniturePages } from "./furniturePages.js";
 const f = (key, label, options) => ({ key, label, options });
 // Each option is [key, [English, Arabic]]. A plain word is the same in both.
 const list = (...words) => words.map((w) => (Array.isArray(w) ? [w[0], w] : [w, [w, w]]));
@@ -271,8 +272,9 @@ export const shops = {
         item("bed", ["Custom bed", "سرير حسب الطلب"], [f("size", ["Size", "المقاس"], list(["Single 90 × 190", "مفرد 90 × 190"], ["Queen 160 × 200", "كوين 160 × 200"], ["King 180 × 200", "كينغ 180 × 200"], ["Super king 200 × 200", "سوبر كينغ 200 × 200"], ["Bunk bed", "سرير طابقين"])), f("head", ["Headboard", "ظهر السرير"], list(["Padded fabric", "قماش مبطن"], ["Leather", "جلد"], ["Wood", "خشب"], ["With lights", "مع إضاءة"])), f("storage", ["Storage", "التخزين"], list(["None", "بدون"], ["Drawers under the bed", "أدراج أسفل السرير"], ["Lift-up storage", "تخزين بالرفع"])), material, finish]),
         item("dressing", ["Dressing table", "تسريحة"], [f("mirror", ["Mirror", "المرآة"], list(["Plain mirror", "مرآة عادية"], ["Mirror with lights", "مرآة بإضاءة"], ["Round mirror", "مرآة دائرية"])), f("drawers", ["Drawers", "الأدراج"], list(["2", "2"], ["3", "3"], ["4 or more", "4 أو أكثر"])), f("size", ["Width (cm)", "العرض (سم)"]), material, finish]),
         item("sofa", ["Sofa or majlis", "كنب أو مجلس"], [f("type", ["Type", "النوع"], list(["3 + 2 + 1 set", "طقم 3 + 2 + 1"], ["L-shaped sofa", "كنب زاوية"], ["Arabic majlis", "مجلس عربي"], ["Sofa bed", "كنبة سرير"])), f("fabric", ["Cover", "التنجيد"], list(["Fabric", "قماش"], ["Velvet", "مخمل"], ["Leather", "جلد"])), colour, f("size", ["Room size or seat count", "مقاس الغرفة أو عدد المقاعد"])]),
+        item("tawla", ["Custom tawla", "طاولة حديد أو خشب"], [f("type", ["Type", "النوع"], list(["Dining table", "طاولة طعام"], ["Majlis or coffee table", "طاولة مجلس أو قهوة"], ["Garden table", "طاولة حديقة"], ["Restaurant tables", "طاولات مطعم"], ["Workshop table", "طاولة ورشة"])), f("made", ["Made of", "الخامة"], list(["Steel and wood", "حديد وخشب"], ["All wood", "خشب كامل"], ["All steel", "حديد كامل"], ["Steel and marble", "حديد ورخام"], ["Steel and glass", "حديد وزجاج"])), f("size", ["Length × width × height (cm)", "الطول × العرض × الارتفاع (سم)"]), finish]),
         item("table", ["Table", "طاولة"], [f("type", ["Type", "النوع"], list(["Dining table", "طاولة طعام"], ["Coffee table", "طاولة قهوة"], ["Office desk", "مكتب"], ["Meeting table", "طاولة اجتماعات"], ["Reception counter", "كاونتر استقبال"])), f("top", ["Top", "السطح"], list(["Wood", "خشب"], ["Marble", "رخام"], ["Glass", "زجاج"], ["Laminate", "لامينيت"])), f("size", ["Size (cm) or seats", "المقاس (سم) أو عدد المقاعد"]), finish]),
-        item("office", ["Office furniture", "أثاث مكتبي"], [f("what", ["What you need", "المطلوب"], list(["Workstations", "محطات عمل"], ["Manager desk", "مكتب مدير"], ["Filing cabinets", "خزائن ملفات"], ["Chairs", "كراسي"], ["Full office", "مكتب كامل"])), f("count", ["How many people", "عدد الأشخاص"]), finish]),
+        item("office", ["Office furniture", "أثاث مكتبي"], [f("what", ["What you need", "المطلوب"], list(["Workstations", "محطات عمل"], ["Manager desk", "مكتب مدير"], ["Reception desk", "مكتب استقبال"], ["Meeting table", "طاولة اجتماعات"], ["Filing cabinets or lockers", "خزائن ملفات أو لوكرات"], ["Chairs", "كراسي"], ["Sofa or waiting seats", "كنب أو مقاعد انتظار"], ["Training room", "غرفة تدريب"], ["Booth or partition", "كابينة أو قاطع"], ["Full office", "مكتب كامل"])), f("count", ["How many people", "عدد الأشخاص"]), finish]),
         item("curtain", ["Curtains or blinds", "ستائر"], [f("type", ["Type", "النوع"], list(["Curtains", "ستائر قماش"], ["Blackout", "ستائر معتمة"], ["Roller blinds", "ستائر رول"], ["Motorised", "ستائر كهربائية"])), f("size", ["Window width × height (cm)", "عرض النافذة × الارتفاع (سم)"]), colour]),
       ],
     },
@@ -324,6 +326,7 @@ export const pageShops = {
   "/custom-beds-qatar": ["furniture"],
   "/wardrobes-cabinets-qatar": ["furniture"],
   "/office-furniture-qatar": ["furniture"],
+  ...Object.fromEntries(furniturePages.filter((f) => f.to !== "/custom-tawla-tables-qatar").map((f) => [f.to, ["furniture"]])),
 };
 
 export const shopNames = {

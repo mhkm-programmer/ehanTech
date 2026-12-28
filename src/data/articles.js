@@ -3,6 +3,20 @@
 // `photoOf` borrows the banner photo of another page (see media.js).
 export const articles = [
   {
+    slug: "how-to-write-a-cheque-in-qatar",
+    photoOf: "/typing-center-qatar",
+    service: "/cheque-writer-qatar",
+    title: ["How to write a cheque in Qatar without mistakes", "كيف تكتب شيكاً في قطر بدون أخطاء"],
+    summary: ["The name, the date, the amount in words and the crossing: what to check on a cheque before you sign it.", "الاسم والتاريخ والمبلغ كتابة والتسطير: ما يجب مراجعته في الشيك قبل توقيعه."],
+  },
+  {
+    slug: "choosing-a-tawla-hadid-or-khashab",
+    photoOf: "/custom-tawla-tables-qatar",
+    service: "/custom-tawla-tables-qatar",
+    title: ["Hadid or khashab: choosing a tawla for your home", "حديد أم خشب: كيف تختار طاولة لمنزلك"],
+    summary: ["Steel, wood or both? Sizes, tops and legs explained for dining rooms, majlis, offices and gardens in Qatar.", "حديد أم خشب أم الاثنان؟ شرح المقاسات والأسطح والأرجل لغرف الطعام والمجالس والمكاتب والحدائق في قطر."],
+  },
+  {
     slug: "villa-renovation-checklist-qatar",
     photoOf: "/villa-renovation-qatar",
     service: "/villa-renovation-qatar",

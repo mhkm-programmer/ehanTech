@@ -4,7 +4,7 @@ import {
   FaBatteryFull, FaBatteryHalf, FaBolt, FaBook, FaBroom, FaBullhorn, FaCalculator, FaCamera, FaCameraRetro, FaCar, FaCopy,
   FaCropAlt, FaCube, FaDatabase, FaDesktop, FaDownload, FaDraftingCompass, FaEdit, FaEnvelopeOpenText, FaEraser, FaFan, FaFileAlt,
   FaFileInvoiceDollar, FaFilePdf, FaFileWord, FaFire, FaGamepad, FaGift, FaHdd, FaHeadphones, FaHistory, FaHome, FaIdCard, FaImage,
-  FaKeyboard, FaLanguage, FaLayerGroup, FaMagic, FaMemory, FaMicrochip, FaMobileAlt, FaMoneyCheckAlt, FaNetworkWired, FaPalette,
+  FaKeyboard, FaLanguage, FaLayerGroup, FaMagic, FaMemory, FaMicrochip, FaMobileAlt, FaMoneyCheck, FaMoneyCheckAlt, FaNetworkWired, FaPalette,
   FaPen, FaPencilRuler, FaPlug, FaPortrait, FaPrint, FaQrcode, FaReceipt, FaRing, FaRulerCombined, FaSearch, FaServer, FaShieldAlt,
   FaShoppingCart, FaSmile, FaTachometerAlt, FaTint, FaTools, FaTruck, FaTv, FaUserCircle, FaUserTie, FaVideo, FaVirusSlash, FaVolumeUp, FaWifi,
   FaWindows,
@@ -27,7 +27,7 @@ export const toolIcons = {
   "/tools": FaTools, "/design-your-product-qatar": FaPalette, "/3d-model-maker-qatar": FaCube, "/home-design-3d-qatar": FaHome, "/pdf-editor-qatar": FaEdit, "/material-calculator-qatar": FaCalculator, "/measuring-tools-qatar": FaRulerCombined,
   "/floor-plan-drawing-qatar": FaDraftingCompass, "/get-quotation-qatar": FaFileInvoiceDollar, "/quotation-invoice-receipt-maker-qatar": FaReceipt, "/cv-maker-qatar": FaUserTie,
   "/letter-maker-qatar": FaEnvelopeOpenText, "/passport-photo-maker-qatar": FaPortrait, "/background-remover-qatar": FaEraser, "/image-tools-qatar": FaImage,
-  "/image-resize-pdf-tools-qatar": FaCropAlt, "/salary-slip-wps-qatar": FaMoneyCheckAlt, "/text-qr-barcode-tools-qatar": FaQrcode, "/photo-restoration-qatar": FaHistory,
+  "/image-resize-pdf-tools-qatar": FaCropAlt, "/cheque-writer-qatar": FaMoneyCheck, "/salary-slip-wps-qatar": FaMoneyCheckAlt, "/text-qr-barcode-tools-qatar": FaQrcode, "/photo-restoration-qatar": FaHistory,
   "/print-design-quotation-qatar": FaPrint, "/social-media-ads-maker-qatar": FaBullhorn, "/pdf-word-converter-qatar": FaFilePdf, "/language-converter-qatar": FaLanguage,
   "/daily-calculators-qatar": FaCalculator, "/text-avatar-maker-qatar": FaSmile,
 };

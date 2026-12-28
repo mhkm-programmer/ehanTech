@@ -4,6 +4,8 @@ import PageHero from "./reusable/PageHero";
 import LinkPicture from "./reusable/LinkPicture";
 import SiteSearch from "./share/SiteSearch";
 import { articles } from "../data/articles";
+import { makePages } from "../data/makePages";
+import { shopNames } from "../data/shop";
 import { companyLinks, navGroups } from "../data/navigation";
 import { portfolioPages, portfolioPath } from "../data/portfolio";
 import { getToolPage, toolGroups } from "../data/tools";
@@ -15,7 +17,7 @@ const more = [
   ...toolGroups.map((g) => ({ label: g.label, items: g.tools.map(getToolPage).map((p) => ({ label: p.label, to: p.to })) })),
   { label: "Blog", items: articles.map((a) => ({ label: a.title, to: `/blog/${a.slug}` })) },
 ];
-const groups = [...navGroups.map((g) => ({ label: g.label, parts: g.divisions })), { label: ["Tools, work and company", "الأدوات والأعمال والشركة"], parts: more }];
+const groups = [...navGroups.map((g) => ({ label: g.label, parts: g.divisions })), { label: ["Design and order online", "صمّم واطلب أونلاين"], parts: ["printing", "photo", "typing"].map((shop) => ({ label: shopNames[shop], to: makePages.find((m) => m.shop === shop).home, items: makePages.filter((m) => m.shop === shop) })) }, { label: ["Tools, work and company", "الأدوات والأعمال والشركة"], parts: more }];
 
 /** Every page of the site, for people. The one for search engines is /sitemap.xml. */
 const Sitemap = () => (

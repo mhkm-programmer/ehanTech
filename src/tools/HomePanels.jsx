@@ -270,7 +270,7 @@ export const BuildingShelf = ({ onAdd }) => (
   </div>
 );
 
-export const ChangePanel = ({ room, side, hole, thing, several, partIds, actions, floor, onFloor, onSide, onAddHole, onFail, onSelect, onParts, onSeveral, onRoom, onHole, onThing, onFurnish, onEmpty, onCopy, onRemove, onStyle }) => {
+export const ChangePanel = ({ room, side, hole, thing, several, partIds, actions, floor, onFloor, onSide, onAddHole, onFail, onSelect, onParts, onSeveral, onRoom, onHole, onThing, onFurnish, onEmpty, onCopy, onRemove, onStyle, onAdd }) => {
   if (room) return <RoomEdit room={room} side={side} floor={floor} onSide={onSide} onFloor={onFloor} onHole={onAddHole} onFail={onFail} onSelect={onSelect} onChange={onRoom} onFurnish={onFurnish} onEmpty={onEmpty} onRemove={onRemove} />;
   if (hole) return <HoleEdit hole={hole} floor={floor} onFloor={onFloor} onSelect={onSelect} onFail={onFail} onChange={onHole} onRemove={onRemove} />;
   if (several.length > 1) return <SeveralEdit things={several} on={onSeveral} />;
@@ -278,6 +278,12 @@ export const ChangePanel = ({ room, side, hole, thing, several, partIds, actions
   return (
     <div className="flex flex-col gap-4">
       <p className="text-gray-700">{t(["Tap a room, a wall, a door or a piece of furniture, on the plan or in 3D, to change it. Tap furniture again in 3D to choose one part of it.", "اضغط على غرفة أو جدار أو باب أو قطعة أثاث في المخطط أو العرض ثلاثي الأبعاد لتعديلها. اضغط على الأثاث مرة أخرى في العرض لاختيار جزء منه."])}</p>
+      <button type="button" onClick={onAdd} className={`${small} self-start`}><FaPlus size={12} aria-hidden="true" /> {t(["Add furniture or a building part", "أضف أثاثاً أو عنصر بناء"])}</button>
+      {[[["Furniture on this floor", "أثاث هذا الطابق"], floor.things.map((q) => ["thing", q.id, q.name])], [["Rooms", "الغرف"], floor.rooms.map((r) => ["room", r.id, r.name])], [["Doors and windows", "الأبواب والنوافذ"], floor.holes.map((q) => ["hole", q.id, holeKind(q.kind)[1]])]].map(([title, list], i) => list.length > 0 && (
+        <Fold key={title[0]} title={title} open={!i}>
+          <ul className="max-h-64 overflow-y-auto relative">{list.map(([kind, id, name]) => <li key={id}><button type="button" onClick={() => onSelect({ kind, id })} className="w-full min-h-[42px] px-2 flex items-center justify-between gap-2 text-start text-sm border-b border-gray-100 hover:text-maroon">{t(name)} <span className="text-maroon font-semibold">{t(["Change", "تعديل"])}</span></button></li>)}</ul>
+        </Fold>
+      ))}
       <div>
         <h4 className="mb-2 text-sm font-semibold text-ink">{t(["Colours of all the furniture", "ألوان الأثاث كله"])}</h4>
         <StyleRow onPick={onStyle} />

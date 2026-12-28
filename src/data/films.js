@@ -3,7 +3,7 @@
 
 /** On the home page: [design, how it moves (tools/modelMoves.js), where it stands] */
 export const homeFilms = [
-  ["set-majlis", "tour", "room"], ["kitchenl", "open", "tiles"], ["wardrobe", "build", "room"], ["set-perfume", "close", "shop"],
+  ["set-majlis", "tour", "room"], ["tawlalive", "apart", "room"], ["kitchenl", "open", "tiles"], ["wardrobe", "build", "room"], ["set-perfume", "close", "shop"],
   ["archdoor", "open", "desert"], ["set-garden", "tour", "garden"], ["sofa3", "colours", "room"], ["chest", "apart", "studio"],
 ];
 
@@ -16,7 +16,16 @@ export const pageFilms = {
   "/carpenters-qatar": ["wardrobe", "kitchen", "bookwall", "wooddoor"],
   "/office-furniture-qatar": ["set-office", "set-manager", "reception", "lockers"],
   "/office-tables-qatar": ["desk", "manager", "meeting", "standdesk", "workstation"],
-  "/office-chairs-qatar": ["officechair", "waiting", "chairone"],
+  "/office-chairs-qatar": ["execchair", "meshchair", "officechair", "counterstool"],
+  "/custom-tawla-tables-qatar": ["tawlasteel", "tawlalive", "tawlaround", "tawlagarden"],
+  "/executive-desks-qatar": ["executivel", "set-manager", "manager", "credenza"],
+  "/office-workstations-qatar": ["sixstation", "workstation", "cubicle", "set-office"],
+  "/reception-desks-qatar": ["receptioncurve", "reception", "receptionsmall", "set-reception"],
+  "/meeting-tables-qatar": ["boardroom", "roundmeeting", "meeting", "officepod"],
+  "/office-storage-cabinets-qatar": ["filing", "lockers", "credenza", "bookwall"],
+  "/office-sofas-waiting-seats-qatar": ["visitorsofa", "chesterfield", "waiting"],
+  "/training-school-furniture-qatar": ["classroom", "trainingtable", "trainingchair"],
+  "/office-pods-partitions-qatar": ["officepod", "phonebooth", "partition"],
   "/office-renovation-qatar": ["set-reception", "set-office", "phonebooth", "partition"],
   "/villa-renovation-qatar": ["set-majlis", "set-kitchen", "set-bath", "boundary"],
   "/curtains-blinds-qatar": ["curtainset", "set-guest"],
