@@ -142,10 +142,11 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   /** Another product takes the place of the chosen one, or of the only one there is. */
   const chooseProduct = (name, values) => {
     const all = layers.filter((l) => l.type === "product");
-    const old = beside ? null : selected?.type === "product" ? selected : all.length === 1 ? all[0] : null;
+    const old = beside === true ? null : selected?.type === "product" ? selected : beside === "one" && all.length > 1 ? null : all[0];
     if (!old) { addProduct(name, null, values); return; }
-    const rest = layers.filter((l) => l !== old);
-    const scene = sceneFor(name, all.length - 1);
+    // Another design begins without the words, logos and products of the one before. Undo brings them back.
+    const rest = beside === "one" ? layers.filter((l) => l !== old) : [];
+    const scene = sceneFor(name, beside === "one" ? all.length - 1 : 0);
     const picture = scene ? sceneCanvas(scene) : base;
     let layer = { ...productLayer(name, values?.style, picture), ...values };
     if (ownPhoto) [layer] = fitToPhoto([layer], base);
@@ -154,7 +155,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     edit((d) => {
       const others = scene ? onNewPhoto(rest, base, picture) : rest;
       const next = [...others];
-      next.splice(layers.indexOf(old), 0, layer);
+      next.splice(beside === "one" ? layers.indexOf(old) : 0, 0, layer);
       return { ...d, scene: scene || d.scene, layers: next };
     });
     setSelectedId(layer.id);
@@ -165,7 +166,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     const room = sceneCanvas("room");
     const items = (ownPhoto ? fitToPhoto(roomLayers(key, base), base) : roomLayers(key, room)).map((l) => ({ ...l, ofRoom: true }));
     // What the customer added stays in front; only the furniture of an earlier ready room goes.
-    const mine = history.past.length ? layers.filter((l) => !l.ofRoom) : [];
+    const mine = beside === true && history.past.length ? layers.filter((l) => !l.ofRoom) : [];
     edit((d) => ({ ...d, ...(ownPhoto ? {} : { scene: "room", photo: null, plain: false, original: undefined, look: undefined }), layers: [...items, ...(ownPhoto ? mine : onNewPhoto(mine, base, room))] }));
     setSelectedId(null);
     setCut(null);
@@ -175,7 +176,8 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     try {
       const { modelPicture } = await import("./modelPicture");
       const layer = { ...imageLayer(modelPicture(parts), base, 0.5), title: t(name || ["3D product", "منتج ثلاثي الأبعاد"]), model: { parts, turn: 30, high: 14 } };
-      const old = beside ? null : selected?.type === "product" || selected?.model ? selected : null;
+      if (!beside) { edit((d) => ({ ...d, layers: [layer] })); setSelectedId(layer.id); setView("photo"); return; }
+      const old = beside === "one" && (selected?.type === "product" || selected?.model) ? selected : null;
       if (!old) { add(layer); return; }
       const [a, b] = [centre(old.quad), centre(layer.quad)];
       layer.quad = moveQuad(layer.quad, a[0] - b[0], a[1] - b[1]);
@@ -682,6 +684,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
               resize={resize}
               onProduct={chooseProduct}
               beside={beside}
+              one={layers.filter((l) => l.type === "product" || l.model).length > 1}
               onBeside={setBeside}
               cropTo={(crop) => editLayer(selectedId, (l) => ({ crop, quad: cropQuad(l.quad, l.crop, crop) }), "crop")}
               onAlign={(where) => change({ quad: alignQuad(selected.quad, where) })}
@@ -697,6 +700,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
               onProduct={chooseProduct}
               onModel={addModel}
               beside={beside}
+              one={layers.filter((l) => l.type === "product" || l.model).length > 1}
               onBeside={setBeside}
               onRoom={addRoom}
               onText={() => addText()}

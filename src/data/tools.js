@@ -97,8 +97,8 @@ export const toolPages = [
   {
     to: "/redesign-photo-qatar",
     steps: [
-      ["Open a photo of a room, building, shop or cabinet, or a PDF. Press Find doors and windows, or add the thing you want to change.", "افتح صورة غرفة أو مبنى أو محل أو خزانة أو ملف PDF. اضغط ابحث عن الأبواب والنوافذ أو أضف الشيء الذي تريد تغييره."],
-      ["Drag the four corners onto it, then choose a floor, paint, wallpaper, door, window, glass, curtain or your own picture.", "اسحب الزوايا الأربع إليه، ثم اختر أرضية أو دهاناً أو ورق جدران أو باباً أو نافذة أو زجاجاً أو ستارة أو صورتك."],
+      ["Open a photo of a room, building, shop or cabinet, or a PDF. Tap a wall, floor, door or window to choose it, or draw round a sofa or lamp to choose all of it.", "افتح صورة غرفة أو مبنى أو محل أو خزانة أو ملف PDF. اضغط على جدار أو أرضية أو باب أو نافذة لتحديدها، أو ارسم خطاً حول كنبة أو مصباح لتحديده كاملاً."],
+      ["Say what it should become: a new floor, paint, tiles, fabric, door, window or glass. You can also merge parts, split one, move it, copy it or take it away.", "اختر ماذا يصبح: أرضية جديدة أو دهان أو بلاط أو قماش أو باب أو نافذة أو زجاج. ويمكنك دمج الأجزاء أو تقسيمها أو نقلها أو نسخها أو إزالتها."],
       ["Compare before and after, save it, or send both to us for a price.", "قارن قبل وبعد، واحفظ الصورة أو أرسلها إلينا لمعرفة السعر."],
     ],
     photoOf: "/villa-renovation-qatar",

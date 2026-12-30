@@ -186,7 +186,8 @@ const ModelMaker = () => {
   };
   /** Another product takes the place of the chosen one, or of the only one there is. */
   const pick = (made, name, item) => {
-    const old = beside || item?.kind ? [] : free.length ? free : things.length === 1 && !parts[0].locked ? parts : [];
+    // The whole design makes room, with everything that was added to it. "Only the chosen one" changes one of several.
+    const old = beside === true || item?.kind ? [] : beside === "one" && free.length ? parts.filter((p) => free.some((q) => (q.group || q.id) === (p.group || p.id))) : parts;
     if (!old.length) { add(made, name); return; }
     const gone = new Set(old.map((p) => p.id));
     const [from, to] = [boundsOfAll(old), boundsOfAll(made)];
@@ -196,9 +197,11 @@ const ModelMaker = () => {
     if (!insert(next, [...gone])) return;
     setIds(next.map((p) => p.id));
     setOpen([]);
-    if (alone) look(views[0][2]);
+    if (alone) { cleanUp(); look(views[0][2]); }
   };
-  const begin = (next) => { edit(() => next); setIds([]); setOpen([]); look(views[0][2]); };
+  /** What belonged to the design before: its section, its measurements, its pictures and its notes. */
+  const cleanUp = () => { setCut(["", 0.5]); setTool("move"); line.current = []; stage.current?.tape(); setReal(null); setPhoto(null); setWho((q) => ({ ...q, notes: "", qty: "1" })); };
+  const begin = (next) => { edit(() => next); setIds([]); setOpen([]); cleanUp(); look(views[0][2]); };
   const drop = (gone) => { edit((all) => all.filter((p) => !gone.includes(p.id))); setIds((was) => was.filter((id) => !gone.includes(id))); };
   const remove = () => drop(free.map((p) => p.id));
   /** Hides, locks or names parts, chosen or not. */
@@ -526,8 +529,8 @@ const ModelMaker = () => {
           <div className="p-4 sm:p-5 flex flex-col gap-3">
             <div>
               <h3 className="mb-2 font-bold text-ink">{t(["Choose a product", "اختر منتجاً"])}</h3>
-              <ReplaceChoice beside={beside} onChange={setBeside} />
-              <p className="mt-2 text-sm text-gray-700">{beside ? t(["Each one you choose is added beside the others.", "كل منتج تختاره يُضاف بجانب ما قبله."]) : t(["The one you choose takes the place of the last one.", "المنتج الذي تختاره يحل محل السابق."])}</p>
+              <ReplaceChoice beside={beside} onChange={setBeside} one={things.length > 1} />
+              <p className="mt-2 text-sm text-gray-700">{beside === "one" ? t(["Choose a product in the design, then its replacement here. The others stay.", "حدد منتجاً في التصميم ثم اختر بديله هنا، والباقي يبقى كما هو."]) : beside ? t(["Each one you choose is added beside the others.", "كل منتج تختاره يُضاف بجانب ما قبله."]) : t(["The one you choose takes the place of the last one.", "المنتج الذي تختاره يحل محل السابق."])}</p>
             </div>
             <details className="border-y border-gray-200 py-1">
               <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Build it from your own parts", "ابنِه من قطعك الخاصة"])}</summary>

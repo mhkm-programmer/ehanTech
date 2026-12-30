@@ -54,18 +54,23 @@ export const designPictures = (design) => [
  * The live editor of a printed product. Every piece of a ready design can be changed, moved
  * or removed. `onChange(design)` hears of each change: { format, sides, colour, info, touched }.
  */
-const PrintStudio = ({ format: given, name, onChange }) => {
+const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep }) => {
   // The same format stays the same object, so nothing is drawn twice.
   const key = JSON.stringify(given);
   const format = useMemo(() => JSON.parse(key), [key]);
   const ready = templatesFor(format.family);
   const [state, dispatch] = useReducer(reducer, null, () => {
-    const info = { ...sampleInfo(), ...remember.get("print-info", {}), logo: null };
+    // Every product begins clean. What was made before for this one comes back.
+    if (kept) return kept;
+    const info = { ...sampleInfo(), logo: null };
     const look = { template: ready[0][0], palette: "maroon" };
     const colour = "#FFFFFF";
     return { past: [], future: [], now: { info, look, colour, own: false, sides: makeSides(format, look.template, look.palette, info, colour) } };
   });
   const { now } = state;
+  const [other, setOther] = useState(() => kept?.other || {}); // what was made of each ready design, by its name
+  const plainInfo = useMemo(() => ({ ...sampleInfo(), logo: null }), []);
+  const plainWords = useMemo(() => { const { logo, ...words } = plainInfo; return JSON.stringify(words); }, [plainInfo]); // eslint-disable-line no-unused-vars
   const [at, setAt] = useState(0);
   const [view, setView] = useState("design"); // or "finished"
   const [chosen, setChosen] = useState(null);
@@ -91,10 +96,33 @@ const PrintStudio = ({ format: given, name, onChange }) => {
   const tell = useRef(onChange);
   tell.current = onChange;
   useEffect(() => { tell.current({ format, sides: now.sides, colour: now.colour, info: now.info, look: now.look, touched }); }, [format, now, touched]);
-  useEffect(() => { if (touched) { const { logo, ...kept } = now.info; remember.set("print-info", kept); } }, [now.info, touched]); // eslint-disable-line no-unused-vars
+  // The name, phone and address are kept for the button "Use my details", never put in by themselves.
+  const [mine] = useState(() => remember.get("print-info", null));
+  useEffect(() => { if (touched) { const { logo, ...words } = now.info; if (JSON.stringify(words) !== plainWords) remember.set("print-info", words); } }, [now.info, touched, plainWords]); // eslint-disable-line no-unused-vars
+  const last = useRef(null);
+  last.current = touched ? { ...state, other } : null;
+  const keep = useRef(onKeep);
+  keep.current = onKeep;
+  useEffect(() => () => keep.current?.(last.current), []);
 
   const setLayers = (next) => edit((d) => { const i = Math.min(at, d.sides.length - 1); const layers = typeof next === "function" ? next(d.sides[i].layers) : next; return { ...d, own: true, sides: d.sides.map((s, k) => (k === i ? { ...s, layers } : s)) }; }, `layers ${at}`);
-  const setLook = (look) => { setChosen(null); setView("design"); edit((d) => { const all = { ...d.look, ...look }; return { ...d, look: all, own: false, sides: keepPhotos(d.sides, makeSides(format, all.template, all.palette, d.info, d.colour)) }; }); };
+  const setLook = (look) => {
+    setChosen(null); setView("design");
+    const next = look.template && look.template !== now.look.template ? look.template : null;
+    if (next) {
+      // Another ready design begins clean, and this one waits as it was left.
+      setAt(0);
+      setOther({ ...other, [now.look.template]: now });
+      edit((d) => other[next] || { ...d, look: { ...d.look, template: next }, info: plainInfo, own: false, sides: makeSides(format, next, d.look.palette, plainInfo, d.colour) });
+      return;
+    }
+    edit((d) => { const all2 = { ...d.look, ...look }; return { ...d, look: all2, own: false, sides: keepPhotos(d.sides, makeSides(format, all2.template, all2.palette, d.info, d.colour)) }; });
+  };
+  /** The words and the logo of the design before, put on this one. */
+  const bring = (words) => edit((d) => { const info = { ...d.info, ...words }; return { ...d, info, own: false, sides: keepPhotos(d.sides, makeSides(format, d.look.template, d.look.palette, info, d.colour)) }; });
+  const fresh = () => { setChosen(null); setAt(0); setOther({}); edit((d) => ({ ...d, info: plainInfo, own: false, colour: "#FFFFFF", sides: makeSides(format, d.look.template, d.look.palette, plainInfo, "#FFFFFF") })); };
+  // The last design in this studio that has words of the customer.
+  const brought = Object.entries(other).filter(([k, d]) => k !== now.look.template && d.info !== plainInfo && d.info.name !== plainInfo.name).at(-1)?.[1].info || mine;
   /** Photos and logos that were added go along to another ready design. */
   const keepPhotos = (old, next) => {
     const photos = old.flatMap((s) => s.layers).filter((l) => l.role === "photo" && !l.sample).map((l) => l.image);
@@ -156,7 +184,7 @@ const PrintStudio = ({ format: given, name, onChange }) => {
         <div>
           <h4 className="font-bold text-ink">{t(["Choose a ready design", "اختر تصميماً جاهزاً"])}</h4>
           <div className={`mt-2 -mx-1 px-1 py-1 flex gap-2 relative ${all ? "flex-wrap" : "overflow-x-auto"}`}>
-            {ready.map(([template, label]) => <Thumb key={template} format={format} look={{ ...now.look, template }} info={now.info} colour={now.colour} name={label} on={!now.own && now.look.template === template} onPick={() => setLook({ template })} />)}
+            {ready.map(([template, label]) => <Thumb key={template} format={format} look={{ ...now.look, template }} info={template === now.look.template ? now.info : other[template]?.info || plainInfo} colour={now.colour} name={label} on={!now.own && now.look.template === template} onPick={() => setLook({ template })} />)}
           </div>
           {ready.length > 5 && <button type="button" onClick={() => setAll(!all)} className="mt-1 min-h-[40px] text-sm font-semibold text-maroon underline underline-offset-4">{all ? t(["Show them in one row", "عرضها في صف واحد"]) : t([`See all ${ready.length} designs`, `عرض كل التصاميم (${ready.length})`])}</button>}
           {format.family !== "stamp" && <div role="group" aria-label={t(["Colours", "الألوان"])} className="mt-3 flex flex-wrap gap-2">
@@ -166,6 +194,10 @@ const PrintStudio = ({ format: given, name, onChange }) => {
         </div>
         <div className="flex flex-col gap-3">
           <h4 className="font-bold text-ink">{t(["Your details", "بياناتك"])}</h4>
+          <div className="flex flex-wrap gap-2 empty:hidden">
+            {brought && brought !== now.info && <button type="button" onClick={() => bring(brought)} className={`${plainButton} !px-3 text-sm`}>{t(["Use my details from the design before", "استخدم بياناتي من التصميم السابق"])}</button>}
+            {touched && <button type="button" onClick={fresh} className={`${plainButton} !px-3 text-sm`}>{t(["Start again, clean", "ابدأ من جديد"])}</button>}
+          </div>
           <div className="grid sm:grid-cols-2 gap-3">
             <TextField label={["Company or name", "الشركة أو الاسم"]} rows={1} maxLength={180} value={now.info.name} onChange={(v) => setInfo("name", v)} />
             <TextField label={["What you do", "نشاطك"]} rows={1} maxLength={270} value={now.info.line} onChange={(v) => setInfo("line", v)} />

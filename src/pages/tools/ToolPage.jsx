@@ -109,7 +109,8 @@ const content = {
 };
 
 const ToolPage = () => {
-  const path = normalizePath(useLocation().pathname);
+  const { pathname, search, key } = useLocation();
+  const path = normalizePath(pathname);
   const page = getToolPage(path);
   const Tool = content[path];
 
@@ -120,7 +121,8 @@ const ToolPage = () => {
       <section className="py-8 md:py-20">
         <h2 className="sr-only">{t(page.label)}</h2>
         <div data-still className="max-w-7xl mx-auto px-5 sm:px-8">
-          <Tool />
+          {/* A link to another ready design opens it clean, also when this tool is open already. */}
+          <Tool key={/[?&](design|home|product)=/.test(search) ? key : path} />
         </div>
       </section>
       <NextSteps tool={page} />

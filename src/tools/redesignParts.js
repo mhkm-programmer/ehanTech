@@ -170,12 +170,13 @@ const things = {
 /** The jobs: [key, name, what its looks are made as, light kept from the photo, leave out what stands in front] */
 export const jobs = [
   ["floor", ["Floor", "الأرضية"], "tile", 0.85, 0.5], ["wall", ["Wall", "الجدار"], "tile", 0.85, 0.62], ["door", ["Door", "الباب"], "thing", 0.35, 0], ["window", ["Window", "النافذة"], "thing", 0.15, 0], ["glass", ["Glass", "الزجاج"], "glass", 1, 0],
-  ["curtain", ["Curtain", "الستارة"], "thing", 0.2, 0], ["cabinet", ["Cabinet doors", "درف الخزائن"], "thing", 0.4, 0], ["ceiling", ["Ceiling", "السقف"], "tile", 0.85, 0.4], ["colour", ["Change its colour", "تغيير اللون"], "tint", 1, 0.5], ["own", ["Your own picture", "صورتك"], "picture", 0.25, 0], ["sign", ["Words or sign", "كلمات أو لوحة"], "words", 0.25, 0], ["clear", ["Take it away", "إزالة"], "clear", 0, 0],
+  ["curtain", ["Curtain", "الستارة"], "thing", 0.2, 0], ["cabinet", ["Cabinet doors", "درف الخزائن"], "thing", 0.4, 0], ["ceiling", ["Ceiling", "السقف"], "tile", 0.85, 0.4], ["colour", ["Change its colour", "تغيير اللون"], "tint", 1, 0.5], ["cloth", ["Fabric or material", "قماش أو خامة"], "tile", 1, 0.3], ["own", ["Your own picture", "صورتك"], "picture", 0.25, 0], ["sign", ["Words or sign", "كلمات أو لوحة"], "words", 0.25, 0], ["move", ["Move or resize it", "نقل أو تغيير الحجم"], "move", 0, 0], ["clear", ["Take it away", "إزالة"], "clear", 0, 0],
 ];
 export const jobOf = (key) => jobs.find(([k]) => k === key) || jobs[0];
 const ceilings = [["paint", ["Paint", "دهان"]], ["panels", ["Panels", "ألواح"]], ["wood", ["Wood boards", "ألواح خشب"]], ["flute", ["Fluted wood", "خشب مضلع"]], ["stars", ["Star pattern", "نقش نجوم"]]].map(([key, name]) => { const found = list.wall.find(([k]) => k === key); return [key, name, key === "paint" ? "#FAF9F6" : found[2], ...found.slice(3)]; });
+const cloths = [["weave", ["Fabric", "قماش"], "#8A8278", 24, 24, (c, w, h, colour) => skin(c, "weave", colour, 0, 0, w, h)], ...[["stripes", ["Striped fabric", "قماش مخطط"]], ["leaves", ["Leaf fabric", "قماش بأوراق"]], ["stars", ["Star pattern", "نقش نجوم"]], ["wood", ["Wood", "خشب"]], ["marblewall", ["Marble", "رخام"]], ["cement", ["Stone", "حجر"]]].map(([key, name]) => [key, name, ...list.wall.find(([k]) => k === key).slice(2)])];
 /** The looks of a job: [key, name, usual colour, …]. */
-export const looksOf = (job) => (job === "ceiling" ? ceilings : things[job] || list[job] || []);
+export const looksOf = (job) => (job === "ceiling" ? ceilings : job === "cloth" ? cloths : things[job] || list[job] || []);
 
 const made = new Map();
 const keep = (key, make) => { if (!made.has(key)) { if (made.size > 60) made.clear(); made.set(key, make()); } return made.get(key); };

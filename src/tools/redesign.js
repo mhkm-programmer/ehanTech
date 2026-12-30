@@ -2,7 +2,9 @@
 // of the photo's width and height, and they may lie outside it). The new look is bent to those
 // corners and takes the light and shadow of the photo. Nothing leaves the device.
 
+import { fillIn } from "./fillIn";
 import { planeFrom } from "./measureVision";
+import { boxOf, softly, has } from "./photoParts";
 import { jobOf, thingPicture, tilePicture, wordsPicture } from "./redesignParts";
 
 const SMALL = 8;
@@ -50,6 +52,8 @@ const usualColour = ({ base, w }, box, hit) => {
 /**
  * Paints the areas over the photo. An area: { quad, job, look, colour, second, size, turn, light, front, clear, picture, text, brush }.
  *   size   how large the pattern is, 1 is usual      light  how much shadow of the photo stays, 0 to 1
+ *   mask   a part chosen by touch (photoParts.js); then the corners only say how a pattern lies
+ *   shift, grow, stay   for "move": how far, how large, and if the old one stays
  *   front  how much of what stands in front is left   brush  [{ x, y, r, keep }] strokes that keep or cover, shares of the width
  */
 export const repaint = (ready, areas) => {
@@ -58,7 +62,8 @@ export const repaint = (ready, areas) => {
   const now = [0, 0, 0, 0];
   const [lamp, side, other, top] = [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]];
   for (const a of areas) {
-    if (a.off) continue;
+    if (a.off || !a.job) continue;
+    if (a.mask && ["clear", "move"].includes(jobOf(a.job)[2])) { takeAway(ready, out, a, areas); continue; }
     const quad = a.quad.map(([x, y]) => [x * w, y * h]);
     const share = shareOf(a.quad, w, h);
     const [, , way] = jobOf(a.job);
@@ -67,12 +72,14 @@ export const repaint = (ready, areas) => {
     const real = share >= 1 ? [cm, cm / share] : [cm * share, cm];
     const flat = planeFrom(quad, way === "tile" ? real : [1, 1]);
     if (!flat) continue;
-    const box = [Math.max(0, Math.floor(Math.min(...quad.map((p) => p[0])))), Math.max(0, Math.floor(Math.min(...quad.map((p) => p[1])))), Math.min(w, Math.ceil(Math.max(...quad.map((p) => p[0])))), Math.min(h, Math.ceil(Math.max(...quad.map((p) => p[1]))))];
+    const part = a.mask && !["thing", "picture", "words"].includes(way) ? softly(a.mask) : null;
+    const frame = part && boxOf(a.mask);
+    const box = part ? [Math.max(0, Math.floor(frame[0] * w) - 3), Math.max(0, Math.floor(frame[1] * h) - 3), Math.min(w, Math.ceil(frame[2] * w) + 3), Math.min(h, Math.ceil(frame[3] * h) + 3)] : [Math.max(0, Math.floor(Math.min(...quad.map((p) => p[0])))), Math.max(0, Math.floor(Math.min(...quad.map((p) => p[1])))), Math.min(w, Math.ceil(Math.max(...quad.map((p) => p[0])))), Math.min(h, Math.ceil(Math.max(...quad.map((p) => p[1]))))];
     const edges = quad.map((p, i) => { const q = quad[(i + 1) % 4]; const d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / d, -(q[0] - p[0]) / d, p[0], p[1]]; });
     const turnedBack = quad.reduce((s, p, i) => { const q = quad[(i + 1) % 4]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? -1 : 1;
     /** How far inside the area a point is, in pixels. */
     const depth = (x, y) => { let n = 1e9; for (const [ex, ey, px, py] of edges) n = Math.min(n, ((x - px) * ex + (y - py) * ey) * turnedBack); return n; };
-    const usual = usualColour(ready, box, (x, y) => depth(x, y) > 2);
+    const usual = usualColour(ready, box, (x, y) => (part ? part(x / w, y / h) > 0.8 : depth(x, y) > 2));
     const middle = Math.max(24, bright(...usual));
     const tint = /^#[0-9a-f]{6}$/i.test(a.colour || "") ? [1, 3, 5].map((i) => parseInt(a.colour.slice(i, i + 2), 16)) : [200, 200, 200];
     const picture = way === "tile" ? pixels(tilePicture(a.job, a.look, a.colour)) : way === "thing" ? pixels(thingPicture(a.job, a.look, a.colour, a.second, share)) : way === "picture" && a.picture ? pixels(a.picture) : way === "words" ? pixels(wordsPicture(a.text, a.colour, a.second, share)) : null;
@@ -84,9 +91,10 @@ export const repaint = (ready, areas) => {
     const far = 190 - front * 165; // how different a pixel may be before it counts as standing in front
     const mask = a.brush?.length ? brushed(a.brush, w, h) : null;
     for (let y = box[1]; y < box[3]; y += 1) for (let x = box[0]; x < box[2]; x += 1) {
-      const inside = depth(x + 0.5, y + 0.5);
-      if (inside <= -0.5) continue;
-      let cover = Math.min(1, inside + 0.5) * (1 - (a.clear || 0));
+      const inside = part ? 9 : depth(x + 0.5, y + 0.5);
+      const share2 = part ? Math.min(1, Math.max(0, (part((x + 0.5) / w, (y + 0.5) / h) - 0.3) / 0.4)) : Math.min(1, inside + 0.5);
+      if (share2 <= 0) continue;
+      let cover = share2 * (1 - (a.clear || 0));
       const i = (y * w + x) * 4;
       const [r, g, b] = [base.data[i], base.data[i + 1], base.data[i + 2]];
       const light = bright(r, g, b);
@@ -139,6 +147,91 @@ export const repaint = (ready, areas) => {
     }
   }
   return out;
+};
+
+/** Fills a hole from what is round it: the picture is made smaller and smaller until the hole has closed, then grown back. */
+const filled = (image, w, h, hole) => {
+  const k = 3;
+  let level = { w: Math.ceil(w / k), h: Math.ceil(h / k) };
+  level.data = new Float32Array(level.w * level.h * 4);
+  for (let y = 0; y < level.h; y += 1) for (let x = 0; x < level.w; x += 1) {
+    const [px, py] = [Math.min(x * k + 1, w - 1), Math.min(y * k + 1, h - 1)];
+    if (hole((px + 0.5) / w, (py + 0.5) / h)) continue;
+    const i = (py * w + px) * 4;
+    level.data.set([image.data[i], image.data[i + 1], image.data[i + 2], 1], (y * level.w + x) * 4);
+  }
+  const all = [level];
+  while (Math.min(level.w, level.h) > 1) {
+    const small = { w: Math.ceil(level.w / 2), h: Math.ceil(level.h / 2) };
+    small.data = new Float32Array(small.w * small.h * 4);
+    for (let y = 0; y < level.h; y += 1) for (let x = 0; x < level.w; x += 1) { const [i, j] = [(y * level.w + x) * 4, ((y >> 1) * small.w + (x >> 1)) * 4]; const s = level.data[i + 3]; for (const n of [0, 1, 2]) small.data[j + n] += level.data[i + n] * s; small.data[j + 3] += s; }
+    for (let j = 0; j < small.data.length; j += 4) { const s = small.data[j + 3]; if (s) { for (const n of [0, 1, 2]) small.data[j + n] /= s; small.data[j + 3] = 1; } }
+    all.push(small); level = small;
+  }
+  const from = [0, 0, 0, 0];
+  for (let n = all.length - 2; n >= 0; n -= 1) {
+    const [big, small] = [all[n], all[n + 1]];
+    const source = { data: small.data, width: small.w, height: small.h };
+    for (let y = 0; y < big.h; y += 1) for (let x = 0; x < big.w; x += 1) { const i = (y * big.w + x) * 4; if (big.data[i + 3]) continue; if (small.w > 1 && small.h > 1) read(source, (x + 0.5) / 2 - 0.5, (y + 0.5) / 2 - 0.5, from); else from.splice(0, 4, ...small.data.slice(0, 4)); big.data.set([from[0], from[1], from[2], 1], i); }
+  }
+  const source = { data: all[0].data, width: all[0].w, height: all[0].h };
+  return (x, y, into) => read(source, (x - 1) / k, (y - 1) / k, into);
+};
+/** Takes a chosen part out of the photo, and for "move" puts it down again somewhere else or in another size. */
+/** The place behind a part, kept while the part is moved about. */
+const behind = new WeakMap();
+/** Whether a moved part now stands on this place. */
+const standsOn = (a) => {
+  const [l, , r, foot] = boxOf(a.mask);
+  const [mx, grow, [sx, sy]] = [(l + r) / 2, a.grow || 1, a.shift || [0, 0]];
+  return (x, y) => { const v = foot + (y - sy - foot) / grow; const u = mx + ((x - sx - mx) / grow) * (a.flip ? -1 : 1); return u >= 0 && v >= 0 && u < 1 && v < 1 && has(a.mask, [u, v]); };
+};
+const takeAway = ({ w, h, base }, out, a, areas) => {
+  const part = softly(a.mask);
+  const [x0, y0, x1, y1] = boxOf(a.mask);
+  const now = [0, 0, 0, 0];
+  if (a.job !== "move" || !a.stay) {
+    // A little more than the part itself, so no rim of it is left.
+    const [ex, ey] = [2 / a.mask.w, 2 / a.mask.h];
+    const wide = (x, y) => Math.max(part(x, y), part(x - ex, y), part(x + ex, y), part(x, y - ey), part(x, y + ey));
+    // What was painted before it can change what is behind it.
+    let mark = w;
+    for (let i = 0; i < out.data.length; i += 1021) mark = (mark * 31 + out.data[i]) | 0;
+    let kept = behind.get(a.mask);
+    if (kept?.mark !== mark) {
+      const missing = (x, y) => wide(x, y) > 0.05;
+      const plain = filled(out, w, h, missing);
+      const copy = { data: out.data.slice() };
+      // Another part that was moved here is not a pattern to go on with.
+      const moved = areas.slice(0, areas.indexOf(a)).filter((o) => o.mask && !o.off && jobOf(o.job)[2] === "move").map(standsOn);
+      kept = { mark, fill: fillIn(copy, w, h, missing, plain, moved.length ? (x, y) => moved.some((on) => on(x, y)) : null) || plain };
+      behind.set(a.mask, kept);
+    }
+    const { fill } = kept;
+    for (let y = Math.max(0, Math.floor(y0 * h) - 9); y < Math.min(h, y1 * h + 9); y += 1) for (let x = Math.max(0, Math.floor(x0 * w) - 9); x < Math.min(w, x1 * w + 9); x += 1) {
+      const cover = Math.min(1, wide((x + 0.5) / w, (y + 0.5) / h) * 2.2);
+      if (cover < 0.02) continue;
+      fill(x, y, now);
+      const i = (y * w + x) * 4;
+      const grain = ((Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1) * 3;
+      for (const n of [0, 1, 2]) out.data[i + n] = out.data[i + n] * (1 - cover) + (now[n] + grain) * cover;
+    }
+  }
+  if (a.job !== "move") return;
+  const [grow, [sx, sy]] = [a.grow || 1, a.shift || [0, 0]];
+  const [mx, my] = [(x0 + x1) / 2, y1]; // it grows from the place where it stands
+  const put = (x, y) => [mx + (x - mx) * grow + sx, my + (y - my) * grow + sy];
+  const [[ax, ay], [bx, by]] = [put(x0, y0), put(x1, y1)];
+  for (let y = Math.max(0, Math.floor(ay * h) - 2); y < Math.min(h, by * h + 2); y += 1) for (let x = Math.max(0, Math.floor(ax * w) - 2); x < Math.min(w, bx * w + 2); x += 1) {
+    const u = mx + (((x + 0.5) / w - sx - mx) / grow) * (a.flip ? -1 : 1);
+    const v = my + ((y + 0.5) / h - sy - my) / grow;
+    if (u < 0 || v < 0 || u > 1 || v > 1) continue;
+    const cover = Math.min(1, Math.max(0, (part(u, v) - 0.4) / 0.4)) * (1 - (a.clear || 0));
+    if (cover < 0.02) continue;
+    read(base, u * w - 0.5, v * h - 0.5, now);
+    const i = (y * w + x) * 4;
+    for (const n of [0, 1, 2]) out.data[i + n] = out.data[i + n] * (1 - cover) + now[n] * cover;
+  }
 };
 
 const brushed = (strokes, w, h) => {

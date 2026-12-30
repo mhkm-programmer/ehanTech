@@ -149,7 +149,7 @@ const HomeDesigner = () => {
   useEffect(() => remember.set("home-draw", draw), [draw]);
   const walkKeys = { ArrowUp: "ahead", w: "ahead", ArrowDown: "back", s: "back", ArrowLeft: "left", ArrowRight: "right", a: "sideleft", d: "sideright" };
 
-  const start = (next) => { setNear(false); edit(() => next); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
+  const start = (next) => { setNear(false); setGuide(null); setOpen(false); setWho((q) => ({ ...q, notes: "" })); edit(() => next); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
   const travel = (type) => { dispatch({ type }); };
   const change = (list, id) => (values, key) => editFloor((f) => ({ ...f, [list]: f[list].map((o) => (o.id === id ? { ...o, ...values } : o)) }), key && `${id} ${key}`);
   /** New furniture stands in the chosen room, else in the largest one. */

@@ -99,8 +99,8 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     if (!found) return;
     setShop(found[0]);
     setGroup(found[1]);
-    setItemId(asked);
-  }, [asked, shopKeys]);
+    pickItem(asked);
+  }, [asked, shopKeys]); // eslint-disable-line react-hooks/exhaustive-deps
   const [photos, setPhotos] = useState([]);
   const [allItems, setAllItems] = useState(false);
   const item = useMemo(() => {
@@ -141,19 +141,22 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   // The drawing code for sending comes with the studio, so it is there once a design is.
   const pictures3 = useRef(null);
   useEffect(() => { if (format) import("./PrintStudio").then((m) => { pictures3.current = m.designPictures; }); }, [format]);
+  /* Each product has a design of its own. Going to another one begins clean, and coming back finds it as it was left. */
+  const shelf = useRef({});
+  const studios = useRef({});
+  const pickItem = (id) => {
+    if (id === item.id) return;
+    shelf.current[item.id] = { photos, name, line2, layers, plain, extra, answers, qty, colour };
+    const was = shelf.current[id] || {};
+    setPhotos(was.photos || []); setName(was.name || ""); setLine2(was.line2 || ""); setLayers(was.layers || []); setPlain(was.plain || false);
+    setExtra(was.extra || []); setAnswers(was.answers || {}); setQty(was.qty || 1); setColour(was.colour || previewColours[0][0]);
+    setChosenLayer(null); setDesign(null); setItemId(id);
+  };
   const pickShop = (key) => {
-    setDesign(null);
     setShop(key);
     setGroup(0);
-    setItemId(shops[key][0].items[0].id);
-    setAnswers({});
+    pickItem(shops[key][0].items[0].id);
     setAllItems(false);
-  };
-  const pickItem = (id) => {
-    setDesign(null);
-    setItemId(id);
-    setAnswers({});
-    setQty(1);
   };
 
   const chosen = item.fields.map((q) => [q.label, answers[q.key] ?? (q.options ? q.options[0][1] : "")]).filter(([, v]) => (Array.isArray(v) ? v[0] : v));
@@ -215,6 +218,8 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     return { key: `${item.id}-${Date.now()}`, made, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, photos: [...new Set([...photos, ...used])], price: priceOf(item.id) };
   };
   const addToOrder = () => {
+    delete shelf.current[item.id];
+    studios.current[item.id] = "added"; // the next one of it begins clean
     setDesign(null);
     setRound(round + 1);
     setCart([...cart, { ...current(), preview: personal && designed && canvas.current ? copyCanvas(canvas.current) : null }]);
@@ -335,7 +340,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
         {!only && getMakePage(item.id) && !format && <Link to={makePath(item.id)} className="self-start inline-flex items-center gap-2 min-h-[44px] font-semibold text-maroon underline underline-offset-4">{t(["Make it live on its own page", "أنشئه مباشرة في صفحته"])} <FaArrowRight size={11} aria-hidden="true" className="rtl:rotate-180" /></Link>}
         {format && (
           <div className="rounded-lg border border-gray-200 bg-white">
-            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${round}`} format={format} name={t(item.label)} onChange={setDesign} /></Suspense>
+            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${round}`} format={format} name={t(item.label)} onChange={setDesign} kept={studios.current[item.id]?.now ? studios.current[item.id] : null} onKeep={(left) => { studios.current[item.id] = studios.current[item.id] === "added" ? null : left; }} /></Suspense>
           </div>
         )}
         <div className={`rounded-lg border border-gray-200 bg-white ${format ? "" : "lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start"}`}>

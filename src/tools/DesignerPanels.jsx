@@ -21,7 +21,7 @@ const basicColors = [["#FFFFFF", ["White", "أبيض"]], ["#1B1C20", ["Black", "
 
 /* ── Edit ─────────────────────────────────────────────────── */
 
-const EditProduct = ({ layer, change, resize, onProduct, beside, onBeside, placing, onPlacing }) => {
+const EditProduct = ({ layer, change, resize, onProduct, beside, one, onBeside, placing, onPlacing }) => {
   const { name, style, size: [w, h] } = layer;
   const product = products[name];
   const flat = name === "floor" || name === "ceiling";
@@ -31,7 +31,7 @@ const EditProduct = ({ layer, change, resize, onProduct, beside, onBeside, placi
     <div>
       <Section title={["Product and colour", "المنتج واللون"]} open>
         <SelectField label={["Product", "المنتج"]} value={name} options={Object.entries(products).map(([key, p]) => [key, p.label])} onChange={(next) => onProduct(next)} />
-        <ReplaceChoice beside={beside} onChange={onBeside} />
+        <ReplaceChoice beside={beside} onChange={onBeside} one={one} />
         <div>
           <h4 className="mb-2 text-sm font-medium text-gray-700">{t(["Ready designs", "تصاميم جاهزة"])}</h4>
           <ReadyDesigns key={name} name={name} style={style} color={layer.color} onPick={(next, values) => resize({ style: next, ...(next !== style && { grid: undefined }), ...values })} />
@@ -179,11 +179,11 @@ const Look = ({ look, onLook }) => (
 
 const places = [["left", ["Left", "يسار"]], ["centre", ["Centre", "وسط"]], ["right", ["Right", "يمين"]], ["top", ["Top", "أعلى"]], ["middle", ["Middle", "منتصف"]], ["bottom", ["Bottom", "أسفل"]]];
 
-export const EditPanel = ({ layer, change, changeText, resize, onProduct, beside, onBeside, onModel, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
+export const EditPanel = ({ layer, change, changeText, resize, onProduct, beside, one, onBeside, onModel, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
   if (!layer) return <p className="text-gray-600">{t(["Choose an item on the picture or in the Layers tab, or add a new one.", "اختر عنصراً من الصورة أو من تبويب الطبقات، أو أضف عنصراً جديداً."])}</p>;
   return (
     <>
-      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, onProduct, beside, onBeside, placing, onPlacing }} />}
+      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, onProduct, beside, one, onBeside, placing, onPlacing }} />}
       {layer.type === "text" && <EditText key={layer.id} {...{ layer, change, changeText }} />}
       {layer.type === "image" && <EditPicture key={layer.id} {...{ layer, change, cropTo, onBackground, onModel }} />}
       {layer.type === "shape" && <Swatches label={["Colour", "اللون"]} colors={basicColors} value={layer.color} onChange={(color) => change({ color }, "color")} />}
@@ -231,10 +231,10 @@ const MoreModels = ({ onModel }) => {
 /** Lets an item be dragged onto the picture with a mouse. Touch screens tap it instead. */
 const draggable = (item) => ({ draggable: true, onDragStart: (e) => { e.dataTransfer.setData(DRAG, item); e.dataTransfer.effectAllowed = "copy"; } });
 
-export const AddPanel = ({ onProduct, onModel, beside, onBeside, onText, onPicture, onShape, onRoom }) => (
+export const AddPanel = ({ onProduct, onModel, beside, one, onBeside, onText, onPicture, onShape, onRoom }) => (
   <>
     <div>
-      <ReplaceChoice beside={beside} onChange={onBeside} />
+      <ReplaceChoice beside={beside} onChange={onBeside} one={one} />
       <p className="mt-2 text-sm text-gray-600">{beside ? t(["Click a product to add it to the picture.", "انقر على المنتج لإضافته إلى الصورة."]) : t(["Click a product and it takes the place of the last one. Drag it onto the picture to add it.", "انقر على المنتج ليحل محل السابق، أو اسحبه إلى الصورة لإضافته."])}</p>
     </div>
     <div>

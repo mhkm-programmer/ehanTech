@@ -292,6 +292,7 @@ const DrawingPad = () => {
     setWords("");
   };
   const begin = ([, size, make]) => {
+    setUnder(null); setSwap(false); setProblem(null);
     change(make(t).map((s, i) => ({ color: colors[0][0], thick: 4, ...s, id: i + 1 })));
     setPlan((p) => ({ ...p, sheet: size }));
     setGroup(size === "3" ? "front" : "living");
@@ -441,7 +442,7 @@ const DrawingPad = () => {
                 <button type="button" onClick={() => remove(chosen)} aria-label={t(["Delete", "حذف"])} className={iconButton}><FaTrashAlt size={14} aria-hidden="true" /></button>
               </>
             )}
-            <button type="button" disabled={!shapes.length} onClick={() => { change([]); setChosen(null); }} className={`${plainButton} ms-auto !px-3`}>{t(["Clear", "مسح الكل"])}</button>
+            <button type="button" disabled={!shapes.length} onClick={() => { change([]); setChosen(null); setUnder(null); }} className={`${plainButton} ms-auto !px-3`}>{t(["Clear", "مسح الكل"])}</button>
           </div>
           <p className="hidden lg:block mt-3 text-sm text-gray-600">
             {small ? t(["Each square is 10 cm. Your drawing is kept in this browser.", "كل مربع 10 سم. يُحفظ الرسم في هذا المتصفح."]) : t(["Each dark square is 1 metre. Your drawing is kept in this browser.", "كل مربع داكن يساوي متراً واحداً. يُحفظ الرسم في هذا المتصفح."])}
