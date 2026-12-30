@@ -3,7 +3,8 @@ import { FaChevronDown } from "react-icons/fa";
 import DesignCard from "../designs/DesignCard";
 import { designsFor } from "../../data/designs";
 import { answersFor, neighbours } from "../../data/serviceWords";
-import { getTrail } from "../../data/navigation";
+import { getTrail, navGroups } from "../../data/navigation";
+import { guidesFor } from "../../data/articles";
 import { t } from "../../i18n";
 
 /** At the end of a service page: its ready 3D designs, short answers, and the services beside it. */
@@ -11,6 +12,7 @@ const ServiceMore = ({ path }) => {
   const name = getTrail(path).at(-1).label;
   const designs = designsFor(path);
   const shown = designs.slice(0, 8);
+  const guides = guidesFor(path, navGroups.flatMap((g) => g.divisions).find((d) => d.to === path)?.items.map((l) => l.to)).slice(0, 12);
   return (
     <>
       {shown.length > 0 && (
@@ -37,6 +39,12 @@ const ServiceMore = ({ path }) => {
             </div>
           </div>
           <nav aria-labelledby="beside-heading" className="lg:col-span-5">
+            {guides.length > 0 && (
+              <div className="mb-10">
+                <h2 className="text-3xl font-bold text-ink tracking-tight">{t(guides.length > 1 ? ["Read our guides", "اقرأ أدلتنا"] : ["Read our guide", "اقرأ دليلنا"])}</h2>
+                <ul className="mt-5 border-b border-gray-300">{guides.map((a) => <li key={a.slug} className="border-t border-gray-300"><Link to={`/blog/${a.slug}`} className="block py-3.5 font-semibold text-maroon hover:underline underline-offset-4">{t(a.title)}</Link></li>)}</ul>
+              </div>
+            )}
             <h2 id="beside-heading" className="text-3xl font-bold text-ink tracking-tight">{t(["People also look for", "يبحث الناس أيضاً عن"])}</h2>
             <ul className="mt-6 flex flex-wrap gap-2">
               {neighbours(path, t).map((l) => <li key={l.to}><Link to={l.to} className="min-h-[44px] px-4 inline-flex items-center rounded-full border border-gray-300 bg-white text-[15px] font-medium text-ink hover:border-maroon hover:text-maroon">{t(l.words)}</Link></li>)}

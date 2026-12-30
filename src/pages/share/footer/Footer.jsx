@@ -86,7 +86,7 @@ const Footer = () => {
 
           <nav aria-label={t(["Footer", "روابط التذييل"])} className="border-t border-white/15 md:border-0 grid md:grid-cols-5 md:gap-x-6 md:gap-y-10 content-start">
             <Column wide title={t(["Services", "الخدمات"])} links={divisions} />
-            <Column title={t(["Design in 3D", "صمّم بأبعاد ثلاثية"])} links={[{ to: "/designs", label: ["Ready 3D designs", "تصاميم جاهزة"] }, { to: "/custom-tawla-tables-qatar", label: ["Design a tawla", "صمّم طاولتك"] }, ...["/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"].map(tool)]} />
+            <Column title={t(["Design in 3D", "صمّم بأبعاد ثلاثية"])} links={[{ to: "/designs", label: ["Ready 3D designs", "تصاميم جاهزة"] }, { to: "/custom-tawla-tables-qatar", label: ["Design a tawla", "صمّم طاولتك"] }, ...["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"].map(tool)]} />
             <Column title={t(["Shops and papers", "المحلات والمستندات"])} links={[...shops, documentMenu[0].items[0], documentMenu[0].items[1], { to: "/make/business-cards-qatar", label: ["Design a business card", "صمّم كرت عمل"] }, tool("/cheque-writer-qatar"), tool("/pdf-editor-qatar"), { to: "/tools", label: ["All free tools", "كل الأدوات المجانية"] }]} />
             <Column title={t("Company")} links={[...companyLinks.filter((l) => l.to !== "/designs"), { label: "Contact Us", to: "/contact" }]} />
           </nav>

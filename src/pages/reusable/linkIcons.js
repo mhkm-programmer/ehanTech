@@ -7,7 +7,7 @@ import {
   FaKeyboard, FaLanguage, FaLayerGroup, FaMagic, FaMemory, FaMicrochip, FaMobileAlt, FaMoneyCheck, FaMoneyCheckAlt, FaNetworkWired, FaPalette,
   FaPen, FaPencilRuler, FaPlug, FaPortrait, FaPrint, FaQrcode, FaReceipt, FaRing, FaRulerCombined, FaSearch, FaServer, FaShieldAlt,
   FaShoppingCart, FaSmile, FaTachometerAlt, FaTint, FaTools, FaTruck, FaTv, FaUserCircle, FaUserTie, FaVideo, FaVirusSlash, FaVolumeUp, FaWifi,
-  FaWindows,
+  FaWindows, FaEyeDropper, FaCalendarAlt,
 } from "react-icons/fa";
 
 export const icons = {
@@ -25,7 +25,7 @@ export const icons = {
 
 export const toolIcons = {
   "/tools": FaTools, "/design-your-product-qatar": FaPalette, "/3d-model-maker-qatar": FaCube, "/home-design-3d-qatar": FaHome, "/pdf-editor-qatar": FaEdit, "/material-calculator-qatar": FaCalculator, "/measuring-tools-qatar": FaRulerCombined,
-  "/floor-plan-drawing-qatar": FaDraftingCompass, "/get-quotation-qatar": FaFileInvoiceDollar, "/quotation-invoice-receipt-maker-qatar": FaReceipt, "/cv-maker-qatar": FaUserTie,
+  "/floor-plan-drawing-qatar": FaDraftingCompass, "/redesign-photo-qatar": FaMagic, "/colour-finder-qatar": FaEyeDropper, "/work-schedule-planner-qatar": FaCalendarAlt, "/get-quotation-qatar": FaFileInvoiceDollar, "/quotation-invoice-receipt-maker-qatar": FaReceipt, "/cv-maker-qatar": FaUserTie,
   "/letter-maker-qatar": FaEnvelopeOpenText, "/passport-photo-maker-qatar": FaPortrait, "/background-remover-qatar": FaEraser, "/image-tools-qatar": FaImage,
   "/image-resize-pdf-tools-qatar": FaCropAlt, "/cheque-writer-qatar": FaMoneyCheck, "/salary-slip-wps-qatar": FaMoneyCheckAlt, "/text-qr-barcode-tools-qatar": FaQrcode, "/photo-restoration-qatar": FaHistory,
   "/print-design-quotation-qatar": FaPrint, "/social-media-ads-maker-qatar": FaBullhorn, "/pdf-word-converter-qatar": FaFilePdf, "/language-converter-qatar": FaLanguage,

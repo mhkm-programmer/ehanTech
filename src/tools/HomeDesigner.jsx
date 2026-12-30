@@ -5,6 +5,9 @@ import ProductShelf from "./ProductShelf";
 import ShapeBuilder from "./ShapeBuilder";
 import ReplaceChoice from "./ReplaceChoice";
 import StyleRow from "./StyleRow";
+import CommandBar from "./CommandBar";
+import { runCommand } from "./homeCommands";
+import { readDxf, roomsFrom, toDxf } from "./homeDxf";
 import SendOrder from "./SendOrder";
 import DesignConnect from "./DesignConnect";
 import { BuildingShelf, ChangePanel, OutsidePanel, RoomsPanel } from "./HomePanels";
@@ -18,7 +21,7 @@ import { boxesOf, buildingPart, cutThing, mergeThings, partAt, repeatThing, take
 import { small } from "./modelWords";
 import { orderNumber } from "./orderPhotos";
 import { useNear } from "./useNear";
-import { FileButton, TextField, download, primaryButton, remember, toBlob } from "./ui";
+import { FileButton, TextField, download, photoError, photoToCanvas, primaryButton, remember, toBlob } from "./ui";
 import { Tick } from "./controls";
 import { t } from "../i18n";
 
@@ -61,6 +64,8 @@ const HomeDesigner = () => {
   const [beside, setBeside] = useState(true); // new furniture is added, or takes the place of the chosen piece
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("start");
+  const [draw, setDraw] = useState(() => ({ step: 10, ortho: false, layers: { sizes: true, names: true, things: true, grid: true }, ...remember.get("home-draw", {}) }));
+  const [guide, setGuide] = useState(null); // a plan of the customer to draw over: { picture, w, h, fade } or { lines }
   const [tool, setTool] = useState("");
   const [kind, setKind] = useState("living");
   const [selected, setSelected] = useState(null);
@@ -141,6 +146,7 @@ const HomeDesigner = () => {
     window.addEventListener("blur", up);
     return () => { cancelAnimationFrame(job); window.removeEventListener("blur", up); steps.current = new Set(); };
   }, [view]);
+  useEffect(() => remember.set("home-draw", draw), [draw]);
   const walkKeys = { ArrowUp: "ahead", w: "ahead", ArrowDown: "back", s: "back", ArrowLeft: "left", ArrowRight: "right", a: "sideleft", d: "sideright" };
 
   const start = (next) => { setNear(false); edit(() => next); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
@@ -306,6 +312,31 @@ const HomeDesigner = () => {
       if (wall) choose({ kind: "room", id: wall.id, side: wall.side }); else setSelected(null);
     }
   };
+  const saveDxf = () => download(new Blob([toDxf(floor, home.height)], { type: "application/dxf" }), `${number}-floor-${active}.dxf`);
+  const command = (text) => runCommand(text, {
+    floor, room, hole, things: several, side: selected?.side, kind, step: draw.step, ortho: draw.ortho, layers: draw.layers,
+    floorTo: (change) => { editFloor(change); if (view === "walk") setView("3d"); }, homeTo: (values) => edit((h) => ({ ...h, ...values })), select: (next) => choose(next, false), remove, travel, dxf: saveDxf,
+    draw: (way, which) => { setKind(which); setTool(way); setView("plan"); setSelected(null); }, set: (values) => setDraw((now) => ({ ...now, ...values })),
+    view: (next) => { if (failed && next !== "plan") return; setView(next); setTool(""); if (next === "walk") setWhole(false); },
+    mirror: () => several.forEach((q) => editFloor((f) => ({ ...f, things: f.things.map((o) => (o.id === q.id ? { ...o, turn: (360 - o.turn) % 360 } : o)) }))),
+    grow: (by) => { if (several.length === 1) thingActions().onGrow(by); },
+  });
+  /** A plan of the customer: a drawing becomes rooms, a picture is drawn over. */
+  const addPlan = async (file) => {
+    setProblem(null);
+    try {
+      if (/\.dxf$/i.test(file.name)) {
+        const { rooms, lines } = roomsFrom(readDxf(await file.text()));
+        setGuide({ lines });
+        if (rooms.length) { editFloor((f) => ({ ...f, rooms, holes: [], things: [] })); setSelected(null); }
+        else setProblem(["No closed rooms were found in this drawing. Its lines are on the plan in blue: draw the rooms over them.", "لم نجد غرفاً مغلقة في هذا الرسم. خطوطه ظاهرة بالأزرق على المخطط: ارسم الغرف فوقها."]);
+      } else {
+        const canvas = await photoToCanvas(file, 2000);
+        setGuide({ picture: canvas.toDataURL("image/jpeg", 0.85), w: 1500, h: (1500 * canvas.height) / canvas.width, fade: 0.6, ratio: canvas.height / canvas.width });
+      }
+      setView("plan");
+    } catch { setProblem(/\.dxf$/i.test(file.name) ? ["This DXF file could not be read. Save it again as a text (ASCII) DXF.", "تعذر قراءة ملف DXF. احفظه مجدداً بصيغة DXF نصية (ASCII)."] : photoError); }
+  };
   const onKey = (e) => {
     if (e.target.closest("input, textarea, select")) return;
     const command = e.ctrlKey || e.metaKey;
@@ -313,6 +344,7 @@ const HomeDesigner = () => {
     if (command && key === "z") { e.preventDefault(); travel(e.shiftKey ? "redo" : "undo"); return; }
     if (command && key === "y") { e.preventDefault(); travel("redo"); return; }
     if (view === "walk") { if (walkKeys[key] && !command) { e.preventDefault(); steps.current.add(walkKeys[key]); } return; }
+    if (e.key === "F8") { e.preventDefault(); setDraw({ ...draw, ortho: !draw.ortho }); return; }
     if (e.key === "Escape") { setTool(""); if (close) { setNear(false); setSelected({ kind: "thing", id: thing.id }); } else setSelected(null); return; }
     if (!selected) return;
     if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); remove(); return; }
@@ -404,7 +436,7 @@ const HomeDesigner = () => {
               {view === "plan" && (
                 <HomePlan
                   floor={floor} below={home.floors[active - 1]} height={home.height} tool={tool} kind={kind} selected={selected}
-                  onSelect={choose} onEdit={editFloor} onTool={setTool} className="w-full h-[44dvh] lg:h-[64vh] rounded overflow-hidden border border-gray-300"
+                  onSelect={choose} onEdit={editFloor} onTool={setTool} {...draw} guide={guide} className="w-full h-[44dvh] lg:h-[64vh] rounded overflow-hidden border border-gray-300"
                 />
               )}
               {view === "3d" && whole && <p className="absolute inset-x-0 top-2 mx-auto w-fit max-w-[92%] px-4 py-2 rounded-full bg-ink/85 text-white text-sm font-medium text-center pointer-events-none">{t(["Tap a floor to open it and change what is inside.", "اضغط على طابق لفتحه وتعديل ما بداخله."])}</p>}
@@ -434,6 +466,16 @@ const HomeDesigner = () => {
               {view === "3d" && !whole && <Tick label={["Low walls", "جدران منخفضة"]} checked={low} onChange={setLow} />}
               {view === "3d" && <Tick label={["Open doors", "فتح الأبواب"]} checked={open} onChange={setOpen} />}
             </div>
+            {view === "plan" && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                {[["sizes", ["Dimensions", "المقاسات"]], ["names", ["Names", "الأسماء"]], ["things", ["Furniture", "الأثاث"]], ["grid", ["Grid", "الشبكة"]]].map(([key, label]) => <Tick key={key} label={label} checked={draw.layers[key]} onChange={(on) => setDraw({ ...draw, layers: { ...draw.layers, [key]: on } })} />)}
+                <Tick label={["Straight lines", "خطوط مستقيمة"]} checked={draw.ortho} onChange={(ortho) => setDraw({ ...draw, ortho })} />
+                <label className="inline-flex items-center gap-2 text-sm font-medium text-gray-700">{t(["Step", "الخطوة"])}<select value={draw.step} onChange={(e) => setDraw({ ...draw, step: Number(e.target.value) })} className="min-h-[40px] px-2 rounded-md border border-gray-300 bg-white">{[...new Set([1, 5, 10, 20, 50, draw.step])].sort((a, b) => a - b).map((n) => <option key={n} value={n}>{n} {t(["cm", "سم"])}</option>)}</select></label>
+                {guide?.picture && <label className="inline-flex items-center gap-2 text-sm font-medium text-gray-700">{t(["Real width of the picture, m", "العرض الحقيقي للصورة، م"])}<input type="number" min="1" max="300" step="0.1" defaultValue={guide.w / 100} onChange={(e) => { const n = Number(e.target.value) * 100; if (n >= 100 && n <= 30000) setGuide({ ...guide, w: n, h: n * guide.ratio }); }} className="w-20 min-h-[40px] px-2 rounded-md border border-gray-300" /></label>}
+                {guide && <button type="button" onClick={() => setGuide(null)} className={small}>{t(["Remove your plan", "إزالة مخططك"])}</button>}
+              </div>
+            )}
+            <div className="hidden sm:block"><CommandBar onRun={command} /></div>
             <p className="mt-2 text-sm text-gray-700 flex flex-wrap justify-between gap-x-6">
               <span className="hidden sm:inline">{view === "plan" ? t(["Drag rooms, their edges, doors and furniture. Drag beside them to move the plan.", "اسحب الغرف وحوافها والأبواب والأثاث. اسحب خارجها لتحريك المخطط."]) : inWalk ? t(["Drag to look round. Walk with the arrows.", "اسحب للنظر حولك وامشِ بالأسهم."]) : t(["Drag furniture to move it. Drag beside it to turn the view.", "اسحب الأثاث لتحريكه، واسحب خارجه لتدوير المشهد."])}</span>
               <strong className="font-semibold text-ink">{t(["Area", "المساحة"])}: {square(floorArea(floor))} {t(M2)}{home.floors.length > 1 ? ` (${t(["all floors", "كل الطوابق"])} ${square(total)} ${t(M2)})` : ""}</strong>
@@ -455,6 +497,11 @@ const HomeDesigner = () => {
                   <div className="mt-3 grid grid-cols-2 gap-2">
                     {templates.map(([key, name]) => <button key={key} type="button" onClick={() => start(make(key))} className="group rounded-md border border-gray-300 bg-white text-sm font-semibold text-ink text-start overflow-hidden hover:border-maroon hover:text-maroon"><img src={`/designs/home-${key}.webp`} alt="" width="480" height="360" loading="lazy" onError={(e) => { e.currentTarget.style.display = "none"; }} className="w-full aspect-[4/3] object-cover bg-limestone transition-transform duration-300 group-hover:scale-105" /><span className="block px-3 py-2">{t(name)}</span></button>)}
                   </div>
+                </div>
+                <div>
+                  <h3 className="font-bold text-ink">{t(["Start from your own plan", "ابدأ من مخططك"])}</h3>
+                  <p className="mt-1 mb-2 text-sm text-gray-700">{t(["A DXF drawing becomes rooms you can change. A photo or scan is laid under the plan, so you can draw over it.", "رسم DXF يتحول إلى غرف قابلة للتعديل. والصورة توضع تحت المخطط لترسم فوقها."])}</p>
+                  <FileButton accept=".dxf,image/*" onFile={addPlan} className={small}><FaFolderOpen size={13} aria-hidden="true" /> {t(["Open my plan", "افتح مخططي"])}</FileButton>
                 </div>
                 <div>
                   <h3 className="mb-2 font-bold text-ink">{t(["Style of the whole home", "نمط المنزل كله"])}</h3>
@@ -511,6 +558,7 @@ const HomeDesigner = () => {
                   <button type="button" disabled={busy} onClick={savePdf} className={primaryButton}><FaFilePdf size={14} aria-hidden="true" /> {busy ? t(["Making the PDF…", "جارٍ إنشاء الملف…"]) : t(["Save plans and 3D as PDF", "احفظ المخططات والصور PDF"])}</button>
                   {!failed && <button type="button" onClick={async () => download(await toBlob(picture()), `${number}-3d.png`)} className={small}><FaDownload size={13} aria-hidden="true" /> {t(["3D picture", "صورة ثلاثية الأبعاد"])}</button>}
                   <button type="button" onClick={async () => download(await toBlob(planSheet(home, active, number)), `${number}-plan-${active}.png`)} className={small}><FaDownload size={13} aria-hidden="true" /> {t(["Plan of this floor", "مخطط هذا الطابق"])}</button>
+                  <button type="button" disabled={!floor.rooms.length} onClick={saveDxf} className={small}><FaDownload size={13} aria-hidden="true" /> {t(["DXF for AutoCAD, this floor", "DXF لبرنامج AutoCAD، هذا الطابق"])}</button>
                   <button type="button" onClick={() => filmBox.current?.scrollIntoView({ behavior: "smooth" })} className={small}><FaVideo size={14} aria-hidden="true" /> {t(["3D video", "فيديو ثلاثي الأبعاد"])}</button>
                 </div>
                 <div className="flex flex-wrap gap-2">

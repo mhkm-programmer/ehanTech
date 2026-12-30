@@ -60,7 +60,7 @@ const LanguageSwitch = () => {
 const services = navGroups.filter((g) => g.label !== "Shops");
 const shops = navGroups.find((g) => g.label === "Shops");
 const toolLink = (to) => { const p = getToolPage(to); return { label: p.label, to: p.to, text: p.description }; };
-const design = ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"];
+const design = ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"];
 
 const menus = [
   { label: ["Services", "الخدمات"], all: { label: ["All services", "كل الخدمات"], to: "/service" }, parts: services.flatMap((g) => g.divisions.map((d, i) => ({ ...d, heading: i ? null : g.label }))) },

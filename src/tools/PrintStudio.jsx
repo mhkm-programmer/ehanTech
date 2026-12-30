@@ -3,7 +3,7 @@ import { FaDownload, FaFilePdf, FaImage, FaRedo, FaUndo } from "react-icons/fa";
 import { LayerPanel, LayerStage } from "./LayerEditor";
 import { Swatches, classes } from "./controls";
 import { covered, extent, retext, spread } from "./designLayers";
-import { makeSides, monogram, palettes, sampleInfo, templatesFor } from "./printTemplates";
+import { makeSides, monogram, paletteOf, palettes, sampleInfo, templatesFor } from "./printTemplates";
 import { drawMock, drawSide, sideCanvas } from "./printMock";
 import { makePdf } from "./paper";
 import { previewColours } from "./shopPreview";
@@ -70,6 +70,7 @@ const PrintStudio = ({ format: given, name, onChange }) => {
   const [view, setView] = useState("design"); // or "finished"
   const [chosen, setChosen] = useState(null);
   const [bad, setBad] = useState(false);
+  const [all, setAll] = useState(false); // every ready design at once, not in one row
   const canvas = useRef(null);
   const finished = useRef(null);
   const [sx] = spread(format.aspect);
@@ -106,7 +107,7 @@ const PrintStudio = ({ format: given, name, onChange }) => {
       if (role === "logo" && l.role === "logo") { const long = l.size * Math.max(1, l.ratio); const image = value || monogram(d.info.name, l.back, l.mark); const ratio = image.height / image.width; return { ...l, image, ratio, size: ratio > 1 ? long / ratio : long }; }
       if (role === "name" && l.role === "logo" && !d.info.logo) return { ...l, image: monogram(value, l.back, l.mark) };
       if (l.role !== role || role === "logo") return l;
-      if (l.type === "arc") return { ...l, text: value.toUpperCase() };
+      if (l.type === "arc") return { ...l, text: value.replace(/\n/g, " ").toUpperCase() };
       let next = retext(l, value, sx);
       const room = 400 * sx * 0.94;
       if (extent(next)[0] > room) next = { ...next, size: Math.max((next.size * room) / extent(next)[0], 6), x: 200 };
@@ -154,20 +155,22 @@ const PrintStudio = ({ format: given, name, onChange }) => {
       <div className="min-w-0 flex flex-col gap-6 p-4 sm:p-6">
         <div>
           <h4 className="font-bold text-ink">{t(["Choose a ready design", "اختر تصميماً جاهزاً"])}</h4>
-          <div className="mt-2 -mx-1 px-1 py-1 flex gap-2 relative overflow-x-auto">
+          <div className={`mt-2 -mx-1 px-1 py-1 flex gap-2 relative ${all ? "flex-wrap" : "overflow-x-auto"}`}>
             {ready.map(([template, label]) => <Thumb key={template} format={format} look={{ ...now.look, template }} info={now.info} colour={now.colour} name={label} on={!now.own && now.look.template === template} onPick={() => setLook({ template })} />)}
           </div>
+          {ready.length > 5 && <button type="button" onClick={() => setAll(!all)} className="mt-1 min-h-[40px] text-sm font-semibold text-maroon underline underline-offset-4">{all ? t(["Show them in one row", "عرضها في صف واحد"]) : t([`See all ${ready.length} designs`, `عرض كل التصاميم (${ready.length})`])}</button>}
           {format.family !== "stamp" && <div role="group" aria-label={t(["Colours", "الألوان"])} className="mt-3 flex flex-wrap gap-2">
             {palettes.map(([palette, label, main, second]) => <button key={palette} type="button" aria-pressed={now.look.palette === palette} aria-label={t(label)} title={t(label)} onClick={() => setLook({ palette })} className={`w-11 h-11 rounded-full overflow-hidden border-4 ${classes.focus} ${now.look.palette === palette ? "border-maroon" : "border-white ring-1 ring-gray-300"}`} style={{ background: `linear-gradient(135deg, ${main} 50%, ${second} 50%)` }} />)}
+            {[0, 1].map((n) => { const [, , ...two] = paletteOf(now.look.palette); return <label key={n} className="inline-flex items-center gap-2 text-sm font-medium text-gray-700">{n ? t(["Second", "الثاني"]) : t(["Your own", "من اختيارك"])}<input type="color" value={two[n]} onChange={(e) => setLook({ palette: `own ${n ? two[0] : e.target.value} ${n ? e.target.value : two[1]}` })} className="w-11 h-11 rounded border border-gray-300 bg-white" /></label>; })}
           </div>}
         </div>
         <div className="flex flex-col gap-3">
           <h4 className="font-bold text-ink">{t(["Your details", "بياناتك"])}</h4>
           <div className="grid sm:grid-cols-2 gap-3">
-            <TextField label={["Company or name", "الشركة أو الاسم"]} maxLength={60} value={now.info.name} onChange={(v) => setInfo("name", v)} />
-            <TextField label={["What you do", "نشاطك"]} maxLength={90} value={now.info.line} onChange={(v) => setInfo("line", v)} />
-            <TextField label={["Phone", "الهاتف"]} maxLength={40} value={now.info.phone} onChange={(v) => setInfo("phone", v)} />
-            <TextField label={["Address or website", "العنوان أو الموقع"]} maxLength={90} value={now.info.more} onChange={(v) => setInfo("more", v)} />
+            <TextField label={["Company or name", "الشركة أو الاسم"]} rows={1} maxLength={180} value={now.info.name} onChange={(v) => setInfo("name", v)} />
+            <TextField label={["What you do", "نشاطك"]} rows={1} maxLength={270} value={now.info.line} onChange={(v) => setInfo("line", v)} />
+            <TextField label={["Phone", "الهاتف"]} rows={1} maxLength={120} value={now.info.phone} onChange={(v) => setInfo("phone", v)} />
+            <TextField label={["Address or website", "العنوان أو الموقع"]} rows={1} maxLength={270} value={now.info.more} onChange={(v) => setInfo("more", v)} />
           </div>
           <div className="flex flex-wrap gap-2">
             <FileButton onFile={addLogo} className={plainButton}><FaImage size={14} aria-hidden="true" /> {now.info.logo ? t(["Change the logo", "تغيير الشعار"]) : t(["Add your logo", "أضف شعارك"])}</FileButton>

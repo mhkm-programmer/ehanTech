@@ -26,6 +26,10 @@ export const designGroups = [
 
 /** The service page a design belongs to: the first of these that its key matches, else its group's. */
 const services = [
+  [/^nameplate$|shopsign|letters3d|totem|lightbox|projectingsign|channelletters/, "/sign-boards-qatar"], [/^(set-kitchen|run-kitchen|run-island|kitchen|island$|islandmarble|tallunit|hood|ovenwall|pantry|coffeecorner|breakfastbar)/, "/custom-kitchens-qatar"],
+  [/^(majlis$|majlisu|majlisroyal|floormajlis|set-majlis|run-seat-(u|l|u-gold)$)/, "/majlis-furniture-qatar"], [/wooddoor|doubledoor|archdoor|pivotdoor|barndoor|mashrabiya/, "/wooden-doors-qatar"],
+  [/^set-(perfume|fashion|cafe)$|^home-(shop|cafe|restaurant|salon)$|fashion|gondola|clothesrail|bakery|pharmacy|fruitstand|barber|salon|abayarack|fittingroom|menuwall|cashdesk|flowerstand|restaurantset|shoewall/, "/shop-fit-out-qatar"],
+  [/^(set-garden|set-pool|fountain|verticalgarden|planter|planterdivider|firepit|swingset|lanterns)$/, "/landscaping-artificial-grass-qatar"], [/^(cabin|guardhouse|entrancecanopy)$/, "/steel-structures-qatar"],
   [/^counterstool$/, "/office-chairs-qatar"], [/^tawla/, "/custom-tawla-tables-qatar"], [/^reception|set-reception/, "/reception-desks-qatar"], [/workstation|cubicle|sixstation|set-office/, "/office-workstations-qatar"], [/^manager|executive|set-manager|standdesk/, "/executive-desks-qatar"],
   [/^(meeting|boardroom|roundmeeting)$/, "/meeting-tables-qatar"], [/^(filing|filerack|lockers|credenza|pedestal|bookwall|safe|serverrack)$/, "/office-storage-cabinets-qatar"], [/visitorsofa|^waiting/, "/office-sofas-waiting-seats-qatar"],
   [/^(trainingtable|trainingchair|schooldesk|classroom|whiteboard)$/, "/training-school-furniture-qatar"], [/phonebooth|officepod/, "/office-pods-partitions-qatar"],
@@ -52,7 +56,8 @@ export const groupOf = (d) => designGroups.find(([key]) => key === d.group);
 /** Pages that also show the designs of more special ones. */
 const wider = {
   "/office-furniture-qatar": ["/executive-desks-qatar", "/office-workstations-qatar", "/reception-desks-qatar", "/meeting-tables-qatar", "/office-chairs-qatar", "/office-tables-qatar", "/office-storage-cabinets-qatar"],
-  "/office-tables-qatar": ["/executive-desks-qatar", "/meeting-tables-qatar"], "/furniture-qatar": ["/custom-tawla-tables-qatar"], "/home-furniture-qatar": ["/custom-tawla-tables-qatar"],
+  "/office-tables-qatar": ["/executive-desks-qatar", "/meeting-tables-qatar"], "/wardrobes-cabinets-qatar": ["/custom-kitchens-qatar"], "/sofa-sets-qatar": ["/majlis-furniture-qatar"], "/carpenters-qatar": ["/wooden-doors-qatar", "/custom-kitchens-qatar"], "/office-renovation-qatar": ["/shop-fit-out-qatar"], "/outdoor-seating-qatar": ["/landscaping-artificial-grass-qatar"],
+  "/furniture-qatar": ["/custom-tawla-tables-qatar"], "/home-furniture-qatar": ["/custom-tawla-tables-qatar", "/majlis-furniture-qatar", "/custom-kitchens-qatar"],
 };
 /** The designs made by a service, or its group's. */
 export const designsFor = (path) => designs.filter((d) => d.service === path || wider[path]?.includes(d.service));

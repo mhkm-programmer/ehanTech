@@ -19,7 +19,7 @@ import { t } from "../../i18n";
 
 /** The tools people come for most; the rest are on the tools page and in the menu. */
 const homeTools = [
-  "/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/get-quotation-qatar",
+  "/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar",
   "/cheque-writer-qatar", "/quotation-invoice-receipt-maker-qatar", "/passport-photo-maker-qatar", "/cv-maker-qatar",
 ];
 

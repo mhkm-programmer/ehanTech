@@ -42,8 +42,8 @@ export const seoPages = {
     description: "Browse over 350 ready 3D designs of kitchens, wardrobes, majlis, doors, tents, shops, signs, flats and villas. Change any of them free and ask for a price.",
   },
   "/blog": {
-    title: "Blog",
-    description: "Practical guides from Ehan Tech on renovation, curtains, flooring and AC care for homes and businesses in Qatar.",
+    title: "Guides for Homes, Offices and Shops",
+    description: "More than 100 practical guides for Qatar: building, glass, floors, curtains, furniture, cleaning, printing and more, one for each of our services.",
   },
   "/faq": {
     title: "FAQ",

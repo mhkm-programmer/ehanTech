@@ -206,6 +206,21 @@ The address of the site is `url` in `src/data/site.js` and once in `index.html`.
 - `src/tools/cheque.js`: countries, banks, money words and the usual places on a cheque. What a customer sets for a cheque book stays in their browser.
   `src/tools/ChequeSetup.jsx` fits it to a real cheque: size and photo, the places to write, and the printer (feeding, measuring sheet, test).
 
+- `src/data/morePages.js`: ten newer services (kitchens, doors, signs and more). To take one off the site delete its block there,
+  its line in `src/data/guideList.js`, and its name where it appears in `src/data/designs.js`, `films.js` and `tools.js`.
+
+## Guides, one for each service
+
+- `src/data/guideList.js`: address, service page, title and summary of each guide. The text is in `src/pages/blogs/guides/<group>.js`.
+  `articles.js` joins them to the older articles. A new service needs a guide in both files. Under each guide are ready posts for sharing (`SocialPosts.jsx`).
+
+## Drawing and design tools
+
+- Home Designer: `homeCommands.js` (typed commands), `homeDxf.js` (AutoCAD files in and out), `CommandBar.jsx`.
+- 3D Model Maker: `sketch.js` and `SketchBar.jsx` (push and pull, tape, section, GLB, STL, OBJ).
+- Drawing Notepad: `drawingSymbols.js` and `drawingSymbolsMore.js` (the library), `planTrace.js` (finds the walls in a picture of a plan).
+- Redesign a Photo: `redesignParts.js` (floors, doors, windows…), `redesign.js` (puts them into the photo). Colour Finder: `colours.js`. Work Schedule: `WorkPlanner.jsx`.
+
 Share pictures are in `public/og` (1200 by 630, Arabic ones in `public/og/ar`). A new tool needs one of each, named like its address.
 
 ## Order photos

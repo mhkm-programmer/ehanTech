@@ -326,7 +326,7 @@ export const pageShops = {
   "/custom-beds-qatar": ["furniture"],
   "/wardrobes-cabinets-qatar": ["furniture"],
   "/office-furniture-qatar": ["furniture"],
-  ...Object.fromEntries(furniturePages.filter((f) => f.to !== "/custom-tawla-tables-qatar").map((f) => [f.to, ["furniture"]])),
+  ...Object.fromEntries(furniturePages.filter((f) => f.to !== "/custom-tawla-tables-qatar" && (!f.inMenu || f.inMenu === "/furniture-qatar")).map((f) => [f.to, ["furniture"]])),
 };
 
 export const shopNames = {

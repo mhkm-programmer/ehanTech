@@ -7,6 +7,23 @@ const M = ["m", "م"];
 const M2 = ["m²", "م²"];
 
 export const lengthOf = (s) => Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+/** Floor coverings a room or box can be filled with: [key, name, tile in metres]. */
+export const floorings = [["", ["Plain", "سادة"]], ["tile60", ["Tiles 60 cm", "بلاط 60 سم"]], ["tile30", ["Tiles 30 cm", "بلاط 30 سم"]], ["plank", ["Wood", "خشب"]], ["check", ["Two colours", "لونان"]], ["brick", ["Paving", "إنترلوك"]], ["cross", ["Diagonal", "مائل"]], ["dots", ["Grass or carpet", "عشب أو سجاد"]]];
+export const FloorPatterns = ({ k }) => {
+  const p = (id, w, h, children) => <pattern id={`floor-${id}`} width={w * k} height={h * k} patternUnits="userSpaceOnUse">{children}</pattern>;
+  const look = { fill: "none", stroke: "#3a362f", strokeOpacity: 0.45, strokeWidth: 1.2 };
+  return (
+    <defs>
+      {p("tile60", 0.6, 0.6, <path d={`M0 0H${0.6 * k}M0 0V${0.6 * k}`} {...look} />)}
+      {p("tile30", 0.3, 0.3, <path d={`M0 0H${0.3 * k}M0 0V${0.3 * k}`} {...look} />)}
+      {p("plank", 1.2, 0.4, <path d={`M0 0H${1.2 * k}M0 ${0.2 * k}H${1.2 * k}M${0.3 * k} 0V${0.2 * k}M${0.9 * k} ${0.2 * k}V${0.4 * k}`} {...look} />)}
+      {p("check", 0.8, 0.8, <path d={`M0 0H${0.4 * k}V${0.8 * k}H${0.8 * k}V${0.4 * k}H0Z`} fill="#3a362f" fillOpacity="0.4" />)}
+      {p("brick", 0.4, 0.4, <path d={`M0 0H${0.4 * k}M0 ${0.2 * k}H${0.4 * k}M0 0V${0.2 * k}M${0.2 * k} ${0.2 * k}V${0.4 * k}`} {...look} />)}
+      {p("cross", 0.5, 0.5, <path d={`M0 0L${0.5 * k} ${0.5 * k}M${0.5 * k} 0L0 ${0.5 * k}`} {...look} />)}
+      {p("dots", 0.2, 0.2, <><circle cx={0.05 * k} cy={0.05 * k} r="1.3" fill="#3a362f" fillOpacity="0.5" /><circle cx={0.15 * k} cy={0.15 * k} r="1.3" fill="#3a362f" fillOpacity="0.5" /></>)}
+    </defs>
+  );
+};
 export const boxOf = (s) => ({ x: Math.min(s.x1, s.x2), y: Math.min(s.y1, s.y2), w: Math.abs(s.x2 - s.x1), h: Math.abs(s.y2 - s.y1) });
 
 const Mark = ({ mark, k, color, thick }) => {
@@ -31,7 +48,7 @@ const DrawingShape = memo(({ s, k, small }) => {
     const found = symbols[s.kind];
     if (!found) return null;
     return (
-      <g transform={`translate(${s.x * k} ${s.y * k}) rotate(${s.turn || 0}) translate(${(-s.w * k) / 2} ${(-s.h * k) / 2})`}>
+      <g transform={`translate(${s.x * k} ${s.y * k}) rotate(${s.turn || 0}) scale(${s.flip ? -1 : 1} 1) translate(${(-s.w * k) / 2} ${(-s.h * k) / 2})`}>
         <rect width={s.w * k} height={s.h * k} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} />
         {found.draw(s.w, s.h).map((mark, i) => <Mark key={i} mark={mark} k={k} color={s.color} thick={s.thick ? s.thick / 2 : 2} />)}
       </g>
@@ -58,6 +75,7 @@ const DrawingShape = memo(({ s, k, small }) => {
     return (
       <>
         <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={s.fill || s.color} fillOpacity={s.fill ? 0.45 : 0.07} stroke={s.color} strokeWidth="8" />
+        {s.floor && <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={`url(#floor-${s.floor})`} pointerEvents="none" />}
         <text {...label} fontWeight="600" x={mid[0]} y={mid[1] - 4}>{s.text}</text>
         <text {...label} x={mid[0]} y={mid[1] + 22}>{`${format(b.w * b.h, 2)} ${t(M2)}`}</text>
         <text {...label} fontSize="17" x={mid[0]} y={b.y * k - 10}>{size(b.w)}</text>
@@ -65,7 +83,12 @@ const DrawingShape = memo(({ s, k, small }) => {
       </>
     );
   if (s.type === "box")
-    return <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} stroke={s.color} strokeWidth={line} />;
+    return (
+      <>
+        <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} stroke={s.color} strokeWidth={line} />
+        {s.floor && <rect x={b.x * k} y={b.y * k} width={b.w * k} height={b.h * k} fill={`url(#floor-${s.floor})`} pointerEvents="none" />}
+      </>
+    );
   if (s.type === "oval")
     return <ellipse cx={mid[0]} cy={mid[1]} rx={(b.w * k) / 2} ry={(b.h * k) / 2} fill={s.fill || "transparent"} fillOpacity={s.fill ? 0.55 : 0} stroke={s.color} strokeWidth={line} />;
   if (s.type === "door")

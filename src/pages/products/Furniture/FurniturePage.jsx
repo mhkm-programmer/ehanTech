@@ -4,7 +4,8 @@ import { FaArrowRight } from "react-icons/fa";
 import PageTitle from "../../reusable/PageTitle";
 import PageHero from "../../reusable/PageHero";
 import WorkPhotos from "../../reusable/WorkPhotos";
-import { TAWLA, furniturePages, getFurniturePage, officePages } from "../../../data/furniturePages";
+import { TAWLA, getFurniturePage, officePages } from "../../../data/furniturePages";
+import { morePages } from "../../../data/morePages";
 import { designs } from "../../../data/designs";
 import { getPageMedia } from "../../../data/media";
 import { normalizePath } from "../../../data/seo";
@@ -15,12 +16,12 @@ const TawlaMaker = lazy(() => import("../../../tools/TawlaMaker"));
 const byKey = new Map(designs.map((d) => [d.key, d]));
 const h2 = "text-3xl sm:text-4xl font-bold text-ink tracking-tight";
 
-/** The made-to-measure table, and each kind of office furniture. The words are in data/furniturePages.js. */
+/** The made-to-measure table, office furniture and the newer services. The words are in data/furniturePages.js and data/morePages.js. */
 const FurniturePage = () => {
   const path = normalizePath(useLocation().pathname);
   const page = getFurniturePage(path);
   const tawla = path === TAWLA;
-  const others = tawla ? officePages.slice(0, 4) : furniturePages.filter((f) => f.to !== path);
+  const others = tawla ? officePages.slice(0, 4) : page.inMenu ? [...morePages.filter((f) => f.inMenu === page.inMenu && f !== page), ...morePages.filter((f) => f.inMenu !== page.inMenu)].slice(0, 8) : officePages.filter((f) => f.to !== path);
   return (
     <>
       <PageTitle />
@@ -63,7 +64,7 @@ const FurniturePage = () => {
       {workPhotos[path] && <WorkPhotos className="bg-white" />}
       <section aria-labelledby="other-heading" className="py-12 md:py-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <h2 id="other-heading" className={h2}>{t(tawla ? ["For the office", "للمكتب"] : ["More office furniture", "المزيد من الأثاث المكتبي"])}</h2>
+          <h2 id="other-heading" className={h2}>{t(tawla ? ["For the office", "للمكتب"] : page.inMenu ? ["More of our work", "المزيد من أعمالنا"] : ["More office furniture", "المزيد من الأثاث المكتبي"])}</h2>
           <ul className="mt-6 grid grid-cols-2 lg:grid-cols-4 gap-4">
             {others.map((f) => <li key={f.to}><Link to={f.to} className="group block"><img src={getPageMedia(f.to).thumb} alt="" width="800" height="600" loading="lazy" decoding="async" className="w-full h-auto rounded-md" /><span className="mt-2.5 block font-semibold text-ink group-hover:text-maroon">{t(f.label)}</span></Link></li>)}
           </ul>

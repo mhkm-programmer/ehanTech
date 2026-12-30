@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { FaArrowsAlt, FaArrowsAltV, FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
+import { FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
 import { createModelStage, places } from "./modelStage";
-import { MOST, boundsOfAll, copyParts, cutList, lookOf, newId, newPart, kinds, pushPull, readModel, snapBy, stretch, wholeSize } from "./modelParts";
+import { MOST, boundsOfAll, copyParts, cutList, lookOf, newId, newPart, kinds, pushPull, readModel, snapBy, stretch, turnAll, wholeSize } from "./modelParts";
 import { partActions, tooMany } from "./partTools";
 import { library } from "./modelLibrary";
 import { sets } from "./modelSets";
@@ -14,6 +14,8 @@ import ModelEdit from "./ModelEdit";
 import ShapeBuilder from "./ShapeBuilder";
 import ReadyLooks from "./ReadyLooks";
 import ModelLayers from "./ModelLayers";
+import { PaintRow, PartBar, PartList, SizeBox, ToolRow, sketchTools } from "./SketchBar";
+import { drawn, modelFile, outlined, planeOf, straightFrom, typedSizes } from "./sketch";
 import { CM, partName, round, sizeText, small, thingName } from "./modelWords";
 import { useNear } from "./useNear";
 import FloatPreview from "./FloatPreview";
@@ -28,12 +30,6 @@ const ModelFilm = lazy(() => import("./ModelFilm"));
 const ModelPreview = lazy(() => import("./ModelPreview"));
 
 const views = [["corner", ["3D", "ثلاثي الأبعاد"], [0.75, 0.55, 1]], ["front", ["Front", "أمام"], [0, 0.02, 1]], ["side", ["Side", "جانب"], [1, 0.02, 0.01]], ["back", ["Back", "خلف"], [-0.6, 0.4, -1]], ["top", ["Top", "أعلى"], [0, 1, 0.01]]];
-const tools = [
-  ["move", ["Move", "تحريك"], FaArrowsAlt, ["Drag a product over the floor. Tap it again to choose one part of it.", "اسحب المنتج على الأرض، واضغط عليه مرة أخرى لاختيار قطعة منه."]],
-  ["lift", ["Raise", "رفع"], FaArrowsAltV, ["Drag it up or down.", "اسحبه للأعلى أو للأسفل."]],
-  ["pull", ["Push and pull", "دفع وسحب"], FaExpandArrowsAlt, ["Drag any side to make it longer, wider or higher.", "اسحب أي جانب لتطويله أو توسيعه أو رفعه."]],
-  ["open", ["Open", "فتح"], FaDoorOpen, ["Tap a door, drawer or lid to open or close it.", "اضغط على باب أو درج أو غطاء لفتحه أو إغلاقه."]],
-];
 const tabs = [["add", ["Products", "المنتجات"]], ["shape", ["Shapes", "الأشكال"]], ["edit", ["Change", "تعديل"]], ["layers", ["Layers", "الطبقات"]], ["show", ["Picture", "الصورة"]], ["order", ["Order", "الطلب"]]];
 const chip = (on) => `min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-md border text-sm font-semibold transition-colors ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-800 hover:border-maroon hover:text-maroon"}`;
 /** A product from the library: its parts merged, with its name on them. */
@@ -80,6 +76,12 @@ const ModelMaker = () => {
   const [several, setSeveral] = useState(false); // each tap adds to what is chosen
   const [tool, setTool] = useState("move");
   const [tab, setTab] = useState("add");
+  const [rest, setRest] = useState("faint"); // what happens to the other parts while one is worked on
+  const [paint, setPaint] = useState({ look: "oak", colour: "#C7A57C" });
+  const [cut, setCut] = useState(["", 0.5]); // a section through the design: [axis, where]
+  const [flat, setFlat] = useState(false); // no perspective
+  const line = useRef([]); // the corners tapped so far with Line, or the ends of a measurement
+  const pulled = useRef(null); // the side that was pulled last, for a typed size
   const [open, setOpen] = useState([]); // doors, drawers and lids that are open
   const [place, setPlace] = useState(() => remember.get("model-place", "studio"));
   const [photo, setPhoto] = useState(null); // the visitor's own background
@@ -128,6 +130,13 @@ const ModelMaker = () => {
   useEffect(() => { if (touched) remember.set("model", { ehanModel: 1, parts }); }, [parts, touched]);
   useEffect(() => { stage.current?.open(open); }, [open]);
   useEffect(() => { stage.current?.outline(edges); }, [edges]);
+  // One part of a product is chosen: it is seen by itself, not mixed with the others.
+  const family = useMemo(() => { const g = chosen[0]?.group; return g && chosen.every((p) => p.group === g) ? parts.filter((p) => p.group === g) : []; }, [chosen, parts]);
+  const inside = family.length > chosen.length;
+  useEffect(() => { stage.current?.focus(inside ? ids : null, rest); }, [inside, ids, rest, seen]);
+  useEffect(() => { stage.current?.section(cut[0] === "" ? null : Number(cut[0]), cut[1]); }, [cut, seen]);
+  useEffect(() => { stage.current?.parallel(flat); }, [flat]);
+  useEffect(() => { line.current = []; stage.current?.tape(); }, [tool]);
   useEffect(() => { stage.current?.setPlace(place, photo); remember.set("model-place", place); }, [place, photo]);
   useEffect(() => () => { if (real) URL.revokeObjectURL(real.url); }, [real]);
   useEffect(() => { if (window.location.search.includes("design=")) window.history.replaceState(window.history.state, "", window.location.pathname); }, []);
@@ -148,7 +157,7 @@ const ModelMaker = () => {
     parts, ids, step, fail: setProblem, onOpened: (leaf) => setOpen((was) => [...new Set([...was, leaf])]), // shows at once how it opens
     commit: (next, chooses, key) => { if (next !== parts) edit(() => next, key); if (chooses) setIds(chooses); },
   });
-  const { swap, onChange: change, onCopy: copy, onMerge: merge, onSplit: separate, onLine: line } = actions;
+  const { swap, onChange: change, onCopy: copy, onMerge: merge, onSplit: separate, onLine: align } = actions;
   /** Makes a fitted cabinet, kitchen or seat again after its shape changed. */
   const reshape = (next, key) => {
     const made = remakeRun(free, next);
@@ -205,9 +214,18 @@ const ModelMaker = () => {
     if (!s || e.button || drag.current || progress !== null) return;
     const hit = s.pick(e);
     const part = hit && parts.find((p) => p.id === hit.id);
+    if (["rect", "circle"].includes(tool)) {
+      const plane = planeOf(hit, s.onLevel(e, 0));
+      if (!plane) return;
+      s.canvas.setPointerCapture(e.pointerId);
+      s.controls.enabled = false;
+      drag.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId, plane, before: parts };
+      return;
+    }
     const start = { x: e.clientX, y: e.clientY, pointer: e.pointerId, part };
-    s.controls.enabled = !hit || tool === "open" || part.locked;
-    if (!hit || tool === "open") { drag.current = { ...start, turning: true }; return; }
+    const tapping = ["open", "tape", "line", "paint", "erase"].includes(tool);
+    s.controls.enabled = !hit || tapping || part.locked;
+    if (!hit || tapping) { drag.current = { ...start, turning: true }; return; }
     if (part.locked) { choose(all(part)); drag.current = { ...start, turning: true, kept: true }; return; }
     s.canvas.setPointerCapture(e.pointerId);
     const more = several || e.shiftKey || e.ctrlKey || e.metaKey;
@@ -220,7 +238,7 @@ const ModelMaker = () => {
     choose(next);
     const moving = seen.filter((p) => next.includes(p.id) && !p.locked);
     drags.current += 1;
-    drag.current = { ...start, tap, hit, moving, unit: unitOf(moving, parts), key: `drag ${drags.current}`, from: s.onLevel(e, hit.point.y) };
+    drag.current = { ...start, tap, hit, moving, unit: unitOf(moving, parts), start: moving, key: `drag ${drags.current}`, from: s.onLevel(e, hit.point.y) };
     if (tool === "pull" && moving.length) tint(moving, hit);
   };
   /** What push and pull works on: the side of one part, or of the space merged parts take. */
@@ -232,7 +250,23 @@ const ModelMaker = () => {
   const tint = (moving, hit) => stage.current.tint(...faceOf(moving, hit));
   const onMove = (e) => {
     const [s, g] = [stage.current, drag.current];
-    if (!s || !g || g.turning || g.pointer !== e.pointerId || !g.moving.length) return;
+    if (tool === "line" && line.current.length && s && !g) {
+      const at = s.onLevel(e, line.current[0].y);
+      if (at) { const to = straightFrom(line.current.at(-1), at, step); s.tape([...line.current, to], `${round(to.distanceTo(line.current.at(-1)))} ${t(CM)}`); }
+      return;
+    }
+    if (g?.plane && g.pointer === e.pointerId) {
+      const to = s.onFace(e, g.plane.from, g.plane.axis);
+      if (!to || to.distanceTo(g.plane.from) > 3000) return;
+      const made = drawn(tool, g.plane, g.plane.from, to, step, { look: paint.look, colour: paint.colour });
+      if (!made) return;
+      if (g.made) made.id = g.made.id; else { drags.current += 1; g.key = `draw ${drags.current}`; }
+      g.made = made;
+      dispatch({ edit: (every) => [...every.filter((p) => p.id !== made.id), made], key: g.key });
+      setIds([made.id]);
+      return;
+    }
+    if (!s || !g || g.turning || g.pointer !== e.pointerId || !g.moving?.length) return;
     if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5) return;
     g.moved = true;
     const { hit, moving } = g;
@@ -248,20 +282,97 @@ const ModelMaker = () => {
     } else if (tool === "lift") {
       const up = even(s.along(e, hit.point, s.outward(moving[0], 1, 1)));
       next = shift([0, Math.max(up, -boundsOfAll(moving)[0][1]), 0]);
+    } else if (tool === "turn") {
+      const at = s.onLevel(e, hit.point.y);
+      if (!at || !g.from) return;
+      const [min, max] = boundsOfAll(moving);
+      const [cx, cz] = [(min[0] + max[0]) / 2, (min[2] + max[2]) / 2];
+      const angle = (p) => (Math.atan2(-(p.z - cz), p.x - cx) * 180) / Math.PI;
+      next = turnAll(moving, Math.round((angle(at) - angle(g.from)) / 15) * 15);
     } else {
       const [box, axis, side] = faceOf(moving, hit);
       const by = s.along(e, hit.point, s.outward(box, axis, side));
       if (g.unit) next = resizeUnit(g.unit, axis, Math.max(even(box.size[axis] + by), step), side);
       else next = moving.length === 1 ? [pushPull(moving[0], axis, side, by, step)] : stretch(moving, axis, Math.max(even(box.size[axis] + by), step), -side);
       tint(next, hit);
+      pulled.current = [axis, side];
     }
     const at = new Map(next.map((p) => [p.id, p]));
     dispatch({ edit: (every) => every.map((p) => at.get(p.id) || p), key: g.key });
   };
+  /** What a tap does with the tools that only need one. */
+  const touch = (e, part) => {
+    const s = stage.current;
+    if (tool === "paint") { if (part && !part.locked) edit((every) => every.map((p) => (p.id === part.id ? { ...p, ...paint } : p))); return; }
+    if (tool === "erase") { if (part && !part.locked) drop([part.id]); return; }
+    const hit = s.pick(e);
+    const done = line.current;
+    if (tool === "tape") {
+      const at = hit?.point || s.onLevel(e, 0);
+      if (!at) return;
+      line.current = done.length === 1 ? [done[0], at] : [at];
+      s.tape(line.current, line.current.length > 1 ? `${round(at.distanceTo(done[0]))} ${t(CM)}` : "");
+      return;
+    }
+    const at = done.length ? s.onLevel(e, done[0].y) : hit && hit.whole.axis === 1 ? hit.point : s.onLevel(e, 0);
+    if (!at) return;
+    const to = straightFrom(done.at(-1), at, step);
+    if (done.length > 2 && to.distanceTo(done[0]) < Math.max(step * 6, Math.max(w, h, d) * 0.04)) { closeLine(); return; }
+    line.current = [...done, to];
+    s.tape(line.current);
+  };
+  const closeLine = () => {
+    const made = outlined(line.current, { look: paint.look, colour: paint.colour });
+    line.current = [];
+    stage.current?.tape();
+    if (!made || !insert([made])) return;
+    setIds([made.id]);
+    setTool("pull");
+    setTab("edit");
+  };
+  /** Typed sizes: one number for the side that was pulled last or the next line, three for width, height and depth. */
+  const typed = (text) => {
+    const list = typedSizes(text);
+    if (!list) return false;
+    if (tool === "line" && line.current.length && list.length < 3) {
+      const last = line.current.at(-1).clone();
+      if (list.length === 1) return false;
+      last.x += list[0];
+      last.z += list[1];
+      line.current = [...line.current, last];
+      stage.current.tape(line.current);
+      return true;
+    }
+    if (tool === "move" && free.length && text.trim().startsWith("@")) return false;
+    if (!free.length) {
+      if (list.length !== 3 || list.some((n) => n <= 0)) return false;
+      add([newPart("box", list, [0, 0, 0], { look: paint.look, colour: paint.colour })]);
+      setTab("edit");
+      return true;
+    }
+    if (list.some((n) => n <= 0)) return false;
+    const axes = list.length === 1 ? [[pulled.current?.[0] ?? 1, list[0], -(pulled.current?.[1] ?? 1)]] : list.map((n, i) => [list.length === 2 && i === 1 ? 2 : i, n, 0]);
+    const single = free.length === 1;
+    edit((every) => {
+      let now = free;
+      for (const [axis, long, side] of axes) now = single ? [pushPull(now[0], axis, -side || 1, long - now[0].size[axis], 0.1)] : stretch(now, axis, long, side);
+      const at = new Map(now.map((p) => [p.id, p]));
+      return every.map((p) => at.get(p.id) || p);
+    });
+    return true;
+  };
+  const saveModel = async (kind) => { try { download(await modelFile(stage.current, kind), `${number}.${kind}`); } catch { setProblem(["The file could not be made on this device.", "تعذر إنشاء الملف على هذا الجهاز."]); } };
   const onUp = (e) => {
     const g = drag.current;
     if (!g || g.pointer !== e.pointerId) return;
     const tapped = e.type === "pointerup" && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5;
+    if (g.plane) {
+      drag.current = null;
+      stage.current.controls.enabled = true;
+      if (g.made) { setTool("pull"); setTab("edit"); }
+      return;
+    }
+    if (g.turning && tapped && ["tape", "line", "paint", "erase"].includes(tool)) { drag.current = null; stage.current.controls.enabled = true; touch(e, g.part); return; }
     if (g.turning && tapped) {
       // A tap beside the design lets go of what is chosen; turning the view does not.
       if (g.kept) drag.current = null;
@@ -281,7 +392,9 @@ const ModelMaker = () => {
       const by = [way[0] * step, Math.max(way[1] * step, -low), way[2] * step];
       change((p) => ({ ...p, at: p.at.map((n, i) => n + by[i]) }), "keys");
     } else if (chosen.length && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); remove(); }
-    else if (e.key === "Escape") setIds([]);
+    else if (e.key === "Escape") { if (line.current.length) { line.current = []; stage.current?.tape(); } else setIds(inside ? family.map((p) => p.id) : []); }
+    else if (e.key === "Enter" && line.current.length > 2) closeLine();
+    else if (!held && !e.altKey && sketchTools.some(([, , , , letter]) => letter === key)) setTool(sketchTools.find(([, , , , letter]) => letter === key)[0]);
     else if (held && key === "z") { e.preventDefault(); travel(e.shiftKey ? "redo" : "undo"); }
     else if (held && key === "y") { e.preventDefault(); travel("redo"); }
     else if (held && key === "a") { e.preventDefault(); setIds(seen.map((p) => p.id)); }
@@ -342,7 +455,7 @@ const ModelMaker = () => {
       parts: list.map(({ part, qty }) => [`${qty} × ${partName(part)}`, `${sizeText(part.size)}   ${t(lookOf(part.look)[1])}`]),
     });
   };
-  const active = tools.find(([k]) => k === tool);
+  const active = sketchTools.find(([k]) => k === tool);
   const busy = progress !== null;
 
   if (failed) return <p role="alert" className="bg-white border border-gray-200 rounded p-6 text-gray-700">{t(["This device or browser cannot show 3D.", "لا يدعم هذا الجهاز أو المتصفح العرض ثلاثي الأبعاد."])}</p>;
@@ -360,8 +473,10 @@ const ModelMaker = () => {
             <button type="button" onClick={rowsAndColumns} className={small}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>
             {picked.length > 1 && <button type="button" onClick={merge} className={small}>{t(["Merge", "دمج"])}</button>}
             <button type="button" aria-pressed={several} onClick={() => setSeveral(!several)} className={chip(several)}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Choose several", "اختيار عدة قطع"])}</button>
-            {tools.map(([key, label, Icon]) => <button key={key} type="button" aria-pressed={tool === key} onClick={() => setTool(key)} className={chip(tool === key)}><Icon size={13} aria-hidden="true" /> {t(label)}</button>)}
+            <ToolRow tool={tool} onTool={setTool} />
           </div>
+          {tool === "paint" && <PaintRow paint={paint} onPaint={setPaint} />}
+          {inside && <PartBar parts={family} part={chosen.length === 1 ? chosen[0] : null} rest={rest} onRest={setRest} onPart={(id) => { setIds([id]); setTab("edit"); }} onWhole={() => setIds(family.map((p) => p.id))} />}
           <div className="relative">
             <div
               ref={host}
@@ -374,15 +489,25 @@ const ModelMaker = () => {
               onPointerUp={onUp}
               onPointerCancel={onUp}
               onKeyDown={onKey}
-              className={`w-full h-[38dvh] lg:h-[62vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${{ lift: "cursor-ns-resize", open: "cursor-pointer" }[tool] || "cursor-grab"}`}
+              className={`w-full h-[38dvh] lg:h-[62vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${{ lift: "cursor-ns-resize", open: "cursor-pointer", rect: "cursor-crosshair", circle: "cursor-crosshair", line: "cursor-crosshair", tape: "cursor-crosshair", paint: "cursor-pointer", erase: "cursor-pointer" }[tool] || "cursor-grab"}`}
             />
             {!seen.length && <p className="absolute inset-0 grid place-items-center text-gray-700 pointer-events-none">{parts.length ? t(["Everything is hidden. Show it again in Layers.", "كل العناصر مخفية. أظهرها من الطبقات."]) : t(["Choose a product to begin.", "اختر منتجاً للبدء."])}</p>}
           </div>
           <div className="mt-2 flex gap-2 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
             {leaves.length > 0 && <button type="button" onClick={() => setOpen(open.some((l) => leaves.includes(l)) ? [] : leaves)} className={small}><FaDoorOpen size={14} aria-hidden="true" /> {open.some((l) => leaves.includes(l)) ? t(["Close all", "إغلاق الكل"]) : t(["Open all", "فتح الكل"])}</button>}
             {views.map(([key, label, from]) => <button key={key} type="button" onClick={() => stage.current?.look(from)} className={small}>{t(label)}</button>)}
+            {chosen.length > 0 && <button type="button" onClick={() => stage.current?.look(views[0][2], false, 1.1, 0, chosen)} className={small}>{t(["Zoom to it", "تقريب إليه"])}</button>}
+            <button type="button" aria-pressed={flat} onClick={() => setFlat(!flat)} className={chip(flat)}>{t(["No perspective", "بدون منظور"])}</button>
+            <button type="button" aria-pressed={edges} onClick={() => setEdges(!edges)} className={chip(edges)}>{t(["Edge lines", "خطوط الحواف"])}</button>
             <button type="button" aria-label={t(["Zoom in", "تكبير"])} onClick={() => stage.current?.zoom(0.8)} className={small}><FaPlus size={12} aria-hidden="true" /></button>
             <button type="button" aria-label={t(["Zoom out", "تصغير"])} onClick={() => stage.current?.zoom(1.25)} className={small}><FaMinus size={12} aria-hidden="true" /></button>
+          </div>
+          <div className="mt-2 hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2">
+            <SizeBox hint={free.length ? "120, 75, 60" : "W, H, D"} onSizes={typed} />
+            <label className="flex items-center gap-2 text-sm font-medium text-gray-700">{t(["Cut it open", "مقطع"])}
+              <select value={cut[0]} onChange={(e) => setCut([e.target.value, cut[1]])} className="min-h-[44px] px-2 rounded-md border border-gray-300 bg-white">{[["", ["No", "لا"]], ["2", ["From the front", "من الأمام"]], ["0", ["From the side", "من الجانب"]], ["1", ["From above", "من الأعلى"]]].map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}</select>
+              {cut[0] !== "" && <input type="range" min="0.02" max="1" step="0.01" value={cut[1]} aria-label={t(["Where it is cut", "موضع القطع"])} onChange={(e) => setCut([cut[0], Number(e.target.value)])} className="w-28 accent-maroon" />}
+            </label>
           </div>
           <p className="mt-2 text-sm text-gray-700 flex flex-wrap justify-between gap-x-6">
             <span className="hidden sm:inline">{t(active[3])} {t(["Drag beside the design to turn it.", "اسحب خارج التصميم لتدويره."])}</span>
@@ -422,9 +547,10 @@ const ModelMaker = () => {
 
         {tab === "edit" && (
           <div className="p-4 sm:p-5">
+            {family.length > 1 && <PartList parts={family} chosen={ids} onPart={(id) => setIds([id])} />}
             {picked.length === 1 && (
-              <details open className="mb-5 pb-4 border-b border-gray-200">
-                <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Ready designs of this product", "تصاميم جاهزة لهذا المنتج"])}</summary>
+              <details open={!inside && tab === "edit"} key={inside ? "part" : "whole"} className="mb-5 pb-4 border-b border-gray-200">
+                <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{inside ? t(["Ready colours for this part", "ألوان جاهزة لهذه القطعة"]) : t(["Ready designs of this product", "تصاميم جاهزة لهذا المنتج"])}</summary>
                 <ReadyLooks key={`${free[0].group || free[0].id} ${free.length}`} parts={free} onPick={(key) => swap(restyle(free, key))} />
               </details>
             )}
@@ -439,7 +565,7 @@ const ModelMaker = () => {
 
         {tab === "layers" && (
           <div className="p-4 sm:p-5">
-            <ModelLayers things={things} ids={ids} onChoose={setIds} onSet={setSome} onDrop={(gone) => drop(gone.filter((p) => !p.locked).map((p) => p.id))} onCopy={copy} onMerge={merge} onSplit={separate} onLine={line} onClear={() => begin([])} />
+            <ModelLayers things={things} ids={ids} onChoose={setIds} onSet={setSome} onDrop={(gone) => drop(gone.filter((p) => !p.locked).map((p) => p.id))} onCopy={copy} onMerge={merge} onSplit={separate} onLine={align} onClear={() => begin([])} />
           </div>
         )}
 
@@ -497,6 +623,10 @@ const ModelMaker = () => {
             <div className="border-t border-gray-200 pt-4 flex flex-wrap gap-2">
               <button type="button" onClick={() => download(new Blob([JSON.stringify({ ehanModel: 1, parts })], { type: "application/json" }), `${number}-3d.json`)} className={small}><FaSave size={13} aria-hidden="true" /> {t(["Save the design", "حفظ التصميم"])}</button>
               <FileButton accept=".json,application/json" onFile={reopen} className={small}><FaFolderOpen size={13} aria-hidden="true" /> {t(["Open a saved design", "فتح تصميم محفوظ"])}</FileButton>
+            </div>
+            <div className="flex flex-col gap-2">
+              <h4 className="font-bold text-ink">{t(["For SketchUp, AutoCAD, Blender or a 3D printer", "لبرامج SketchUp وAutoCAD وBlender والطباعة ثلاثية الأبعاد"])}</h4>
+              <div className="flex flex-wrap gap-2">{["glb", "stl", "obj"].map((kind) => <button key={kind} type="button" disabled={!seen.length} onClick={() => saveModel(kind)} className={small}><FaDownload size={12} aria-hidden="true" /> {kind.toUpperCase()}</button>)}</div>
             </div>
             <p className="text-sm text-gray-600">{t(["Your design is kept in this browser. We check sizes and strength with you before making anything.", "يُحفظ تصميمك في هذا المتصفح، ونراجع المقاسات والمتانة معك قبل التنفيذ."])}</p>
           </div>

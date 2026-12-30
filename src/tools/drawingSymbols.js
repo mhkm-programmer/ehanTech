@@ -3,6 +3,8 @@
 // "r" box (x, y, w, h, round), "c" oval (cx, cy, rx, ry), "l" line (x1, y1, x2, y2),
 // "p" path. A last "f" makes the mark solid and "d" makes it dashed.
 
+import { moreGroups, moreItems } from "./drawingSymbolsMore";
+
 const cushions = (w, d, n, arm = 0.18) => [
   ["r", 0, 0, w, d, 0.08],
   ["r", 0, 0, w, 0.22, 0.08],
@@ -30,7 +32,7 @@ const rows = (n) => (w, d) => [["r", 0, 0, w, d], ...Array.from({ length: n - 1 
 const handle = (x, y, w, h) => ["r", x, y, w, h, 0.01, "f"];
 
 /** Groups of [key, label, width, depth, draw]. Those in "front" are seen from the front. */
-export const symbolGroups = [
+const firstGroups = [
   { key: "living", label: ["Living and majlis", "الصالة والمجلس"], items: [
     ["sofa3", ["Sofa, 3 seats", "كنبة 3 مقاعد"], 2.2, 0.9, (w, d) => cushions(w, d, 3)],
     ["sofa2", ["Sofa, 2 seats", "كنبة مقعدين"], 1.6, 0.9, (w, d) => cushions(w, d, 2)],
@@ -118,7 +120,9 @@ export const symbolGroups = [
   ] },
 ];
 
-export const symbols = Object.fromEntries(symbolGroups.flatMap((g) => g.items.map(([key, label, w, h, draw]) => [key, { label, w, h, draw, front: g.key === "front" }])));
+export const symbolGroups = [...firstGroups.map((g) => ({ ...g, front: g.key === "front", items: [...g.items, ...(moreItems[g.key] || [])] })), ...moreGroups];
+
+export const symbols = Object.fromEntries(symbolGroups.flatMap((g) => g.items.map(([key, label, w, h, draw]) => [key, { label, w, h, draw, front: g.front }])));
 
 /* Ready drawings to start from: [label, sheet width, shapes]. */
 const room = (x1, y1, x2, y2, text) => ({ type: "room", x1, y1, x2, y2, text: text });

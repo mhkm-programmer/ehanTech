@@ -38,7 +38,7 @@ const Hole = ({ hole }) => {
  * their places. `tool` is "" to choose and move, "room" or "own" to draw a room, or the kind
  * of a door or window to put in a wall. `onEdit(change, key)` changes the storey.
  */
-const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit, onTool, className }) => {
+const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit, onTool, className, layers = { sizes: false, names: true, things: true, grid: true }, step = 10, ortho = false, guide = null }) => {
   const svg = useRef(null);
   const held = useRef(null);
   const drags = useRef(0);
@@ -65,7 +65,9 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
     for (const r of [...floor.rooms, ...(below?.rooms || [])]) if (r.id !== but) for (const p of r.points) if (Math.abs(p[axis] - n) < best[0]) best = [Math.abs(p[axis] - n), p[axis]];
     return best[1];
   };
-  const meet = (n, axis, but) => lineNear(n, axis, but) ?? snap(n);
+  const meet = (n, axis, but) => lineNear(n, axis, but) ?? snap(n, step);
+  /** The next corner of a drawn line: straight along or down from the last one when that is asked for. */
+  const cornerAt = (p) => { const q = [meet(p[0], 0), meet(p[1], 1)]; const last = draft?.points?.at(-1); if (!ortho || !last) return q; return Math.abs(q[0] - last[0]) > Math.abs(q[1] - last[1]) ? [q[0], last[1]] : [last[0], q[1]]; };
   const on = (p, points) => points.some((a, i) => away(p, a, points[(i + 1) % points.length])[0] < 6);
 
   const finishOwn = (points) => {
@@ -86,7 +88,7 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
     const key = `plan ${drags.current}`;
     if (tool === "room") { const from = [meet(p[0], 0), meet(p[1], 1)]; setFrozen(fit); setDraft({ from, to: from }); held.current = { k: "draw" }; return; }
     if (tool === "own") {
-      const next = [meet(p[0], 0), meet(p[1], 1)];
+      const next = cornerAt(p);
       const points = draft?.points || [];
       if (points.length > 2 && Math.hypot(next[0] - points[0][0], next[1] - points[0][1]) < unit * 4) { finishOwn(points); setFrozen(null); return; }
       if (!points.length) setFrozen(fit);
@@ -107,7 +109,7 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
   const onMove = (e) => {
     const g = held.current;
     const p = at(e);
-    if (tool === "own" && draft?.points) { setDraft({ ...draft, to: [meet(p[0], 0), meet(p[1], 1)] }); return; }
+    if (tool === "own" && draft?.points) { setDraft({ ...draft, to: cornerAt(p) }); return; }
     if (!g) return;
     if (g.k === "draw") { setDraft({ ...draft, to: [meet(p[0], 0), meet(p[1], 1)] }); return; }
     if (g.k === "pan") {
@@ -122,7 +124,7 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
     if (g.k === "thing") {
       // Everything that is chosen moves together.
       const mine = selected?.ids?.includes(g.id) ? selected.ids : [g.id];
-      onEdit((f) => ({ ...f, things: f.things.map((o) => { const q = mine.includes(o.id) && was.things.find((k) => k.id === o.id); return q ? { ...o, x: snap(q.x + by[0], 5), z: snap(q.z + by[1], 5) } : o; }) }), g.key);
+      onEdit((f) => ({ ...f, things: f.things.map((o) => { const q = mine.includes(o.id) && was.things.find((k) => k.id === o.id); return q ? { ...o, x: snap(q.x + by[0], Math.min(step, 5)), z: snap(q.z + by[1], Math.min(step, 5)) } : o; }) }), g.key);
     } else if (g.k === "turn") {
       const q = was.things.find((o) => o.id === g.id);
       let turn = (Math.atan2(p[0] - q.x, p[1] - q.z) * 180) / Math.PI;
@@ -137,7 +139,7 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
       const pull = [0, 1].map((axis) => {
         const span = spanOf(r.points);
         const found = [span[axis], span[axis + 2]].map((n) => { const to = lineNear(n + by[axis], axis, r.id); return to === null ? null : to - n; }).filter((n) => n !== null).sort((q, o) => Math.abs(q - by[axis]) - Math.abs(o - by[axis]));
-        return found[0] ?? snap(span[axis] + by[axis]) - span[axis];
+        return found[0] ?? snap(span[axis] + by[axis], step) - span[axis];
       });
       const shift = ([x, z]) => [x + pull[0], z + pull[1]];
       const moveHole = (o) => on([o.x, o.z], r.points);
@@ -192,11 +194,13 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
         <defs>
           <pattern id="plan-grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#E3E0DA" strokeWidth={unit * 0.12} /></pattern>
         </defs>
-        <rect x={view[0] - view[2]} y={view[1] - view[3]} width={view[2] * 3} height={view[3] * 3} fill="url(#plan-grid)" />
+        {layers.grid && <rect x={view[0] - view[2]} y={view[1] - view[3]} width={view[2] * 3} height={view[3] * 3} fill="url(#plan-grid)" />}
+        {guide?.picture && <image href={guide.picture} x="0" y="0" width={guide.w} height={guide.h} opacity={guide.fade} preserveAspectRatio="none" pointerEvents="none" />}
+        {guide?.lines && <path d={guide.lines.map((l) => `M${l.map((p) => p.join(" ")).join("L")}`).join("")} fill="none" stroke="#2F6DB5" strokeWidth={unit * 0.18} pointerEvents="none" />}
         {below && floor.rooms.length < 40 && below.rooms.filter((r) => r.walls === "full").map((r) => <polygon key={r.id} points={text(r.points)} fill="none" stroke="#B9B4AA" strokeWidth={unit * 0.35} strokeDasharray={`${unit} ${unit}`} />)}
-        {[...floor.rooms].sort((a, b) => areaOf(b.points) - areaOf(a.points)).map((r) => <polygon key={r.id} data-k="room" data-id={r.id} points={text(r.points)} fill={roomKind(r.kind)[5]} stroke={r.walls === "none" ? "#A19C92" : "none"} strokeWidth={unit * 0.3} strokeDasharray={`${unit} ${unit * 0.8}`} className={tool ? "" : "cursor-move"} />)}
+        {[...floor.rooms].sort((a, b) => areaOf(b.points) - areaOf(a.points)).map((r) => <polygon key={r.id} data-k="room" data-id={r.id} points={text(r.points)} fill={roomKind(r.kind)[5]} fillOpacity={guide?.picture ? 0.35 : 1} stroke={r.walls === "none" ? "#A19C92" : "none"} strokeWidth={unit * 0.3} strokeDasharray={`${unit} ${unit * 0.8}`} className={tool ? "" : "cursor-move"} />)}
         <g pointerEvents={tool ? "none" : undefined}>
-          {floor.things.map((q) => <g key={q.id} data-k="thing" data-id={q.id} transform={`translate(${q.x} ${q.z}) rotate(${-q.turn})`} className="cursor-move"><Top thing={q} /></g>)}
+          {layers.things && floor.things.map((q) => <g key={q.id} data-k="thing" data-id={q.id} transform={`translate(${q.x} ${q.z}) rotate(${-q.turn})`} className="cursor-move"><Top thing={q} /></g>)}
         </g>
         <g pointerEvents="none" fill="#1F1D24">
           {walls.pieces.map((p, i) => <rect key={i} x={-p.long / 2} y={-(p.rail ? 2.5 : p.thick / 2 + 0.3)} width={p.long} height={p.rail ? 5 : p.thick + 0.6} transform={`translate(${p.at.join(" ")}) rotate(${-p.turn})`} />)}
@@ -204,8 +208,26 @@ const HomePlan = ({ floor, below, height, tool, kind, selected, onSelect, onEdit
         </g>
         {walls.doors.map((q) => <g key={q.id} data-k="hole" data-id={q.id} className="cursor-move"><Hole hole={q} /><rect x={q.at[0] - Math.max(q.w / 2, unit * 2)} y={q.at[1] - Math.max(THICK, unit * 2)} width={Math.max(q.w, unit * 4)} height={Math.max(THICK, unit * 2) * 2} transform={`rotate(${-q.turn} ${q.at.join(" ")})`} fill="transparent" /></g>)}
         <g pointerEvents="none" textAnchor="middle" fontSize={label} fill="#1F1D24" stroke="#fff" strokeWidth={label * 0.22} paintOrder="stroke" strokeLinejoin="round">
-          {floor.rooms.map((r) => { const [x, z] = heartOf(r.points); const [a, b, c, d] = spanOf(r.points); return (c - a > label * 5 || room === r) && <g key={r.id}><text x={x} y={z} fontWeight="700">{t(r.name)}</text><text x={x} y={z + label * 1.2} fontSize={label * 0.85}>{square(areaOf(r.points))} {t(M2)}{isRect(r.points) && (c - a > label * 9 || room === r) ? `  ${metres(c - a)}×${metres(d - b)}` : ""}</text></g>; })}
+          {layers.names && floor.rooms.map((r) => { const [x, z] = heartOf(r.points); const [a, b, c, d] = spanOf(r.points); return (c - a > label * 5 || room === r) && <g key={r.id}><text x={x} y={z} fontWeight="700">{t(r.name)}</text><text x={x} y={z + label * 1.2} fontSize={label * 0.85}>{square(areaOf(r.points))} {t(M2)}{isRect(r.points) && (c - a > label * 9 || room === r) ? `  ${metres(c - a)}×${metres(d - b)}` : ""}</text></g>; })}
         </g>
+
+        {layers.sizes && (
+          <g pointerEvents="none" textAnchor="middle" fontSize={Math.min(unit * 1.9, 22)} fontWeight="600" fill="#1D3E9C" stroke="#fff" strokeWidth={unit * 0.4} paintOrder="stroke">
+            {floor.rooms.map((r) => {
+              const turn = r.points.reduce((sum, [a, b], i) => { const [c, d] = r.points[(i + 1) % r.points.length]; return sum + a * d - c * b; }, 0) > 0 ? 1 : -1;
+              return r.points.map((p, i) => {
+                const q = r.points[(i + 1) % r.points.length];
+                const long = Math.hypot(q[0] - p[0], q[1] - p[1]);
+                if (long < unit * 7) return null;
+                const far = THICK / 2 + unit * 1.6;
+                const at2 = [(p[0] + q[0]) / 2 - ((q[1] - p[1]) / long) * turn * far, (p[1] + q[1]) / 2 + ((q[0] - p[0]) / long) * turn * far];
+                let angle = (Math.atan2(q[1] - p[1], q[0] - p[0]) * 180) / Math.PI;
+                if (angle > 90.1) angle -= 180; else if (angle < -89.9) angle += 180;
+                return <text key={`${r.id}${i}`} transform={`translate(${at2.join(" ")}) rotate(${angle})`} dominantBaseline="central">{Math.round(long)}</text>;
+              });
+            })}
+          </g>
+        )}
 
         {room && !tool && (
           <g>

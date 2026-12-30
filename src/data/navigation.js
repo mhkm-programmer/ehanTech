@@ -7,8 +7,12 @@
 import { toolLinks } from "./tools.js";
 import { portfolioPages, portfolioPath } from "./portfolio.js";
 import { officePages } from "./furniturePages.js";
+import { morePages } from "./morePages.js";
 
 export { toolLinks };
+
+/** The newer services of a division, from morePages.js. */
+const more = (division) => morePages.filter((f) => f.inMenu === division).map((f) => ({ label: f.label[0], to: f.to }));
 
 /** Service menus, grouped into the header mega menus. */
 export const navGroups = [
@@ -31,6 +35,7 @@ export const navGroups = [
           { label: "Handyman Services", to: "/handyman-services-qatar" },
           { label: "AC Maintenance", to: "/ac-maintenance-qatar" },
           { label: "HVAC Services", to: "/hvac-services-qatar" },
+          ...more("/construction-maintenance-qatar"),
         ],
       },
       {
@@ -50,6 +55,7 @@ export const navGroups = [
           { label: "Balustrades", to: "/balustrades-qatar" },
           { label: "Pergola Works", to: "/pergola-works-qatar" },
           { label: "Car Parking Shades", to: "/car-parking-shades-qatar" },
+          ...more("/aluminium-glass-metal-works-qatar"),
         ],
       },
       {
@@ -63,6 +69,7 @@ export const navGroups = [
           { label: "Parking Shades", to: "/parking-shades-qatar" },
           { label: "Pergola Installation", to: "/pergola-installation-qatar" },
           { label: "Outdoor Seating", to: "/outdoor-seating-qatar" },
+          ...more("/tents-outdoor-works-qatar"),
         ],
       },
     ],
@@ -85,6 +92,7 @@ export const navGroups = [
           { label: "Wall Panels", to: "/wall-panels-qatar" },
           { label: "Stairs Service", to: "/stairs-service-qatar" },
           { label: "Lighting Work", to: "/lighting-work-qatar" },
+          ...more("/flooring-interior-qatar"),
         ],
       },
       {
@@ -111,6 +119,7 @@ export const navGroups = [
           { label: "Custom Beds", to: "/custom-beds-qatar" },
           { label: "Wardrobes & Cabinets", to: "/wardrobes-cabinets-qatar" },
           { label: "Custom Tawla Tables", to: "/custom-tawla-tables-qatar" },
+          ...more("/furniture-qatar"),
         ],
       },
       {
@@ -158,6 +167,7 @@ export const navGroups = [
           { label: "Kiosk Fabrication", to: "/kiosk-fabrication-qatar" },
           { label: "Wedding Decoration", to: "/wedding-decoration-qatar" },
           { label: "Stage Setup", to: "/stage-setup-qatar" },
+          ...more("/events-exhibitions-qatar"),
         ],
       },
       {

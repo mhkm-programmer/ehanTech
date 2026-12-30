@@ -398,7 +398,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
                 q.options ? (
                   <SelectField key={q.key} label={q.label} value={answers[q.key] ? q.options.find(([, l]) => l === answers[q.key])?.[0] : q.options[0][0]} options={q.options} onChange={(v) => setAnswers({ ...answers, [q.key]: q.options.find(([k]) => k === v)[1] })} />
                 ) : (
-                  <TextField key={q.key} label={q.label} rows={1} value={answers[q.key] || ""} maxLength={300} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
+                  <TextField key={q.key} label={q.label} rows={1} value={answers[q.key] || ""} maxLength={600} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
                 ),
               )}
               <Field label={["Quantity", "الكمية"]}>
@@ -409,7 +409,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
               {extra.map(([label, value], n) => (
                 <div key={n} className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)_44px] gap-2 items-end">
                   <TextField label={["Name of the field", "اسم الحقل"]} maxLength={40} placeholder={t(["Such as: back side", "مثال: الوجه الخلفي"])} value={label} onChange={(v) => setExtra(extra.map((e, k) => (k === n ? [v, e[1]] : e)))} />
-                  <TextField label={["What you want", "ما تريده"]} maxLength={300} value={value} onChange={(v) => setExtra(extra.map((e, k) => (k === n ? [e[0], v] : e)))} />
+                  <TextField label={["What you want", "ما تريده"]} rows={1} maxLength={600} value={value} onChange={(v) => setExtra(extra.map((e, k) => (k === n ? [e[0], v] : e)))} />
                   <button type="button" aria-label={t(["Remove this field", "إزالة هذا الحقل"])} onClick={() => setExtra(extra.filter((_, k) => k !== n))} className="h-11 flex items-center justify-center text-gray-500 hover:text-maroon"><FaTimes size={14} aria-hidden="true" /></button>
                 </div>
               ))}
@@ -453,7 +453,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
                 {(id) => <input id={id} type="tel" inputMode="tel" dir="ltr" autoComplete="tel" value={who.phone} onChange={(e) => setWho({ ...who, phone: e.target.value })} className={field} />}
               </Field>
               <SelectField label={["How", "الطريقة"]} value={way || wayList[0][0]} options={wayList} onChange={setWay} />
-              <TextField label={["Area or address", "المنطقة أو العنوان"]} rows={1} value={who.area} maxLength={240} onChange={(v) => setWho({ ...who, area: v })} />
+              <TextField label={["Area or address", "المنطقة أو العنوان"]} rows={1} value={who.area} maxLength={300} onChange={(v) => setWho({ ...who, area: v })} />
               <Field label={["Preferred day", "اليوم المفضل"]}>
                 {(id) => <input id={id} type="date" value={date} onChange={(e) => setDate(e.target.value)} className={field} />}
               </Field>

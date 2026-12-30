@@ -3,6 +3,7 @@
 // { paper: colour or "", layers }. Layers with a `role` show the customer's own details.
 
 import { extent, newLayer, spread } from "./designLayers";
+import { addTemplates } from "./printTemplatesMore";
 import { isArabic, t } from "../i18n";
 
 /** [key, name, main colour, second colour, words, paper] */
@@ -11,7 +12,8 @@ export const palettes = [
   ["black", ["Black and gold", "أسود وذهبي"], "#1D1C20", "#D0A74A", "#1D1C20", "#FFFFFF"], ["green", ["Green and cream", "أخضر وكريمي"], "#1F5A44", "#D9B779", "#1C2B25", "#FBF8F1"],
   ["blue", ["Bright blue", "أزرق زاهٍ"], "#1565C0", "#FFB300", "#14202E", "#FFFFFF"], ["red", ["Red and black", "أحمر وأسود"], "#C62828", "#222222", "#222222", "#FFFFFF"],
   ["teal", ["Teal and coral", "فيروزي ومرجاني"], "#0F766E", "#F2785C", "#17302E", "#FFFFFF"], ["purple", ["Purple and pink", "بنفسجي ووردي"], "#5B2A86", "#E58FB1", "#2A1B38", "#FFFFFF"],
-  ["sand", ["Sand and brown", "رملي وبني"], "#7A5636", "#D8B98A", "#3A2A1C", "#FBF5EA"], ["grey", ["Grey, plain", "رمادي بسيط"], "#3F474F", "#9AA5AF", "#22272B", "#FFFFFF"],
+  ["sand", ["Sand and brown", "رملي وبني"], "#7A5636", "#D8B98A", "#3A2A1C", "#FBF5EA"], ["pink", ["Rose and plum", "وردي وخوخي"], "#A23B66", "#F2B8C6", "#3A1A28", "#FFF8F9"], ["orange", ["Orange and charcoal", "برتقالي وفحمي"], "#D9541E", "#2F3437", "#2B2320", "#FFFFFF"], ["olive", ["Olive and sand", "زيتوني ورملي"], "#5B6236", "#D9C9A3", "#2C2F1C", "#FBF9F1"],
+  ["sky", ["Sky and white", "سماوي وأبيض"], "#0B7FAB", "#A9DCEF", "#15303B", "#FFFFFF"], ["coffee", ["Coffee and cream", "قهوة وكريمي"], "#4B2E20", "#E3C9A0", "#2E1D14", "#FFFBF4"], ["mint", ["Mint and navy", "نعناعي وكحلي"], "#1E3A5F", "#7FD1B9", "#182636", "#FFFFFF"], ["grey", ["Grey, plain", "رمادي بسيط"], "#3F474F", "#9AA5AF", "#22272B", "#FFFFFF"],
 ];
 
 const canvasOf = (w, h) => Object.assign(document.createElement("canvas"), { width: w, height: h });
@@ -75,6 +77,10 @@ const pen = (aspect, info, [, , main, second, ink, paper]) => {
     x: (share) => (isArabic ? 1 - share : share),
     box: (x, y, w, h, colour, more = {}) => add(newLayer("shape", { shape: "box", colour, size: w * W, ratio: (h * H) / (w * W), x: (isArabic && !more.fixed ? 1 - x - w / 2 : x + w / 2) * 400, y: (y + h / 2) * 400, ...more })),
     round: (x, y, d, colour, more = {}) => add(newLayer("shape", { shape: "circle", colour, size: d * 400, ratio: 1, x: (isArabic && !more.fixed ? 1 - x : x) * 400, y: y * 400, ...more })),
+    /** Any shape of designLayers.js, by its middle. With `square`, `w` is a share of the shorter side and it is as high as wide. */
+    shape: (shape, x, y, w, h, colour, { square, fixed, long, ...more } = {}) => add(newLayer("shape", { shape, colour, size: square ? w * 400 : long ? w * H : w * W, ratio: square ? 1 : long ? (h * W) / (w * H) : (h * H) / (w * W), x: (isArabic && !fixed && x !== 0.5 ? 1 - x : x) * 400, y: y * 400, ...(isArabic && shape === "teeth" && !long && { turn: 180 }), ...more })),
+    /** A bar right across the page at an angle; `thick` is a share of the shorter side. */
+    bar: (x, y, thick, turn, colour) => add(newLayer("shape", { shape: "box", colour, size: (W + H) * 1.6, ratio: (thick * 400) / ((W + H) * 1.6), turn: (isArabic ? 1 : -1) * (90 - turn), x: (isArabic ? 1 - x : x) * 400, y: y * 400 })),
     /** Words no wider than `max` of the page. `at` is "centre", "start" or "end". */
     text: (text, x, y, size, colour, { at = "centre", max = 0.9, ...more } = {}) => {
       const l = newLayer("text", { text, colour, size, font: "plain", bold: false, back: "", ...more });
@@ -224,11 +230,15 @@ function billBody(p) {
   return p.text(say("Total QAR ____________", "الإجمالي بالريال ____________"), 0.94, 0.845, 18, p.main, { bold: true, at: "end" }).text(say("Signature ____________", "التوقيع ____________"), 0.06, 0.92, 14, p.ink, { at: "start" }).phone(0.94, 0.92, 15, p.ink, { at: "end" });
 }
 
+addTemplates(made, { say, isArabic, listSide, month, billBody });
+
 export const templatesFor = (family) => made[family].map(([key, name]) => [key, name]);
 const light = (hex) => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 150; };
+/** A ready pair of colours, or the customer's own two, kept as "own #8A1538 #C8A464". */
+export const paletteOf = (key) => { const own = /^own (#[0-9a-f]{6}) (#[0-9a-f]{6})$/i.exec(key); return own ? ["own", ["Your colours", "ألوانك"], own[1], own[2], "#1F1D24", "#FFFFFF"] : palettes.find(([k]) => k === key) || palettes[0]; };
 /** The sides of a ready design. `colour` is that of a product that is printed on directly. */
 export const makeSides = (format, key, palette, info, colour = "#FFFFFF") => {
-  const colours = palettes.find(([k]) => k === palette) || palettes[0];
+  const colours = paletteOf(palette);
   const [, , make] = made[format.family].find(([k]) => k === key) || made[format.family][0];
   const sides = make(() => pen(format.aspect, info, colours), format).slice(0, format.sides || 1);
   const ink = light(colour) ? "#1F1D24" : "#FFFFFF";

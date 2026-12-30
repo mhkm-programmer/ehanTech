@@ -29,8 +29,9 @@ import { navGroups, companyLinks, toolLinks, areasServed } from "../src/data/nav
 import { site } from "../src/data/site.js";
 import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
 import { faqs } from "../src/data/faqs.js";
-import { articles, getArticleByPath } from "../src/data/articles.js";
+import { articles, getArticleByPath, guidesFor } from "../src/data/articles.js";
 import { bodies } from "../src/pages/blogs/articleBodies.js";
+import { guideGroups } from "../src/data/guideList.js";
 import { getToolPage } from "../src/data/tools.js";
 import { gallery } from "../src/data/gallery.js";
 import { getPortfolioPage, portfolioPages, portfolioPath } from "../src/data/portfolio.js";
@@ -47,6 +48,8 @@ import { documentMenu } from "../src/data/tools.js";
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(root, "dist");
 const template = readFileSync(resolve(dist, "index.html"), "utf8");
+/** The text of the guides: { parts, asked } by address. */
+const guideText = Object.assign({}, ...(await Promise.all(Object.keys(guideGroups).map((group) => import(`../src/pages/blogs/guides/${group}.js`)))).map((m) => m.default));
 
 const START = "<!--seo:start-->";
 const END = "<!--seo:end-->";
@@ -67,6 +70,8 @@ const filesOf = (key, found = new Set()) => { const one = manifest[key]; if (!on
 const neededBy = (path) => {
   const name = path.startsWith("/portfolio/") ? "PortfolioDetail" : path.startsWith("/blog/") ? "ArticlePage" : getDesign(path) ? "DesignPage" : getMakePage(path) ? "MakePage" : getFurniturePage(path) ? "FurniturePage" : getToolPage(path) ? "ToolPage" : routesText.match(new RegExp(`path: "${path}", element: <(\\w+)`))?.[1];
   const files = [inManifest(pageFiles[name])];
+  const guide = path.startsWith("/blog/") && getArticleByPath(path);
+  if (guide?.guide) files.push(inManifest(`src/pages/blogs/guides/${guide.group}.js`));
   // The 3D tools are large, so their parts wait until the page itself is there.
   const tool = getToolPage(path) && toolText.match(new RegExp(`"${path}": (\\w+)`))?.[1];
   if (tool && !["ModelMaker", "HomeDesigner"].includes(tool)) files.push(inManifest(toolFiles[tool]));
@@ -244,7 +249,11 @@ function structuredData(path, seo, media, lang) {
       mainEntityOfPage: { "@id": `${pageUrl}#webpage` },
       author: { "@id": business["@id"] },
       publisher: { "@id": business["@id"] },
+      ...(getArticleByPath(path).date && { datePublished: getArticleByPath(path).date, dateModified: getArticleByPath(path).date }),
+      about: { "@type": "Service", name: word(trail[getArticleByPath(path).service]?.at(-1).name || seo.title, lang), url: urlFor(getArticleByPath(path).service, lang), provider: { "@id": business["@id"] } },
     });
+    const asked = guideText[getArticleByPath(path).slug]?.asked;
+    if (asked) graph.push({ "@type": "FAQPage", "@id": `${pageUrl}#questions`, inLanguage: lang, mainEntity: asked.map(([q, a]) => ({ "@type": "Question", name: q[i], acceptedAnswer: { "@type": "Answer", text: a[i] } })) });
   }
   if (getToolPage(path) && path !== "/tools") {
     graph.push({
@@ -389,7 +398,13 @@ function bodyFor(path, seo, lang) {
   if (legal) for (const s of legal) parts.push(section(s.title[i], [...(s.text || []), ...(s.list || [])].map((x) => p(x[i])).join("")));
   if (path === "/updates") for (const u of updates) parts.push(section(u.title[i], p(u.date) + p(u.text[i])));
   const article = getArticleByPath(path);
-  if (article) for (const part of bodies[article.slug]) parts.push(section(part.heading[i], part.text.map((text) => p(text[i])).join("")));
+  if (article) {
+    for (const part of bodies[article.slug] || guideText[article.slug].parts) parts.push(section(part.heading[i], part.text.map((text) => p(text[i])).join("")));
+    if (guideText[article.slug]) parts.push(section(i ? "أسئلة شائعة" : "Common questions", guideText[article.slug].asked.map(([q, a]) => `<h3>${esc(q[i])}</h3>${p(a[i])}`).join("")));
+    parts.push(links([{ to: article.service, label: (i ? getArabicSeo(article.service) : seoPages[article.service]).title }, ...articles.filter((a) => a.group === article.group && a !== article).slice(0, 12).map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] }))]));
+  }
+  const guides = isService(path) ? guidesFor(path, divisions.find((d) => d.to === path)?.items.map((l) => l.to)) : [];
+  if (guides.length) parts.push(section(i ? "أدلة" : "Guides", links(guides.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] })))));
   const tool = getToolPage(path);
   if (tool?.steps) parts.push(`<ol>${tool.steps.map((s) => `<li>${esc(s[i])}</li>`).join("")}</ol>`);
 

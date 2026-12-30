@@ -2,6 +2,8 @@
 // words, and the 3D designs each one shows (keys of designList.js). FurniturePage.jsx draws them.
 // The banner of each is public/photos/pages/<picture>.webp, made from our own 3D designs.
 
+import { morePages } from "./morePages.js";
+
 export const TAWLA = "/custom-tawla-tables-qatar";
 const p = (to, label, title, description, rest) => ({ to, label, title, description, picture: to.slice(1).replace(/-qatar$/, ""), ...rest });
 
@@ -162,7 +164,8 @@ export const furniturePages = [
         [["Ask the building first", "اسأل إدارة المبنى أولاً"], ["Full-height partitions can affect sprinklers and air conditioning. Check with the building before you order.", "القواطع حتى السقف قد تؤثر على مرشات الحريق والتكييف. راجع إدارة المبنى قبل الطلب."]],
       ],
     }),
+  ...morePages,
 ];
 const byPath = new Map(furniturePages.map((f) => [f.to, f]));
 export const getFurniturePage = (path) => byPath.get(path) || null;
-export const officePages = furniturePages.filter((f) => f.to !== TAWLA);
+export const officePages = furniturePages.filter((f) => f.to !== TAWLA && !f.inMenu);

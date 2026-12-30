@@ -8,6 +8,14 @@ export const homeFilms = [
 ];
 
 export const pageFilms = {
+  "/custom-kitchens-qatar": ["set-kitchen", "run-kitchen-l", "ovenwall", "islandmarble"],
+  "/majlis-furniture-qatar": ["set-majlis", "run-seat-u", "floormajlis", "majlisroyal"],
+  "/sofa-repair-upholstery-qatar": ["sofa3", "chesterfield", "armchair"],
+  "/wooden-doors-qatar": ["wooddoor", "archdoor", "doubledoor", "pivotdoor"],
+  "/shop-fit-out-qatar": ["set-perfume", "set-cafe", "set-fashion", "pharmacy"],
+  "/steel-structures-qatar": ["carportdouble", "stairs", "spiral", "cabin"],
+  "/landscaping-artificial-grass-qatar": ["set-garden", "set-pool", "fountain", "verticalgarden"],
+  "/sign-boards-qatar": ["shopsign", "channelletters", "projectingsign", "lightbox"],
   "/furniture-qatar": ["set-living", "corner", "tv", "bookshelf"],
   "/home-furniture-qatar": ["set-living", "coffeewood", "display", "console"],
   "/sofa-sets-qatar": ["sofa3", "corner", "majlisu", "armchair"],

@@ -95,10 +95,55 @@ export const toolPages = [
     ],
   },
   {
+    to: "/redesign-photo-qatar",
+    steps: [
+      ["Open a photo of a room, building, shop or cabinet, or a PDF. Press Find doors and windows, or add the thing you want to change.", "افتح صورة غرفة أو مبنى أو محل أو خزانة أو ملف PDF. اضغط ابحث عن الأبواب والنوافذ أو أضف الشيء الذي تريد تغييره."],
+      ["Drag the four corners onto it, then choose a floor, paint, wallpaper, door, window, glass, curtain or your own picture.", "اسحب الزوايا الأربع إليه، ثم اختر أرضية أو دهاناً أو ورق جدران أو باباً أو نافذة أو زجاجاً أو ستارة أو صورتك."],
+      ["Compare before and after, save it, or send both to us for a price.", "قارن قبل وبعد، واحفظ الصورة أو أرسلها إلينا لمعرفة السعر."],
+    ],
+    photoOf: "/villa-renovation-qatar",
+    label: ["Redesign a Photo", "إعادة تصميم صورة"],
+    title: ["Redesign Your Room or Building from a Photo", "أعد تصميم غرفتك أو مبناك من صورة"],
+    description: [
+      "Change the floor, walls, doors, windows, glass, curtains and cabinets in your own photo. Free, and the photo stays on your device.",
+      "غيّر الأرضية والجدران والأبواب والنوافذ والزجاج والستائر والخزائن في صورتك. مجاني وتبقى الصورة على جهازك.",
+    ],
+  },
+  {
+    to: "/colour-finder-qatar",
+    steps: [
+      ["Open a photo, or choose one colour you like.", "افتح صورة أو اختر لوناً يعجبك."],
+      ["Tap the photo to pick a colour, and see the colours that go with it on a wall, door and floor.", "اضغط على الصورة لاختيار لون، وشاهد الألوان التي تناسبه على الجدار والباب والأرضية."],
+      ["Copy the codes, save the colour card, or send it to us for painting or printing.", "انسخ الرموز أو احفظ بطاقة الألوان أو أرسلها إلينا للدهان أو الطباعة."],
+    ],
+    photoOf: "/wallpaper-installation-qatar",
+    label: ["Colour Finder", "مكتشف الألوان"],
+    title: ["Find Colours in a Photo and Match Your Paint", "استخرج الألوان من صورة ونسّق الدهان"],
+    description: [
+      "Take the colours out of any photo, get HEX, RGB, CMYK and a near RAL shade, and see matching wall, door and floor colours. Free tool.",
+      "استخرج الألوان من أي صورة مع رموز HEX وRGB وCMYK وأقرب لون RAL، وشاهد ألواناً متناسقة للجدار والباب والأرضية. أداة مجانية.",
+    ],
+  },
+  {
+    to: "/work-schedule-planner-qatar",
+    steps: [
+      ["Choose a ready plan, such as a villa renovation or a shop fit-out.", "اختر خطة جاهزة مثل تجديد فيلا أو تجهيز محل."],
+      ["Change the start date, the jobs, their days and what each one waits for. Fridays can be left out.", "غيّر تاريخ البدء والأعمال وأيامها وما تنتظره كل مرحلة، ويمكن استثناء أيام الجمعة."],
+      ["Save it as a PDF or picture, or send it to us for a quotation.", "احفظها كملف PDF أو صورة أو أرسلها إلينا لعرض سعر."],
+    ],
+    photoOf: "/construction-work-qatar",
+    label: ["Work Schedule Planner", "مخطط جدول الأعمال"],
+    title: ["Plan a Renovation or Building Work Day by Day", "خطّط أعمال التجديد أو البناء يوماً بيوم"],
+    description: [
+      "Make a clear bar chart of your renovation, fit-out or maintenance work with start and finish dates. Ready plans, Friday off, PDF. Free.",
+      "أنشئ جدولاً زمنياً واضحاً لأعمال التجديد أو التجهيز أو الصيانة بتواريخ البدء والانتهاء. خطط جاهزة واستثناء الجمعة وPDF. مجاني.",
+    ],
+  },
+  {
     to: "/floor-plan-drawing-qatar",
     steps: [
-      ["Start from a ready drawing, or draw rooms and walls on the grid.", "ابدأ من رسم جاهز أو ارسم الغرف والجدران على الشبكة."],
-      ["Add furniture, kitchen, bathroom or cabinet parts, then move, turn and size them.", "أضف الأثاث أو أجزاء المطبخ والحمام والخزائن ثم حركها ودوّرها وغيّر مقاسها."],
+      ["Start from a ready drawing, draw rooms and walls, or open your own plan: a picture, PDF or DXF.", "ابدأ من رسم جاهز أو ارسم الغرف والجدران أو افتح مخططك: صورة أو PDF أو DXF."],
+      ["Change any wall, door, window or floor, and add from over 230 things in the library.", "غيّر أي جدار أو باب أو نافذة أو أرضية، وأضف من أكثر من 230 عنصراً في المكتبة."],
       ["Save the picture, or send the drawing to us for a price.", "احفظ الصورة أو أرسل الرسم إلينا لعرض سعر."],
     ],
     photoOf: "/blog",
@@ -398,7 +443,7 @@ export const toolPages = [
 
 /** The tools menu, in groups. */
 export const toolGroups = [
-  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/design-your-product-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
+  { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar", "/colour-finder-qatar", "/work-schedule-planner-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
   { label: ["Office documents", "المستندات"], tools: ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
   { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
@@ -437,7 +482,7 @@ export const relatedTools = {
   "/digital-marketing-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
   "/online-ads-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
   "/digital-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
-  ...Object.fromEntries(["/construction-maintenance-qatar", "/construction-work-qatar", "/villa-renovation-qatar", "/office-renovation-qatar", "/building-maintenance-qatar", "/flooring-interior-qatar", "/furniture-qatar", "/home-furniture-qatar", "/office-furniture-qatar", "/wardrobes-cabinets-qatar", ...furniturePages.map((f) => f.to)].map((to) => [to, ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/floor-plan-drawing-qatar", "/material-calculator-qatar"]])),
+  ...Object.fromEntries(["/construction-maintenance-qatar", "/construction-work-qatar", "/villa-renovation-qatar", "/office-renovation-qatar", "/building-maintenance-qatar", "/flooring-interior-qatar", "/furniture-qatar", "/home-furniture-qatar", "/office-furniture-qatar", "/wardrobes-cabinets-qatar", ...furniturePages.map((f) => f.to)].map((to) => [to, ["/home-design-3d-qatar", "/redesign-photo-qatar", "/3d-model-maker-qatar", "/floor-plan-drawing-qatar", "/material-calculator-qatar", "/work-schedule-planner-qatar"]])),
 };
 
 /** Menu entries. Labels are in English; ar.js adds the Arabic ones. */
@@ -464,6 +509,16 @@ export const serviceTools = {
   "/handyman-services-qatar": ["manpower"],
   "/ac-maintenance-qatar": ["ac", "ac", "split"],
   "/hvac-services-qatar": ["ac", "ac", "cassette"],
+  "/shop-fit-out-qatar": ["rooms", "wall", "paint"],
+  "/custom-kitchens-qatar": ["fit"],
+  "/majlis-furniture-qatar": ["fit", "sofa", "majlis"],
+  "/sofa-repair-upholstery-qatar": ["fit", "sofa", "majlis"],
+  "/wooden-doors-qatar": ["fit"],
+  "/epoxy-flooring-qatar": ["floor", "floor", "planks"],
+  "/steel-structures-qatar": ["shade", "shade", "canopy"],
+  "/window-film-qatar": ["glass"],
+  "/landscaping-artificial-grass-qatar": ["fit", "sofa", "majlis"],
+  "/sign-boards-qatar": ["print", "print", "banner"],
   // Aluminium, glass and metal
   "/aluminium-glass-metal-works-qatar": ["glass", "door", "window"],
   "/aluminium-doors-qatar": ["glass", "door", "glazed"],

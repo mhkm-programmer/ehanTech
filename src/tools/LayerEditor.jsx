@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaQrcode, FaRegSmile, FaShapes, FaTrash } from "react-icons/fa";
+import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaPlus, FaQrcode, FaRegSmile, FaShapes, FaTrash } from "react-icons/fa";
 import { Slider, Swatches, Tick, classes } from "./controls";
 import { covered, extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, retext, shapeKinds, spread, stickers } from "./designLayers";
 import { FileButton, SelectField, TextField, photoError, photoToCanvas, plainButton } from "./ui";
@@ -102,6 +102,50 @@ const nameOf = (l) => {
 const typeIcon = (l) => (["text", "arc"].includes(l.type) ? FaFont : l.type === "shape" ? FaShapes : l.qr !== undefined ? FaQrcode : FaImage);
 const tool = `min-h-[52px] px-2 flex flex-col items-center justify-center gap-1 rounded-md border border-gray-300 bg-white text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-maroon hover:text-maroon ${classes.focus}`;
 
+/** Every text of the design in one list, a box for each: change, colour, resize or remove it, or add lines. */
+export const TextRows = ({ layers, chosen, onChoose, onChange, ink, aspect = 1 }) => {
+  const texts = layers.filter((l) => ["text", "arc"].includes(l.type));
+  const [sx, sy] = spread(aspect);
+  const set = (l, next) => onChange(layers.map((q) => (q.id === l.id ? next : q)));
+  const add = () => {
+    const last = texts.filter((l) => l.type === "text").at(-1);
+    const size = last?.size || 30;
+    const y = Math.min((last?.y ?? 180) + (((last ? extent(last)[1] : 0) / 2 + size * 0.75) / sy), 385);
+    const l = newLayer("text", { text: t(["New line", "سطر جديد"]), size, colour: last?.colour || ink, font: last?.font || "plain", bold: last?.bold ?? true, back: "", x: last?.x ?? 200, y });
+    onChange([...layers, l]);
+    onChoose(l.id);
+  };
+  /** One text of several lines becomes a text for each line, so each can have its own colour and size. */
+  const apart = (l) => {
+    const lines = l.text.split("\n");
+    const gap = (l.size * (l.gap || 1.25)) / sy;
+    const made = lines.map((text, i) => ({ ...retext(l, text, sx), role: undefined, y: l.y + (i - (lines.length - 1) / 2) * gap, id: newLayer("text").id })).filter((q) => q.text.trim());
+    onChange(layers.flatMap((q) => (q.id === l.id ? made : [q])));
+    onChoose(made[0]?.id || null);
+  };
+  return (
+    <div>
+      <h4 className="font-bold text-ink">{t(["All the words", "كل الكلمات"])}</h4>
+      <p className="mt-0.5 text-sm text-gray-700">{t(["Press Enter in a box for another line.", "اضغط Enter داخل الخانة لإضافة سطر."])}</p>
+      <ul className="mt-2 flex flex-col gap-2">
+        {texts.map((l, n) => (
+          <li key={l.id} className={`p-2 rounded-md border flex items-start gap-2 ${l.id === chosen ? "border-maroon bg-limestone" : "border-gray-200"}`}>
+            <textarea aria-label={t([`Text ${n + 1}`, `النص ${n + 1}`])} dir="auto" rows={Math.min(l.text.split("\n").length, 8)} maxLength={600} value={l.text} onFocus={() => onChoose(l.id)} onChange={(e) => set(l, l.type === "arc" ? { ...l, text: e.target.value.replace(/\n/g, " ") } : retext(l, e.target.value, sx))} className="flex-1 min-w-0 px-2.5 py-2 rounded-md border border-gray-300 bg-white text-ink leading-relaxed resize-y focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20" />
+            <div className="shrink-0 grid grid-cols-2 gap-1">
+              <input type="color" aria-label={t(["Colour", "اللون"])} value={l.colour} onChange={(e) => set(l, { ...l, colour: e.target.value })} className="w-9 h-9 rounded border border-gray-300 bg-white" />
+              <button type="button" aria-label={t(["Remove", "إزالة"])} onClick={() => { onChange(layers.filter((q) => q.id !== l.id)); onChoose(null); }} className={classes.iconButton}><FaTrash size={12} aria-hidden="true" /></button>
+              <button type="button" aria-label={t(["Smaller", "أصغر"])} onClick={() => set(l, l.type === "arc" ? { ...l, letter: Math.max(l.letter * 0.92, 6) } : { ...l, size: Math.max(l.size * 0.92, 6) })} className={`${classes.iconButton} font-bold text-sm`}>A−</button>
+              <button type="button" aria-label={t(["Bigger", "أكبر"])} onClick={() => set(l, l.type === "arc" ? { ...l, letter: Math.min(l.letter * 1.08, 90) } : { ...l, size: Math.min(l.size * 1.08, 240) })} className={`${classes.iconButton} font-bold text-sm`}>A+</button>
+              {l.type === "text" && l.text.includes("\n") && <button type="button" onClick={() => apart(l)} className="col-span-2 min-h-[36px] text-xs font-semibold text-maroon underline underline-offset-2">{t(["Split lines", "فصل الأسطر"])}</button>}
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button type="button" onClick={add} className={`${plainButton} mt-2`}><FaPlus size={12} aria-hidden="true" /> {t(["Add a line", "أضف سطراً"])}</button>
+    </div>
+  );
+};
+
 /** Adds texts, pictures, shapes, stickers and codes, and changes the chosen one. */
 export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1, whole = ["Cover the product", "تغطية المنتج"] }) => {
   const [tray, setTray] = useState(null);
@@ -154,7 +198,7 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
       {tray === "shapes" && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {shapeKinds.map(([shape, label]) => (
-            <button key={shape} type="button" onClick={() => add("shape", { shape, colour: "#8A1538", size: shape === "line" ? 200 : 110, ratio: { line: 0.025, box: 0.6, round: 0.6, arrow: 0.6 }[shape] || 1 })} className={plainButton}>{t(label)}</button>
+            <button key={shape} type="button" onClick={() => add("shape", { shape, colour: "#8A1538", size: ["line", "wave", "ribbon"].includes(shape) ? 200 : 110, ratio: { line: 0.025, box: 0.6, round: 0.6, arrow: 0.6, wave: 0.35, ribbon: 0.22, half: 0.5, teeth: 3, drop: 1.4 }[shape] || 1 })} className={plainButton}>{t(label)}</button>
           ))}
         </div>
       )}
@@ -181,16 +225,23 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
         </ul>
       )}
 
+      {layers.some((l) => ["text", "arc"].includes(l.type)) && <TextRows layers={layers} chosen={chosen} onChoose={onChoose} onChange={onChange} ink={ink} aspect={aspect} />}
       {layer && (
         <div className="rounded-md bg-limestone p-4 flex flex-col gap-4">
           {layer.type === "text" && (
             <>
-              <TextField label={["Text", "النص"]} rows={2} maxLength={400} value={layer.text} onChange={(text) => change(retext(layer, text, spread(aspect)[0]))} />
+              <TextField label={["Text", "النص"]} rows={2} maxLength={600} value={layer.text} onChange={(text) => change(retext(layer, text, spread(aspect)[0]))} />
               <div className="grid grid-cols-2 gap-4 items-end">
                 <SelectField label={["Letters", "الخط"]} value={layer.font} options={fonts} onChange={(font) => change({ font })} />
                 <Tick label={["Bold", "عريض"]} checked={layer.bold} onChange={(bold) => change({ bold })} />
               </div>
               <Swatches label={["Text colour", "لون النص"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />
+              <div className="grid grid-cols-2 gap-4 items-end">
+                <SelectField label={["Lines start at", "محاذاة الأسطر"]} value={layer.align || (layer.text.includes("\n") && layer.side) || "center"} options={[["left", ["Left", "يسار"]], ["center", ["Middle", "وسط"]], ["right", ["Right", "يمين"]]]} onChange={(align) => change({ align })} />
+                <Slider label={["Space between lines", "المسافة بين الأسطر"]} min={0.9} max={2.4} step={0.05} value={layer.gap || 1.25} onChange={(gap) => change({ gap })} />
+              </div>
+              <Tick label={["Edge round the letters", "إطار حول الحروف"]} checked={!!layer.edge} onChange={(on) => change({ edge: on ? "#FFFFFF" : "" })} />
+              {layer.edge && <Swatches label={["Edge", "الإطار"]} colors={layerColours} value={layer.edge} onChange={(edge) => change({ edge })} />}
               <Tick label={["Colour behind the text", "لون خلف النص"]} checked={!!layer.back} onChange={(on) => change({ back: on ? "#C8A464" : "" })} />
               {layer.back && <Swatches label={["Behind", "الخلفية"]} colors={layerColours} value={layer.back} onChange={(back) => change({ back })} />}
             </>

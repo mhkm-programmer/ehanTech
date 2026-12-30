@@ -19,6 +19,7 @@ export const fonts = [
 export const shapeKinds = [
   ["box", ["Rectangle", "مستطيل"]], ["round", ["Rounded box", "مربع بزوايا دائرية"]], ["circle", ["Circle", "دائرة"]], ["line", ["Line", "خط"]],
   ["star", ["Star", "نجمة"]], ["heart", ["Heart", "قلب"]], ["badge", ["Badge", "شارة"]], ["arrow", ["Arrow", "سهم"]],
+  ["eight", ["Eight-point star", "نجمة ثمانية"]], ["triangle", ["Triangle", "مثلث"]], ["diamond", ["Diamond", "معين"]], ["hexagon", ["Hexagon", "سداسي"]], ["drop", ["Drop", "قطرة"]], ["wave", ["Wave", "موجة"]], ["teeth", ["Qatari edge", "حافة قطرية"]], ["burst", ["Sun rays", "أشعة"]], ["ribbon", ["Ribbon", "شريط"]], ["half", ["Half circle", "نصف دائرة"]],
 ];
 export const stickers = ["⭐", "❤️", "🎉", "🎂", "💍", "🌹", "👑", "⚽", "🐪", "🕌", "🌙", "🇶🇦", "📞", "📍", "✉️", "🌐", "✅", "🔥", "☕", "🚗"];
 
@@ -31,13 +32,15 @@ const fontOf = (l) => `${l.bold ? 700 : 400} ${l.size}px ${fonts.find(([k]) => k
 const linesOf = (l) => (l.text || " ").split("\n");
 
 /** Width and height of a layer before it is turned. */
+/** How far apart the lines of a text are, in heights of its letters. */
+const gapOf = (l) => l.gap || 1.25;
 export const extent = (l) => {
   if (l.type === "arc") return [l.size, l.size];
   if (l.type !== "text") return [l.size, l.size * l.ratio];
   const c = measure();
   c.font = fontOf(l);
   const pad = l.back ? l.size * 0.5 : l.size * 0.1;
-  return [Math.max(...linesOf(l).map((line) => c.measureText(line).width), l.size * 0.4) + pad, linesOf(l).length * l.size * 1.25 + (l.back ? l.size * 0.2 : 0)];
+  return [Math.max(...linesOf(l).map((line) => c.measureText(line).width), l.size * 0.4) + pad, linesOf(l).length * l.size * gapOf(l) + (l.back ? l.size * 0.2 : 0)];
 };
 
 /** A text layer with other words; one that is lined up at a side stays there. `sx` as in `spread`. */
@@ -113,7 +116,28 @@ const outline = (c, kind, w, h) => {
   } else if (kind === "arrow") {
     for (const [px, py] of [[-0.5, -0.16], [0.1, -0.16], [0.1, -0.5], [0.5, 0], [0.1, 0.5], [0.1, 0.16], [-0.5, 0.16]]) c.lineTo(px * w, py * h);
     c.closePath();
-  } else c.rect(x, y, w, h);
+  } else if (kind === "eight") {
+    for (let i = 0; i < 16; i += 1) { const a = (i * Math.PI) / 8 - Math.PI / 2; const r = i % 2 ? 0.765 : 1; c.lineTo((Math.cos(a) * r * w) / 2, (Math.sin(a) * r * h) / 2); }
+    c.closePath();
+  } else if (kind === "burst") {
+    for (let i = 0; i < 16; i += 1) { const a = (i * Math.PI) / 8; c.moveTo(0, 0); c.lineTo((Math.cos(a) * w) / 2, (Math.sin(a) * h) / 2); c.lineTo((Math.cos(a + Math.PI / 16) * w) / 2, (Math.sin(a + Math.PI / 16) * h) / 2); c.closePath(); }
+  } else if (kind === "teeth") {
+    // The nine points of the flag, along one side.
+    c.moveTo(x, y);
+    for (let i = 0; i < 9; i += 1) { c.lineTo(x + w * 0.35, y + (h * i) / 9); c.lineTo(x + w, y + (h * (i + 0.5)) / 9); }
+    c.lineTo(x + w * 0.35, y + h); c.lineTo(x, y + h); c.closePath();
+  } else if (kind === "wave") {
+    c.moveTo(x, h / 2); c.lineTo(x, y + h * 0.45);
+    c.bezierCurveTo(x + w * 0.25, y - h * 0.25, x + w * 0.45, y + h * 0.95, x + w * 0.7, y + h * 0.4);
+    c.bezierCurveTo(x + w * 0.82, y + h * 0.12, x + w * 0.94, y + h * 0.05, x + w, y + h * 0.2);
+    c.lineTo(w / 2, h / 2); c.closePath();
+  } else if (kind === "drop") {
+    c.moveTo(0, y); c.bezierCurveTo(w * 0.1, -h * 0.2, w * 0.5, 0, w * 0.5, h * 0.17); c.bezierCurveTo(w * 0.5, h * 0.62, -w * 0.5, h * 0.62, -w * 0.5, h * 0.17); c.bezierCurveTo(-w * 0.5, 0, -w * 0.1, -h * 0.2, 0, y);
+  } else if (kind === "half") { c.moveTo(x, h / 2); c.ellipse(0, h / 2, w / 2, h, 0, Math.PI, 0); c.closePath(); }
+  else {
+    const points = { triangle: [[0, -0.5], [0.5, 0.5], [-0.5, 0.5]], diamond: [[0, -0.5], [0.5, 0], [0, 0.5], [-0.5, 0]], hexagon: [[-0.25, -0.5], [0.25, -0.5], [0.5, 0], [0.25, 0.5], [-0.25, 0.5], [-0.5, 0]], ribbon: [[-0.5, -0.5], [0.5, -0.5], [0.42, 0], [0.5, 0.5], [-0.5, 0.5], [-0.42, 0]] }[kind];
+    if (points) { points.forEach(([px, py]) => c.lineTo(px * w, py * h)); c.closePath(); } else c.rect(x, y, w, h);
+  }
 };
 
 export const drawLayer = (c, l) => {
@@ -131,10 +155,15 @@ export const drawLayer = (c, l) => {
     }
     c.font = fontOf(l);
     c.fillStyle = l.colour;
-    c.textAlign = "center";
+    // Several lines start from the side the text is lined up at.
+    const at = l.align || (linesOf(l).length > 1 && l.side) || "center";
+    c.textAlign = at;
+    if (/[\u0600-\u06FF]/.test(l.text)) c.direction = "rtl";
     c.textBaseline = "middle";
     const lines = linesOf(l);
-    lines.forEach((line, i) => c.fillText(line, 0, (i - (lines.length - 1) / 2) * l.size * 1.25));
+    const x = at === "center" ? 0 : (at === "left" ? -1 : 1) * (w / 2 - l.size * (l.back ? 0.25 : 0.05));
+    if (l.edge) { c.strokeStyle = l.edge; c.lineJoin = "round"; c.lineWidth = l.size * 0.12; }
+    lines.forEach((line, i) => { const y = (i - (lines.length - 1) / 2) * l.size * gapOf(l); if (l.edge) c.strokeText(line, x, y); c.fillText(line, x, y); });
   } else if (l.type === "arc") {
     c.font = `${l.bold ? 700 : 400} ${l.letter}px ${fonts.find(([k]) => k === l.font)?.[2] || fonts[0][2]}`;
     c.fillStyle = l.colour;

@@ -178,9 +178,31 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
   let lines = false;
   let seen = 0; // how big the design was when the view was last fitted to it
 
+  // One part is worked on: the others are pale ("faint") or away ("alone").
+  let focus = null; // { ids, mode }
+  const pale = new THREE.MeshBasicMaterial({ color: "#8E979F", transparent: true, opacity: 0.09, depthWrite: false });
+  const cuts = []; // the plane of a section, shared by every material
+  let cutAt = null;
+  renderer.localClippingEnabled = true;
+  pale.clippingPlanes = edgeLine.clippingPlanes = cuts;
+  const dim = () => {
+    for (const p of parts) {
+      const mesh = meshes.get(p.id);
+      const [there, rest] = [!focus || focus.ids.has(p.id), focus?.mode];
+      mesh.visible = there || rest !== "alone";
+      mesh.material = there || rest === "all" ? materialOf(p.look, p.colour) : pale;
+      const clear = mesh.material.transparent || lookOf(p.look)[6] === "glow";
+      mesh.castShadow = mesh.receiveShadow = !clear;
+      if (mesh.userData.print) mesh.userData.print.visible = there || rest === "all";
+    }
+  };
+  const tape = new THREE.Group(); // a measured distance, or a line that is being drawn
+  scene.add(tape);
+  let taped = null;
+  const clearTape = () => { for (const o of [...tape.children]) { tape.remove(o); o.geometry?.dispose(); if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } } };
   const materialOf = (look, colour) => {
     const key = `${look} ${colour}`;
-    if (!materials.has(key)) materials.set(key, makeMaterial(look, colour));
+    if (!materials.has(key)) { materials.set(key, makeMaterial(look, colour)); materials.get(key).clippingPlanes = cuts; }
     return materials.get(key);
   };
   const clearPrint = (mesh) => {
@@ -246,8 +268,9 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
     wall.position.set(middle.x, tall / 2, min[2] - Math.max(4, reach * 0.03));
     skirting.scale.set(FLOOR, 9, 1);
     skirting.position.set(middle.x, 4.5, wall.position.z + 0.6);
-    controls.minDistance = reach * 0.4;
-    controls.maxDistance = Math.max(reach * 14, 600);
+    const lens = Math.tan(THREE.MathUtils.degToRad(16)) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    controls.minDistance = reach * 0.4 * lens;
+    controls.maxDistance = Math.max(reach * 14, 600) * lens;
   };
   /** The visitor's own picture fills the view without being stretched. */
   const fitPhoto = () => {
@@ -317,12 +340,10 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
           mesh.add(mesh.userData.edges);
         }
         if (mesh.userData.edges) mesh.userData.edges.visible = lines;
-        mesh.material = materialOf(p.look, p.colour);
-        const clear = mesh.material.transparent || lookOf(p.look)[6] === "glow";
-        mesh.castShadow = !clear;
-        mesh.receiveShadow = !clear;
         setPlace(mesh, p);
       }
+      dim();
+      if (cutAt) stage.section(...cutAt, true);
       marks.clear();
       const picked = next.filter((p) => chosen.includes(p.id));
       if (picked.length) {
@@ -367,6 +388,91 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
       }
       Object.assign(film, { build, apart });
       setAll();
+    },
+    /** Works on these parts only, the others pale, away or as they are (`mode`: faint, alone, all); null ends it. */
+    focus(ids, mode) {
+      focus = ids?.length && mode !== "all" ? { ids: new Set(ids), mode } : null;
+      dim();
+      draw();
+    },
+    /** Cuts the design open along an axis (0, 1, 2) at a share of its size, seen from the front of the cut; null ends it. */
+    section(axis, share = 1, still) {
+      cutAt = axis === null ? null : [axis, share];
+      cuts.length = 0;
+      if (cutAt) {
+        const [min, max] = boundary();
+        const at = min[axis] + (max[axis] - min[axis]) * share + 0.01;
+        cuts.push(new THREE.Plane(new THREE.Vector3(...[0, 1, 2].map((i) => (i === axis ? -1 : 0))), at));
+      }
+      // Both sides of a board are seen where it is cut.
+      materials.forEach((m) => { if (!m.transparent) m.side = cutAt ? THREE.DoubleSide : THREE.FrontSide; m.needsUpdate = true; });
+      if (!still) draw();
+    },
+    /** Without perspective, as on a drawing: a very long lens from very far away. */
+    parallel(on) {
+      const fov = on ? 2 : 32;
+      if (camera.fov === fov) return;
+      const half = (n) => Math.tan(THREE.MathUtils.degToRad(n / 2));
+      const by = half(camera.fov) / half(fov);
+      camera.fov = fov;
+      controls.minDistance = 0;
+      controls.maxDistance = Infinity;
+      camera.position.sub(controls.target).multiplyScalar(by).add(controls.target);
+      settle();
+      controls.update();
+      if (taped) stage.tape(...taped); else draw();
+    },
+    /** Shows a line through points, with words at its middle; no points clear it. */
+    tape(points = [], text) {
+      taped = points.length ? [points, text] : null;
+      clearTape();
+      if (points.length) {
+        const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), markLine);
+        line.renderOrder = 8;
+        const dots = new THREE.Points(new THREE.BufferGeometry().setFromPoints(points), new THREE.PointsMaterial({ color: "#8A1538", size: 9, sizeAttenuation: false, depthTest: false }));
+        dots.renderOrder = 8;
+        tape.add(line, dots);
+      }
+      if (text && points.length > 1) {
+        const c = document.createElement("canvas");
+        const g = c.getContext("2d");
+        g.font = `600 44px ${FONT}`;
+        [c.width, c.height] = [Math.ceil(g.measureText(text).width) + 40, 72];
+        g.font = `600 44px ${FONT}`;
+        g.fillStyle = "#8A1538";
+        g.beginPath(); g.roundRect(0, 0, c.width, c.height, 12); g.fill();
+        g.fillStyle = "#FFFFFF";
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(text, c.width / 2, 38);
+        const label = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, sizeAttenuation: false }));
+        label.material.map.colorSpace = THREE.SRGBColorSpace;
+        const tall = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.11;
+        label.scale.set((tall * c.width) / c.height, tall, 1);
+        label.position.copy(points[0]).add(points.at(-1)).multiplyScalar(0.5);
+        label.renderOrder = 9;
+        tape.add(label);
+      }
+      draw();
+    },
+    /** Where the finger is on the plane through `from` that faces along an axis. */
+    onFace(e, from, axis) {
+      aim(e);
+      const at = new THREE.Vector3();
+      const n = new THREE.Vector3(...[0, 1, 2].map((i) => (i === axis ? 1 : 0)));
+      return ray.ray.intersectPlane(new THREE.Plane().setFromNormalAndCoplanarPoint(n, from), at) ? at : null;
+    },
+    /** The design as a group for a 3D file, `unit` of the file in one centimetre. */
+    solid(unit = 1) {
+      const group = new THREE.Group();
+      for (const p of parts) {
+        const mesh = new THREE.Mesh(meshes.get(p.id).geometry, materialOf(p.look, p.colour));
+        mesh.name = (p.name?.[0] || p.kind).replace(/[^\w -]/g, "");
+        mesh.applyMatrix4(meshes.get(p.id).matrix);
+        group.add(mesh);
+      }
+      group.scale.setScalar(unit);
+      group.updateMatrixWorld(true);
+      return group;
     },
     /** Thin dark lines on the edges, as in a drawing. */
     outline(on) { lines = on; stage.show(parts); },
@@ -423,15 +529,16 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
      * stays as far away from every side, so a turning camera does not come and go. `zoom`
      * below 1 comes nearer, and `lift` looks higher by that share of the size.
      */
-    look([x, y, z], steady, zoom = 1, lift = 0) {
+    look([x, y, z], steady, zoom = 1, lift = 0, only) {
       const back = new THREE.Vector3(x, y, z).normalize();
       const right = new THREE.Vector3().crossVectors(UP, back).normalize();
       const over = new THREE.Vector3().crossVectors(back, right);
       const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
       const middle = middleOf();
+      if (only?.length) { const [a, b] = boundsOfAll(only); middle.set((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2); }
       let far = steady ? (reachOf() / Math.sin(THREE.MathUtils.degToRad(camera.fov / 2)) / Math.min(camera.aspect, 1)) * 0.95 : 0;
       if (!steady) {
-        const ends = boundary();
+        const ends = only?.length ? boundsOfAll(only) : boundary();
         for (let i = 0; i < 8; i += 1) {
           const corner = new THREE.Vector3(ends[i & 1][0], ends[(i >> 1) & 1][1], ends[i >> 2][2]).sub(middle);
           far = Math.max(far, corner.dot(back) + Math.max(Math.abs(corner.dot(right)) / camera.aspect, Math.abs(corner.dot(over))) * (1.16 / tan));
@@ -461,7 +568,8 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
     /** What is under the finger: the part and which of its faces, also as a side of the whole room. */
     pick(e) {
       aim(e);
-      const [hit] = ray.intersectObjects([...meshes.values()], false);
+      const all = ray.intersectObjects([...meshes.values()].filter((m) => m.visible), false).filter((h) => !cuts.some((c) => c.distanceToPoint(h.point) < 0));
+      const hit = (focus && all.find((h) => focus.ids.has(h.object.userData.id))) || all[0];
       if (!hit) return null;
       const main = (n) => { const all = n.toArray(); const axis = all.map(Math.abs).indexOf(Math.max(...all.map(Math.abs))); return { axis, side: Math.sign(all[axis]) || 1 }; };
       return { id: hit.object.userData.id, point: hit.point.clone(), ...main(hit.face.normal), whole: main(hit.face.normal.clone().transformDirection(hit.object.matrixWorld)) };
@@ -506,9 +614,10 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
     },
     /** Hides what is only there for editing while `make` runs. */
     clean(make) {
-      const was = [marks.visible, grid.visible];
-      marks.visible = face.visible = grid.visible = false;
-      try { return make(); } finally { [marks.visible, grid.visible] = was; }
+      const was = [marks.visible, grid.visible, focus];
+      marks.visible = face.visible = grid.visible = tape.visible = false;
+      if (focus) { focus = null; dim(); }
+      try { return make(); } finally { [marks.visible, grid.visible, focus] = was; tape.visible = true; if (focus) dim(); }
     },
     /** A clean picture of the design from a direction, or from where the camera is. */
     picture(from) {
@@ -575,6 +684,8 @@ export const createModelStage = (host, ratio = Math.min(window.devicePixelRatio,
       cancelAnimationFrame(running);
       controls.dispose();
       meshes.forEach(drop);
+      clearTape();
+      pale.dispose();
       materials.forEach((m) => m.dispose());
       floor.map?.dispose();
       floor.bumpMap?.dispose();

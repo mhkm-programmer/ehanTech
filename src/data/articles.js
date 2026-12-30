@@ -1,7 +1,10 @@
 // Blog articles: the list, titles and summaries, as [english, arabic] pairs.
-// The text of each article is in src/pages/blogs/articleBodies.js.
+// The text of each article is in src/pages/blogs/articleBodies.js. There is also a guide for every
+// service in guideList.js; they join the list here.
 // `photoOf` borrows the banner photo of another page (see media.js).
-export const articles = [
+import { guideGroups } from "./guideList.js";
+
+const first = [
   {
     slug: "how-to-write-a-cheque-in-qatar",
     photoOf: "/typing-center-qatar",
@@ -46,4 +49,19 @@ export const articles = [
   },
 ];
 
-export const getArticleByPath = (path) => articles.find((a) => `/blog/${a.slug}` === path) || null;
+/** [key, name] of the groups on the blog page. */
+export const articleGroups = [
+  ["construction", ["Building and repairs", "البناء والصيانة"]], ["metal", ["Aluminium, glass and steel", "الألمنيوم والزجاج والحديد"]], ["outdoor", ["Tents and gardens", "الخيام والحدائق"]], ["interiors", ["Floors, walls and ceilings", "الأرضيات والجدران والأسقف"]],
+  ["curtains", ["Curtains", "الستائر"]], ["furniture", ["Home furniture", "أثاث المنزل"]], ["office", ["Office furniture", "أثاث المكاتب"]], ["people", ["Cleaning and staff", "التنظيف والعمالة"]], ["business", ["Events and marketing", "الفعاليات والتسويق"]], ["shops", ["Phones, printing and gifts", "الهواتف والطباعة والهدايا"]],
+];
+const groupOfFirst = { "how-to-write-a-cheque-in-qatar": "shops", "choosing-a-tawla-hadid-or-khashab": "furniture", "curtains-for-qatar-sun": "curtains", "spc-vinyl-or-parquet-flooring": "interiors" };
+
+export const articles = [
+  ...first.map((a) => ({ ...a, group: groupOfFirst[a.slug] || "construction" })),
+  ...Object.entries(guideGroups).flatMap(([group, list]) => list.map(([slug, service, title, summary]) => ({ slug, service, photoOf: service, title, summary, group, guide: true, date: "2026-12-30" }))),
+];
+
+const byPath = new Map(articles.map((a) => [`/blog/${a.slug}`, a]));
+export const getArticleByPath = (path) => byPath.get(path) || null;
+/** The guides about a service page, or about the services listed under it. */
+export const guidesFor = (path, below = []) => { const own = articles.filter((a) => a.service === path); return own.length ? own : articles.filter((a) => below.includes(a.service)); };

@@ -14,6 +14,9 @@ const ProductDesigner = lazy(() => import("../../tools/ProductDesigner"));
 const RoomsPlanner = lazy(() => import("../../tools/RoomsPlanner"));
 const Calculator = lazy(() => import("../../tools/Calculator"));
 const DrawingPad = lazy(() => import("../../tools/DrawingPad"));
+const PhotoRedesign = lazy(() => import("../../tools/PhotoRedesign"));
+const ColourFinder = lazy(() => import("../../tools/ColourFinder"));
+const WorkPlanner = lazy(() => import("../../tools/WorkPlanner"));
 const GetQuotation = lazy(() => import("../../tools/GetQuotation"));
 const DocumentMaker = lazy(() => import("../../tools/DocumentMaker"));
 const CvMaker = lazy(() => import("../../tools/CvMaker"));
@@ -82,6 +85,9 @@ const content = {
   "/material-calculator-qatar": Calculators,
   "/measuring-tools-qatar": Measuring,
   "/floor-plan-drawing-qatar": DrawingPad,
+  "/redesign-photo-qatar": PhotoRedesign,
+  "/colour-finder-qatar": ColourFinder,
+  "/work-schedule-planner-qatar": WorkPlanner,
   "/get-quotation-qatar": GetQuotation,
   "/quotation-invoice-receipt-maker-qatar": DocumentMaker,
   "/cv-maker-qatar": CvMaker,

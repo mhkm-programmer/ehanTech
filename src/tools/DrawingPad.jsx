@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   FaArrowDown, FaArrowsAlt, FaArrowUp, FaClone, FaDoorOpen, FaDownload, FaEraser, FaFont, FaHandPaper, FaImage, FaLongArrowAltRight, FaMinus,
   FaMousePointer, FaPencilAlt, FaPlus, FaRedo, FaRegCircle, FaRegSquare, FaRulerHorizontal, FaSearchMinus, FaSearchPlus, FaSlash, FaTrashAlt, FaUndo, FaWindowMaximize,
 } from "react-icons/fa";
 import { format } from "./calculators";
-import DrawingShape, { SymbolIcon, boxOf, lengthOf } from "./DrawingShape";
+import DrawingShape, { FloorPatterns, SymbolIcon, boxOf, floorings, lengthOf } from "./DrawingShape";
 import { starters, symbolGroups, symbols } from "./drawingSymbols";
+import { readDxf, roomsFrom } from "./homeDxf";
 import { orderNumber } from "./orderPhotos";
+import { findWalls } from "./planTrace";
+import { openPicture } from "./redesign";
 import SendOrder from "./SendOrder";
-import { FileButton, NumberField, SelectField, TextField, download, photoToCanvas, plainButton, primaryButton, remember, toBlob } from "./ui";
+import { FileButton, NumberField, SelectField, TextField, download, photoError, photoToCanvas, plainButton, primaryButton, remember, toBlob } from "./ui";
 import { isArabic, t } from "../i18n";
 
 const W = 1200;
@@ -36,7 +39,7 @@ const tools = [
   ["hand", ["Scroll", "تمرير"], FaHandPaper],
 ];
 const colors = [["#1F1D24", ["Black", "أسود"]], ["#8A1538", ["Maroon", "عنابي"]], ["#14627A", ["Blue", "أزرق"]], ["#3F6B3A", ["Green", "أخضر"]], ["#B4531B", ["Orange", "برتقالي"]], ["#6B7280", ["Grey", "رمادي"]]];
-const fills = [["", ["No fill", "بدون تعبئة"]], ["#E9D8BE", ["Beige", "بيج"]], ["#B98A5A", ["Wood", "خشبي"]], ["#C9D7E2", ["Light blue", "أزرق فاتح"]], ["#CBDDC4", ["Light green", "أخضر فاتح"]], ["#E7C3CC", ["Pink", "وردي"]], ["#D7D9DC", ["Grey", "رمادي"]], ["#FFFFFF", ["White", "أبيض"]]];
+const fills = [["", ["No fill", "بدون تعبئة"]], ["#E9D8BE", ["Beige", "بيج"]], ["#B98A5A", ["Wood", "خشبي"]], ["#C9D7E2", ["Light blue", "أزرق فاتح"]], ["#CBDDC4", ["Light green", "أخضر فاتح"]], ["#E7C3CC", ["Pink", "وردي"]], ["#D7D9DC", ["Grey", "رمادي"]], ["#FFFFFF", ["White", "أبيض"]], ["#8A5A34", ["Dark wood", "خشب داكن"]], ["#F1D98A", ["Yellow", "أصفر"]], ["#B26A4F", ["Brick", "طوبي"]], ["#7FB6C9", ["Water", "مائي"]], ["#4A4744", ["Dark", "داكن"]]];
 const sheets = [["3", ["Furniture, 3 m wide", "أثاث، عرض 3 م"]], ["6", ["Room, 6 m wide", "غرفة، عرض 6 م"]], ["12", ["Home, 12 m wide", "منزل، عرض 12 م"]], ["24", ["Building, 24 m wide", "مبنى، عرض 24 م"]], ["48", ["Site, 48 m wide", "موقع، عرض 48 م"]]];
 const ended = new Set(["wall", "door", "window", "line", "dashed", "arrow", "measure"]);
 const boxed = new Set(["room", "box", "oval"]);
@@ -65,6 +68,7 @@ const Dots = ({ list, value, onChange, label }) => (
     {list.map(([v, name]) => (
       <button key={v || "none"} type="button" title={t(name)} aria-label={t(name)} aria-pressed={value === v} onClick={() => onChange(v)} className={`w-9 h-9 rounded-full border border-black/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon ${value === v ? "ring-2 ring-offset-2 ring-maroon" : ""}`} style={v ? { backgroundColor: v } : { background: "linear-gradient(135deg,#fff 46%,#c22 46% 54%,#fff 54%)" }} />
     ))}
+    <input type="color" aria-label={t(["Any colour", "أي لون"])} value={value || "#ffffff"} onChange={(e) => onChange(e.target.value)} className="w-11 h-9 rounded border border-gray-300 bg-white" />
   </div>
 );
 
@@ -81,7 +85,10 @@ const DrawingPad = () => {
   const [chosen, setChosen] = useState(null);
   const [group, setGroup] = useState(sheet === "3" ? "front" : "living");
   const [zoom, setZoom] = useState(1);
-  const [under, setUnder] = useState(null); // a photo or plan to trace, kept for this visit only
+  const [under, setUnder] = useState(null); // a plan of the customer: { canvas, href, ratio, real (width in m), fade }, kept for this visit only
+  const [problem, setProblem] = useState(null);
+  const [search, setSearch] = useState("");
+  const [swap, setSwap] = useState(false); // a thing from the library takes the place of the chosen one
   const [words, setWords] = useState("");
   const [room, setRoom] = useState({ l: "5", w: "4" });
   const [number] = useState(orderNumber);
@@ -125,6 +132,12 @@ const DrawingPad = () => {
   const roomName = () => words.trim() || t([`Room ${shapes.filter((s) => s.type === "room").length + 1}`, `غرفة ${shapes.filter((s) => s.type === "room").length + 1}`]);
   const addItem = (kind) => {
     const { w, h } = symbols[kind];
+    if (swap && picked?.type === "item") {
+      // The same kind of thing keeps its size; anything else comes in its own.
+      const alike = symbolGroups.find((g) => g.items.some(([key]) => key === picked.kind))?.items.some(([key]) => key === kind) && Math.abs(w / h - picked.w / picked.h) < 0.6;
+      edit({ kind, ...(!alike && { w, h }) });
+      return;
+    }
     // Things too big for the sheet are made to fit, so they can always be reached.
     const scale = Math.min(1, (wide * 0.9) / w, (tall * 0.9) / h);
     const n = shapes.filter((s) => s.type === "item").length % 5;
@@ -221,6 +234,50 @@ const DrawingPad = () => {
     else if (e.key === "Escape") setChosen(null);
   };
 
+  /* A plan or design of the customer: a picture lies under the drawing, a DXF becomes shapes at once. */
+  const sheetFor = (real, ratio) => sheets.map(([v]) => Number(v)).find((v) => v >= real - 0.01 && (v * H) / W >= real * ratio - 0.01) || 48;
+  const place = (next) => { setUnder(next); setPlan((p) => ({ ...p, sheet: String(sheetFor(next.real, next.ratio)) })); };
+  const openPlan = async (file) => {
+    setProblem(null);
+    try {
+      if (/\.dxf$/i.test(file.name)) {
+        const { lines } = roomsFrom(readDxf(await file.text()));
+        const wideAs = Math.max(...lines.flat().map((q) => q[0])) / 100;
+        const tallAs = Math.max(...lines.flat().map((q) => q[1])) / 100;
+        const size = sheetFor(wideAs, tallAs / Math.max(wideAs, 0.1));
+        const [x0, y0] = [(size - wideAs) / 2, ((size * H) / W - tallAs) / 2];
+        change(lines.slice(0, 1500).map((l, i) => { const at = l.map(([x, y]) => [straight(x / 100 + x0), straight(y / 100 + y0)]); return { id: i + 1, color: colors[0][0], fill: "", thick: 2, ...(at.length === 2 ? { type: "line", x1: at[0][0], y1: at[0][1], x2: at[1][0], y2: at[1][1] } : { type: "pen", points: at }) }; }));
+        setPlan((p) => ({ ...p, sheet: String(size) }));
+        setUnder(null);
+      } else {
+        const canvas = await openPicture(file, photoToCanvas);
+        place({ canvas, href: canvas.toDataURL("image/jpeg", 0.82), ratio: canvas.height / canvas.width, real: small ? 2.4 : 12, fade: 0.5 });
+      }
+      setTool("select");
+      setChosen(null);
+    } catch { setProblem(/\.dxf$/i.test(file.name) ? ["This DXF file could not be read. Save it again as a text (ASCII) DXF.", "تعذر قراءة ملف DXF. احفظه مجدداً بصيغة DXF نصية (ASCII)."] : photoError); }
+  };
+  const [px, py] = under ? [(wide - under.real) / 2, (tall - under.real * under.ratio) / 2] : [0, 0];
+  const makeEditable = () => {
+    const walls = findWalls(under.canvas);
+    if (!walls.length) { setProblem(["No walls were found in this picture. Use a clear, straight picture of the plan, or draw over it with the Wall tool.", "لم نجد جدراناً في هذه الصورة. استخدم صورة واضحة ومستقيمة للمخطط أو ارسم فوقها بأداة الجدار."]); return; }
+    setProblem(null);
+    const first = nextId();
+    change([...shapes, ...walls.map((o, i) => ({ id: first + i, type: "wall", color: colors[0][0], fill: "", thick: 4, x1: straight(px + o.x1 * under.real), y1: straight(py + o.y1 * under.real * under.ratio), x2: straight(px + o.x2 * under.real), y2: straight(py + o.y2 * under.real * under.ratio) }))]);
+    setUnder({ ...under, fade: 0.2 });
+    setTool("select");
+  };
+  /** A door or window in the middle of the chosen wall, or in the place of the chosen door or window. */
+  const putInWall = (type) => {
+    if (picked.type !== "wall") { edit({ type }); return; }
+    const long = lengthOf(picked);
+    const w = Math.min(type === "door" ? 0.9 : 1.5, long * 0.8);
+    const at = (n) => [straight(picked.x1 + ((picked.x2 - picked.x1) * n) / long), straight(picked.y1 + ((picked.y2 - picked.y1) * n) / long)];
+    const [[x1, y1], [x2, y2]] = [at((long - w) / 2), at((long + w) / 2)];
+    setChosen(add({ type, x1, y1, x2, y2, color: picked.color, fill: "" }));
+  };
+  const openDrawing = async (file) => { try { const got = JSON.parse(await file.text()); if (got.ehanDrawing !== 1 || !Array.isArray(got.shapes)) throw new Error("other file"); const good = got.shapes.filter((q) => q && typeof q.type === "string" && (q.type !== "item" || symbols[q.kind]) && Object.values(q).every((v) => typeof v !== "number" || Number.isFinite(v))).slice(0, 3000); change(good.map((q, i) => ({ ...q, id: i + 1 }))); setPlan((p) => ({ ...p, sheet: sheets.some(([v]) => v === got.sheet) ? got.sheet : "12" })); setProblem(null); } catch { setProblem(["This is not a saved drawing from this page.", "هذا الملف ليس رسماً محفوظاً من هذه الصفحة."]); } };
+
   const [rl, rw] = [parseFloat(room.l), parseFloat(room.w)];
   const fits = rl > 0 && rw > 0 && rl <= wide && rw <= tall;
   const addRoom = () => {
@@ -293,6 +350,8 @@ const DrawingPad = () => {
     );
   }, [k, small, tall, wide]);
 
+  const wanted = search.trim().toLowerCase();
+  const shelf = wanted ? symbolGroups.flatMap((g) => g.items.filter(([key, label]) => `${key} ${label.join(" ")} ${g.label.join(" ")}`.toLowerCase().includes(wanted))).slice(0, 60) : symbolGroups.find((g) => g.key === group).items;
   const frame = picked && frameOf(picked);
   const dot = (x, y, part, label, blue) => (
     <g key={part} onPointerDown={(e) => take(e, picked, part)} className="cursor-pointer" aria-label={t(label)}>
@@ -343,8 +402,9 @@ const DrawingPad = () => {
               onPointerUp={finish}
               onPointerCancel={() => { setDraft(null); finish(); }}
             >
+              <FloorPatterns k={k} />
               <rect width={W} height={H} fill="#fff" />
-              {under && <image href={under} width={W} height={H} opacity="0.45" preserveAspectRatio="xMidYMid meet" />}
+              {under && <image href={under.href} x={px * k} y={py * k} width={under.real * k} height={under.real * under.ratio * k} opacity={under.fade} preserveAspectRatio="none" />}
               {lines}
               {shapes.map((s) => (
                 <g key={s.id} onPointerDown={tool === "erase" ? (e) => { e.stopPropagation(); remove(s.id); } : tool === "select" ? (e) => take(e, s) : undefined} style={tool === "erase" || tool === "select" ? { cursor: tool === "select" ? "move" : "pointer" } : undefined}>
@@ -389,6 +449,25 @@ const DrawingPad = () => {
         </div>
 
         <div className="p-4 sm:p-5 flex flex-col gap-6 min-w-0 lg:border-s border-gray-200">
+          {problem && <p role="alert" className="text-red-700">{t(problem)}</p>}
+          <div className="rounded-md border border-maroon/30 bg-maroon/5 p-4 flex flex-col gap-3">
+            <h3 className="font-bold text-ink">{t(["Your own plan or design", "مخططك أو تصميمك"])}</h3>
+            <p className="text-sm text-gray-700">{under ? t(["Set its real width, then make the walls editable. After that every wall, door and window can be moved, changed or removed.", "حدّد العرض الحقيقي ثم حوّل الجدران إلى أجزاء قابلة للتعديل، وبعدها يمكنك تحريك أو تغيير أو حذف أي جدار أو باب أو نافذة."]) : t(["Open a picture, PDF or DXF of a plan. Its walls become parts you can change.", "افتح صورة أو PDF أو DXF للمخطط، وتتحول جدرانه إلى أجزاء يمكنك تغييرها."])}</p>
+            {under && (
+              <>
+                <div className="grid grid-cols-2 gap-3 items-end">
+                  <NumberField label={["Real width", "العرض الحقيقي"]} unit={M} value={String(under.real)} onChange={(v) => { const n = parseFloat(v); if (n >= 0.3 && n <= 48) place({ ...under, real: n }); }} />
+                  <label className="block text-sm font-medium text-gray-700">{t(["How clear", "الوضوح"])}<input type="range" min="0.05" max="1" step="0.05" value={under.fade} onChange={(e) => setUnder({ ...under, fade: Number(e.target.value) })} className="mt-3 w-full accent-maroon" /></label>
+                </div>
+                <button type="button" onClick={makeEditable} className={primaryButton}>{t(["Make the walls editable", "اجعل الجدران قابلة للتعديل"])}</button>
+              </>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <FileButton accept="image/*,application/pdf,.dxf" onFile={openPlan} className={under ? plainButton : primaryButton}><FaImage size={14} aria-hidden="true" /> {under ? t(["Another one", "ملف آخر"]) : t(["Open my plan", "افتح مخططي"])}</FileButton>
+              {under && <button type="button" onClick={() => setUnder(null)} className={plainButton}>{t(["Remove the picture", "إزالة الصورة"])}</button>}
+              <Link to="/redesign-photo-qatar" className={plainButton}>{t(["Change a photo of a room", "غيّر صورة غرفة"])}</Link>
+            </div>
+          </div>
           {picked && (
             <div className="rounded-md border border-[#14627A]/40 bg-[#14627A]/5 p-4 flex flex-col gap-3">
               <h3 className="font-bold text-ink flex items-center gap-2"><FaArrowsAlt size={13} aria-hidden="true" /> {picked.type === "item" ? t(symbols[picked.kind]?.label || "") : t(tools.find(([key]) => key === picked.type)?.[1] || "")}</h3>
@@ -397,9 +476,20 @@ const DrawingPad = () => {
               {picked.type === "item" && (
                 <>
                   <div className="grid grid-cols-2 gap-3">{cmField(["Width", "العرض"], "w")}{cmField(symbols[picked.kind]?.front ? ["Height", "الارتفاع"] : ["Depth", "العمق"], "h")}</div>
-                  <button type="button" onClick={() => edit({ turn: ((picked.turn || 0) + 90) % 360 })} className={plainButton}><FaRedo size={13} aria-hidden="true" /> {t(["Turn 90°", "تدوير 90°"])}</button>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => edit({ turn: ((picked.turn || 0) + 90) % 360 })} className={`${plainButton} !px-2`}><FaRedo size={13} aria-hidden="true" /> {t(["Turn 90°", "تدوير 90°"])}</button>
+                    <button type="button" aria-pressed={Boolean(picked.flip)} onClick={() => edit({ flip: !picked.flip })} className={`${plainButton} !px-2`}>{t(["Mirror", "عكس"])}</button>
+                  </div>
+                  <button type="button" aria-pressed={swap} onClick={() => setSwap(!swap)} className={swap ? primaryButton : plainButton}>{swap ? t(["Now choose from the library below", "اختر الآن من المكتبة بالأسفل"]) : t(["Change it for another", "استبدله بآخر"])}</button>
                 </>
               )}
+              {["wall", "door", "window"].includes(picked.type) && (
+                <div className="grid grid-cols-2 gap-2">
+                  {[["door", ["Door here", "باب هنا"], FaDoorOpen], ["window", ["Window here", "نافذة هنا"], FaWindowMaximize]].filter(([type]) => type !== picked.type).map(([type, label, Icon]) => <button key={type} type="button" onClick={() => putInWall(type)} className={`${plainButton} !px-2`}><Icon size={14} aria-hidden="true" /> {t(label)}</button>)}
+                  {picked.type !== "wall" && <button type="button" onClick={() => edit({ x1: picked.x2, y1: picked.y2, x2: picked.x1, y2: picked.y1 })} className={`${plainButton} !px-2`}>{t(["Turn it over", "اقلبه"])}</button>}
+                </div>
+              )}
+              {["room", "box"].includes(picked.type) && <SelectField label={["Floor", "الأرضية"]} value={picked.floor || ""} options={floorings} onChange={(floor) => edit({ floor })} />}
               {ended.has(picked.type) && <NumberField label={["Length", "الطول"]} unit={CM} value={String(Math.round(lengthOf(picked) * 1000) / 10)} onChange={setLength} />}
               {boxed.has(picked.type) && (
                 <div className="grid grid-cols-2 gap-3">
@@ -420,11 +510,12 @@ const DrawingPad = () => {
 
           <div>
             <h3 className="font-bold text-ink">{t(["Add furniture and parts", "أضف الأثاث والأجزاء"])}</h3>
+            <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} aria-label={t(["Search the library", "ابحث في المكتبة"])} placeholder={t([`Search ${Object.keys(symbols).length} things`, `ابحث في ${Object.keys(symbols).length} عنصراً`])} className="mt-2 w-full min-h-[42px] px-3 rounded-md border border-gray-300" />
             <div className="mt-2 flex gap-1.5 overflow-x-auto no-scrollbar lg:flex-wrap">
-              {symbolGroups.map((g) => <button key={g.key} type="button" aria-pressed={group === g.key} onClick={() => setGroup(g.key)} className={`shrink-0 min-h-[38px] px-3 rounded-full border text-sm font-semibold ${group === g.key ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700"}`}>{t(g.label)}</button>)}
+              {!search.trim() && symbolGroups.map((g) => <button key={g.key} type="button" aria-pressed={group === g.key} onClick={() => setGroup(g.key)} className={`shrink-0 min-h-[38px] px-3 rounded-full border text-sm font-semibold ${group === g.key ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-700"}`}>{t(g.label)}</button>)}
             </div>
-            <div className="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2 lg:max-h-[300px] lg:overflow-y-auto">
-              {symbolGroups.find((g) => g.key === group).items.map(([key, label]) => (
+            <div className="mt-3 grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-3 gap-2 max-h-[320px] overflow-y-auto relative">
+              {shelf.map(([key, label]) => (
                 <button key={key} type="button" onClick={() => addItem(key)} className="p-2 rounded-md border border-gray-200 bg-white text-xs leading-tight text-ink hover:border-maroon hover:text-maroon">
                   <SymbolIcon kind={key} />
                   <span className="mt-1 block">{t(label)}</span>
@@ -454,10 +545,6 @@ const DrawingPad = () => {
               </>
             )}
             <SelectField label={["What are you drawing?", "ماذا ترسم؟"]} value={sheet} options={sheets} onChange={(v) => { setPlan((p) => ({ ...p, sheet: v })); if (v === "3") setGroup("front"); }} />
-            <div className="flex flex-wrap gap-2">
-              <FileButton onFile={async (file) => { try { setUnder((await photoToCanvas(file, 1400)).toDataURL("image/jpeg", 0.8)); } catch { setUnder(null); } }}><FaImage size={14} aria-hidden="true" /> {t(["Draw over a photo", "ارسم فوق صورة"])}</FileButton>
-              {under && <button type="button" onClick={() => setUnder(null)} className={plainButton}>{t(["Remove the photo", "إزالة الصورة"])}</button>}
-            </div>
           </div>
 
           {!small && (
@@ -474,6 +561,10 @@ const DrawingPad = () => {
             <button type="button" onClick={async () => download(await toBlob(await picture()), `${number}-drawing.png`)} disabled={!shapes.length} className={primaryButton}>
               <FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "حفظ الصورة"])}
             </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" disabled={!shapes.length} onClick={() => download(new Blob([JSON.stringify({ ehanDrawing: 1, sheet, shapes })], { type: "application/json" }), `${number}-drawing.json`)} className={`${plainButton} flex-1`}>{t(["Save to change later", "احفظ للتعديل لاحقاً"])}</button>
+              <FileButton accept=".json,application/json" onFile={openDrawing} className={`${plainButton} flex-1`}>{t(["Open a saved one", "افتح رسماً محفوظاً"])}</FileButton>
+            </div>
             {rooms.length > 0 && <button type="button" onClick={toCalculator} className={plainButton}>{t(["Calculate materials", "احسب المواد"])}</button>}
             <SendOrder
               number={number}
