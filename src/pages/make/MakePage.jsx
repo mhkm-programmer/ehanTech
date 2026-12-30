@@ -66,7 +66,7 @@ const MakePage = () => {
       )}
       <section aria-labelledby="beside-heading" className="bg-limestone py-12 md:py-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <h2 id="beside-heading" className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(["Make something else", "اصنع شيئاً آخر"])}</h2>
+          <h2 id="beside-heading" className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(page.studio || page.tool ? ["Make something else", "اصنع شيئاً آخر"] : ["More from this shop", "المزيد من هذا المتجر"])}</h2>
           <ul className="mt-6 grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-x-4 gap-y-6">
             {beside.map((p) => <li key={p.id}><Link to={p.to} className="group block"><LinkPicture to={p.to} className="rounded-md bg-white" /><span className="mt-2 block text-[15px] font-semibold leading-snug text-ink group-hover:text-maroon">{t(p.label)}</span></Link></li>)}
           </ul>

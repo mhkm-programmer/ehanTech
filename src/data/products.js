@@ -5,7 +5,7 @@ import { allLinks, navGroups } from "./navigation.js";
 
 /** The products of a shop page: [{ label, to }]. */
 export const productLinks = (page) =>
-  (pageShops[page] || []).flatMap((key) => shops[key].flatMap((g) => g.items)).map((item) => ({ label: item.label, to: getMakePage(item.id)?.to || `${page}?item=${item.id}#order` }));
+  (pageShops[page] || []).flatMap((key) => shops[key].flatMap((g) => g.items)).map((item) => ({ label: item.label, words: item.fields.flatMap((q) => (!q.ideas ? [] : Array.isArray(q.ideas) ? q.ideas.flat() : Object.entries(q.ideas).flat(2))).join(" "), to: getMakePage(item.id)?.to || `${page}?item=${item.id}#order` }));
 
 // Each product once, under the page that sells only that kind.
 const seen = new Set();

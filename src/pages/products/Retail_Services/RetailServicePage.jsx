@@ -1,4 +1,3 @@
-import { lazy, Suspense } from "react";
 import { FaCheckCircle, FaArrowRight } from "react-icons/fa";
 import { Link, NavLink } from "react-router-dom";
 import { pageShops, shops } from "../../../data/shop";
@@ -9,8 +8,7 @@ import ErrorPage from "../../errorPage/ErrorPage";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import { getPageMedia } from "../../../data/media";
 import { retailPages } from "./retailServicesData";
-
-const ItemPicture = lazy(() => import("../../../tools/ItemPicture"));
+import ItemPicture from "../../../tools/ItemPicture";
 
 /**
  * Shared page for the retail & business-service sections
@@ -85,19 +83,19 @@ const RetailServicePage = ({ slug }) => {
         <section className="py-14 md:py-20 px-5 sm:px-6 bg-white">
           <div className="max-w-7xl mx-auto">
             <h2 className="text-3xl font-bold text-gray-900">What you can order</h2>
-            <p className="mt-3 text-gray-600 max-w-2xl">Tap a product to design it or choose its options, add your photo or logo, and send the order on WhatsApp. The pictures are samples.</p>
+            <p className="mt-3 text-gray-600 max-w-2xl">Tap a product to design it or choose its options, add your name, photo or logo, and send the order on WhatsApp. The pictures show samples of each kind; the model and colour you ask for are confirmed with the price.</p>
             <div className="mt-8 space-y-8">
               {groups.map((g) => (
                 <div key={g.label[0]}>
                   {groups.length > 1 && <h3 className="text-sm font-bold text-gray-500 mb-3">{g.label[0]}</h3>}
                   <ul className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
-                    {g.items.map((item, n) => (
+                    {g.items.map((item) => (
                       <li key={item.id}>
                         <Link
                           to={getMakePage(item.id)?.to || `?item=${item.id}#order`}
                           className="group h-full block bg-cream rounded-xl border border-transparent hover:border-maroon transition-colors"
                         >
-                          <span className="block aspect-square"><Suspense fallback={null}><ItemPicture item={item} index={n} /></Suspense></span>
+                          <span className="block aspect-square overflow-hidden rounded-t-xl"><ItemPicture item={item} /></span>
                           <span className="flex items-center justify-between gap-2 px-3 py-2.5 font-semibold text-gray-900 text-sm leading-snug">{item.label[0]} <FaArrowRight size={11} className="text-maroon shrink-0 transition-transform group-hover:translate-x-0.5" /></span>
                         </Link>
                       </li>

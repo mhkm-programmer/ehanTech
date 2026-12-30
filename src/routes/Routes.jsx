@@ -195,6 +195,7 @@ const router = createBrowserRouter([
       { path: "/sitemap", element: <Sitemap /> },
       { path: "/order-pictures", element: <OrderPictures /> },
       { path: "/make/:slug", element: <MakePage /> },
+      { path: "/shop/:slug", element: <MakePage /> },
       { path: "/designs", element: <DesignsPage /> },
       { path: "/designs/:slug", element: <DesignPage /> },
       { path: "/blog", element: <BlogPage /> },

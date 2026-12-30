@@ -287,7 +287,7 @@ function picturesOf(path, lang) {
   const make = getMakePage(path);
   const furniture = getFurniturePage(path);
   if (getDesign(path)) design(getDesign(path));
-  if (make) add(make.picture, `${make.label[i]}${comma}${place}`, i ? `${make.label[1]}، نموذج مطبوع من إيهان تيك في الدوحة` : `${make.label[0]}, printed sample by Ehan Tech, Doha`);
+  if (make) add(make.picture, `${make.label[i]}${comma}${place}`, i ? `${make.label[1]}، نموذج من إيهان تيك في الدوحة` : `${make.label[0]}, sample by Ehan Tech, Doha`);
   if (furniture) { add(`/photos/pages/${furniture.picture}.webp`, `${furniture.label[i]}${comma}${place}`, furniture.title[i]); furniture.types.forEach(([key]) => { const d = designs.find((q) => q.key === key); if (d) design(d); }); }
   (workPhotos[path] || []).forEach((name) => galleryByName[name] && work(galleryByName[name]));
   if (path === "/gallery") gallery.forEach(work);
@@ -295,14 +295,14 @@ function picturesOf(path, lang) {
   if (job) gallery.filter((g) => g.category === job.category).forEach(work);
   if (path === "/designs") designs.forEach(design);
   else if (isService(path)) designsFor(path).slice(0, 12).forEach(design);
-  if (["/typing-center-qatar", "/printing-services-qatar", "/photo-studio-qatar"].includes(path)) makeFor(path).forEach((m) => add(m.picture, `${m.label[i]}${comma}${place}`));
+  if (makeFor(path).length) makeFor(path).forEach((m) => add(m.picture, `${m.label[i]}${comma}${place}`));
   return list;
 }
 
 /** The page's picture, with our own cards in the language of the page. */
 const mediaFor = (path, lang) => {
   const make = getMakePage(path);
-  if (make) { const m = make.picture ? null : getPageMedia(make.home); return m || { srcSet: `${make.picture} 800w`, share: `${site.url}${make.picture}`, alt: `${make.label[lang === "ar" ? 1 : 0]} | Ehan Tech`, own: true, square: true }; }
+  if (make) { return { srcSet: `${make.picture} 640w`, share: `${site.url}${make.picture}`, alt: `${make.label[lang === "ar" ? 1 : 0]} | Ehan Tech`, own: true, square: true }; }
  const design = getDesign(path); if (design) return { srcSet: `${design.picture} 800w`, share: `${site.url}${design.picture}`, alt: design.name[lang === "ar" ? 1 : 0], own: true }; const m = getPageMedia(path); return lang === "ar" ? { ...m, share: m.share.replace(`${site.url}/og/`, `${site.url}/og/ar/`) } : m; };
 
 function headFor(path, seo, lang) {
@@ -329,8 +329,8 @@ function headFor(path, seo, lang) {
     `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:image" content="${esc(media.share)}" />`,
     `<meta property="og:image:secure_url" content="${esc(media.share)}" />`,
-    `<meta property="og:image:width" content="${media.own ? 800 : 1200}" />`,
-    `<meta property="og:image:height" content="${media.square ? 800 : media.own ? 600 : 630}" />`,
+    `<meta property="og:image:width" content="${media.square ? 640 : media.own ? 800 : 1200}" />`,
+    `<meta property="og:image:height" content="${media.square ? 640 : media.own ? 600 : 630}" />`,
     `<meta property="og:image:alt" content="${esc(media.alt)}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
@@ -361,8 +361,8 @@ function bodyFor(path, seo, lang) {
   const division = divisions.find((d) => d.to === path || d.items.some((item) => item.to === path));
   const make = getMakePage(path);
   const makeList = (list) => `<ul>${list.map((m) => `<li><a href="${href(m.to)}">${m.picture ? `<img src="${m.picture}" alt="${esc(m.label[i])}" width="200" height="200" loading="lazy" /> ` : ""}${esc(m.label[i])}</a></li>`).join("")}</ul>`;
-  if (make) parts.push(`${make.picture ? `<img src="${make.picture}" alt="${esc(make.label[i])}" width="800" height="800" style="max-width:100%;height:auto" />` : ""}${p(make.about[i])}`, ...make.choices.map(([q, options]) => section(q[i], `<ul>${options.map((o) => `<li>${esc(o[i])}</li>`).join("")}</ul>`)), section(i ? "اصنع شيئاً آخر" : "Make something else", makeList(makePages.filter((m) => m.shop === make.shop && m !== make))));
-  if (["/typing-center-qatar", "/printing-services-qatar", "/photo-studio-qatar", "/typing-printing-studio-qatar"].includes(path)) parts.push(section(i ? "صمّم واطلب أونلاين" : "Design and order online", makeList(makeFor(path))));
+  if (make) parts.push(`${make.picture ? `<img src="${make.picture}" alt="${esc(make.label[i])}" width="640" height="640" style="max-width:100%;height:auto" />` : ""}${p(make.about[i])}`, ...make.choices.map(([q, options]) => section(q[i], `<ul>${options.map((o) => `<li>${esc(o[i])}</li>`).join("")}</ul>`)), section(i ? "اصنع شيئاً آخر" : "Make something else", makeList(makePages.filter((m) => m.shop === make.shop && m !== make))));
+  if (makeFor(path).length) parts.push(section(i ? "صمّم واطلب أونلاين" : "Design and order online", makeList(makeFor(path))));
   if (path === "/sitemap") parts.push(section(i ? "صمّم واطلب أونلاين" : "Design and order online", makeList(makePages)));
   const furniture = getFurniturePage(path);
   if (furniture) parts.push(section(furniture.heading[i], p(furniture.intro[i])), ...furniture.types.map(([, name, text]) => `<h3>${esc(name[i])}</h3>${p(text[i])}`), ...furniture.choose.map(([name, text]) => `<h3>${esc(name[i])}</h3>${p(text[i])}`));

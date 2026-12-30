@@ -5,14 +5,10 @@
 
 import { drawLayer } from "./designLayers";
 import { printShapes } from "./printPreview";
+import { realPictures, realShapes } from "./realShapes";
 
 const SIZE = 400;
 
-const shade = (hex, k) => {
-  const n = parseInt(hex.slice(1), 16);
-  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))));
-  return `rgb(${c.join(",")})`;
-};
 const isLight = (hex) => {
   const n = parseInt(hex.slice(1), 16);
   return (n >> 16) * 0.299 + ((n >> 8) & 255) * 0.587 + (n & 255) * 0.114 > 150;
@@ -52,108 +48,6 @@ const art = (c, { image, text, colour }, x, y, w, h, fill) => {
 };
 
 const shapes = {
-  case: (c, o) => {
-    const [x, y, w, h] = [125, 30, 150, 300];
-    c.fillStyle = o.colour;
-    roundRect(c, x, y, w, h, 26);
-    c.fill();
-    art(c, o, x + 14, y + 92, w - 28, h - 110, true);
-    c.fillStyle = shade(o.colour, isLight(o.colour) ? -0.25 : 0.3);
-    roundRect(c, x + 12, y + 12, 58, 70, 16);
-    c.fill();
-    c.fillStyle = "#15161A";
-    for (const [cx, cy] of [[x + 30, y + 32], [x + 52, y + 32], [x + 30, y + 60]]) {
-      c.beginPath();
-      c.arc(cx, cy, 9, 0, Math.PI * 2);
-      c.fill();
-    }
-  },
-  mug: (c, o) => {
-    c.strokeStyle = o.colour;
-    c.lineWidth = 22;
-    c.beginPath();
-    c.arc(300, 200, 52, -Math.PI / 2.4, Math.PI / 2.4);
-    c.stroke();
-    c.fillStyle = o.colour;
-    roundRect(c, 90, 90, 210, 230, [8, 8, 26, 26]);
-    c.fill();
-    c.fillStyle = shade(o.colour, -0.15);
-    c.fillRect(90, 90, 210, 12);
-    art(c, o, 110, 120, 170, 170);
-  },
-  bottle: (c, o) => {
-    c.fillStyle = "#C8A464";
-    roundRect(c, 170, 40, 60, 50, 6);
-    c.fill();
-    c.fillStyle = shade(o.colour, 0.2);
-    c.fillRect(185, 88, 30, 22);
-    c.fillStyle = o.colour;
-    roundRect(c, 110, 108, 180, 240, 30);
-    c.fill();
-    c.fillStyle = "rgba(255,255,255,.18)";
-    roundRect(c, 124, 120, 24, 210, 12);
-    c.fill();
-    art(c, o, 140, 170, 120, 130);
-  },
-  watch: (c, o) => {
-    c.fillStyle = shade(o.colour, -0.25);
-    roundRect(c, 160, 10, 80, 380, 18);
-    c.fill();
-    c.fillStyle = "#C9CDD1";
-    c.beginPath();
-    c.arc(200, 200, 112, 0, Math.PI * 2);
-    c.fill();
-    c.fillStyle = o.colour;
-    c.beginPath();
-    c.arc(200, 200, 96, 0, Math.PI * 2);
-    c.fill();
-    c.save();
-    c.beginPath();
-    c.arc(200, 200, 96, 0, Math.PI * 2);
-    c.clip();
-    art(c, o, 135, 140, 130, 120);
-    c.restore();
-  },
-  wallet: (c, o) => {
-    c.fillStyle = o.colour;
-    roundRect(c, 60, 100, 280, 200, 20);
-    c.fill();
-    c.setLineDash([7, 6]);
-    c.strokeStyle = shade(o.colour, isLight(o.colour) ? -0.35 : 0.35);
-    c.lineWidth = 2;
-    roundRect(c, 72, 112, 256, 176, 14);
-    c.stroke();
-    c.setLineDash([]);
-    art(c, o, 110, 140, 180, 120);
-  },
-  glasses: (c, o) => {
-    c.fillStyle = o.colour;
-    roundRect(c, 50, 140, 300, 120, 60);
-    c.fill();
-    c.fillStyle = shade(o.colour, -0.2);
-    c.fillRect(50, 196, 300, 8);
-    art(c, o, 110, 150, 180, 100);
-  },
-  tshirt: (c, o) => {
-    c.fillStyle = o.colour;
-    c.beginPath();
-    c.moveTo(140, 40);
-    c.quadraticCurveTo(200, 80, 260, 40);
-    c.lineTo(360, 90);
-    c.lineTo(325, 160);
-    c.lineTo(290, 140);
-    c.lineTo(290, 370);
-    c.lineTo(110, 370);
-    c.lineTo(110, 140);
-    c.lineTo(75, 160);
-    c.lineTo(40, 90);
-    c.closePath();
-    c.fill();
-    c.strokeStyle = shade(o.colour, -0.2);
-    c.lineWidth = 2;
-    c.stroke();
-    art(c, o, 140, 120, 120, 150);
-  },
   card: (c, o) => {
     c.fillStyle = "rgba(0,0,0,.18)";
     roundRect(c, 58, 128, 300, 175, 10);
@@ -171,84 +65,6 @@ const shapes = {
     c.fillStyle = o.colour;
     c.fillRect(94, 24, 212, 60);
     art(c, { ...o, colour: "#FFFFFF" }, 114, 100, 172, 200);
-  },
-  bag: (c, o) => {
-    c.strokeStyle = shade(o.colour, -0.3);
-    c.lineWidth = 8;
-    c.beginPath();
-    c.arc(200, 110, 50, Math.PI, 0);
-    c.stroke();
-    c.fillStyle = o.colour;
-    c.beginPath();
-    c.moveTo(90, 110);
-    c.lineTo(310, 110);
-    c.lineTo(330, 370);
-    c.lineTo(70, 370);
-    c.closePath();
-    c.fill();
-    art(c, o, 120, 160, 160, 170);
-  },
-  frame: (c, o) => {
-    c.fillStyle = o.colour;
-    c.fillRect(60, 50, 280, 300);
-    c.fillStyle = "#FFFFFF";
-    c.fillRect(82, 72, 236, 256);
-    // Several photos are laid out as a collage.
-    const list = o.images || [];
-    if (list.length < 2) {
-      art(c, { ...o, colour: "#FFFFFF" }, 92, 82, 216, 236, true);
-      return;
-    }
-    const high = o.text?.trim() ? 190 : 236;
-    const rows = Math.ceil(list.length / 2);
-    list.forEach((image, i) => {
-      const alone = i === list.length - 1 && list.length % 2;
-      art(c, { image, colour: "#FFFFFF" }, 92 + (i % 2) * 110, 82 + Math.floor(i / 2) * (high / rows), alone ? 216 : 106, high / rows - 4, true);
-    });
-    if (o.text?.trim()) art(c, { text: o.text, colour: "#FFFFFF" }, 92, 272, 216, 46);
-  },
-  laptop: (c, o) => {
-    c.fillStyle = o.colour;
-    roundRect(c, 60, 90, 280, 190, 14);
-    c.fill();
-    c.strokeStyle = shade(o.colour, isLight(o.colour) ? -0.2 : 0.25);
-    c.lineWidth = 2;
-    c.stroke();
-    c.fillStyle = shade(o.colour, isLight(o.colour) ? -0.15 : 0.15);
-    roundRect(c, 36, 280, 328, 18, [2, 2, 12, 12]);
-    c.fill();
-    art(c, o, 110, 112, 180, 146);
-  },
-  usb: (c, o) => {
-    c.fillStyle = "#C9CDD1";
-    c.fillRect(296, 168, 62, 64);
-    c.fillStyle = "#6F757B";
-    c.fillRect(314, 180, 26, 12);
-    c.fillRect(314, 208, 26, 12);
-    c.fillStyle = o.colour;
-    roundRect(c, 44, 142, 256, 116, 22);
-    c.fill();
-    art(c, o, 76, 158, 196, 84);
-  },
-  belt: (c, o) => {
-    c.fillStyle = o.colour;
-    roundRect(c, 20, 162, 360, 76, 8);
-    c.fill();
-    c.setLineDash([7, 6]);
-    c.strokeStyle = shade(o.colour, isLight(o.colour) ? -0.35 : 0.35);
-    c.lineWidth = 2;
-    roundRect(c, 28, 170, 344, 60, 5);
-    c.stroke();
-    c.setLineDash([]);
-    c.strokeStyle = "#B8BDC2";
-    c.lineWidth = 10;
-    roundRect(c, 40, 146, 74, 108, 8);
-    c.stroke();
-    c.beginPath();
-    c.moveTo(44, 200);
-    c.lineTo(114, 200);
-    c.stroke();
-    art(c, o, 150, 172, 200, 56);
   },
   // Repairs, typing and parts have no product to print on: the preview is the job slip.
   slip: (c, o) => {
@@ -302,6 +118,60 @@ const shapes = {
   },
 };
 
+/** A product as a studio picture: the colour and the design take its light and its shadows. */
+const drawReal = (c, name, o, colour) => {
+  const [photo, mask] = realPictures(name);
+  const { art: place, turn, over, ink } = realShapes[name];
+  const sheet = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = SIZE * 2;
+    const p = canvas.getContext("2d");
+    p.scale(2, 2);
+    return [canvas, p];
+  };
+  /** The design made in the studio, or the name and logo, in its place; then the parts laid out by hand. */
+  const design = (p) => {
+    const [x, y, w, h] = place;
+    p.save();
+    if (turn) { p.translate(x + w / 2, y + h / 2); p.rotate((turn * Math.PI) / 180); p.translate(-x - w / 2, -y - h / 2); }
+    if (o.print) {
+      const k = Math.min(w / o.print.width, h / o.print.height);
+      p.drawImage(o.print, x + (w - o.print.width * k) / 2, y + (h - o.print.height * k) / 2, o.print.width * k, o.print.height * k);
+    } else if (!o.plain) {
+      const list = name === "frame" ? o.images || [] : [];
+      if (list.length > 1) {
+        const high = o.text?.trim() ? h * 0.8 : h;
+        const rows = Math.ceil(list.length / 2);
+        list.forEach((image, i) => { const alone = i === list.length - 1 && list.length % 2; art(p, { image, colour: "#FFFFFF" }, x + (i % 2) * (w / 2), y + Math.floor(i / 2) * (high / rows), (alone ? w : w / 2) - 4, high / rows - 4, true); });
+        if (o.text?.trim()) art(p, { text: o.text, colour: "#FFFFFF" }, x, y + h * 0.82, w, h * 0.18);
+      } else art(p, { ...o, colour: ink ? (ink === "#FFFFFF" ? "#000000" : "#FFFFFF") : colour }, x, y, w, h, ["frame", "case", "cushion", "magnet"].includes(name));
+    }
+    p.restore();
+    for (const layer of o.layers || []) drawLayer(p, layer);
+  };
+  const [body, p] = sheet();
+  p.drawImage(mask, 0, 0, SIZE, SIZE);
+  p.globalCompositeOperation = "source-in";
+  p.fillStyle = colour;
+  p.fillRect(0, 0, SIZE, SIZE);
+  if (!over) { p.globalCompositeOperation = "source-atop"; design(p); }
+  p.globalCompositeOperation = "multiply";
+  p.drawImage(photo, 0, 0, SIZE, SIZE);
+  p.globalCompositeOperation = "destination-in";
+  p.drawImage(mask, 0, 0, SIZE, SIZE);
+  p.globalCompositeOperation = "screen";
+  p.drawImage(mask, 0, 0, SIZE, SIZE);
+  c.drawImage(photo, 0, 0, SIZE, SIZE);
+  c.drawImage(body, 0, 0, SIZE, SIZE);
+  if (over) {
+    const [top, q] = sheet();
+    design(q);
+    c.globalCompositeOperation = over;
+    c.drawImage(top, 0, 0, SIZE, SIZE);
+    c.globalCompositeOperation = "source-over";
+  }
+};
+
 Object.assign(shapes, printShapes);
 /** Shapes that print words, so the form also asks for a second line. */
 export const wordy = new Set(Object.keys(printShapes));
@@ -317,11 +187,13 @@ const faces = {
 const coloured = new Set(["sticker", "signboard", "notebook", "rollup", "billbook"]);
 
 /** True when text on the product should be white. */
-export const darkFace = (shape, colour, plain) => !isLight(faces[shape] && !(plain && coloured.has(shape)) ? "#FFFFFF" : colour);
+export const darkFace = (shape, colour, plain) => realShapes[shape]?.ink ? realShapes[shape].ink === "#FFFFFF" : !isLight(faces[shape] && !(plain && coloured.has(shape)) ? "#FFFFFF" : colour);
 
 /**
  * Draws `shape` on the canvas. o = { colour, text, line2, image, images, choices, title,
- * rows, layers, plain }. `plain` leaves out the sample design, for the customer's own.
+ * rows, layers, plain, print, picture }. `plain` leaves out the sample design, for the
+ * customer's own; `print` is a finished design to put on it; `picture` a photo of the product
+ * for something that is not printed on.
  */
 export function drawItem(canvas, shape, o) {
   canvas.width = canvas.height = SIZE * 2;
@@ -332,11 +204,17 @@ export function drawItem(canvas, shape, o) {
   back.addColorStop(1, "#E4E5E7");
   c.fillStyle = back;
   c.fillRect(0, 0, SIZE, SIZE);
+  const colour = /^#[0-9a-f]{6}$/i.test(o.colour) ? o.colour : "#2E2D31";
+  if (shape === "picture") { if (o.picture) c.drawImage(o.picture, 0, 0, SIZE, SIZE); return; }
+  if (realShapes[shape]) {
+    // Until the pictures are here the ground stays empty: whoever draws calls again after loadReal.
+    if (realPictures(shape)) drawReal(c, shape, o, colour);
+    return;
+  }
   c.fillStyle = "rgba(0,0,0,.08)";
   c.beginPath();
   c.ellipse(200, 372, 150, 14, 0, 0, Math.PI * 2);
   c.fill();
-  const colour = /^#[0-9a-f]{6}$/i.test(o.colour) ? o.colour : "#2E2D31";
   // The product is drawn apart, so the customer's parts are cut to its shape.
   const product = document.createElement("canvas");
   product.width = product.height = SIZE * 2;
@@ -371,4 +249,10 @@ export const previewColours = [
   ["#6B3F2A", ["Brown", "بني"]],
   ["#2F5D50", ["Green", "أخضر"]],
   ["#E7A9B8", ["Pink", "وردي"]],
+  ["#C8102E", ["Red", "أحمر"]],
+  ["#2F6FB5", ["Blue", "أزرق"]],
+  ["#F2C230", ["Yellow", "أصفر"]],
+  ["#F28C28", ["Orange", "برتقالي"]],
+  ["#8A8D92", ["Grey", "رمادي"]],
+  ["#EDE3CF", ["Beige", "بيج"]],
 ];

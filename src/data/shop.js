@@ -3,6 +3,9 @@
 //
 // An item is { id, label, fields, custom, shape, unit }:
 //   fields  questions, each { key, label, options } (no options: the customer types the answer)
+//   ideas   real names to tap beside a typed answer: a list, or { brand: [names] } that
+//           follows the brand question (see realModels.js)
+//   tint    the colour a product is shown in first, one of previewColours
 //   custom  true when the customer can add a name and a logo or photo to it
 //   shape   how the live preview draws it: case, mug, bottle, watch, wallet, glasses,
 //           belt, laptop, usb, tshirt, card, paper, bag, frame, box, slip (default), and the
@@ -11,13 +14,19 @@
 // one says "Price on WhatsApp".
 
 import { furniturePages } from "./furniturePages.js";
+import * as real from "./realModels.js";
 const f = (key, label, options) => ({ key, label, options });
 // Each option is [key, [English, Arabic]]. A plain word is the same in both.
 const list = (...words) => words.map((w) => (Array.isArray(w) ? [w[0], w] : [w, [w, w]]));
 
+/** A typed answer with real names to tap. */
+const ask = (key, label, ideas) => ({ ...f(key, label), ideas });
+const model = (ideas, label = ["Model", "الموديل"]) => ask("model", label, ideas);
 const colour = f("colour", ["Colour", "اللون"]);
-const phoneModel = f("model", ["Phone model", "موديل الهاتف"]);
+const phoneModel = model(real.phones, ["Phone model", "موديل الهاتف"]);
+const brands = (ideas) => brand(...Object.keys(ideas));
 const brand = (...names) => f("brand", ["Brand", "الماركة"], list(...names, ["Other", "أخرى"]));
+const men = f("for", ["For", "لـ"], list(["Men", "رجال"], ["Women", "نساء"], ["Children", "أطفال"]));
 const condition = f("condition", ["Condition", "الحالة"], list(["New", "جديد"], ["Used, good condition", "مستعمل بحالة جيدة"]));
 const caseType = f("type", ["Cover type", "نوع الغطاء"], list(["Silicone", "سيليكون"], ["Hard case", "غطاء صلب"], ["Leather", "جلد"], ["Flip wallet", "محفظة قلاب"], ["Clear", "شفاف"]));
 const size = (...sizes) => f("size", ["Size", "المقاس"], list(...sizes));
@@ -30,47 +39,65 @@ const engraving = f("engrave", ["Engraving", "الحفر"], list(["No engraving"
 // An item without a shape of its own is previewed as a job slip with its photos.
 const item = (id, label, fields = [], more = {}) => ({ id, label, fields, shape: "slip", ...more });
 
-// Computer accessories that can carry a name or logo.
-const printed = { usb: "usb", bag: "bag", headset: "box", drive: "wallet" };
+const [tablets, laptopDevice, printerDevice] = [["Tablet", "تابلت"], ["Laptop", "لابتوب"], ["Printer", "طابعة"]];
+const devices = [["Mobile phone", "هاتف"], laptopDevice, ["Desktop", "كمبيوتر مكتبي"], tablets, printerDevice, ["Game console", "جهاز ألعاب"], ["Other", "أخرى"]];
+
+/** A product that takes a name, a logo and a colour. `shape` is one of tools/realShapes.js or tools/printPreview.js. */
+const own = (id, label, shape, tint = "#1F1D24", fields = [], more = {}) => item(id, label, fields, { custom: true, shape, tint, ...more });
+const [BLACK, WHITE, MAROON, NAVY, GOLD, SILVER, BROWN, GREEN, PINK] = ["#1F1D24", "#FFFFFF", "#8A1538", "#1F2A44", "#C8A464", "#B4B9BE", "#6B3F2A", "#2F5D50", "#E7A9B8"];
 
 export const shops = {
   mobile: [
     {
-      label: ["Mobile phones", "الهواتف"],
+      label: ["Phones and tablets", "الهواتف والأجهزة اللوحية"],
       items: [
-        item("phone", ["Mobile phone", "هاتف جوال"], [brand("Apple", "Samsung", "Xiaomi", "Huawei", "Honor", "Oppo", "Vivo", "Nokia"), phoneModel, f("storage", ["Storage", "السعة"], list("64 GB", "128 GB", "256 GB", "512 GB", "1 TB")), colour, condition]),
+        item("phone", ["Mobile phone", "هاتف جوال"], [brands(real.phones), phoneModel, f("storage", ["Storage", "السعة"], list("128 GB", "256 GB", "512 GB", "1 TB", "64 GB")), colour, condition]),
+        item("fold-phone", ["Folding phone", "هاتف قابل للطي"], [model(["iPhone Duo", "Galaxy Z Fold8 Ultra", "Galaxy Z Fold8", "Galaxy Z Flip8", "Magic V5", "Mate X7"], ["Phone model", "موديل الهاتف"]), f("storage", ["Storage", "السعة"], list("256 GB", "512 GB", "1 TB")), colour, condition]),
+        item("tablet", ["Tablet or iPad", "تابلت أو آيباد"], [brands(real.tablets), model(real.tablets), f("storage", ["Storage", "السعة"], list("128 GB", "256 GB", "512 GB", "1 TB", "64 GB")), f("net", ["Connection", "الاتصال"], list(["Wi-Fi", "واي فاي"], ["Wi-Fi and SIM", "واي فاي وشريحة"])), condition]),
       ],
     },
     {
-      label: ["Covers and cases", "الأغطية والكفرات"],
+      label: ["Covers and protection", "الأغطية والحماية"],
       items: [
-        item("case", ["Phone cover", "غطاء هاتف"], [phoneModel, caseType, colour], { custom: true, shape: "case" }),
-        item("custom-case", ["Custom name or photo cover", "غطاء باسمك أو صورتك"], [phoneModel, caseType, colour], { custom: true, shape: "case" }),
-      ],
-    },
-    {
-      label: ["Accessories", "الإكسسوارات"],
-      items: [
-        item("charger", ["Charger or adapter", "شاحن أو محول"], [f("plug", ["Type", "النوع"], list("USB-C", "Lightning", "Wireless", "Car charger")), f("watts", ["Power", "القوة"], list("20 W", "25 W", "45 W", "65 W"))]),
-        item("cable", ["USB or Type-C cable", "كيبل USB أو Type-C"], [f("plug", ["Ends", "الأطراف"], list("USB-C to USB-C", "USB-A to USB-C", "USB-C to Lightning", "USB-A to Lightning", "Micro USB")), f("length", ["Length", "الطول"], list("1 m", "2 m", "3 m"))]),
-        item("earphones", ["Earphones or headphones", "سماعات"], [f("type", ["Type", "النوع"], list(["Wireless earbuds", "سماعات لاسلكية"], ["Wired earphones", "سماعات سلكية"], ["Over-ear headphones", "سماعات رأس"])), colour], { custom: true, shape: "box" }),
-        item("speaker", ["Bluetooth speaker", "سماعة بلوتوث"], [colour], { custom: true, shape: "box" }),
-        item("powerbank", ["Power bank", "باور بانك"], [f("capacity", ["Capacity", "السعة"], list("10,000 mAh", "20,000 mAh", "30,000 mAh"))], { custom: true, shape: "wallet" }),
-        item("holder", ["Phone holder or stand", "حامل هاتف"], [f("type", ["For", "الاستخدام"], list(["Car", "السيارة"], ["Desk", "المكتب"], ["Bike", "الدراجة"]))]),
+        own("case", ["Phone cover", "غطاء هاتف"], "case", NAVY, [phoneModel, caseType, colour]),
+        own("custom-case", ["Custom name or photo cover", "غطاء باسمك أو صورتك"], "case", PINK, [phoneModel, caseType, colour]),
+        own("tablet-case", ["Tablet cover", "غطاء تابلت"], "tabletcase", NAVY, [model(real.tablets, ["Tablet model", "موديل التابلت"]), colour]),
+        own("airpods-case", ["Custom AirPods case", "غطاء AirPods مخصص"], "airpods", MAROON, [model(["AirPods 5", "AirPods Pro 3", "AirPods Pro 2", "AirPods 4", "AirPods 3"], ["AirPods model", "موديل AirPods"]), colour]),
         item("screen", ["Screen protector", "حماية الشاشة"], [phoneModel, f("type", ["Type", "النوع"], list(["Clear glass", "زجاج شفاف"], ["Privacy glass", "زجاج خصوصية"], ["Matt", "مطفي"]))]),
         item("lens", ["Camera lens protector", "حماية الكاميرا"], [phoneModel]),
-        item("smartwatch", ["Smart watch", "ساعة ذكية"], [brand("Apple", "Samsung", "Huawei", "Xiaomi"), colour], { custom: true, shape: "watch" }),
-        item("ring", ["Phone ring or grip", "حلقة أو مسكة هاتف"], [colour], { custom: true, shape: "box" }),
       ],
     },
     {
-      label: ["Personalised", "مخصص باسمك"],
+      label: ["Charging", "الشحن"],
       items: [
-        item("popsocket", ["Personalised phone grip", "مسكة هاتف مخصصة"], [colour], { custom: true, shape: "box" }),
-        item("airpods-case", ["Custom AirPods case", "غطاء AirPods مخصص"], [f("model", ["AirPods model", "موديل AirPods"], list("AirPods 2", "AirPods 3", "AirPods 4", "AirPods Pro")), colour], { custom: true, shape: "box" }),
-        item("engraved-powerbank", ["Engraved power bank", "باور بانك محفور"], [colour], { custom: true, shape: "wallet" }),
-        item("charging-stand", ["Custom charging stand", "قاعدة شحن مخصصة"], [colour], { custom: true, shape: "box" }),
-        item("strap", ["Personalised phone strap", "حزام هاتف مخصص"], [colour], { custom: true, shape: "wallet" }),
+        item("charger", ["Charger or adapter", "شاحن أو محول"], [model(["Anker 20 W", "Anker Zolo 30 W", "Anker GaN 65 W", "Apple 20 W USB-C", "Samsung 45 W"], ["Brand or model", "الماركة أو الموديل"]), f("watts", ["Power", "القوة"], list("20 W", "30 W", "45 W", "65 W", "100 W")), f("cable", ["Cable", "الكيبل"], list(["With cable", "مع كيبل"], ["Without cable", "بدون كيبل"]))]),
+        item("cable", ["USB or Type-C cable", "كيبل USB أو Type-C"], [f("plug", ["Ends", "الأطراف"], list("USB-C to USB-C", "USB-A to USB-C", "USB-C to Lightning", "USB-A to Lightning", "Micro USB")), f("length", ["Length", "الطول"], list("1 m", "2 m", "3 m"))]),
+        own("powerbank", ["Power bank", "باور بانك"], "powerbank", BLACK, [brands(real.powerBanks), model(real.powerBanks), f("capacity", ["Capacity", "السعة"], list("10,000 mAh", "20,000 mAh", "25,000 mAh", "5,000 mAh"))]),
+        item("wireless-charger", ["Wireless charging pad", "شاحن لاسلكي"], [f("type", ["Type", "النوع"], list(["Flat pad", "قاعدة مسطحة"], ["Magnetic", "مغناطيسي"], ["3 in 1: phone, watch, earbuds", "3 في 1: هاتف وساعة وسماعات"])), phoneModel]),
+        own("charging-stand", ["Custom charging stand", "قاعدة شحن مخصصة"], "stand", BLACK, [colour]),
+        item("car-charger", ["Car charger", "شاحن سيارة"], [f("watts", ["Power", "القوة"], list("30 W", "45 W", "67 W"))]),
+      ],
+    },
+    {
+      label: ["Sound and watches", "الصوت والساعات"],
+      items: [
+        item("earphones", ["Wireless earbuds", "سماعات لاسلكية"], [brands(real.earphones), model(real.earphones), colour]),
+        own("headphones", ["Over-ear headphones", "سماعات رأس"], "headphones", WHITE, [brands(real.headphones), model(real.headphones), colour]),
+        own("speaker", ["Bluetooth speaker", "سماعة بلوتوث"], "speaker", NAVY, [brands(real.speakers), model(real.speakers), colour]),
+        own("smartwatch", ["Smart watch or band", "ساعة أو سوار ذكي"], "smartwatch", BLACK, [brands(real.smartWatches), model(real.smartWatches), colour]),
+      ],
+    },
+    {
+      label: ["More accessories", "إكسسوارات أخرى"],
+      items: [
+        item("holder", ["Phone holder or stand", "حامل هاتف"], [f("type", ["For", "الاستخدام"], list(["Desk", "المكتب"], ["Car", "السيارة"], ["Bike", "الدراجة"]))]),
+        item("tripod", ["Tripod with ring light", "حامل ثلاثي مع إضاءة"], [f("height", ["Height", "الارتفاع"], list("50 cm", "160 cm", "210 cm"))]),
+        item("ring", ["Phone ring", "حلقة هاتف"], [colour]),
+        own("popsocket", ["Personalised phone grip", "مسكة هاتف مخصصة"], "popsocket", MAROON, [colour]),
+        own("strap", ["Personalised phone strap", "حزام هاتف مخصص"], "strap", NAVY, [colour]),
+        item("memory-card", ["Memory card", "بطاقة ذاكرة"], [f("type", ["Type", "النوع"], list("microSD", "SD")), f("size", ["Size", "السعة"], list("64 GB", "128 GB", "256 GB", "512 GB"))]),
+        own("engraved-powerbank", ["Engraved power bank", "باور بانك محفور"], "powerbank", SILVER, [colour]),
+        item("game-console", ["Game console or controller", "جهاز ألعاب أو يد تحكم"], [brands(real.consoles), model(real.consoles), condition]),
       ],
     },
   ],
@@ -87,25 +114,55 @@ export const shops = {
           ["custom-pc", ["Custom PC build", "تجميع كمبيوتر حسب الطلب"]],
         ].map(([id, label]) =>
           item(id, label, [
-            brand("HP", "Dell", "Lenovo", "Asus", "Acer", "Apple", "MSI"),
-            f("cpu", ["Processor", "المعالج"], list("Intel Core i3", "Intel Core i5", "Intel Core i7", "Intel Core i9", "AMD Ryzen 5", "AMD Ryzen 7", "AMD Ryzen 9", "Apple M")),
-            f("ram", ["Memory (RAM)", "الذاكرة"], list("8 GB", "16 GB", "32 GB", "64 GB")),
-            f("storage", ["Storage", "التخزين"], list("256 GB SSD", "512 GB SSD", "1 TB SSD", "2 TB SSD")),
+            ...(id === "custom-pc" ? [] : [brand("HP", "Dell", "Lenovo", "Asus", "Acer", "Apple", "MSI")]),
+            ...(id === "laptop" ? [model(real.laptops)] : id === "all-in-one" ? [model(["iMac 24", "HP OmniStudio", "Lenovo IdeaCentre AIO", "Asus VM"])] : id === "desktop" ? [model(["Mac mini", "HP Pro Tower", "Dell Pro Tower", "Lenovo ThinkCentre"])] : [f("gpu", ["Graphics card", "كرت الشاشة"], list(["You suggest", "اقترحوا لي"], "GeForce RTX 5060", "GeForce RTX 5070", "GeForce RTX 5080", "GeForce RTX 5090", "Radeon RX 9070 XT"))]),
+            f("cpu", ["Processor", "المعالج"], list(["You suggest", "اقترحوا لي"], "Intel Core Ultra 5", "Intel Core Ultra 7", "Intel Core Ultra 9", "Intel Core i5", "Intel Core i7", "AMD Ryzen 5", "AMD Ryzen 7", "AMD Ryzen 9", "Apple M")),
+            f("ram", ["Memory (RAM)", "الذاكرة"], list("16 GB", "8 GB", "32 GB", "64 GB")),
+            f("storage", ["Storage", "التخزين"], list("512 GB SSD", "256 GB SSD", "1 TB SSD", "2 TB SSD")),
             f("use", ["Mainly for", "الاستخدام"], list(["Office and study", "المكتب والدراسة"], ["Design and video", "التصميم والفيديو"], ["Gaming", "الألعاب"], ["Business", "الأعمال"])),
             condition,
-          ], id === "laptop" ? { custom: true, shape: "laptop" } : {}),
+          ]),
         ),
+        own("laptop-skin", ["Laptop skin with your design", "ملصق لابتوب بتصميمك"], "laptop", SILVER, [model(real.laptops, ["Laptop model", "موديل اللابتوب"]), f("finish", ["Finish", "التشطيب"], list(["Matt", "مطفي"], ["Gloss", "لامع"]))]),
       ],
     },
     {
-      label: ["Accessories and parts", "الإكسسوارات والقطع"],
+      label: ["Screens and office", "الشاشات والمكتب"],
       items: [
-        ["keyboard", ["Keyboard and mouse", "كيبورد وماوس"]], ["monitor", ["Monitor", "شاشة"]], ["printer", ["Printer or scanner", "طابعة أو ماسح"]],
-        ["headset", ["Headphones or speakers", "سماعات أو مكبرات"]], ["webcam", ["Webcam or microphone", "كاميرا ويب أو ميكروفون"]], ["usb", ["USB flash drive", "فلاش USB"]],
-        ["drive", ["External hard drive or SSD", "هارد خارجي أو SSD"]], ["ram", ["RAM or internal storage", "رام أو تخزين داخلي"]], ["gpu", ["Graphics card", "كرت شاشة"]],
-        ["board", ["Motherboard or processor", "لوحة أم أو معالج"]], ["battery", ["Laptop charger or battery", "شاحن أو بطارية لابتوب"]], ["cooling", ["Cooling fan or laptop stand", "مروحة تبريد أو حامل"]],
-        ["router", ["Wi-Fi adapter or router", "راوتر أو محول واي فاي"]], ["hdmi", ["HDMI or VGA cable", "كيبل HDMI أو VGA"]], ["bag", ["Computer bag or backpack", "حقيبة لابتوب"]],
-      ].map(([id, label]) => item(id, label, [f("model", ["Model or size you need", "الموديل أو المقاس المطلوب"])], printed[id] ? { custom: true, shape: printed[id] } : {})),
+        item("monitor", ["Monitor", "شاشة"], [brands(real.monitors), model(real.monitors), size("24 in", "27 in", "32 in", "34 in")]),
+        item("printer", ["Printer or scanner", "طابعة أو ماسح"], [brands(real.printers), model(real.printers), f("type", ["Type", "النوع"], list(["Laser", "ليزر"], ["Ink tank", "خزان حبر"], ["Inkjet", "نافثة حبر"]))]),
+        item("toner", ["Ink and toner", "أحبار وتونر"], [ask("model", ["Printer model", "موديل الطابعة"], real.printers), f("colours", ["Colours", "الألوان"], list(["Full set", "طقم كامل"], ["Black only", "أسود فقط"]))]),
+        item("projector", ["Projector", "جهاز عرض"], [f("use", ["For", "الاستخدام"], list(["Meeting room", "غرفة اجتماعات"], ["Home cinema", "سينما منزلية"], ["School", "مدرسة"]))]),
+        item("ups", ["UPS backup power", "جهاز طاقة احتياطي UPS"], [f("size", ["Power", "القدرة"], list("650 VA", "1,000 VA", "1,500 VA", "3,000 VA"))]),
+        item("cctv", ["Security cameras", "كاميرات مراقبة"], [f("count", ["How many cameras", "عدد الكاميرات"], list("2", "4", "8", "16")), f("place", ["Place", "المكان"], list(["Shop or office", "محل أو مكتب"], ["Villa", "فيلا"], ["Warehouse", "مستودع"])), f("fit", ["Fitting", "التركيب"], list(["With fitting", "مع التركيب"], ["Without fitting", "بدون تركيب"]))]),
+      ],
+    },
+    {
+      label: ["Accessories", "الإكسسوارات"],
+      items: [
+        item("keyboard", ["Keyboard and mouse", "كيبورد وماوس"], [model(["Logitech MK270", "Logitech MX Keys", "HP 230", "Redragon", "Razer BlackWidow"], ["Brand or model", "الماركة أو الموديل"]), f("layout", ["Letters", "الأحرف"], list(["English and Arabic", "إنجليزي وعربي"], ["English", "إنجليزي"])), f("link", ["Connection", "الاتصال"], list(["Wireless", "لاسلكي"], ["Cable", "سلكي"]))]),
+        own("headset", ["Headset for PC", "سماعة رأس للكمبيوتر"], "headphones", BLACK, [model(real.headphones, ["Brand or model", "الماركة أو الموديل"])]),
+        item("webcam", ["Webcam or microphone", "كاميرا ويب أو ميكروفون"], [model(["Logitech C920", "Logitech Brio", "HyperX SoloCast", "Fifine K669"], ["Brand or model", "الماركة أو الموديل"])]),
+        own("usb", ["USB flash drive", "فلاش USB"], "usb", MAROON, [f("size", ["Size", "السعة"], list("32 GB", "64 GB", "128 GB", "256 GB"))]),
+        own("drive", ["External hard drive or SSD", "هارد خارجي أو SSD"], "drive", BLACK, [model(["Samsung T7", "WD My Passport", "Seagate One Touch", "SanDisk Extreme"], ["Brand or model", "الماركة أو الموديل"]), f("size", ["Size", "السعة"], list("1 TB", "2 TB", "4 TB", "5 TB"))]),
+        own("mouse-pad", ["Mouse pad with your design", "لوحة ماوس بتصميمك"], "mousepad", NAVY, [size("22 × 18 cm", "30 × 25 cm", "80 × 30 cm", "90 × 40 cm")]),
+        own("bag", ["Laptop backpack", "حقيبة ظهر للابتوب"], "backpack", BLACK, [size("14 in", "15.6 in", "17 in"), colour]),
+        own("laptop-sleeve", ["Laptop sleeve", "حافظة لابتوب"], "sleeve", SILVER, [size("13 in", "14 in", "15.6 in", "16 in"), colour]),
+        item("laptop-stand", ["Laptop stand", "حامل لابتوب"], [f("type", ["Type", "النوع"], list(["Folding aluminium", "ألمنيوم قابل للطي"], ["With cooling fans", "مع مراوح تبريد"]))]),
+        item("usb-hub", ["USB-C hub or dock", "موزع USB-C"], [f("ports", ["Ports you need", "المنافذ المطلوبة"], list(["USB and HDMI", "USB وHDMI"], ["USB, HDMI and network", "USB وHDMI وشبكة"], ["USB only", "USB فقط"]))]),
+        item("router", ["Wi-Fi router or extender", "راوتر أو مقوي واي فاي"], [model(["TP-Link Archer", "TP-Link Deco", "Asus RT", "D-Link"], ["Brand or model", "الماركة أو الموديل"]), f("home", ["For", "الاستخدام"], list(["Flat", "شقة"], ["Villa", "فيلا"], ["Office", "مكتب"]))]),
+        item("hdmi", ["HDMI or display cable", "كيبل HDMI أو شاشة"], [f("ends", ["Ends", "الأطراف"], list("HDMI to HDMI", "USB-C to HDMI", "DisplayPort", "VGA")), f("length", ["Length", "الطول"], list("1.5 m", "3 m", "5 m", "10 m"))]),
+      ],
+    },
+    {
+      label: ["Parts", "القطع"],
+      items: [
+        ["ram", ["RAM or internal storage", "رام أو تخزين داخلي"], ["DDR5 16 GB", "DDR5 32 GB", "DDR4 8 GB", "DDR4 16 GB", "NVMe 1 TB", "SATA SSD 500 GB"]],
+        ["gpu", ["Graphics card", "كرت شاشة"], ["GeForce RTX 5060", "GeForce RTX 5070", "GeForce RTX 5080", "GeForce RTX 5090", "Radeon RX 9070 XT"]],
+        ["board", ["Motherboard or processor", "لوحة أم أو معالج"], ["AMD AM5 board", "Intel LGA1851 board", "Ryzen 7 9800X3D", "Core Ultra 7"]],
+        ["battery", ["Laptop charger or battery", "شاحن أو بطارية لابتوب"], ["HP", "Dell", "Lenovo", "Asus", "Acer", "MacBook"]],
+        ["cooling", ["Cooling fan", "مروحة تبريد"], ["Case fan 120 mm", "CPU air cooler", "Liquid cooler 240 mm"]],
+      ].map(([id, label, ideas]) => item(id, label, [model(ideas, ["Model or size you need", "الموديل أو المقاس المطلوب"])])),
     },
   ],
 
@@ -119,10 +176,11 @@ export const shops = {
         ["data", ["Data recovery", "استعادة البيانات"]], ["ssd", ["Hard drive or SSD replacement", "تغيير الهارد أو SSD"]], ["ram-upgrade", ["RAM upgrade", "ترقية الرام"]],
         ["cleaning", ["Cleaning and maintenance", "تنظيف وصيانة"]], ["hardware", ["Hardware troubleshooting", "فحص الأعطال"]], ["network", ["Network and internet setup", "إعداد الشبكة والإنترنت"]],
         ["printer-repair", ["Printer installation or repair", "تركيب أو صيانة طابعة"]], ["speed", ["Make it faster", "تحسين الأداء"]],
+        ["tablet-repair", ["Tablet and iPad repair", "صيانة تابلت وآيباد"]], ["camera-repair", ["Phone camera or speaker", "كاميرا أو سماعة الهاتف"]], ["console-repair", ["Game console repair", "صيانة أجهزة الألعاب"]], ["cctv-setup", ["Security camera setup", "تركيب كاميرات مراقبة"]],
       ].map(([id, label]) =>
         item(id, label, [
-          f("device", ["Device", "الجهاز"], list(["Mobile phone", "هاتف"], ["Laptop", "لابتوب"], ["Desktop", "كمبيوتر مكتبي"], ["Tablet", "تابلت"], ["Printer", "طابعة"])),
-          f("model", ["Brand and model", "الماركة والموديل"]),
+          f("device", ["Device", "الجهاز"], list(...(/tablet/.test(id) ? [tablets] : /keyboard|windows|software|virus|data|ssd|ram|cleaning|hardware|speed/.test(id) ? [laptopDevice] : /printer/.test(id) ? [printerDevice] : []), ...devices.filter((d) => !(/tablet/.test(id) && d === tablets) && !(/keyboard|windows|software|virus|data|ssd|ram|cleaning|hardware|speed/.test(id) && d === laptopDevice) && !(/printer/.test(id) && d === printerDevice)))),
+          ask("model", ["Brand and model", "الماركة والموديل"], /screen|battery|port|water|camera/.test(id) ? real.phones : /tablet/.test(id) ? real.tablets : /printer/.test(id) ? real.printers : /console/.test(id) ? real.consoles : /network|cctv/.test(id) ? [] : real.laptops),
           f("problem", ["What is wrong?", "ما المشكلة؟"]),
         ]),
       ),
@@ -133,10 +191,12 @@ export const shops = {
     {
       label: ["Perfume and attar", "العطور والعطور الزيتية"],
       items: [
-        item("perfume", ["Perfume", "عطر"], [f("scent", ["Scent you like", "الرائحة المفضلة"]), size("50 ml", "100 ml", "200 ml")], { custom: true, shape: "bottle" }),
-        item("attar", ["Attar (oil)", "عطر زيتي"], [f("scent", ["Scent you like", "الرائحة المفضلة"]), size("3 ml", "6 ml", "12 ml", "24 ml")], { custom: true, shape: "bottle" }),
-        item("oud", ["Oud and bakhoor", "عود وبخور"], [f("type", ["Type", "النوع"], list(["Oud wood", "عود"], ["Bakhoor", "بخور"], ["Oud oil", "دهن عود"])), size("Small", "Medium", "Large")], { custom: true, shape: "box" }),
-        item("perfume-gift", ["Perfume gift with name", "هدية عطر بالاسم"], [size("50 ml", "100 ml"), colour], { custom: true, shape: "bottle" }),
+        own("perfume", ["Perfume", "عطر"], "perfume", GOLD, [ask("scent", ["Scent you like", "الرائحة المفضلة"], real.scents), men, size("50 ml", "100 ml", "200 ml")]),
+        own("attar", ["Attar (oil)", "عطر زيتي"], "attar", GREEN, [ask("scent", ["Scent you like", "الرائحة المفضلة"], real.scents), size("3 ml", "6 ml", "12 ml", "24 ml")]),
+        item("oud", ["Oud wood", "عود"], [ask("type", ["Kind", "النوع"], [["Cambodian", "كمبودي"], ["Indian", "هندي"], ["Indonesian", "إندونيسي"], ["Mixed", "مشكل"]]), size("50 g", "100 g", "250 g", "500 g")]),
+        item("bakhoor", ["Bakhoor and burner", "بخور ومبخرة"], [f("type", ["What you need", "المطلوب"], list(["Bakhoor", "بخور"], ["Burner", "مبخرة"], ["Bakhoor and burner set", "طقم بخور ومبخرة"])), ask("scent", ["Scent you like", "الرائحة المفضلة"], real.scents)]),
+        item("car-perfume", ["Car perfume", "عطر سيارة"], [ask("scent", ["Scent you like", "الرائحة المفضلة"], real.scents)]),
+        own("perfume-gift", ["Perfume gift with name", "هدية عطر بالاسم"], "giftbox", MAROON, [ask("scent", ["Scent you like", "الرائحة المفضلة"], real.scents), size("50 ml", "100 ml"), colour]),
       ],
     },
   ],
@@ -144,18 +204,22 @@ export const shops = {
     {
       label: ["Watches", "الساعات"],
       items: [
-        item("watch", ["Watch", "ساعة"], [f("for", ["For", "لـ"], list(["Men", "رجال"], ["Women", "نساء"], ["Children", "أطفال"])), f("strap", ["Strap", "السوار"], list(["Metal", "معدن"], ["Leather", "جلد"], ["Rubber", "مطاط"])), colour], { custom: true, shape: "watch" }),
-        item("engraved-watch", ["Watch with engraving", "ساعة مع حفر"], [f("strap", ["Strap", "السوار"], list(["Metal", "معدن"], ["Leather", "جلد"])), colour], { custom: true, shape: "watch" }),
-        item("smart-watch", ["Smart watch", "ساعة ذكية"], [brand("Apple", "Samsung", "Huawei", "Xiaomi"), colour], { custom: true, shape: "watch" }),
+        own("watch", ["Watch", "ساعة"], "watch", BLACK, [men, brands(real.watches), model(real.watches), f("strap", ["Strap", "السوار"], list(["Metal", "معدن"], ["Leather", "جلد"], ["Rubber", "مطاط"])), colour]),
+        own("engraved-watch", ["Watch with engraving", "ساعة مع حفر"], "watch", BROWN, [f("strap", ["Strap", "السوار"], list(["Metal", "معدن"], ["Leather", "جلد"])), colour]),
+        own("smart-watch", ["Smart watch", "ساعة ذكية"], "smartwatch", GOLD, [brands(real.smartWatches), model(real.smartWatches), colour]),
+        own("watch-box", ["Watch gift box with name", "علبة ساعة بالاسم"], "watchbox", BROWN, [f("holds", ["Holds", "السعة"], list(["1 watch", "ساعة واحدة"], ["2 watches", "ساعتان"], ["6 watches", "6 ساعات"])), colour]),
+        item("watch-strap", ["Watch strap or bracelet", "سوار ساعة"], [ask("model", ["Watch model", "موديل الساعة"], real.smartWatches), f("type", ["Material", "الخامة"], list(["Leather", "جلد"], ["Steel", "ستيل"], ["Silicone", "سيليكون"])), size("18 mm", "20 mm", "22 mm", "24 mm")]),
+        own("wall-clock", ["Wall clock with your logo", "ساعة حائط بشعارك"], "clock", WHITE, [size("30 cm", "40 cm", "60 cm"), colour]),
       ],
     },
   ],
   sunglasses: [
     {
-      label: ["Sunglasses", "النظارات الشمسية"],
+      label: ["Sunglasses and frames", "النظارات والإطارات"],
       items: [
-        item("glasses", ["Sunglasses", "نظارة شمسية"], [f("for", ["For", "لـ"], list(["Men", "رجال"], ["Women", "نساء"], ["Children", "أطفال"])), f("frame", ["Frame", "الإطار"], list(["Aviator", "طيار"], ["Square", "مربع"], ["Round", "دائري"], ["Sport", "رياضي"])), f("lens", ["Lenses", "العدسات"], list(["Polarised", "مستقطبة"], ["Mirror", "عاكسة"], ["Gradient", "متدرجة"])), colour], { custom: true, shape: "glasses" }),
-        item("glasses-case", ["Case with name", "علبة نظارة بالاسم"], [colour], { custom: true, shape: "glasses" }),
+        own("glasses", ["Sunglasses", "نظارة شمسية"], "glasses", BLACK, [men, brands(real.shades), model(real.shades), f("frame", ["Frame", "الإطار"], list(["Aviator", "طيار"], ["Square", "مربع"], ["Round", "دائري"], ["Sport", "رياضي"])), f("lens", ["Lenses", "العدسات"], list(["Polarised", "مستقطبة"], ["Mirror", "عاكسة"], ["Gradient", "متدرجة"])), colour]),
+        item("optical-frames", ["Frames for reading or computer", "إطارات للقراءة أو الكمبيوتر"], [men, f("lens", ["Lenses", "العدسات"], list(["Blue light filter", "فلتر الضوء الأزرق"], ["Clear", "شفافة"], ["I have a prescription", "لدي وصفة طبية"])), colour]),
+        own("glasses-case", ["Glasses case with name", "علبة نظارة بالاسم"], "glassescase", BROWN, [colour]),
       ],
     },
   ],
@@ -163,9 +227,14 @@ export const shops = {
     {
       label: ["Wallets and leather", "المحافظ والجلديات"],
       items: [
-        item("wallet", ["Wallet with name or logo", "محفظة باسمك أو شعارك"], [f("type", ["Type", "النوع"], list(["Bifold", "قابلة للطي"], ["Card holder", "حامل بطاقات"], ["Long wallet", "محفظة طويلة"])), colour, engraving], { custom: true, shape: "wallet" }),
-        item("belt", ["Leather belt", "حزام جلد"], [f("size", ["Waist size", "مقاس الخصر"]), colour], { custom: true, shape: "belt" }),
-        item("leather-gift", ["Leather gift set", "طقم هدايا جلدي"], [colour, engraving], { custom: true, shape: "box" }),
+        own("wallet", ["Wallet with name or logo", "محفظة باسمك أو شعارك"], "wallet", BROWN, [f("type", ["Type", "النوع"], list(["Bifold", "قابلة للطي"], ["Long wallet", "محفظة طويلة"])), colour, engraving]),
+        own("card-holder", ["Card holder", "حامل بطاقات"], "cardholder", NAVY, [colour, engraving]),
+        own("passport-cover", ["Passport cover with name", "غطاء جواز سفر بالاسم"], "passport", MAROON, [colour, engraving]),
+        own("leather-organiser", ["Leather diary or organiser", "مفكرة جلدية"], "organiser", BROWN, [size("A6", "A5", "A4"), colour, engraving]),
+        own("belt", ["Leather belt", "حزام جلد"], "belt", BLACK, [f("size", ["Waist size", "مقاس الخصر"]), colour]),
+        own("handbag", ["Ladies handbag", "حقيبة يد نسائية"], "handbag", PINK, [size("Small", "Medium", "Large"), colour]),
+        own("leather-keychain", ["Keychain with name", "ميدالية بالاسم"], "keychain", BROWN, [colour, engraving]),
+        own("leather-gift", ["Leather gift set", "طقم هدايا جلدي"], "giftbox", NAVY, [f("set", ["In the set", "محتويات الطقم"], list(["Wallet and belt", "محفظة وحزام"], ["Wallet, pen and keychain", "محفظة وقلم وميدالية"], ["Diary and pen", "مفكرة وقلم"])), colour, engraving]),
       ],
     },
   ],
@@ -206,18 +275,49 @@ export const shops = {
         item("vinyl", ["Window and wall vinyl", "فينيل زجاج وجدران"], [f("type", ["Type", "النوع"], list(["Full colour print", "طباعة ملونة"], ["Frosted", "مصنفر"], ["One-way vision", "رؤية من جهة واحدة"], ["Cut letters", "حروف مقصوصة"])), f("size", ["Width × height (cm)", "العرض × الارتفاع (سم)"])], { custom: true, shape: "signboard" }),
         item("car-stickers", ["Vehicle stickers and branding", "ملصقات السيارات"], [f("type", ["Coverage", "التغطية"], list(["Door logos", "شعار على الأبواب"], ["Half wrap", "تغليف نصفي"], ["Full wrap", "تغليف كامل"])), f("vehicle", ["Vehicle", "السيارة"])], { custom: true, shape: "paper" }),
         item("acrylic", ["Acrylic boards and plaques", "لوحات ودروع أكريليك"], [f("type", ["Type", "النوع"], list(["Name plate", "لوحة اسم"], ["Office sign", "لافتة مكتب"], ["Award or trophy", "درع تكريم"], ["Menu or price stand", "حامل قائمة أو أسعار"])), size("A5", "A4", "A3")], { custom: true, shape: "frame" }),
+        item("a-frames", ["A-frame pavement sign", "لوحة رصيف A"], [size("60 × 90 cm", "60 × 120 cm")], { custom: true, shape: "flyer" }),
+        item("backdrops", ["Event backdrop", "خلفية فعاليات"], [size("300 × 200 cm", "400 × 250 cm", "600 × 300 cm")], { custom: true, shape: "signboard" }),
+        item("name-plates", ["Door and desk name plates", "لوحات أسماء للأبواب والمكاتب"], [size("20 × 6 cm", "25 × 8 cm", "30 × 10 cm"), f("made", ["Material", "الخامة"], list(["Acrylic", "أكريليك"], ["Steel", "ستيل"], ["Brass look", "نحاسي"], ["Wood", "خشب"]))], { custom: true, shape: "signboard" }),
       ],
     },
     {
-      label: ["Gifts, clothing and promotion", "الهدايا والملابس والترويج"],
+      label: ["Gifts and promotion", "الهدايا والترويج"],
       items: [
-        item("tshirts", ["T-shirts and polo shirts", "تيشيرتات وبولو"], [f("fit", ["For", "لـ"], list(["Men", "رجال"], ["Women", "نساء"], ["Children", "أطفال"], ["Baby", "رضع"])), size("XS", "S", "M", "L", "XL", "XXL"), colour, f("print", ["Print on", "مكان الطباعة"], list(["Front", "الأمام"], ["Back", "الخلف"], ["Front and back", "الأمام والخلف"]))], { custom: true, shape: "tshirt" }),
-        item("uniforms", ["Staff uniforms and caps", "زي الموظفين والقبعات"], [f("what", ["What you need", "المطلوب"], list(["Shirts", "قمصان"], ["Jackets or vests", "جاكيت أو سترة"], ["Caps", "قبعات"], ["Aprons", "مرايل"])), f("logo", ["Logo", "الشعار"], list(["Printed", "مطبوع"], ["Embroidered", "مطرز"])), colour], { custom: true, shape: "tshirt" }),
-        item("mugs", ["Custom mugs", "أكواب مطبوعة"], [colour], { custom: true, shape: "mug" }),
-        item("bottles", ["Water bottles and flasks", "قوارير ماء وترامس"], [colour, engraving], { custom: true, shape: "bottle" }),
-        item("pens", ["Pens and keychains", "أقلام وميداليات"], [f("what", ["Item", "المنتج"], list(["Pens", "أقلام"], ["Keychains", "ميداليات"], ["USB drives", "فلاشات USB"], ["Power banks", "باور بانك"]))], { custom: true, shape: "box" }),
-        item("bags", ["Shopping and gift bags", "أكياس تسوق وهدايا"], [f("type", ["Type", "النوع"], list(["Paper bag", "كيس ورقي"], ["Cloth bag", "كيس قماش"], ["Non-woven bag", "كيس غير منسوج"])), size("Small", "Medium", "Large"), colour], { custom: true, shape: "bag" }),
-        item("gift-boxes", ["Printed boxes and packaging", "علب وتغليف مطبوع"], [f("for", ["For", "لـ"], list(["Perfume", "عطور"], ["Sweets and dates", "حلويات وتمور"], ["Gifts", "هدايا"], ["Products", "منتجات"])), size("Small", "Medium", "Large")], { custom: true, shape: "box" }),
+        own("mugs", ["Custom mugs", "أكواب مطبوعة"], "mug", WHITE, [f("type", ["Type", "النوع"], list(["White ceramic", "سيراميك أبيض"], ["Coloured inside", "ملون من الداخل"], ["Magic mug", "كوب سحري"], ["Steel", "ستيل"])), colour]),
+        own("bottles", ["Water bottles and flasks", "قوارير ماء وترامس"], "tumbler", GREEN, [size("500 ml", "750 ml", "1 litre"), colour, engraving]),
+        own("pens", ["Printed pens", "أقلام مطبوعة"], "pen", NAVY, [f("what", ["Kind", "النوع"], list(["Plastic", "بلاستيك"], ["Metal", "معدن"], ["Metal in a gift box", "معدن في علبة هدية"])), colour]),
+        own("keychains", ["Keychains", "ميداليات"], "keychain", MAROON, [f("made", ["Material", "الخامة"], list(["Acrylic", "أكريليك"], ["Metal", "معدن"], ["Wood", "خشب"], ["Leather", "جلد"])), colour]),
+        own("bags", ["Paper shopping bags", "أكياس تسوق ورقية"], "paperbag", MAROON, [size("Small", "Medium", "Large"), colour]),
+        own("tote-bags", ["Cloth tote bags", "حقائب قماش"], "tote", WHITE, [f("type", ["Material", "الخامة"], list(["Cotton", "قطن"], ["Canvas", "كانفاس"], ["Non-woven", "غير منسوج"], ["Jute", "خيش"])), colour]),
+        own("gift-boxes", ["Printed boxes and packaging", "علب وتغليف مطبوع"], "giftbox-plain", GOLD, [f("for", ["For", "لـ"], list(["Perfume", "عطور"], ["Sweets and dates", "حلويات وتمور"], ["Gifts", "هدايا"], ["Products", "منتجات"])), size("Small", "Medium", "Large")]),
+        own("umbrellas", ["Umbrellas with logo", "مظلات بشعار"], "umbrella", MAROON, [f("type", ["Type", "النوع"], list(["Straight", "طويلة"], ["Folding", "قابلة للطي"], ["Golf size", "حجم كبير"])), colour]),
+        own("mouse-pads", ["Printed mouse pads", "لوحات ماوس مطبوعة"], "mousepad", WHITE, [size("22 × 18 cm", "30 × 25 cm")]),
+        own("coasters", ["Coasters", "قواعد أكواب"], "coaster", WHITE, [f("made", ["Material", "الخامة"], list(["Wood", "خشب"], ["Cork", "فلين"], ["Acrylic", "أكريليك"], ["Stone", "حجر"]))]),
+        own("paper-cups", ["Printed paper cups", "أكواب ورقية مطبوعة"], "papercup", WHITE, [size("4 oz", "8 oz", "12 oz", "16 oz")], { unit: ["pack of 1,000", "عبوة 1000"] }),
+        own("wall-clocks", ["Logo wall clocks", "ساعات حائط بشعار"], "clock", WHITE, [size("30 cm", "40 cm")]),
+        own("printed-powerbanks", ["Power banks with logo", "باور بانك بشعار"], "powerbank", WHITE, [f("capacity", ["Capacity", "السعة"], list("5,000 mAh", "10,000 mAh", "20,000 mAh")), colour]),
+        own("printed-usb", ["USB drives with logo", "فلاشات بشعار"], "usb", NAVY, [f("size", ["Size", "السعة"], list("16 GB", "32 GB", "64 GB")), colour]),
+      ],
+    },
+    {
+      label: ["Clothing and uniforms", "الملابس والزي الموحد"],
+      items: [
+        own("tshirts", ["T-shirts", "تيشيرتات"], "tshirt", WHITE, [f("fit", ["For", "لـ"], list(["Men", "رجال"], ["Women", "نساء"], ["Children", "أطفال"], ["Baby", "رضع"])), size("XS", "S", "M", "L", "XL", "XXL", "3XL"), colour, f("print", ["Print on", "مكان الطباعة"], list(["Front", "الأمام"], ["Back", "الخلف"], ["Front and back", "الأمام والخلف"]))]),
+        own("polo-shirts", ["Polo shirts", "قمصان بولو"], "polo", NAVY, [f("logo", ["Logo", "الشعار"], list(["Embroidered", "مطرز"], ["Printed", "مطبوع"])), size("S", "M", "L", "XL", "XXL", "3XL"), colour]),
+        own("hoodies", ["Hoodies", "هوديز"], "hoodie", BLACK, [size("S", "M", "L", "XL", "XXL"), colour]),
+        own("caps", ["Caps", "قبعات"], "cap", NAVY, [f("logo", ["Logo", "الشعار"], list(["Embroidered", "مطرز"], ["Printed", "مطبوع"])), colour]),
+        own("safety-vests", ["Safety vests", "سترات سلامة"], "vest", "#F28C28", [size("M", "L", "XL", "XXL"), colour]),
+        own("aprons", ["Aprons", "مرايل"], "apron", BLACK, [f("for", ["For", "لـ"], list(["Kitchen", "مطبخ"], ["Coffee shop", "مقهى"], ["Salon", "صالون"])), colour]),
+        own("uniforms", ["Staff uniform sets", "زي موظفين كامل"], "polo", MAROON, [f("what", ["What you need", "المطلوب"], list(["Shirt and trousers", "قميص وبنطلون"], ["Shirts only", "قمصان فقط"], ["Jackets", "جاكيتات"], ["Coveralls", "أفرولات"])), f("logo", ["Logo", "الشعار"], list(["Printed", "مطبوع"], ["Embroidered", "مطرز"])), colour]),
+      ],
+    },
+    {
+      label: ["Awards and desk", "الدروع والمكتب"],
+      items: [
+        own("wood-plaques", ["Wooden award plaques", "دروع تكريم خشبية"], "plaque", GOLD, [size("20 × 15 cm", "25 × 20 cm", "30 × 23 cm")]),
+        own("trophies", ["Trophies and cups", "كؤوس وجوائز"], "trophy", BLACK, [size("20 cm", "30 cm", "40 cm")]),
+        own("desk-flags", ["Desk and table flags", "أعلام مكتبية"], "deskflag", MAROON, [f("count", ["Flags on the stand", "عدد الأعلام"], list("1", "2", "3"))]),
+        own("fridge-magnets", ["Fridge magnets", "مغناطيس ثلاجة"], "magnet", WHITE, [size("5 × 5 cm", "8 × 6 cm", "10 × 7 cm")]),
       ],
     },
   ],
@@ -232,9 +332,14 @@ export const shops = {
         item("restoration", ["Old photo restoration", "ترميم الصور القديمة"], [f("job", ["What to fix", "ما يحتاج إصلاح"])]),
         item("background", ["Background change", "تغيير الخلفية"], [f("background", ["New background", "الخلفية الجديدة"])]),
         item("collage", ["Photo collage", "كولاج صور"], [size("A4", "A3", "50 × 70 cm")], { custom: true, shape: "frame" }),
-        item("framed", ["Framed photo or canvas", "صورة بإطار أو كانفاس"], [size("20 × 30 cm", "30 × 40 cm", "50 × 70 cm"), colour], { custom: true, shape: "frame" }),
-        item("photo-mug", ["Photo mug", "كوب بصورة"], [colour], { custom: true, shape: "mug" }),
-        item("photo-cushion", ["Photo cushion", "وسادة بصورة"], [colour], { custom: true, shape: "box" }),
+        item("framed", ["Framed photo or canvas", "صورة بإطار أو كانفاس"], [size("20 × 30 cm", "30 × 40 cm", "50 × 70 cm"), colour], { custom: true, shape: "frame", tint: BLACK }),
+        own("photo-mug", ["Photo mug", "كوب بصورة"], "mug", WHITE, [colour]),
+        own("photo-cushion", ["Photo cushion", "وسادة بصورة"], "cushion", WHITE, [size("35 × 35 cm", "40 × 40 cm", "45 × 45 cm")]),
+        own("photo-tshirt", ["Photo T-shirt", "تيشيرت بصورة"], "tshirt", WHITE, [size("XS", "S", "M", "L", "XL", "XXL"), colour]),
+        own("photo-keychain", ["Photo keychain", "ميدالية بصورة"], "keychain", WHITE, [f("made", ["Material", "الخامة"], list(["Acrylic", "أكريليك"], ["Metal", "معدن"], ["Wood", "خشب"]))]),
+        own("photo-magnet", ["Photo magnet", "مغناطيس بصورة"], "magnet", WHITE, [size("8 × 6 cm", "10 × 7 cm")]),
+        own("photo-clock", ["Photo wall clock", "ساعة حائط بصورة"], "clock", WHITE, [size("30 cm", "40 cm")]),
+        own("photo-case", ["Phone cover with your photo", "غطاء هاتف بصورتك"], "case", WHITE, [phoneModel]),
         item("photo-shoot", ["Studio photo shoot", "جلسة تصوير في الاستوديو"], [f("who", ["Who", "لمن"], list(["Baby or child", "رضيع أو طفل"], ["Family", "عائلة"], ["Men", "رجال"], ["Women (female photographer)", "نساء (مصورة)"], ["Products", "منتجات"], ["Company staff", "موظفو الشركة"])), f("outfits", ["Outfit changes", "تغيير الملابس"], list(["One outfit", "زي واحد"], ["Two outfits", "زيان"], ["Three or more", "ثلاثة أو أكثر"]))]),
         item("photo-calendar", ["Photo calendar or album", "تقويم أو ألبوم صور"], [f("type", ["Type", "النوع"], list(["Wall calendar", "تقويم حائط"], ["Desk calendar", "تقويم مكتبي"], ["Photo album", "ألبوم صور"]))], { custom: true, shape: "calendar" }),
       ],
@@ -299,11 +404,15 @@ export const shops = {
         item("print-colour", ["Colour printing", "طباعة ملونة"], [size("A4", "A3"), sides], { unit: ["page", "صفحة"] }),
         item("scan", ["Scanning", "مسح ضوئي"], [], { unit: ["page", "صفحة"] }),
         item("lamination", ["Lamination", "تغليف حراري"], [size("ID card", "A4", "A3")]),
+        item("photocopy", ["Photocopying", "تصوير مستندات"], [size("A4", "A3"), sides], { unit: ["page", "صفحة"] }),
         item("binding", ["Binding", "تجليد"], [f("type", ["Type", "النوع"], list(["Spiral", "سلك"], ["Hard cover", "غلاف صلب"]))], { custom: true, shape: "notebook" }),
       ],
     },
   ],
 };
+
+/** The picture of a product, 640 by 640. */
+export const itemPicture = (id) => `/photos/real/${id}.webp`;
 
 // Which shop each page shows. A page can show more than one.
 export const pageShops = {

@@ -1,8 +1,8 @@
 import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { FaArrowRight, FaCheck, FaCopy, FaDownload, FaPlus, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
+import { FaArrowRight, FaCheck, FaCopy, FaDownload, FaPlus, FaSearch, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
 import { rates } from "../data/rates";
-import { shopNames, shops } from "../data/shop";
+import { itemPicture, shopNames, shops } from "../data/shop";
 import { site } from "../data/site";
 import { t } from "../i18n";
 import { Swatches, Tick } from "./controls";
@@ -16,7 +16,8 @@ import SendOrder from "./SendOrder";
 import { money } from "./documents";
 import { copyCanvas, orderNumber, uploadsOn } from "./orderPhotos";
 import { darkFace, drawItem, previewColours, wordy } from "./shopPreview";
-import { SelectField, TextField, download, plainButton, remember, toBlob } from "./ui";
+import { loadReal } from "./realShapes";
+import { IdeaField, SelectField, TextField, download, plainButton, remember, toBlob } from "./ui";
 
 const PrintStudio = lazy(() => import("./PrintStudio"));
 
@@ -38,12 +39,21 @@ const ways = {
 };
 const times = [["", ["Any time", "أي وقت"]], ["morning", ["Morning", "صباحاً"]], ["afternoon", ["Afternoon", "ظهراً"]], ["evening", ["Evening", "مساءً"]]];
 
-const Preview = ({ shape, colour, text, line2, photos, choices, title, rows, layers, plain, onCanvas }) => {
+const Preview = ({ shape, photo, colour, text, line2, photos, choices, title, rows, layers, plain, onCanvas }) => {
   const ref = useRef(null);
+  const [picture, setPicture] = useState(null); // a photo of something that is not printed on
+  const [arrived, setArrived] = useState(0);
   useEffect(() => {
-    drawItem(ref.current, shape, { colour, text, line2, image: photos[0], images: photos, choices: JSON.parse(choices), title, rows: JSON.parse(rows), layers, plain });
+    let live = true;
+    loadReal(shape).then(() => live && setArrived((n) => n + 1));
+    setPicture(null);
+    if (shape === "picture") { const image = new Image(); image.onload = () => live && setPicture(image); image.src = photo; }
+    return () => { live = false; };
+  }, [shape, photo]);
+  useEffect(() => {
+    drawItem(ref.current, shape, { colour, text, line2, image: photos[0], images: photos, choices: JSON.parse(choices), title, rows: JSON.parse(rows), layers, plain, picture });
     onCanvas(ref.current);
-  }, [shape, colour, text, line2, photos, choices, title, rows, layers, plain, onCanvas]);
+  }, [shape, colour, text, line2, photos, choices, title, rows, layers, plain, picture, arrived, onCanvas]);
   return <canvas ref={ref} role="img" aria-label={t(["Preview of your design", "معاينة تصميمك"])} className="block w-full h-auto rounded-md" />;
 };
 
@@ -81,6 +91,9 @@ const findItem = (shopKeys, id) => {
   return null;
 };
 
+const findOne = (shopKeys, id) => shopKeys.flatMap((key) => shops[key].flatMap((g) => g.items)).find((i) => i.id === id);
+const plainWord = (v) => v.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
+
 // These lay several photos out by themselves.
 const manyPhotos = new Set(["frame"]);
 
@@ -103,6 +116,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   }, [asked, shopKeys]); // eslint-disable-line react-hooks/exhaustive-deps
   const [photos, setPhotos] = useState([]);
   const [allItems, setAllItems] = useState(false);
+  const [looking, setLooking] = useState(""); // what is typed in the search
   const item = useMemo(() => {
     const found = groups.flatMap((g) => g.items).find((i) => i.id === itemId) || groups[0].items[0];
     // A personalised item takes its colour from the swatches beside the preview.
@@ -110,7 +124,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   }, [groups, itemId]);
   const [answers, setAnswers] = useState({});
   const [qty, setQty] = useState(1);
-  const [colour, setColour] = useState(previewColours[0][0]);
+  const [colour, setColour] = useState(item.tint || previewColours[0][0]);
   const [name, setName] = useState("");
   const [line2, setLine2] = useState("");
   const [layers, setLayers] = useState([]); // the customer's own parts, see designLayers.js
@@ -149,7 +163,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     shelf.current[item.id] = { photos, name, line2, layers, plain, extra, answers, qty, colour };
     const was = shelf.current[id] || {};
     setPhotos(was.photos || []); setName(was.name || ""); setLine2(was.line2 || ""); setLayers(was.layers || []); setPlain(was.plain || false);
-    setExtra(was.extra || []); setAnswers(was.answers || {}); setQty(was.qty || 1); setColour(was.colour || previewColours[0][0]);
+    setExtra(was.extra || []); setAnswers(was.answers || {}); setQty(was.qty || 1); setColour(was.colour || findOne(shopKeys, id)?.tint || previewColours[0][0]);
     setChosenLayer(null); setDesign(null); setItemId(id);
   };
   const pickShop = (key) => {
@@ -232,6 +246,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     setExtra([]);
     setAnswers({});
     setQty(1);
+    setColour(item.tint || previewColours[0][0]);
   };
 
   // The item on screen is part of the order until something is added, and after that
@@ -289,8 +304,14 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   const savePicture = async () => canvas.current && download(await toBlob(canvas.current), `${number}-${item.id}.png`);
 
 
+  // The brand that was chosen, to show its own models.
+  const brandField = item.fields.find((q) => q.key === "brand");
+  const brandOf = brandField && (answers.brand || brandField.options[0][1])[0];
   const first = only ? 1 : 2;
-  const items = (groups[group] || groups[0]).items;
+  const wanted = plainWord(looking.trim()).split(/\s+/).filter(Boolean);
+  // The search goes through every shop on the page, also by the names of models.
+  const found = wanted.length ? shopKeys.flatMap((key) => shops[key].flatMap((g) => g.items.filter((i) => { const words = plainWord([i.id, ...i.label, ...g.label, JSON.stringify(i.fields.map((q) => q.ideas || ""))].join(" ")); return wanted.every((word) => words.includes(word)); }))) : null;
+  const items = found || (groups[group] || groups[0]).items;
   const row = "-mx-5 px-5 sm:mx-0 sm:px-0 flex sm:flex-wrap gap-2 relative overflow-x-auto no-scrollbar";
   const step = (n, label) => (
     <h3 className="flex items-center gap-3 text-lg sm:text-xl font-bold text-ink">
@@ -299,6 +320,9 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     </h3>
   );
   const choose = (id) => {
+    const place = findItem(shopKeys, id);
+    setShop(place[0]);
+    setGroup(place[1]);
     pickItem(id);
     // On a phone the list fills the screen, so show the product that was chosen.
     if (window.innerWidth < 1024) studio.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -323,10 +347,17 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
             ))}
           </div>
         )}
-        <div role="group" aria-label={t(["Product", "المنتج"])} className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2">
+        <label className="relative block sm:max-w-md">
+          <span className="sr-only">{t(["Search the products", "ابحث في المنتجات"])}</span>
+          <FaSearch size={14} aria-hidden="true" className="absolute top-1/2 -translate-y-1/2 start-3.5 text-gray-500" />
+          <input type="search" dir="auto" value={looking} onChange={(e) => { setLooking(e.target.value); setAllItems(false); }} placeholder={t(["Search: power bank, iPhone 18, mug", "ابحث: باور بانك، كوب، ساعة"])} className={`${field} !mt-0 ps-10`} />
+        </label>
+        {found && !found.length && <p role="status" className="text-gray-700">{t(["Nothing with that name. Choose the nearest product and write what you want in the notes.", "لا يوجد منتج بهذا الاسم. اختر الأقرب واكتب ما تريده في الملاحظات."])}</p>}
+        <div role="group" aria-label={t(["Product", "المنتج"])} className="grid grid-cols-2 min-[480px]:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
           {items.map((i, n) => (
-            <button key={i.id} type="button" aria-pressed={i.id === item.id} onClick={() => choose(i.id)} className={`min-h-[52px] px-3 py-2 rounded-md border text-sm font-medium text-start leading-snug ${n > 5 && !allItems && i.id !== item.id ? "hidden sm:block" : ""} ${i.id === item.id ? "border-maroon ring-1 ring-maroon text-maroon bg-white" : "border-gray-300 bg-white text-gray-800 hover:border-maroon"}`}>
-              {t(i.label)}
+            <button key={i.id} type="button" aria-pressed={i.id === item.id} onClick={() => choose(i.id)} className={`group flex-col overflow-hidden rounded-lg border bg-white text-start transition-colors ${n > 5 && !allItems && i.id !== item.id ? "hidden sm:flex" : "flex"} ${i.id === item.id ? "border-maroon ring-2 ring-maroon" : "border-gray-200 hover:border-maroon"}`}>
+              <span className="block w-full aspect-square overflow-hidden bg-[#ECECEB]"><img src={itemPicture(i.id)} alt="" width="320" height="320" loading="lazy" decoding="async" className="w-full h-full object-cover transition-transform duration-300 motion-safe:group-hover:scale-105" /></span>
+              <span className={`flex-1 px-3 py-2.5 text-sm font-semibold leading-snug ${i.id === item.id ? "text-maroon" : "text-ink"}`}>{t(i.label)}</span>
             </button>
           ))}
         </div>
@@ -337,10 +368,10 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
 
       <div ref={studio} className="min-w-0 flex flex-col gap-4 scroll-mt-20 lg:scroll-mt-24">
         {step(first, item.custom ? t(["Make it yours", "صمّمه على ذوقك"]) : t(["Tell us the details", "أخبرنا بالتفاصيل"]))}
-        {!only && getMakePage(item.id) && !format && <Link to={makePath(item.id)} className="self-start inline-flex items-center gap-2 min-h-[44px] font-semibold text-maroon underline underline-offset-4">{t(["Make it live on its own page", "أنشئه مباشرة في صفحته"])} <FaArrowRight size={11} aria-hidden="true" className="rtl:rotate-180" /></Link>}
+        {!only && getMakePage(item.id) && !format && <Link to={makePath(item.id)} className="self-start inline-flex items-center gap-2 min-h-[44px] font-semibold text-maroon underline underline-offset-4">{t(["Open this product on its own page", "افتح هذا المنتج في صفحته"])} <FaArrowRight size={11} aria-hidden="true" className="rtl:rotate-180" /></Link>}
         {format && (
           <div className="rounded-lg border border-gray-200 bg-white">
-            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${round}`} format={format} name={t(item.label)} onChange={setDesign} kept={studios.current[item.id]?.now ? studios.current[item.id] : null} onKeep={(left) => { studios.current[item.id] = studios.current[item.id] === "added" ? null : left; }} /></Suspense>
+            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${round}`} tint={item.tint} format={format} name={t(item.label)} onChange={setDesign} kept={studios.current[item.id]?.now ? studios.current[item.id] : null} onKeep={(left) => { studios.current[item.id] = studios.current[item.id] === "added" ? null : left; }} /></Suspense>
           </div>
         )}
         <div className={`rounded-lg border border-gray-200 bg-white ${format ? "" : "lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start"}`}>
@@ -349,7 +380,8 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
             <div className={`shrink-0 lg:w-full lg:max-w-[460px] ${layers.length ? "w-[min(80vw,38dvh)]" : "w-32 min-[400px]:w-40"}`}>
             <LayerStage layers={layers} chosen={chosenLayer} onChoose={setChosenLayer} onChange={setLayers}>
             <Preview
-              shape={item.shape}
+              shape={item.shape === "slip" && !photos.length && !layers.length ? "picture" : item.shape}
+              photo={itemPicture(item.id)}
               layers={layers}
               plain={plain || board}
               colour={colour}
@@ -390,7 +422,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
                 <Swatches label={["Colour", "اللون"]} colors={previewColours} value={colour} onChange={setColour} />
               </>
             )}
-            {!format && <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
+            {!format && (item.custom || layers.length > 0 || ["typing", "photo", "furniture"].includes(shop)) && <div className="rounded-md border border-gray-200 p-4 flex flex-col gap-4">
               <div>
                 <h4 className="font-bold text-ink">{t(["Design it freely", "صمّم بحرية"])}</h4>
                 <p className="mt-1 text-sm text-gray-600">{t(["Add as many texts, pictures and shapes as you like. Drag them on the product; pull the corner to size or turn.", "أضف ما تشاء من النصوص والصور والأشكال. اسحبها على المنتج، واسحب الزاوية لتغيير الحجم أو الدوران."])}</p>
@@ -401,7 +433,9 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
             <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
               {item.fields.map((q) =>
                 q.options ? (
-                  <SelectField key={q.key} label={q.label} value={answers[q.key] ? q.options.find(([, l]) => l === answers[q.key])?.[0] : q.options[0][0]} options={q.options} onChange={(v) => setAnswers({ ...answers, [q.key]: q.options.find(([k]) => k === v)[1] })} />
+                  <SelectField key={q.key} label={q.label} value={answers[q.key] ? q.options.find(([, l]) => l === answers[q.key])?.[0] : q.options[0][0]} options={q.options} onChange={(v) => setAnswers({ ...answers, [q.key]: q.options.find(([k]) => k === v)[1], ...(q.key === "brand" && { model: "" }) })} />
+                ) : q.ideas ? (
+                  <IdeaField key={q.key} label={q.label} value={answers[q.key] || ""} ideas={Array.isArray(q.ideas) ? q.ideas : q.ideas[brandOf] || (brandOf ? [] : Object.values(q.ideas).flat())} hint={q.key === "model" && item.fields.some((x) => x.key === "model") && !["repair"].includes(shop)} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
                 ) : (
                   <TextField key={q.key} label={q.label} rows={1} value={answers[q.key] || ""} maxLength={600} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
                 ),

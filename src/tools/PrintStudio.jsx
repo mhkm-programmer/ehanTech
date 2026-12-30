@@ -4,7 +4,7 @@ import { LayerPanel, LayerStage } from "./LayerEditor";
 import { Swatches, classes } from "./controls";
 import { covered, extent, retext, spread } from "./designLayers";
 import { makeSides, monogram, paletteOf, palettes, sampleInfo, templatesFor } from "./printTemplates";
-import { drawMock, drawSide, sideCanvas } from "./printMock";
+import { drawMock, drawSide, readyMock, sideCanvas } from "./printMock";
 import { makePdf } from "./paper";
 import { previewColours } from "./shopPreview";
 import { FileButton, TextField, download, photoError, photoToCanvas, plainButton, remember, toBlob } from "./ui";
@@ -54,7 +54,7 @@ export const designPictures = (design) => [
  * The live editor of a printed product. Every piece of a ready design can be changed, moved
  * or removed. `onChange(design)` hears of each change: { format, sides, colour, info, touched }.
  */
-const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep }) => {
+const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep, tint = "#FFFFFF" }) => {
   // The same format stays the same object, so nothing is drawn twice.
   const key = JSON.stringify(given);
   const format = useMemo(() => JSON.parse(key), [key]);
@@ -64,7 +64,7 @@ const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep }) => 
     if (kept) return kept;
     const info = { ...sampleInfo(), logo: null };
     const look = { template: ready[0][0], palette: "maroon" };
-    const colour = "#FFFFFF";
+    const colour = tint; // the product's own colour to begin with
     return { past: [], future: [], now: { info, look, colour, own: false, sides: makeSides(format, look.template, look.palette, info, colour) } };
   });
   const { now } = state;
@@ -89,9 +89,11 @@ const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep }) => 
     shape.current = key;
     edit((d) => ({ ...d, sides: d.own && d.sides.length === (format.sides || 1) ? d.sides : makeSides(format, d.look.template, d.look.palette, d.info, d.colour) }));
   }, [key, format, edit]);
+  const [mocked, setMocked] = useState(0); // goes up when the picture of the product has arrived
+  useEffect(() => { let live = true; readyMock(format).then(() => live && setMocked((n) => n + 1)); return () => { live = false; }; }, [format]);
   const [fonts, setFonts] = useState(false);
   useEffect(() => { let live = true; document.fonts?.ready.then(() => live && setFonts(true)); return () => { live = false; }; }, []);
-  useEffect(() => { if (view === "design") drawSide(canvas.current, side, format, 800); else drawMock(finished.current, now.sides, format, now.colour); }, [side, format, view, now.sides, now.colour, fonts]);
+  useEffect(() => { if (view === "design") drawSide(canvas.current, side, format, 800); else drawMock(finished.current, now.sides, format, now.colour); }, [side, format, view, now.sides, now.colour, fonts, mocked]);
   const touched = state.past.length > 0;
   const tell = useRef(onChange);
   tell.current = onChange;
@@ -120,7 +122,7 @@ const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep }) => 
   };
   /** The words and the logo of the design before, put on this one. */
   const bring = (words) => edit((d) => { const info = { ...d.info, ...words }; return { ...d, info, own: false, sides: keepPhotos(d.sides, makeSides(format, d.look.template, d.look.palette, info, d.colour)) }; });
-  const fresh = () => { setChosen(null); setAt(0); setOther({}); edit((d) => ({ ...d, info: plainInfo, own: false, colour: "#FFFFFF", sides: makeSides(format, d.look.template, d.look.palette, plainInfo, "#FFFFFF") })); };
+  const fresh = () => { setChosen(null); setAt(0); setOther({}); edit((d) => ({ ...d, info: plainInfo, own: false, colour: tint, sides: makeSides(format, d.look.template, d.look.palette, plainInfo, tint) })); };
   // The last design in this studio that has words of the customer.
   const brought = Object.entries(other).filter(([k, d]) => k !== now.look.template && d.info !== plainInfo && d.info.name !== plainInfo.name).at(-1)?.[1].info || mine;
   /** Photos and logos that were added go along to another ready design. */

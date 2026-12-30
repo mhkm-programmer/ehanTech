@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import { FaShareAlt, FaWhatsapp } from "react-icons/fa";
 import { site } from "../data/site";
 import { t } from "../i18n";
@@ -156,4 +156,30 @@ export const remember = {
       // Storage is full or blocked: the tool still works, it just is not saved.
     }
   },
+};
+
+/** A typed answer with real names to tap: the first few, and all that match what is typed. */
+export const IdeaField = ({ label, value, onChange, ideas, hint, maxLength = 200 }) => {
+  const id = useId();
+  const [all, setAll] = useState(false);
+  const names = ideas.map((i) => t(i));
+  const typed = value.trim().toLowerCase();
+  const exact = names.some((n) => n.toLowerCase() === typed);
+  const near = typed && !exact ? names.filter((n) => n.toLowerCase().includes(typed)) : names;
+  const list = all ? near : near.slice(0, 5);
+  return (
+    <div className="min-w-0 min-[400px]:col-span-2">
+      <label htmlFor={id} className="block text-sm font-medium text-gray-700">{t(label)}</label>
+      <input id={id} type="text" dir="auto" autoComplete="off" value={value} maxLength={maxLength} onChange={(e) => onChange(e.target.value)} placeholder={names.length ? t(["Choose below or type yours", "اختر من الأسفل أو اكتب"]) : ""} className={input} />
+      {list.length > 0 && (
+        <div role="group" aria-label={t(label)} className="mt-2 flex flex-wrap gap-2">
+          {list.map((n) => (
+            <button key={n} type="button" aria-pressed={n === value} onClick={() => onChange(n === value ? "" : n)} className={`min-h-[40px] px-3 rounded-full border text-sm transition-colors ${n === value ? "bg-maroon border-maroon text-white font-semibold" : "bg-white border-gray-300 text-gray-700 hover:border-maroon hover:text-maroon"}`}><bdi>{n}</bdi></button>
+          ))}
+          {near.length > 5 && <button type="button" onClick={() => setAll(!all)} className="min-h-[40px] px-2 text-sm font-semibold text-maroon hover:underline">{all ? t(["Fewer", "أقل"]) : t([`${near.length - 5} more`, `${near.length - 5} أخرى`])}</button>}
+        </div>
+      )}
+      {hint && <p className="mt-2 text-sm text-gray-600">{t(["We check that your model is available and send you the price.", "نتأكد من توفر الموديل ونرسل لك السعر."])}</p>}
+    </div>
+  );
 };

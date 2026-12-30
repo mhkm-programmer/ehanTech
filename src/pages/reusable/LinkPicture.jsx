@@ -1,19 +1,10 @@
 import { useEffect, useState } from "react";
 import { getPageMedia } from "../../data/media";
-import { getMakePage } from "../../data/makePages";
+import { itemPicture } from "../../data/shop";
 import { getToolPage } from "../../data/tools";
 
 // The small picture beside a link in the menus, the search, the footer and the tools:
 // a drawing of the product, a photo of the service, or an icon where neither exists.
-
-/** Products drawn by tools/shopPreview.js and saved in public/photos/shop. */
-const drawn = new Set(
-  ("case custom-case smartwatch bag watch engraved-watch smart-watch perfume attar perfume-gift glasses glasses-case wallet belt " +
-    "business-cards bill-book letterheads envelopes stamps id-cards certificates notebooks calendars flyers brochures menus invitations stickers posters " +
-    "rollup flex signboard vinyl acrylic tshirts uniforms mugs bottles bags laptop usb photo-mug photo-calendar framed collage photo-prints files").split(" "),
-);
-/** Products shown by one of our 3D designs, in public/photos/3d. */
-const solid = { wardrobe: "wardrobe", "tv-cabinet": "tv", "show-rack": "shoewall", bed: "set-bedroom", sofa: "sofa3", office: "desk", curtain: "curtainset" };
 
 const groupPicture = { sets: "set-living", runs: "run-kitchen-l", homes: "home-villa", living: "sofa3", bedroom: "tuftedbed", kitchen: "islandmarble", bath: "ledvanity", office: "executivel", kids: "housebed", doors: "archdoor", building: "stairs", outdoor: "pergola", shop: "cashdesk", signs: "entrancearch", gifts: "mug", digital: "gamingdesk" };
 
@@ -35,13 +26,9 @@ const useIcons = (needed) => {
 /** What to show for an address: { src } or { icon }, which picks a drawing from linkIcons.js. `width` is the width of the photo to fetch. */
 const pictureOf = (to, width) => {
   const [path, rest = ""] = to.split(/[?#]/);
-  const id = (/[?&]item=([\w-]+)/.exec(to) || /^\/make\/([\w-]+)-qatar$/.exec(path))?.[1];
+  const id = (/[?&]item=([\w-]+)/.exec(to) || /^\/(?:make|shop)\/([\w-]+)-qatar$/.exec(path))?.[1];
   if (id) {
-    if (drawn.has(id)) return { src: `/photos/shop/${id}.webp` };
-    if (getMakePage(id)?.picture) return { src: getMakePage(id).picture };
-    if (id === "tawla") return { src: "/designs/tawlasteel.webp" };
-    if (solid[id]) return { src: `/photos/3d/${solid[id]}.webp` };
-    return { icon: (all) => all.icons[id] || all.FaCopy };
+    return { src: itemPicture(id) };
   }
   // Ready 3D designs show themselves; a group shows one of its own.
   if (path === "/designs") return { src: `/designs/${groupPicture[/group=(\w+)/.exec(rest)?.[1]] || "set-majlis"}.webp` };

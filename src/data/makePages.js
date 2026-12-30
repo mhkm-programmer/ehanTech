@@ -1,13 +1,18 @@
-// One page for every product of the typing centre, the print shop and the photo studio: the
-// customer makes it live there and sends it. The words are made from shop.js, for the page
+// One page for every product of the shops: the customer makes it live there, or chooses the
+// model and options, and sends it. The words are made from shop.js, for the page
 // (pages/make/MakePage.jsx), for search engines (scripts/prerender.mjs) and for the sitemap.
 // Plain data only, so Node can read it too.
 
-import { shops } from "./shop.js";
+import { itemPicture, shops } from "./shop.js";
 import { hasStudio, sidesOf } from "../tools/printFormats.js";
 
 /** The shop page each group belongs to. */
 const homes = { typing: "/typing-center-qatar", printing: "/printing-services-qatar", photo: "/photo-studio-qatar" };
+/** The shops whose products are chosen, or named, on their page. Furniture has pages of its own. */
+const counters = {
+  mobile: "/mobile-accessories-shop-qatar", computer: "/computer-accessories-shop-qatar", repair: "/mobile-computer-repair-qatar",
+  perfume: "/perfume-attar-qatar", watch: "/watches-qatar", sunglasses: "/sunglasses-qatar", wallet: "/wallets-leather-qatar",
+};
 
 /**
  * What is not printed to a design is made with one of the free tools, right on its page:
@@ -28,19 +33,19 @@ const tools = {
   restoration: ["restore", ["Upload the old photo and repair scratches, faded colour and blur. Send it to us for fine handwork.", "ارفع الصورة القديمة وأصلح الخدوش والألوان الباهتة والتشويش، وأرسلها إلينا للترميم اليدوي الدقيق."]],
   background: ["background", ["Take away the background and put a colour or another picture behind you.", "أزل الخلفية وضع لوناً أو صورة أخرى خلفك."]],
 };
-const said = (item) => item.fields.filter((q) => q.options).map((q) => [q.label, q.options.map(([, l]) => l)]);
+const pair = (word) => (Array.isArray(word) ? word : [word, word]);
+/** What can be chosen, with the real models of each brand. */
+const said = (item) => item.fields.flatMap((q) => (q.options ? [[q.label, q.options.map(([, l]) => l)]] : !q.ideas ? [] : Array.isArray(q.ideas) ? (q.ideas.length ? [[q.label, q.ideas.map(pair)]] : []) : Object.entries(q.ideas).map(([brand, names]) => [[brand, brand], names.map(pair)])));
 const inside = (en) => (/^[A-Z][a-z]/.test(en) ? en[0].toLowerCase() + en.slice(1) : en);
 
-/** What the page shows when it is shared or listed: the finished sample, 800 by 800, in public/photos. */
-const pictureOf = (id, studio) => (["collage", "framed", "photo-prints"].includes(id) ? `/photos/shop/${id}.webp` : studio && id !== "photo-cushion" ? `/photos/make/${id}.webp` : null);
-export const makePath = (id) => `/make/${id}-qatar`;
-export const makePages = Object.keys(homes).flatMap((shop) => shops[shop].flatMap((g) => g.items.filter((i) => (hasStudio(i.id) || tools[i.id])).map((item) => {
+export const makePath = (id) => getMakePage(id)?.to;
+const made = Object.keys(homes).flatMap((shop) => shops[shop].flatMap((g) => g.items.filter((i) => (hasStudio(i.id) || tools[i.id])).map((item) => {
   const [en, ar] = item.label;
   const studio = hasStudio(item.id);
   const two = sidesOf(item.id) > 1;
   const choices = said(item);
   return {
-    id: item.id, picture: pictureOf(item.id, studio), shop, item, to: makePath(item.id), home: homes[shop], group: g.label, label: item.label, studio, tool: tools[item.id]?.[0], choices,
+    id: item.id, picture: itemPicture(item.id), shop, item, to: `/make/${item.id}-qatar`, home: homes[shop], group: g.label, label: item.label, studio, tool: tools[item.id]?.[0], choices,
     title: studio ? [`${en}: Design Online in Qatar`, `${ar}: صمّم أونلاين في قطر`] : [`${en} in Qatar: Do It Live`, `${ar} في قطر: مباشرة`],
     description: studio
       ? [`Design ${inside(en)} live: ready layouts, your logo, photos and colours${two ? ", front and back" : ""}. See it finished, then send it to print in Doha.`, `صمّم ${ar} مباشرة: تصاميم جاهزة وشعارك وصورك وألوانك${two ? "، للوجهين" : ""}. شاهد الشكل النهائي ثم أرسله للطباعة في الدوحة.`]
@@ -50,8 +55,31 @@ export const makePages = Object.keys(homes).flatMap((shop) => shops[shop].flatMa
       : tools[item.id][1],
   };
 })));
+/** The words of a product that is bought, named or repaired. */
+const words = (shop, item) => {
+  const [en, ar] = item.label;
+  const low = inside(en);
+  if (shop === "repair") return {
+    title: [`${en} in Qatar: Ask the Price`, `${ar} في قطر: اطلب السعر`],
+    description: [`${en} for phones, laptops and other devices in Doha. Tell us the model and the problem, add a photo, and get the price before any work.`, `${ar} للهواتف واللابتوبات والأجهزة الأخرى في الدوحة. أخبرنا بالموديل والمشكلة وأضف صورة لتعرف السعر قبل بدء العمل.`],
+    about: [`Choose your device, name the model and tell us what is wrong. Bring it to our shop in Doha or ask us to collect it. We check it and tell you the price before we start.`, `اختر جهازك واكتب الموديل وأخبرنا بالمشكلة. أحضره إلى محلنا في الدوحة أو اطلب استلامه. نفحصه ونخبرك بالسعر قبل أن نبدأ.`],
+  };
+  if (item.custom) return {
+    title: /name|logo|your|engrav|personal/i.test(en) ? [`${en}: Design and Order in Qatar`, `${ar}: صمّم واطلب في قطر`] : [`${en} in Qatar: Add Your Name or Logo`, `${ar} في قطر: أضف اسمك أو شعارك`],
+    description: [`See your name, logo or photo on the ${low} at once, change the colour, and order on WhatsApp. Made and delivered in Qatar.`, `شاهد اسمك أو شعارك أو صورتك على ${ar} مباشرة، وغيّر اللون، واطلب على واتساب. تجهيز وتوصيل في قطر.`],
+    about: ["Type a name or add a logo or photo and it appears on the product as you go. Change the colour, move things about, then send us the design. We confirm the model, the price and the day with you.", "اكتب اسماً أو أضف شعاراً أو صورة لتظهر على المنتج مباشرة. غيّر اللون وحرّك العناصر ثم أرسل لنا التصميم. نؤكد معك الموديل والسعر والموعد."],
+  };
+  return {
+    title: [`${en} in Qatar: Choose and Order`, `${ar} في قطر: اختر واطلب`],
+    description: [`Choose the ${low} you need, with the model and options, and send the order on WhatsApp. We check it is available and reply with the price. Delivery in Qatar.`, `اختر ${ar} بالموديل والمواصفات وأرسل الطلب على واتساب. نتأكد من توفره ونرد بالسعر. التوصيل داخل قطر.`],
+    about: ["Choose the brand, the model and the options, or type the exact one you want. Nothing is paid here: we check that it is available, tell you the price, and deliver it or keep it for you at the shop.", "اختر الماركة والموديل والمواصفات أو اكتب ما تريده بالضبط. لا يوجد دفع هنا: نتأكد من توفره ونخبرك بالسعر، ثم نوصله إليك أو نحفظه لك في المحل."],
+  };
+};
+export const makePages = [...made, ...Object.keys(counters).flatMap((shop) => shops[shop].flatMap((g) => g.items.map((item) => ({
+  id: item.id, picture: itemPicture(item.id), shop, item, to: `/shop/${item.id}-qatar`, home: counters[shop], group: g.label, label: item.label, studio: false, tool: undefined, choices: said(item), ...words(shop, item),
+}))))];
 const byId = new Map(makePages.map((p) => [p.id, p]));
 const byPath = new Map(makePages.map((p) => [p.to, p]));
 export const getMakePage = (key) => byId.get(key) || byPath.get(key) || null;
 /** The products of a shop page that have a page of their own. */
-export const makeFor = (path) => makePages.filter((p) => p.home === path || path === "/typing-printing-studio-qatar");
+export const makeFor = (path) => makePages.filter((p) => p.home === path || (path === "/typing-printing-studio-qatar" && homes[p.shop]) || (path === "/mobile-computer-qatar" && ["mobile", "computer", "repair"].includes(p.shop)) || (path === "/lifestyle-accessories-qatar" && ["perfume", "watch", "sunglasses", "wallet"].includes(p.shop)));

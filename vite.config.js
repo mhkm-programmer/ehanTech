@@ -1,3 +1,4 @@
+import { dirname } from "node:path";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -37,20 +38,20 @@ const pdfFiles = () => ({
   writeBundle({ dir }) { for (const name of ["cmaps", "standard_fonts", "wasm", "iccs"]) cpSync(`node_modules/pdfjs-dist/${name}`, `${dir}/pdfjs/${name}`, { recursive: true }); },
 });
 
-/** The pictures of the ready 3D designs, kept together in scripts/designs.pack, at /designs/. */
-const designPictures = () => {
-  const open = () => { const pack = readFileSync("scripts/designs.pack"); const long = pack.readUInt32LE(0); let at = 4 + long; return JSON.parse(pack.subarray(4, at)).map(([name, size]) => { const picture = pack.subarray(at, at + size); at += size; return [name, picture]; }); };
+/** Pictures kept together in one file: the 3D designs at /designs/ and the shop products at /photos/real/. */
+const packed = (file, place) => {
+  const open = () => { const pack = readFileSync(file); const long = pack.readUInt32LE(0); let at = 4 + long; return JSON.parse(pack.subarray(4, at)).map(([name, size]) => { const picture = pack.subarray(at, at + size); at += size; return [name, picture]; }); };
   let kept;
   return {
-    name: "design-pictures",
-    configureServer(server) { server.middlewares.use("/designs", (req, res, next) => { kept ||= new Map(open()); const one = kept.get(req.url.split("?")[0].slice(1)); if (!one) { next(); return; } res.setHeader("Content-Type", "image/webp"); res.end(one); }); },
-    writeBundle({ dir }) { mkdirSync(`${dir}/designs`, { recursive: true }); for (const [name, picture] of open()) writeFileSync(`${dir}/designs/${name}`, picture); },
+    name: `pictures-${place}`,
+    configureServer(server) { server.middlewares.use(`/${place}`, (req, res, next) => { kept ||= new Map(open()); const one = kept.get(req.url.split("?")[0].slice(1)); if (!one) { next(); return; } res.setHeader("Content-Type", "image/webp"); res.end(one); }); },
+    writeBundle({ dir }) { for (const [name, picture] of open()) { mkdirSync(dirname(`${dir}/${place}/${name}`), { recursive: true }); writeFileSync(`${dir}/${place}/${name}`, picture); } },
   };
 };
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [ownIcons(), pdfFiles(), designPictures(), react()],
+  plugins: [ownIcons(), pdfFiles(), packed("scripts/designs.pack", "designs"), packed("scripts/shop.pack", "photos/real"), react()],
   build: {
     manifest: true, // scripts/prerender.mjs reads which file each page needs
     chunkSizeWarningLimit: 700, // the 3D library; it is only fetched by the 3D tools

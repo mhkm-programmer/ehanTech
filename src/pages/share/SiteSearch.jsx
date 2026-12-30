@@ -24,7 +24,7 @@ const SiteSearch = ({ onNavigate, focus = false }) => {
   const id = useId();
   useEffect(() => { if (focus) input.current?.focus(); }, [focus]);
 
-  const index = useMemo(() => searchLinks.map((l) => ({ l, name: plain(wordsOf(l.label)), all: plain([wordsOf(l.label), wordsOf(l.group), ...everyday.filter(([, to]) => to.test(l.to.replace(/^\/make\/(.+)-qatar$/, "?item=$1"))).map(([words]) => words)].join(" ")) })), []);
+  const index = useMemo(() => searchLinks.map((l) => ({ l, name: plain(wordsOf(l.label)), all: plain([wordsOf(l.label), wordsOf(l.group), l.words || "", ...everyday.filter(([, to]) => to.test(l.to.replace(/^\/(?:make|shop)\/(.+)-qatar$/, "?item=$1"))).map(([words]) => words)].join(" ")) })), []);
   const typed = plain(query.trim());
   const results = useMemo(() => {
     if (!typed) return popular;
