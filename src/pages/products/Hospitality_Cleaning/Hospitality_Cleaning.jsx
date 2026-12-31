@@ -6,20 +6,20 @@ import ParallaxSection from "../../reusable/Parallax";
 const Hospitality_Cleaning = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
-      <PageTitle title="Hospitality & Cleaning | Ehan Tech Qatar" />
+      <PageTitle title="Cleaning and Hospitality Team | Ehan Tech Qatar" />
 
       <ParallaxSection
-        title="Hospitality & Cleaning Qatar"
+        title="Cleaning and Hospitality Team in Qatar"
         subTitle="Professional Cleaning. Premium Service. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Professional Hospitality & Cleaning <span className="text-maroon">in Qatar</span>
+          Cleaning and Hospitality Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Ehan Tech provides complete cleaning and hospitality services in Qatar.
+          One team cleans homes, offices and villas and helps with hospitality at events. You tell us the job and get a written price.
         </p>
       </section>
 

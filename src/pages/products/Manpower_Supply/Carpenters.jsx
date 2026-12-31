@@ -6,17 +6,17 @@ import ParallaxSection from "../../reusable/Parallax";
 const Carpenters = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
-      <PageTitle title="Carpenters | Ehan Tech Qatar" />
+      <PageTitle title="Carpentry Team | Ehan Tech Qatar" />
 
       <ParallaxSection
-        title="Carpenters Qatar"
+        title="Carpentry Team in Qatar"
         subTitle="Expert Woodwork. Quality Craftsmanship. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Professional Carpenters <span className="text-maroon">in Qatar</span>
+          Carpentry Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
           Ehan Tech does carpentry jobs across Qatar for a written price: furniture making, joinery, formwork, finishing work, cabinet installation, and custom woodwork for residential and commercial projects.

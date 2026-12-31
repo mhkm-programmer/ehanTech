@@ -6,17 +6,17 @@ import ParallaxSection from "../../reusable/Parallax";
 const Deep_Cleaning = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
-      <PageTitle title="Deep Cleaning | Ehan Tech Qatar" />
+      <PageTitle title="Deep Cleaning Team | Ehan Tech Qatar" />
 
       <ParallaxSection
-        title="Deep Cleaning Qatar"
+        title="Deep Cleaning Team in Qatar"
         subTitle="Thorough Cleaning. Spotless Results. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Professional Deep Cleaning <span className="text-maroon">in Qatar</span>
+          Deep Cleaning Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
           Ehan Tech provides complete deep cleaning services in Qatar. We specialize in move-in/move-out cleaning, post-construction cleaning, spring cleaning, and intensive cleaning for villas, apartments, offices, and commercial properties.

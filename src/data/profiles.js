@@ -26,7 +26,7 @@ export const profiles = [
     photo: "/office-renovation-qatar",
     // Another page's photo for a division, where its own shows foreign signs.
     bands: { "/group-work-qatar": "/carpenters-qatar", "/events-exhibitions-qatar": "/stage-setup-qatar" },
-    divisions: ["/hospitality-cleaning-qatar", "/group-work-qatar", "/events-exhibitions-qatar"],
+    divisions: ["/group-work-qatar", "/events-exhibitions-qatar"],
   },
   {
     file: file("digital-services"),

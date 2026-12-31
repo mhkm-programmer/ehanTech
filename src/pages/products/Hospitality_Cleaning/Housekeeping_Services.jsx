@@ -6,17 +6,17 @@ import ParallaxSection from "../../reusable/Parallax";
 const Housekeeping_Services = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
-      <PageTitle title="Housekeeping Services | Ehan Tech Qatar" />
+      <PageTitle title="Housekeeping Team | Ehan Tech Qatar" />
 
       <ParallaxSection
-        title="Housekeeping Services Qatar"
+        title="Housekeeping Team in Qatar"
         subTitle="Clean Spaces. Professional Service. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Professional Housekeeping Services <span className="text-maroon">in Qatar</span>
+          Housekeeping Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
           Ehan Tech provides complete housekeeping services in Qatar. We specialize in daily, weekly & monthly housekeeping for villas, apartments, offices, and commercial properties with trained professional staff.

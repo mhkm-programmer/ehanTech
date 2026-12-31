@@ -327,23 +327,23 @@ export const seoPages = {
     description: "Ehan Tech provides complete office chair solutions in Qatar. We specialize in ergonomic executive chairs, visitor chairs, meeting room chairs, task chairs…",
   },
   "/hospitality-cleaning-qatar": {
-    title: "Hospitality & Cleaning in Qatar",
-    description: "Ehan Tech provides complete cleaning and hospitality services in Qatar.",
+    title: "Cleaning and Hospitality Team in Qatar",
+    description: "One team for cleaning and hospitality in Qatar: homes, offices, villas and events, with a written price for the job.",
   },
   "/housekeeping-services-qatar": {
-    title: "Housekeeping Services in Qatar",
+    title: "Housekeeping Team in Qatar",
     description: "Ehan Tech provides complete housekeeping services in Qatar. We specialize in daily, weekly & monthly housekeeping for villas, apartments, offices, and…",
   },
   "/office-cleaning-qatar": {
-    title: "Office Cleaning in Qatar",
+    title: "Office Cleaning Team in Qatar",
     description: "Ehan Tech provides complete office cleaning services in Qatar. We specialize in daily office cleaning, commercial cleaning, carpet cleaning, window…",
   },
   "/deep-cleaning-qatar": {
-    title: "Deep Cleaning in Qatar",
+    title: "Deep Cleaning Team in Qatar",
     description: "Ehan Tech provides complete deep cleaning services in Qatar. We specialize in move-in/move-out cleaning, post-construction cleaning, spring cleaning, and…",
   },
   "/villa-cleaning-qatar": {
-    title: "Villa Cleaning in Qatar",
+    title: "Villa Cleaning Team in Qatar",
     description: "Ehan Tech provides complete villa cleaning services in Qatar. We specialize in full-service villa cleaning, interior & exterior cleaning, window cleaning…",
   },
   "/group-work-qatar": {
@@ -359,19 +359,19 @@ export const seoPages = {
     description: "Masonry, tiling, welding, electrical, plumbing and painting in one project, with one team leader and one written price, across Qatar.",
   },
   "/carpenters-qatar": {
-    title: "Carpenters in Qatar",
+    title: "Carpentry Team in Qatar",
     description: "Ehan Tech does carpentry jobs across Qatar for a written price: furniture making, joinery, formwork, finishing work, cabinet installation, and…",
   },
   "/electricians-qatar": {
-    title: "Electricians in Qatar",
+    title: "Electrical Team in Qatar",
     description: "Ehan Tech does electrical jobs across Qatar for a written price: electrical installation, wiring, maintenance, troubleshooting, panel upgrades…",
   },
   "/painters-qatar": {
-    title: "Painters in Qatar",
+    title: "Painting Team in Qatar",
     description: "Ehan Tech does painting jobs across Qatar for a written price: interior painting, exterior painting, decorative painting, industrial coating, wall…",
   },
   "/plumbers-qatar": {
-    title: "Plumbers in Qatar",
+    title: "Plumbing Team in Qatar",
     description: "Ehan Tech does plumbing jobs across Qatar for a written price: pipe installation, drainage systems, water supply, bathroom fitting, water heater…",
   },
   "/events-exhibitions-qatar": {

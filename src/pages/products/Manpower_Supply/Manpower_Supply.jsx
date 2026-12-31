@@ -1,4 +1,5 @@
-import { FaHardHat, FaWrench, FaBolt, FaTint, FaFill, FaUserCog, FaCheckCircle } from "react-icons/fa";
+import { Link } from "react-router-dom";
+import { FaBolt, FaBroom, FaBuilding, FaCheckCircle, FaFill, FaHardHat, FaHome, FaTint, FaUserCog, FaWrench } from "react-icons/fa";
 import WorkPhotos from "../../reusable/WorkPhotos";
 import PageTitle from "../../reusable/PageTitle";
 import ParallaxSection from "../../reusable/Parallax";
@@ -19,25 +20,28 @@ const Manpower_Supply = () => {
           Group Work, Done by One Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Tell us the job, and our team comes with a team leader and tools, finishes it and hands it over. You pay a written price for the work. We do not hire out workers.
+          Cleaning, moving, repairs and trades. Tell us the job, and our team comes with a team leader and tools, finishes it and hands it over. You pay a written price for the work. We do not hire out workers.
         </p>
       </section>
 
       <section className="bg-cream py-12 md:py-16 px-5 sm:px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-6 text-center">
           {[
-            { icon: <FaHardHat size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "General Work Team", desc: "Loading, moving, site cleaning and setting up." },
-            { icon: <FaUserCog size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Skilled Work Team", desc: "Block work, tiling, welding and fixing." },
-            { icon: <FaWrench size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Carpentry Work", desc: "Doors, cabinets, furniture and repairs." },
-            { icon: <FaBolt size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Electrical Work", desc: "Wiring, lights, panels and fault finding." },
-            { icon: <FaTint size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Plumbing Work", desc: "Pipes, drains, bathrooms and leaks." },
-            { icon: <FaFill size={36} className="mx-auto mb-2 sm:mb-4 text-maroon" />, title: "Painting Work", desc: "Inside and outside walls, prepared and painted." },
-          ].map(({ icon, title, desc }, i) => (
-            <div key={i} className="bg-white dark:bg-gray-900 p-8 rounded-2xl shadow-md hover:shadow-xl transition">
-              {icon}
+            [FaBroom, "Cleaning and Hospitality Team", "Homes, offices, villas and events.", "/hospitality-cleaning-qatar"],
+            [FaHome, "Housekeeping Team", "Rooms, kitchens and laundry in order.", "/housekeeping-services-qatar"],
+            [FaBuilding, "Office Cleaning Team", "Clean desks, floors and windows.", "/office-cleaning-qatar"],
+            [FaHardHat, "General Work Team", "Loading, moving, clearing and setting up.", "/general-work-team-qatar"],
+            [FaUserCog, "Skilled Work Team", "Several trades in one project.", "/skilled-work-team-qatar"],
+            [FaWrench, "Carpentry Team", "Doors, cabinets, furniture and repairs.", "/carpenters-qatar"],
+            [FaBolt, "Electrical Team", "Wiring, lights, panels and faults.", "/electricians-qatar"],
+            [FaTint, "Plumbing Team", "Pipes, drains, bathrooms and leaks.", "/plumbers-qatar"],
+            [FaFill, "Painting Team", "Walls prepared and painted.", "/painters-qatar"],
+          ].map(([Icon, title, desc, to]) => (
+            <Link key={to} to={to} className="bg-white p-4 sm:p-8 rounded-lg border border-gray-200 hover:border-maroon transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">
+              <Icon size={34} aria-hidden="true" className="mx-auto mb-2 sm:mb-4 text-maroon" />
               <h3 className="text-sm sm:text-xl font-semibold sm:mb-2 text-gray-900">{title}</h3>
-              <p className="hidden sm:block text-gray-500 text-sm">{desc}</p>
-            </div>
+              <p className="hidden sm:block text-gray-600 text-sm">{desc}</p>
+            </Link>
           ))}
         </div>
       </section>

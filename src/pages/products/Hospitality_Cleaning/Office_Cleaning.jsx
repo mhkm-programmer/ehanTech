@@ -6,17 +6,17 @@ import ParallaxSection from "../../reusable/Parallax";
 const Office_Cleaning = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
-      <PageTitle title="Office Cleaning | Ehan Tech Qatar" />
+      <PageTitle title="Office Cleaning Team | Ehan Tech Qatar" />
 
       <ParallaxSection
-        title="Office Cleaning Qatar"
+        title="Office Cleaning Team in Qatar"
         subTitle="Clean Offices. Productive Teams. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Professional Office Cleaning <span className="text-maroon">in Qatar</span>
+          Office Cleaning Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
           Ehan Tech provides complete office cleaning services in Qatar. We specialize in daily office cleaning, commercial cleaning, carpet cleaning, window cleaning, and sanitization for corporate offices, co-working spaces, and commercial properties.

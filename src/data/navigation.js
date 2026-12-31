@@ -141,25 +141,20 @@ export const navGroups = [
     label: "Business",
     divisions: [
       {
-        label: "Hospitality & Cleaning",
-        to: "/hospitality-cleaning-qatar",
-        items: [
-          { label: "Housekeeping Services", to: "/housekeeping-services-qatar" },
-          { label: "Office Cleaning", to: "/office-cleaning-qatar" },
-          { label: "Deep Cleaning", to: "/deep-cleaning-qatar" },
-          { label: "Villa Cleaning", to: "/villa-cleaning-qatar" },
-        ],
-      },
-      {
         label: "Group Work",
         to: "/group-work-qatar",
         items: [
+          { label: "Cleaning and Hospitality Team", to: "/hospitality-cleaning-qatar" },
+          { label: "Housekeeping Team", to: "/housekeeping-services-qatar" },
+          { label: "Office Cleaning Team", to: "/office-cleaning-qatar" },
+          { label: "Deep Cleaning Team", to: "/deep-cleaning-qatar" },
+          { label: "Villa Cleaning Team", to: "/villa-cleaning-qatar" },
           { label: "General Work Team", to: "/general-work-team-qatar" },
           { label: "Skilled Work Team", to: "/skilled-work-team-qatar" },
-          { label: "Carpenters", to: "/carpenters-qatar" },
-          { label: "Electricians", to: "/electricians-qatar" },
-          { label: "Plumbers", to: "/plumbers-qatar" },
-          { label: "Painters", to: "/painters-qatar" },
+          { label: "Carpentry Team", to: "/carpenters-qatar" },
+          { label: "Electrical Team", to: "/electricians-qatar" },
+          { label: "Plumbing Team", to: "/plumbers-qatar" },
+          { label: "Painting Team", to: "/painters-qatar" },
         ],
       },
       {

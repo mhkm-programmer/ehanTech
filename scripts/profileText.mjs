@@ -61,6 +61,7 @@ office-furniture|Executive desks|Workstations|Meeting tables|Reception desks|Fil
 office-tables|Meeting tables|Executive desks|Reception desks|Workstations|Cable management
 office-chairs|Executive chairs|Ergonomic chairs|Meeting chairs|Visitor chairs|Company quantities
 housekeeping-services|Daily cleaning|Room tidying|Laundry and ironing|Kitchens and bathrooms|Flexible schedules
+hospitality-cleaning|Housekeeping|Office cleaning|Deep cleaning|Villa cleaning|AC cleaning
 office-cleaning|Daily cleaning|Carpet cleaning|Window cleaning|Surface disinfection|Visits after working hours
 deep-cleaning|Before moving in or out|After construction work|Kitchens and grease|Bathrooms and limescale|Carpets and upholstery
 villa-cleaning|Rooms and majlis|Facades and windows|Yards and entrances|Water tanks|One visit or a regular contract
@@ -106,6 +107,8 @@ flooring-interior|Complete floors and interior finishing: SPC, vinyl, parquet, c
 curtains-blinds|Curtains and blinds made to measure for homes, offices and hotels, with measuring and fitting.
 furniture|Home and office furniture made to order: sofas, beds, wardrobes and desks.
 housekeeping-services|Daily, weekly or monthly housekeeping for villas, apartments and offices.
+hospitality-cleaning|One team for cleaning and hospitality, with a written price for the job.
+group-work|Tell us the job and our team finishes it for a written price.
 office-cleaning|Clean offices every day without interrupting your work.
 deep-cleaning|Thorough cleaning that reaches the places everyday cleaning does not.
 villa-cleaning|Villas cleaned inside and out by a full team.

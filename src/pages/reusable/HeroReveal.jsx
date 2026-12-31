@@ -10,7 +10,7 @@ const kinds = {
   "/flooring-interior-qatar": "tiles",
   "/curtains-blinds-qatar": "curtains",
   "/furniture-qatar": "doors",
-  "/hospitality-cleaning-qatar": "wipe",
+  "/group-work-qatar": "wipe",
   "/events-exhibitions-qatar": "spot",
   "/digital-services-qatar": "screen",
   "/mobile-computer-qatar": "screen",

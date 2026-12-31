@@ -215,15 +215,15 @@ const HeaderCurtainsFurniture = () => {
     <header className="sticky top-0 lg:-top-9 z-50 text-gray-900">
       <span aria-hidden="true" className="read-line" />
       {/* ── 1. Contact line: scrolls away, the main bar stays ── */}
-      <div className="hidden lg:block relative z-10 h-9 bg-maroon-deep text-white/80 text-[13px]">
+      <div className="hidden lg:block relative z-10 h-9 bg-maroon-deep text-white/80 text-[13px] whitespace-nowrap">
         <div className="h-full max-w-[1400px] mx-auto px-6 flex justify-between items-center">
           <div className="flex items-center gap-6">
             <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-white"><FaPhoneAlt size={11} aria-hidden="true" /> <Phone /></a>
-            <span className="flex items-center gap-2"><FaClock size={12} aria-hidden="true" /> {t(site.hours)}</span>
+            <span className="hidden xl:flex items-center gap-2"><FaClock size={12} aria-hidden="true" /> {t(site.hours)}</span>
           </div>
           <div className="flex items-center gap-5">
             <nav aria-label={t(["Free help", "خدمات مجانية"])} className="flex items-center gap-5 pe-5 border-e border-white/25">
-              {quickHelp.slice(0, 4).map(([to, label]) => <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className="hover:text-white aria-[current]:text-white aria-[current]:font-semibold">{t(label)}</Link>)}
+              {quickHelp.slice(0, 5).map(([to, label]) => <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className="hover:text-white aria-[current]:text-white aria-[current]:font-semibold">{t(label)}</Link>)}
             </nav>
             <div role="group" aria-label={t(["Language", "اللغة"])} dir="ltr" className="flex items-center gap-3">
               {languages.map((l) => (

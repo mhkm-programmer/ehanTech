@@ -6,17 +6,17 @@ import ParallaxSection from "../../reusable/Parallax";
 const Villa_Cleaning = () => {
   return (
     <div className="font-sans text-gray-800 bg-white">
-      <PageTitle title="Villa Cleaning | Ehan Tech Qatar" />
+      <PageTitle title="Villa Cleaning Team | Ehan Tech Qatar" />
 
       <ParallaxSection
-        title="Villa Cleaning Qatar"
+        title="Villa Cleaning Team in Qatar"
         subTitle="Spotless Villas. Premium Service. Delivered Across Qatar."
       />
 
       <section className="max-w-7xl mx-auto px-5 sm:px-6 py-12 md:py-20 text-center">
         <span className="text-maroon text-xs font-bold uppercase tracking-[0.25em]">Ehan Tech</span>
         <h2 className="text-2xl md:text-5xl font-black text-gray-900 mt-3 md:mt-4 mb-4 md:mb-6 leading-tight">
-          Professional Villa Cleaning <span className="text-maroon">in Qatar</span>
+          Villa Cleaning Team <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
           Ehan Tech provides complete villa cleaning services in Qatar. We specialize in full-service villa cleaning, interior & exterior cleaning, window cleaning, pool cleaning, and deep cleaning for luxury villas and residential properties.

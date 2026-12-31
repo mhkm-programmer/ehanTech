@@ -584,19 +584,19 @@ export const toolGroups = [
 /** The free help shown in the line under the header, on every page: [address, short name]. */
 export const quickHelp = [
   ["/jobs-careers-qatar", ["Jobs", "وظائف"]],
+  ["/qatar-map-places-visited", ["My map", "خريطتي"]],
   ["/official-forms-links-qatar", ["Forms", "نماذج"]],
   ["/address-finder-qatar", ["Find an address", "ابحث عن عنوان"]],
   ["/important-numbers-qatar", ["Important numbers", "أرقام مهمة"]],
   ["/renewal-reminders-qatar", ["Renewal reminders", "تذكير التجديد"]],
   ["/currency-converter-qatar", ["Currency", "عملات"]],
   ["/cv-maker-qatar", ["CV maker", "سيرة ذاتية"]],
-  ["/qatar-map-places-visited", ["Map of Qatar", "خريطة قطر"]],
 ];
 
 /** Everything on the free help page, by what people come for. */
 export const helpGroups = [
-  { label: ["Work and papers", "العمل والأوراق"], tools: ["/jobs-careers-qatar", "/cv-maker-qatar", "/official-forms-links-qatar", "/letter-maker-qatar", "/renewal-reminders-qatar", "/passport-photo-maker-qatar"] },
-  { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/address-finder-qatar", "/important-numbers-qatar", "/new-in-qatar-checklist", "/currency-converter-qatar", "/qatar-map-places-visited", "/daily-calculators-qatar"] },
+  { label: ["Jobs, map and papers", "الوظائف والخريطة والأوراق"], tools: ["/jobs-careers-qatar", "/qatar-map-places-visited", "/cv-maker-qatar", "/official-forms-links-qatar", "/letter-maker-qatar", "/renewal-reminders-qatar", "/passport-photo-maker-qatar"] },
+  { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/address-finder-qatar", "/important-numbers-qatar", "/new-in-qatar-checklist", "/currency-converter-qatar", "/daily-calculators-qatar"] },
   { label: ["Your home", "منزلك"], tools: ["/home-check-qatar", "/redesign-photo-qatar", "/home-design-3d-qatar", "/material-calculator-qatar", "/colour-finder-qatar", "/measuring-tools-qatar"] },
   { label: ["Your business", "عملك"], tools: ["/quotation-invoice-receipt-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar", "/social-media-ads-manager-qatar", "/pdf-editor-qatar", "/language-converter-qatar"] },
 ];
