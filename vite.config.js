@@ -38,20 +38,20 @@ const pdfFiles = () => ({
   writeBundle({ dir }) { for (const name of ["cmaps", "standard_fonts", "wasm", "iccs"]) cpSync(`node_modules/pdfjs-dist/${name}`, `${dir}/pdfjs/${name}`, { recursive: true }); },
 });
 
-/** Pictures kept together in one file: the 3D designs at /designs/ and the shop products at /photos/real/. */
+/** Pictures kept together in one file: the 3D designs at /designs/, the shop products at /photos/real/, and page banners and rooms at /photos/pages/. */
 const packed = (file, place) => {
   const open = () => { const pack = readFileSync(file); const long = pack.readUInt32LE(0); let at = 4 + long; return JSON.parse(pack.subarray(4, at)).map(([name, size]) => { const picture = pack.subarray(at, at + size); at += size; return [name, picture]; }); };
   let kept;
   return {
     name: `pictures-${place}`,
-    configureServer(server) { server.middlewares.use(`/${place}`, (req, res, next) => { kept ||= new Map(open()); const one = kept.get(req.url.split("?")[0].slice(1)); if (!one) { next(); return; } res.setHeader("Content-Type", "image/webp"); res.end(one); }); },
+    configureServer(server) { server.middlewares.use(`/${place}`, (req, res, next) => { kept ||= new Map(open()); const one = kept.get(req.url.split("?")[0].slice(1)); if (!one) { next(); return; } res.setHeader("Content-Type", req.url.includes(".jpg") ? "image/jpeg" : "image/webp"); res.end(one); }); },
     writeBundle({ dir }) { for (const [name, picture] of open()) { mkdirSync(dirname(`${dir}/${place}/${name}`), { recursive: true }); writeFileSync(`${dir}/${place}/${name}`, picture); } },
   };
 };
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [ownIcons(), pdfFiles(), packed("scripts/designs.pack", "designs"), packed("scripts/shop.pack", "photos/real"), react()],
+  plugins: [ownIcons(), pdfFiles(), packed("scripts/designs.pack", "designs"), packed("scripts/shop.pack", "photos/real"), packed("scripts/pages.pack", "photos/pages"), react()],
   build: {
     manifest: true, // scripts/prerender.mjs reads which file each page needs
     chunkSizeWarningLimit: 700, // the 3D library; it is only fetched by the 3D tools

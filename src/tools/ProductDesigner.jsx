@@ -16,7 +16,8 @@ import DesignConnect from "./DesignConnect";
 import { orderNumber } from "./orderPhotos";
 import { openDesign, packDesign } from "./designFile";
 import { PictureButton } from "./controls";
-import { AddPanel, EditPanel, LayersPanel, ScenePanel, sceneCanvas } from "./DesignerPanels";
+import { AddPanel, EditPanel, LayersPanel, ScenePanel } from "./DesignerPanels";
+import { indoor, sceneCanvas, useScene } from "./scenes";
 import { FileButton, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
 import { format } from "./calculators";
 import { t } from "../i18n";
@@ -68,6 +69,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   const doc = history.now;
   const [number] = useState(orderNumber);
   const { layers } = doc;
+  useScene(doc.scene);
   const base = baseOf(doc);
   const aspect = base.width / base.height;
 
@@ -95,7 +97,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   const selected = layers.find((l) => l.id === selectedId);
   // The 3D view shows the chosen product, or the front one.
   const model = selected?.type === "product" ? selected : layers.filter((l) => l.type === "product").at(-1);
-  const inside = layers.filter((l) => l.type === "product" && !l.hidden && ["room", "window", "ceiling"].includes(products[l.name].scene));
+  const inside = layers.filter((l) => l.type === "product" && !l.hidden && ["ceiling", ...indoor].includes(products[l.name].scene));
   const inWhole = view === "room" && inside.length > 1;
   const in3D = inWhole || (view === "3d" && model);
   const { sketch } = doc;

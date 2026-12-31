@@ -6,6 +6,7 @@ import { fonts, newId, productLayer, shapeLayer, wholeQuad } from "./layers";
 import { lookParts, masks } from "./picture";
 import { isGrid } from "./grid";
 import { isValidQuad } from "./render";
+import { isScene } from "./scenes";
 
 const KIND = "ehan-tech-design";
 const number = (n, min, max, usual) => (Number.isFinite(n) ? Math.min(Math.max(n, min), max) : usual);
@@ -78,7 +79,7 @@ const openLayer = async (l, base) => {
 export async function openDesign(file, sceneOf) {
   const saved = JSON.parse(await file.text());
   if (saved?.kind !== KIND || !Array.isArray(saved.layers)) throw new Error("Not a design file");
-  const scene = ["room", "window", "ceiling", "yard", "gate", "hall", "studio"].includes(saved.scene) ? saved.scene : "room";
+  const scene = isScene(saved.scene) ? saved.scene : "room";
   const photo = await openPicture(saved.photo);
   const original = (photo && (await openPicture(saved.original))) || undefined;
   const base = photo || sceneOf(scene);

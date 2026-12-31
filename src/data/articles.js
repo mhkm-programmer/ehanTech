@@ -52,7 +52,7 @@ const first = [
 /** [key, name] of the groups on the blog page. */
 export const articleGroups = [
   ["construction", ["Building and repairs", "البناء والصيانة"]], ["metal", ["Aluminium, glass and steel", "الألمنيوم والزجاج والحديد"]], ["outdoor", ["Tents and gardens", "الخيام والحدائق"]], ["interiors", ["Floors, walls and ceilings", "الأرضيات والجدران والأسقف"]],
-  ["curtains", ["Curtains", "الستائر"]], ["furniture", ["Home furniture", "أثاث المنزل"]], ["office", ["Office furniture", "أثاث المكاتب"]], ["people", ["Cleaning and staff", "التنظيف والعمالة"]], ["business", ["Events and marketing", "الفعاليات والتسويق"]], ["shops", ["Phones, printing and gifts", "الهواتف والطباعة والهدايا"]],
+  ["curtains", ["Curtains", "الستائر"]], ["furniture", ["Home furniture", "أثاث المنزل"]], ["office", ["Office furniture", "أثاث المكاتب"]], ["people", ["Cleaning and group work", "التنظيف وأعمال الفريق"]], ["business", ["Events and marketing", "الفعاليات والتسويق"]], ["shops", ["Phones, printing and gifts", "الهواتف والطباعة والهدايا"]],
 ];
 const groupOfFirst = { "how-to-write-a-cheque-in-qatar": "shops", "choosing-a-tawla-hadid-or-khashab": "furniture", "curtains-for-qatar-sun": "curtains", "spc-vinyl-or-parquet-flooring": "interiors" };
 

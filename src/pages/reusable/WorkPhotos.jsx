@@ -34,7 +34,7 @@ const WorkPhotos = ({ className = "bg-limestone" }) => {
   if (!photos.length && !related.length) return null;
 
   return (
-    <section className={`${className} py-12 md:py-24`} aria-labelledby="work-heading">
+    <section className={`${className} py-9 md:py-16`} aria-labelledby="work-heading">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 id="work-heading" className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">

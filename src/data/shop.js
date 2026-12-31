@@ -14,6 +14,7 @@
 // one says "Price on WhatsApp".
 
 import { furniturePages } from "./furniturePages.js";
+import { businessGroup } from "./businessList.js";
 import * as real from "./realModels.js";
 const f = (key, label, options) => ({ key, label, options });
 // Each option is [key, [English, Arabic]]. A plain word is the same in both.
@@ -409,6 +410,69 @@ export const shops = {
       ],
     },
   ],
+  moi: [{ label: ["Ministry of Interior", "وزارة الداخلية"], items: [
+    item("moi-residence", ["Residence permit (QID)", "الإقامة (البطاقة الشخصية)"], [f("job", ["Request", "الطلب"], list(["Renewal", "تجديد"], ["New", "جديد"], ["Change of details", "تعديل بيانات"], ["Lost or damaged card", "بطاقة مفقودة أو تالفة"])), f("for", ["For", "لـ"], list(["Myself", "نفسي"], ["Family", "العائلة"], ["Company staff", "موظفي الشركة"]))]),
+    item("moi-family", ["Family residence", "إقامة العائلة"], [f("for", ["For", "لـ"], list(["Wife or husband", "الزوجة أو الزوج"], ["Children", "الأبناء"], ["Parents", "الوالدان"])), f("where", ["Where are they now?", "أين هم الآن؟"], list(["In Qatar", "في قطر"], ["Outside Qatar", "خارج قطر"]))]),
+    item("moi-visit", ["Visit visa", "تأشيرة زيارة"], [f("kind", ["Kind of visit", "نوع الزيارة"], list(["Family", "عائلية"], ["Business", "تجارية"], ["Tourist", "سياحية"], ["Extension", "تمديد"])), f("country", ["Nationality of the visitor", "جنسية الزائر"])]),
+    item("moi-traffic", ["Vehicle or driving licence", "مركبة أو رخصة قيادة"], [f("job", ["Request", "الطلب"], list(["Vehicle registration renewal", "تجديد الاستمارة"], ["Transfer of ownership", "نقل ملكية"], ["Driving licence renewal", "تجديد رخصة القيادة"], ["Lost plate or card", "لوحة أو بطاقة مفقودة"]))]),
+    item("moi-address", ["National address", "العنوان الوطني"], [f("job", ["Request", "الطلب"], list(["Add my address", "إضافة عنواني"], ["Change my address", "تعديل عنواني"]))]),
+    item("moi-certificate", ["Certificates and reports", "شهادات وتقارير"], [f("which", ["Which one?", "أي شهادة؟"], list(["Police clearance (good conduct)", "حسن سيرة وسلوك"], ["Entry and exit report", "كشف دخول وخروج"], ["Another certificate", "شهادة أخرى"]))]),
+  ] }],
+  labour: [{ label: ["Ministry of Labour", "وزارة العمل"], items: [
+    item("lab-permit", ["Work permit", "تصريح عمل"], [f("job", ["Request", "الطلب"], list(["New", "جديد"], ["Renewal", "تجديد"], ["Cancellation", "إلغاء"])), f("people", ["How many workers?", "عدد العمال"])]),
+    item("lab-recruit", ["Recruitment approval", "موافقة استقدام"], [f("jobs", ["Jobs and numbers", "المهن والأعداد"]), f("country", ["From which country?", "من أي دولة؟"])]),
+    item("lab-contract", ["Employment contract", "عقد عمل"], [f("job", ["Request", "الطلب"], list(["New contract", "عقد جديد"], ["Changed contract", "تعديل عقد"], ["Authentication request", "طلب تصديق"])), f("language", ["Language", "اللغة"], list(["Arabic and English", "عربي وإنجليزي"], ["Arabic", "العربية"]))]),
+    item("lab-change", ["Change of employer", "تغيير جهة العمل"], [f("who", ["You are", "أنت"], list(["The worker", "العامل"], ["The new company", "الشركة الجديدة"], ["The present company", "الشركة الحالية"]))]),
+    item("lab-occupation", ["Change of occupation", "تغيير المهنة"], [f("from", ["Job now and new job", "المهنة الحالية والجديدة"])]),
+    item("lab-wps", ["WPS salary file", "ملف الرواتب WPS"], [f("people", ["How many staff?", "عدد الموظفين"]), f("often", ["How often?", "كم مرة؟"], list(["Every month", "كل شهر"], ["Once", "مرة واحدة"]))]),
+  ] }],
+  hukoomi: [{ label: ["Hukoomi and other e-services", "حكومي وخدمات إلكترونية أخرى"], items: [
+    item("huk-health", ["Health card", "البطاقة الصحية"], [f("job", ["Request", "الطلب"], list(["Renewal", "تجديد"], ["New", "جديد"], ["Change of health centre", "تغيير المركز الصحي"])), f("people", ["How many people?", "عدد الأشخاص"])]),
+    item("huk-utility", ["Water and electricity", "الكهرباء والماء"], [f("job", ["Request", "الطلب"], list(["Open an account", "فتح حساب"], ["Move house", "نقل"], ["Close an account", "إغلاق حساب"]))]),
+    item("huk-rent", ["Rental contract", "عقد إيجار"], [f("job", ["Request", "الطلب"], list(["Type a contract", "طباعة عقد"], ["Registration papers", "أوراق التسجيل"], ["Renewal", "تجديد"])), f("place", ["Kind of property", "نوع العقار"], list(["Home", "سكني"], ["Shop or office", "محل أو مكتب"], ["Store or land", "مخزن أو أرض"]))]),
+    item("huk-school", ["School registration", "تسجيل مدرسي"], [f("grade", ["Class or age", "الصف أو العمر"])]),
+    item("huk-login", ["Tawtheeq login help", "المساعدة في حساب توثيق"], [f("for", ["For", "لـ"], list(["Myself", "نفسي"], ["My company", "شركتي"]))]),
+    item("huk-other", ["Another e-service", "خدمة إلكترونية أخرى"], [f("which", ["Which service?", "أي خدمة؟"])]),
+  ] }],
+  company: [{ label: ["Company formation and renewal", "تأسيس الشركات وتجديدها"], items: [
+    item("co-new", ["Open a new company", "تأسيس شركة جديدة"], [f("what", ["What will it do?", "ما نشاطها؟"]), f("partners", ["Partners", "الشركاء"], list(["One owner", "مالك واحد"], ["Two partners", "شريكان"], ["Three or more", "ثلاثة أو أكثر"], ["Branch of a foreign company", "فرع لشركة أجنبية"])), f("place", ["Do you have a place?", "هل لديك مقر؟"], list(["Yes", "نعم"], ["Not yet", "ليس بعد"]))]),
+    item("co-name", ["Trade name", "الاسم التجاري"], [f("names", ["Names you like, best first", "الأسماء المفضلة بالترتيب"])]),
+    item("co-licence", ["Commercial licence", "الرخصة التجارية"], [f("job", ["Request", "الطلب"], list(["New", "جديدة"], ["Renewal", "تجديد"], ["Move to a new address", "نقل العنوان"])), f("place", ["Kind of place", "نوع المقر"], list(["Shop", "محل"], ["Office", "مكتب"], ["Store or workshop", "مخزن أو ورشة"]))]),
+    item("co-renew", ["Renew CR and licence", "تجديد السجل والرخصة"], [f("ends", ["When does it end?", "متى تنتهي؟"])]),
+    item("co-change", ["Change company details", "تعديل بيانات الشركة"], [f("what", ["What changes?", "ما الذي يتغير؟"], list(["Partner or share", "شريك أو حصة"], ["Activity", "النشاط"], ["Name", "الاسم"], ["Manager", "المدير"], ["Address", "العنوان"]))]),
+    item("co-estab", ["Establishment card", "بطاقة المنشأة"], [f("job", ["Request", "الطلب"], list(["New", "جديدة"], ["Renewal", "تجديد"], ["Change of signatory", "تغيير المفوض"]))]),
+    item("co-tax", ["Tax registration papers", "أوراق التسجيل الضريبي"], [f("job", ["Request", "الطلب"], list(["Registration", "تسجيل"], ["Papers for my accountant", "أوراق للمحاسب"]))]),
+    item("co-start", ["Start-up pack: stamp, papers, sign, website", "باقة البداية: ختم وأوراق ولوحة وموقع"], [f("needs", ["What do you need?", "ماذا تحتاج؟"])]),
+  ] }],
+  attest: [{ label: ["Attestation", "التصديق"], items: [
+    item("at-certificate", ["Certificate attestation", "تصديق الشهادات"], [f("which", ["Certificate", "الشهادة"], list(["Degree or diploma", "شهادة جامعية أو دبلوم"], ["Marriage", "زواج"], ["Birth", "ميلاد"], ["School", "مدرسية"], ["Another", "أخرى"])), f("from", ["Issued in", "صادرة من"], list(["Qatar", "قطر"], ["Another country", "دولة أخرى"]))]),
+    item("at-commercial", ["Company papers", "أوراق الشركات"], [f("which", ["Paper", "المستند"], list(["Invoice", "فاتورة"], ["Certificate of origin", "شهادة منشأ"], ["Contract or authorisation", "عقد أو تفويض"], ["Another", "أخرى"]))]),
+    item("at-embassy", ["Embassy forms", "نماذج السفارات"], [f("which", ["Which embassy?", "أي سفارة؟"]), f("why", ["What for?", "الغرض"], list(["Passport renewal", "تجديد جواز"], ["Certificate", "شهادة"], ["Visa", "تأشيرة"], ["Another", "أخرى"]))]),
+  ] }],
+  digital: [
+    { label: ["Websites and apps", "المواقع والتطبيقات"], items: [
+      item("website", ["Website", "موقع إلكتروني"], [f("kind", ["Kind", "النوع"], list(["Company website", "موقع شركة"], ["Landing page", "صفحة هبوط"], ["Booking site", "موقع حجوزات"], ["New design for an old site", "تجديد موقع قديم"])), f("language", ["Language", "اللغة"], list(["Arabic and English", "عربي وإنجليزي"], ["English", "الإنجليزية"], ["Arabic", "العربية"])), f("pages", ["About how many pages?", "عدد الصفحات تقريباً"], list("1", "5", "10", "20+"))]),
+      item("online-store", ["Online store", "متجر إلكتروني"], [f("products", ["How many products?", "عدد المنتجات"], list("20", "50", "200", "500+")), f("pay", ["Payment", "الدفع"], list(["Cash on delivery", "عند الاستلام"], ["Card and cash", "بطاقة ونقد"])), f("what", ["What do you sell?", "ماذا تبيع؟"])]),
+      item("mobile-app", ["Mobile app", "تطبيق جوال"], [f("for", ["Phones", "الهواتف"], list(["Android and iPhone", "أندرويد وآيفون"], ["Android", "أندرويد"], ["iPhone", "آيفون"])), f("what", ["What should it do?", "ماذا يفعل؟"])]),
+      item("web-care", ["Website care", "صيانة موقع"], [f("job", ["Request", "الطلب"], list(["Monthly care", "صيانة شهرية"], ["One repair", "إصلاح واحد"], ["Move to new hosting", "نقل الاستضافة"])), f("address", ["Address of the site", "عنوان الموقع"])]),
+    ] },
+    { label: ["Marketing", "التسويق"], items: [
+      item("social-plan", ["Social media plan", "خطة التواصل الاجتماعي"], [f("apps", ["Pages", "الصفحات"], list(["Instagram and Facebook", "إنستغرام وفيسبوك"], ["TikTok and Snapchat", "تيك توك وسناب شات"], ["All of them", "كلها"], ["LinkedIn", "لينكدإن"])), f("posts", ["Posts a week", "منشورات أسبوعياً"], list("2", "3", "5", "7"))]),
+      item("ads-run", ["Run my ads", "إدارة إعلاناتي"], [f("apps", ["Where?", "أين؟"], list(["Google", "جوجل"], ["Instagram and Facebook", "إنستغرام وفيسبوك"], ["TikTok and Snapchat", "تيك توك وسناب شات"], ["Advise me", "انصحني"])), f("budget", ["Monthly budget, QAR", "الميزانية الشهرية بالريال"])]),
+      item("seo-plan", ["Google search (SEO)", "الظهور في جوجل SEO"], [f("job", ["Request", "الطلب"], list(["Check my site", "فحص موقعي"], ["Monthly work", "عمل شهري"], ["Write articles", "كتابة مقالات"])), f("address", ["Address of the site", "عنوان الموقع"])]),
+      item("marketing-plan", ["Marketing plan", "خطة تسويق"], [f("goal", ["What do you want more of?", "ماذا تريد أن يزيد؟"], list(["Calls and messages", "المكالمات والرسائل"], ["Visits to the shop", "زيارات المحل"], ["Online sales", "المبيعات أونلاين"], ["Company clients", "عملاء الشركات"]))]),
+      item("google-profile", ["Google Maps profile", "ملف خرائط جوجل"], [f("job", ["Request", "الطلب"], list(["New listing", "إضافة جديدة"], ["Correct my listing", "تصحيح بياناتي"], ["More branches", "فروع إضافية"]))]),
+    ] },
+    { label: ["Design and content", "التصميم والمحتوى"], items: [
+      item("logo-brand", ["Logo and brand", "شعار وهوية"], [f("job", ["Request", "الطلب"], list(["Logo only", "شعار فقط"], ["Logo, cards and letterhead", "شعار وكروت وورق رسمي"], ["Full brand with signs", "هوية كاملة مع اللوحات"])), f("name", ["Name to show", "الاسم المطلوب"])]),
+      item("video-photo", ["Photos or video", "تصوير أو فيديو"], [f("what", ["What do we film?", "ماذا نصور؟"], list(["Products", "منتجات"], ["Food", "طعام"], ["Shop or project", "محل أو مشروع"], ["Company film", "فيلم شركة"])), f("use", ["For", "لـ"], list(["Instagram and TikTok", "إنستغرام وتيك توك"], ["Website", "الموقع"], ["Print", "الطباعة"]))]),
+    ] },
+    { label: ["Business set-up", "تجهيز الأعمال"], items: [
+      item("domain-email", ["Domain and company email", "نطاق وبريد شركة"], [f("name", ["Name you want", "الاسم المطلوب"]), f("boxes", ["Mailboxes", "صناديق البريد"], list("1", "3", "5", "10+"))]),
+      item("whatsapp-setup", ["WhatsApp Business setup", "إعداد واتساب للأعمال"], [f("job", ["Request", "الطلب"], list(["New set-up", "إعداد جديد"], ["Add a catalogue", "إضافة كتالوج"], ["Shared inbox for a team", "صندوق مشترك لفريق"]))]),
+      item("pos-system", ["Till and stock system", "نظام كاشير ومخزون"], [f("for", ["For", "لـ"], list(["Shop", "محل"], ["Restaurant or cafe", "مطعم أو مقهى"], ["Salon", "صالون"], ["Workshop", "ورشة"])), f("tills", ["How many tills?", "عدد أجهزة الكاشير"], list("1", "2", "3+"))]),
+    ] },
+  ],
 };
 
 /** The picture of a product, 640 by 640. */
@@ -420,7 +484,15 @@ export const pageShops = {
   "/mobile-accessories-shop-qatar": ["mobile"],
   "/computer-accessories-shop-qatar": ["computer"],
   "/mobile-computer-repair-qatar": ["repair"],
-  "/typing-center-qatar": ["typing"],
+  "/typing-center-qatar": ["typing", "moi", "labour", "hukoomi", "company", "attest"],
+  "/government-services-qatar": ["moi", "labour", "hukoomi", "company", "attest"],
+  "/moi-services-qatar": ["moi"],
+  "/ministry-of-labour-services-qatar": ["labour"],
+  "/hukoomi-services-qatar": ["hukoomi"],
+  "/company-formation-qatar": ["company"],
+  "/document-attestation-qatar": ["attest"],
+  "/translation-services-qatar": ["typing"],
+  ...Object.fromEntries(businessGroup("digital").map((d) => [d.to, ["digital"]])),
   "/typing-printing-studio-qatar": ["typing", "printing", "photo"],
   "/printing-services-qatar": ["printing"],
   "/photo-studio-qatar": ["photo"],
@@ -449,5 +521,11 @@ export const shopNames = {
   printing: ["Printing", "الطباعة"],
   photo: ["Photo studio", "استوديو التصوير"],
   typing: ["Typing centre", "مركز الطباعة"],
+  moi: ["Ministry of Interior", "وزارة الداخلية"],
+  labour: ["Ministry of Labour", "وزارة العمل"],
+  hukoomi: ["Hukoomi e-services", "خدمات حكومي"],
+  company: ["Company formation", "تأسيس الشركات"],
+  attest: ["Attestation", "التصديق"],
+  digital: ["Digital services", "الخدمات الرقمية"],
   furniture: ["Custom furniture", "أثاث حسب الطلب"],
 };

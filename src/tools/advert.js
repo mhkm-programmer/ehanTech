@@ -34,13 +34,12 @@ export async function advert({ picture, title, text, colour = "#8A1538" }) {
   const fit = Math.min(W / picture.width, top / picture.height);
   c.drawImage(picture, (W - picture.width * fit) / 2, (top - picture.height * fit) / 2, picture.width * fit, picture.height * fit);
   c.restore();
-  // The flag's serrated edge between the picture and the words.
+  // A slanted edge between the picture and the words.
   c.fillStyle = colour;
   c.beginPath();
   c.moveTo(0, H);
   c.lineTo(0, top);
-  const teeth = 9;
-  for (let i = 0; i < teeth; i += 1) { c.lineTo(((i + 0.5) * W) / teeth, top - 58); c.lineTo(((i + 1) * W) / teeth, top); }
+  c.lineTo(W, top - 58);
   c.lineTo(W, H);
   c.fill();
 

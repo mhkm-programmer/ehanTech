@@ -19,7 +19,7 @@ const Electricians = () => {
           Experienced Electricians <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Ehan Tech provides experienced electricians across Qatar. We specialize in electrical installation, wiring, maintenance, troubleshooting, panel upgrades, lighting, and generator connections for residential and commercial projects.
+          Ehan Tech does electrical jobs across Qatar for a written price: electrical installation, wiring, maintenance, troubleshooting, panel upgrades, lighting, and generator connections for residential and commercial projects.
         </p>
       </section>
 

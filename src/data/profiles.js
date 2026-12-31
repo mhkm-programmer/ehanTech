@@ -18,15 +18,15 @@ export const profiles = [
   {
     file: file("business-services"),
     title: ["Business services", "خدمات الأعمال"],
-    text: ["Cleaning and housekeeping, manpower supply, events and exhibitions.", "التنظيف والتدبير المنزلي وتوريد العمالة والفعاليات والمعارض."],
+    text: ["Cleaning and housekeeping, group work, events and exhibitions.", "التنظيف والتدبير المنزلي وأعمال الفريق والفعاليات والمعارض."],
     about: [
-      "Ehan Tech keeps offices and villas clean, supplies general and skilled workers, and builds booths, kiosks and stages for events in Qatar. Book one visit, one crew or a regular contract.",
-      "تتولى إيهان تيك تنظيف المكاتب والفلل وتوريد العمالة العامة والماهرة وبناء الأجنحة والأكشاك والمسارح للفعاليات في قطر. اطلب زيارة واحدة أو فريقاً واحداً أو عقداً دورياً.",
+      "Ehan Tech keeps offices and villas clean, takes on whole jobs with its team, and builds booths, kiosks and stages for events in Qatar. Book one visit, one job or a regular contract.",
+      "تتولى إيهان تيك تنظيف المكاتب والفلل وإنجاز الأعمال الكاملة بفريقها وبناء الأجنحة والأكشاك والمسارح للفعاليات في قطر. اطلب زيارة واحدة أو عملاً واحداً أو عقداً دورياً.",
     ],
     photo: "/office-renovation-qatar",
     // Another page's photo for a division, where its own shows foreign signs.
-    bands: { "/manpower-supply-qatar": "/carpenters-qatar", "/events-exhibitions-qatar": "/stage-setup-qatar" },
-    divisions: ["/hospitality-cleaning-qatar", "/manpower-supply-qatar", "/events-exhibitions-qatar"],
+    bands: { "/group-work-qatar": "/carpenters-qatar", "/events-exhibitions-qatar": "/stage-setup-qatar" },
+    divisions: ["/hospitality-cleaning-qatar", "/group-work-qatar", "/events-exhibitions-qatar"],
   },
   {
     file: file("digital-services"),

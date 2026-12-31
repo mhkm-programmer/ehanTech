@@ -3,7 +3,6 @@ import { Link } from "react-router-dom";
 import { FaRedo, FaWhatsapp } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
 import LinkPicture from "../reusable/LinkPicture";
-import Serration from "../reusable/Serration";
 import { Ready } from "../reusable/Loader";
 import { popular } from "../../data/navigation";
 import { site } from "../../data/site";
@@ -34,7 +33,6 @@ const ErrorPage = ({ broken = false }) => {
             <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className={`${button} border border-white/50 hover:bg-white/10`}><FaWhatsapp size={18} aria-hidden="true" /> {t(["Ask us on WhatsApp", "اسألنا على واتساب"])}</a>
           </div>
         </div>
-        <Serration side="bottom" className="text-maroon absolute inset-x-0 top-full w-full h-5" />
       </section>
       {!broken && (
         <section className="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20" aria-labelledby="popular-heading">

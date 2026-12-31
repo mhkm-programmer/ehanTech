@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { getArabicService, t } from "../i18n";
+import { getBusinessPage } from "../data/businessList";
 import { normalizePath } from "../data/seo";
 import { navGroups } from "../data/navigation";
 import { useMotion } from "./useMotion";
@@ -8,6 +9,7 @@ import { pageFilms } from "../data/films";
 import Designs3D from "../pages/reusable/Designs3D";
 import { relatedTools, serviceTools } from "../data/tools";
 import Header from "../pages/share/header/HeaderCurtainsFurniture";
+import ServicesLine from "../pages/share/header/ServicesLine";
 import Loader, { Ready } from "../pages/reusable/Loader";
 import ServiceTools, { ServiceToolsLink } from "../tools/ServiceTools";
 
@@ -50,13 +52,14 @@ const Main = () => {
       <p role="status" className="sr-only">{opened}</p>
       {/* Header */}
       <Header />
+      <ServicesLine />
 
       {/* Main Content */}
       <main id="main" ref={main} tabIndex={-1} className="flex-grow outline-none scroll-mt-20">
         <Suspense fallback={<Loader />}>
           <Ready />
-          {tools && <ServiceToolsLink product={tools[1]} />}
-          {getArabicService(pathname) ? <ArabicServicePage /> : <Outlet />}
+          {tools && !getBusinessPage(normalizePath(pathname)) && <ServiceToolsLink product={tools[1]} />}
+          {getArabicService(pathname) && !getBusinessPage(normalizePath(pathname)) ? <ArabicServicePage /> : <Outlet />}
           {films && (
             <Designs3D
               key={`3d ${pathname}`}

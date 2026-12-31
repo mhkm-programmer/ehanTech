@@ -13,6 +13,8 @@ export const pageFilms = {
   "/sofa-repair-upholstery-qatar": ["sofa3", "chesterfield", "armchair"],
   "/wooden-doors-qatar": ["wooddoor", "archdoor", "doubledoor", "pivotdoor"],
   "/shop-fit-out-qatar": ["set-perfume", "set-cafe", "set-fashion", "pharmacy"],
+  "/welding-fabrication-qatar": ["swinggate", "stairs", "steeldoor", "tawlawork"],
+  "/metal-doors-window-grills-qatar": ["securitydoor", "mashrabiya", "garage", "boundary"],
   "/steel-structures-qatar": ["carportdouble", "stairs", "spiral", "cabin"],
   "/landscaping-artificial-grass-qatar": ["set-garden", "set-pool", "fountain", "verticalgarden"],
   "/sign-boards-qatar": ["shopsign", "channelletters", "projectingsign", "lightbox"],

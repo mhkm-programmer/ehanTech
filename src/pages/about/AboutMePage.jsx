@@ -61,8 +61,8 @@ const AboutMePage = () => (
           <div className="lg:col-span-7 space-y-5 text-lg text-gray-600 leading-relaxed">
             <p>
               {t([
-                `${site.name} brings civil works, interior fit-outs, aluminium and glass, tents, furniture, cleaning, manpower, events and digital services together in one Doha team.`,
-                "تجمع إيهان تيك كونستركشن آند تريدينغ سيرفيسز أعمال البناء والديكور والألمنيوم والزجاج والخيام والأثاث والتنظيف والعمالة والفعاليات والخدمات الرقمية في فريق واحد بالدوحة.",
+                `${site.name} brings civil works, interior fit-outs, aluminium and glass, tents, furniture, cleaning, group work, events and digital services together in one Doha team.`,
+                "تجمع إيهان تيك كونستركشن آند تريدينغ سيرفيسز أعمال البناء والديكور والألمنيوم والزجاج والخيام والأثاث والتنظيف وأعمال الفريق والفعاليات والخدمات الرقمية في فريق واحد بالدوحة.",
               ])}
             </p>
             <p>

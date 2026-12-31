@@ -6,6 +6,7 @@ import { getArticleByPath } from "./articles.js";
 import { getPortfolioPage } from "./portfolio.js";
 import { site } from "./site.js";
 import { getFurniturePage } from "./furniturePages.js";
+import { getBusinessPage } from "./businessList.js";
 import { getToolPage } from "./tools.js";
 
 const u = (id, w = 1920) =>
@@ -101,9 +102,9 @@ const photos = {
   "/office-cleaning-qatar": ["photo-1627905646269-7f034dcc5738", "Hands in blue gloves cleaning a dark desk with a spray bottle and cloth"],
   "/deep-cleaning-qatar": ["photo-1740657254989-42fe9c3b8cce", "A person in yellow gloves and blue gloves cleaning a floor"],
   "/villa-cleaning-qatar": ["photo-1758272422155-d898efd14f81", "Woman with headphones mopping a wooden floor"],
-  "/manpower-supply-qatar": ["photo-1593436878396-e943a3cac98f", "Group of men in orange suit standing near building during daytime"],
-  "/general-labor-supply-qatar": ["photo-1616610269931-04d58b579ddf", "A man passing a brick to another man at a brickyard"],
-  "/skilled-workers-qatar": ["photo-1577199001468-44c049e7603f", "Men wearing reflective vest and hard helmets"],
+  "/group-work-qatar": ["photo-1593436878396-e943a3cac98f", "Group of men in orange suit standing near building during daytime"],
+  "/general-work-team-qatar": ["photo-1616610269931-04d58b579ddf", "A man passing a brick to another man at a brickyard"],
+  "/skilled-work-team-qatar": ["photo-1577199001468-44c049e7603f", "Men wearing reflective vest and hard helmets"],
   "/carpenters-qatar": ["photo-1779031242515-205111711b23", "Carpenter working on wood with tools in workshop"],
   "/electricians-qatar": ["photo-1621905251189-08b45d6a269e", "Electrician installing wiring with yellow hardhat"],
   "/painters-qatar": ["photo-1745665777586-09381ba528d6", "A painter is painting a white wall"],
@@ -114,11 +115,6 @@ const photos = {
   "/kiosk-fabrication-qatar": ["photo-1775880307189-965f96fd2918", "A young man at a colorful kiosk in a mall"],
   "/wedding-decoration-qatar": ["photo-1769812344099-8e52466aea8e", "Elegant table setting with white flowers and candles"],
   "/stage-setup-qatar": ["photo-1576514129883-2f1d47a65da6", "Empty stage with lights"],
-  "/digital-services-qatar": ["photo-1522071820081-009f0129c71c", "Group of people using laptop computer"],
-  "/website-development-qatar": ["photo-1498050108023-c5249f4df085", "A MacBook with lines of code on its screen on a busy desk"],
-  "/digital-marketing-qatar": ["photo-1759661966728-4a02e3c6ed91", "Person using stylus on tablet with charts"],
-  "/online-ads-services-qatar": ["photo-1690883793939-f8cca2f28ee0", "A person holding a cell phone with social media on the screen"],
-  "/seo-services-qatar": ["photo-1551288049-bebda4e38f71", "Graphs of performance analytics on a laptop screen"],
   "/mobile-computer-qatar": ["photo-1777073233428-ff338440ccad", "People browsing electronics in a modern store"],
   "/mobile-accessories-shop-qatar": ["photo-1573739022854-abceaeb585dc", "Black Android smartphone and chargers"],
   "/computer-accessories-shop-qatar": ["photo-1587831990711-23ca6441447b", "A computer monitor, keyboard, and game controllers on a white desk in a workspace"],
@@ -141,6 +137,8 @@ export function getPageMedia(pathname) {
   const key = pathname.replace(/\/+$/, "") || "/";
   const own = getFurniturePage(key);
   if (own) return ours(own);
+  const business = getBusinessPage(key);
+  if (business) return { ...ours(business), alt: `${business.label[0]}, Ehan Tech Qatar`, altAr: `${business.label[1]}، إيهان تيك قطر` };
   const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key) || getPortfolioPage(key))?.photoOf] || photos["/"];
   return {
     image: u(entry[0]),
@@ -168,9 +166,8 @@ const videos = {
   "/flooring-interior-qatar": pv("40807458/17436298_1280_720_30fps.mp4"),
   "/furniture-qatar": pv("7533207/7533207-hd_1280_720_60fps.mp4"),
   "/hospitality-cleaning-qatar": pv("6197574/6197574-hd_1280_720_25fps.mp4"),
-  "/manpower-supply-qatar": pv("5434220/5434220-hd_1280_720_24fps.mp4"),
+  "/group-work-qatar": pv("5434220/5434220-hd_1280_720_24fps.mp4"),
   "/events-exhibitions-qatar": pv("4317194/4317194-hd_1280_720_25fps.mp4"),
-  "/digital-services-qatar": pv("36328529/15406860_1920_1080_25fps.mp4"),
   "/mobile-computer-qatar": pv("6186015/6186015-hd_1280_720_24fps.mp4"),
   "/typing-printing-studio-qatar": pv("38826399/16503942_1280_720_60fps.mp4"),
 };

@@ -19,7 +19,7 @@ const Painters = () => {
           Professional Painters <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Ehan Tech provides professional painters across Qatar. We specialize in interior painting, exterior painting, decorative painting, industrial coating, wall finishing, and paint restoration for residential and commercial properties.
+          Ehan Tech does painting jobs across Qatar for a written price: interior painting, exterior painting, decorative painting, industrial coating, wall finishing, and paint restoration for residential and commercial properties.
         </p>
       </section>
 

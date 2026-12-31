@@ -111,4 +111,92 @@ export default {
       [["Who should own the account?", "من يملك الحساب؟"], ["You. Give the agency access, not the other way round.", "أنت. امنح الوكالة صلاحية لا العكس."]],
     ],
   },
+  "opening-a-company-in-qatar-steps": {
+    parts: [
+      { heading: ["Settle three things first", "احسم ثلاثة أمور أولاً"], text: [["Write down what the company will do, who the partners are with their shares, and three names in order. The activity decides which approvals you need, so choose it before you rent anything.", "اكتب ما ستفعله الشركة ومن هم الشركاء وحصصهم وثلاثة أسماء بالترتيب. النشاط يحدد الموافقات المطلوبة، فاختره قبل استئجار أي مكان."]] },
+      { heading: ["One paper waits for another", "ورقة تنتظر أخرى"], text: [["On the mainland the usual order is trade name, company papers, commercial registration, premises and licence, then the establishment card. Bank, tax and staff come after that. Most of it starts on the government's Single Window.", "داخل قطر يكون الترتيب المعتاد: الاسم التجاري ثم أوراق الشركة ثم السجل التجاري ثم المقر والرخصة ثم بطاقة المنشأة، وبعدها البنك والضريبة والموظفون. ويبدأ معظمها من النافذة الواحدة الحكومية."]] },
+      { heading: ["What people forget", "ما ينساه الناس"], text: [["Check that the building may be used for your activity before you sign the lease. Keep money for the first renewals. Order the stamp only when the name and registration number are final.", "تأكد أن المبنى مسموح لنشاطك قبل توقيع العقد. خصص مبلغاً لأول تجديد. واطلب الختم فقط بعد ثبات الاسم ورقم السجل."]] },
+    ],
+    asked: [
+      [["Can I own it alone as a foreigner?", "هل يمكنني تملكها وحدي كأجنبي؟"], ["In many activities, yes, after approval. Some stay limited. Check your activity with the Ministry of Commerce and Industry.", "في أنشطة كثيرة نعم بعد الموافقة، وبعضها مقيد. تحقق من نشاطك لدى وزارة التجارة والصناعة."]],
+      [["Do I need a lawyer?", "هل أحتاج إلى محامٍ؟"], ["For a simple company the standard papers may be enough. With several partners, a lawyer costs less than a quarrel later.", "للشركة البسيطة قد تكفي الأوراق المعتادة. ومع عدة شركاء تكلفة المحامي أقل من خلاف لاحق."]],
+    ],
+  },
+  "government-forms-sent-back": {
+    parts: [
+      { heading: ["Names must match", "يجب أن تتطابق الأسماء"], text: [["Compare the passport, the QID and every certificate letter by letter. If one says Mohamed and another Muhammad, ask before you apply. A small difference like this is a common reason for a request to come back.", "قارن الجواز والبطاقة وكل شهادة حرفاً بحرف. إذا كُتب الاسم بطريقتين فاسأل قبل التقديم، فهذا الاختلاف الصغير سبب شائع لإعادة الطلب."]] },
+      { heading: ["Scan, do not photograph", "امسح ولا تصور"], text: [["A dark photo with a thumb in it is hard to read. Use a scanner or a scanning app, all four corners in view, one PDF for each paper and a file under the size the site allows.", "الصورة المعتمة التي يظهر فيها الإصبع صعبة القراءة. استخدم ماسحاً أو تطبيق مسح مع ظهور الزوايا الأربع، وملف PDF لكل ورقة بحجم يسمح به الموقع."]] },
+      { heading: ["Your login is yours", "حساب الدخول لك وحدك"], text: [["Log in yourself and read the form before it is sent. Nobody needs your password or the code in the SMS, not a typing office and not a caller who says he is from a ministry.", "سجل الدخول بنفسك واقرأ النموذج قبل إرساله. لا أحد يحتاج إلى كلمة المرور أو رمز الرسالة، لا مكتب الطباعة ولا متصل يقول إنه من وزارة."]] },
+    ],
+    asked: [
+      [["It was sent back. Do I pay again?", "أُعيد الطلب، هل أدفع مجدداً؟"], ["It depends on the service. Read the reason in the reply first, because often you only add the missing paper.", "يعتمد على الخدمة. اقرأ سبب الإعادة أولاً، فغالباً تضيف الورقة الناقصة فقط."]],
+      [["How long does it take?", "كم يستغرق؟"], ["The authority decides. Ask for the request number and check it on the same website.", "الجهة هي من يحدد. احتفظ برقم الطلب وتابعه على الموقع نفسه."]],
+    ],
+  },
+  "metrash-hukoomi-which-one": {
+    parts: [
+      { heading: ["Metrash", "مطراش"], text: [["The Ministry of Interior's app. Use it for residence permits, visas, traffic, vehicles and some certificates.", "تطبيق وزارة الداخلية، للإقامة والتأشيرات والمرور والمركبات وبعض الشهادات."]] },
+      { heading: ["Hukoomi", "حكومي"], text: [["The government's shared portal. It gathers services from many bodies and tells you what each one asks for, so it is a good place to start when you do not know which office you need.", "البوابة الحكومية المشتركة. تجمع خدمات جهات كثيرة وتوضح متطلبات كل خدمة، لذا فهي بداية جيدة عندما لا تعرف الجهة المطلوبة."]] },
+      { heading: ["Tawtheeq", "توثيق"], text: [["Not a service but a key: the national login that several government websites use to know it is really you. Set it up once with your own phone number and keep the password to yourself.", "ليس خدمة بل مفتاح: الدخول الوطني الذي تستخدمه مواقع حكومية عدة للتأكد من هويتك. أنشئه مرة واحدة برقم هاتفك واحتفظ بكلمة المرور لنفسك."]] },
+    ],
+    asked: [
+      [["Are they free?", "هل هي مجانية؟"], ["The apps and websites are free to use. Many services inside them have an official fee.", "التطبيقات والمواقع مجانية، ولكثير من الخدمات داخلها رسوم رسمية."]],
+      [["I changed my number. What now?", "غيرت رقمي، ماذا أفعل؟"], ["Update the number registered in your name first. Without it the codes go to the old phone.", "حدّث الرقم المسجل باسمك أولاً، وإلا وصلت الرموز إلى الهاتف القديم."]],
+    ],
+  },
+  "changing-job-in-qatar-papers": {
+    parts: [
+      { heading: ["Three sides, three jobs", "ثلاثة أطراف وثلاث مهام"], text: [["The worker gives notice, the new company makes the request online, and each side approves it from its own account. Nobody should approve for somebody else.", "يقدم العامل الإشعار، وتقدم الشركة الجديدة الطلب إلكترونياً، ويوافق كل طرف من حسابه. لا يجوز لأحد أن يوافق نيابة عن غيره."]] },
+      { heading: ["Papers to have ready", "أوراق تجهزها"], text: [["QID and passport copies, the present contract, the new offer with job title and salary, and certificates if the job needs them. Read the notice period in your contract.", "نسخ البطاقة والجواز والعقد الحالي والعرض الجديد بالمسمى والراتب والشهادات إن لزمت. واقرأ فترة الإشعار في عقدك."]] },
+      { heading: ["Before you sign", "قبل التوقيع"], text: [["Check that the salary and the job in the contract are the ones you were promised. Do not stop work until the change is approved. If something is wrong, ask the Ministry of Labour, not the recruiter.", "تأكد أن الراتب والمهنة في العقد كما وُعدت. لا تترك العمل قبل الموافقة على التغيير. وإذا وجدت خطأ فاسأل وزارة العمل لا المكتب الوسيط."]] },
+    ],
+    asked: [
+      [["Do I need a no-objection letter?", "هل أحتاج خطاب عدم ممانعة؟"], ["Since the labour reforms it is generally not needed. The notice period still is. Confirm your own case with the Ministry.", "بعد إصلاحات العمل لا يلزم عموماً، لكن فترة الإشعار مطلوبة. تأكد من حالتك لدى الوزارة."]],
+      [["Someone wants money for the transfer", "طُلب مني مال مقابل النقل"], ["Be careful. Official fees are shown on the government website. Ask for the name of the fee and a receipt.", "احذر. الرسوم الرسمية معروضة على الموقع الحكومي. اطلب اسم الرسم وإيصالاً."]],
+    ],
+  },
+  "certificate-attestation-order": {
+    parts: [
+      { heading: ["Issued abroad, used in Qatar", "صادرة من الخارج وتُستخدم في قطر"], text: [["Begin in the country that issued it: usually its education or notary office, then its foreign ministry, then the Qatari embassy there. The last step is at the Ministry of Foreign Affairs in Qatar.", "ابدأ من البلد الذي أصدرها: عادة جهة التعليم أو التوثيق ثم وزارة الخارجية هناك ثم السفارة القطرية. والخطوة الأخيرة في وزارة الخارجية في قطر."]] },
+      { heading: ["Issued in Qatar, used abroad", "صادرة من قطر وتُستخدم في الخارج"], text: [["Go the other way: the office in Qatar that issued it, the Ministry of Foreign Affairs, then the embassy of the country where you will use it.", "الاتجاه معاكس: الجهة التي أصدرتها في قطر ثم وزارة الخارجية ثم سفارة البلد الذي ستستخدمها فيه."]] },
+      { heading: ["Look after the paper", "حافظ على الورقة"], text: [["Never laminate it, and never remove a staple between a certificate and its stamped page. Scan both sides after every stamp.", "لا تغلفها أبداً ولا تنزع الدبوس بين الشهادة وصفحة الأختام. وامسح الوجهين بعد كل ختم."]] },
+    ],
+    asked: [
+      [["Translate before or after?", "الترجمة قبل أم بعد؟"], ["Ask the office that will receive it. If you translate at the end, the stamps are translated too.", "اسأل الجهة المستلمة. وإذا ترجمت في النهاية تُترجم الأختام أيضاً."]],
+      [["Is a copy enough?", "هل تكفي النسخة؟"], ["Usually the original is needed for the stamp. Keep good copies for yourself.", "عادة يلزم الأصل للختم. واحتفظ بنسخ جيدة لنفسك."]],
+    ],
+  },
+  "social-media-month-plan": {
+    parts: [
+      { heading: ["Four kinds, three times each", "أربعة أنواع ثلاث مرات لكل نوع"], text: [["Show the work, answer a question, show a customer's result, make an offer. Three of each is twelve posts, or three a week.", "اعرض العمل وأجب عن سؤال وأظهر نتيجة لعميل وقدم عرضاً. ثلاث مرات لكل نوع تعطي اثني عشر منشوراً، أي ثلاثة أسبوعياً."]] },
+      { heading: ["Film in one day", "صوّر في يوم واحد"], text: [["Hold the phone upright, stand near a window and record ten seconds of each step. One job gives you a reel, two photos and a story.", "امسك الهاتف عمودياً وقف قرب نافذة وسجل عشر ثوانٍ من كل خطوة. العمل الواحد يعطيك ريلز وصورتين وقصة."]] },
+      { heading: ["Answer quickly", "رد بسرعة"], text: [["Someone who asks the price at eight in the evening is asking two other shops as well. Write ready answers and keep a list of who is waiting. Our free Ads Manager does both.", "من يسأل عن السعر الثامنة مساءً يسأل محلين آخرين أيضاً. اكتب ردوداً جاهزة واحتفظ بقائمة المنتظرين، ومدير الإعلانات المجاني لدينا يقوم بالأمرين."]] },
+    ],
+    asked: [
+      [["What time should I post?", "في أي وقت أنشر؟"], ["Evenings usually do well in Qatar, and later in Ramadan. Look at your own page's figures after a month and follow those.", "المساء جيد عادة في قطر، وأكثر تأخراً في رمضان. راجع أرقام صفحتك بعد شهر واتبعها."]],
+      [["Do I need many followers?", "هل أحتاج متابعين كثيرين؟"], ["No. Two hundred people near your shop are worth more than twenty thousand far away.", "لا. مئتا شخص قرب محلك أفضل من عشرين ألفاً بعيدين."]],
+    ],
+  },
+  "cost-per-message-explained": {
+    parts: [
+      { heading: ["One sum", "عملية حسابية واحدة"], text: [["Divide what you spent by the messages and calls it brought. QAR 300 and 30 messages is QAR 10 each. Views and likes do not enter into it.", "اقسم ما أنفقته على عدد الرسائل والمكالمات. 300 ريال و30 رسالة تعني 10 ريالات للواحدة. المشاهدات والإعجابات لا تدخل في الحساب."]] },
+      { heading: ["What is too much", "متى تكون مرتفعة"], text: [["Count how many messages become a sale. If one in five buys and you earn QAR 200 from a sale, a message may cost up to QAR 40 before you lose money. Aim well below that.", "احسب كم رسالة تتحول إلى بيع. إذا اشترى واحد من كل خمسة وربحك 200 ريال، فالحد 40 ريالاً للرسالة قبل الخسارة. واجعل هدفك أقل بكثير."]] },
+      { heading: ["Compare, then move the money", "قارن ثم انقل الميزانية"], text: [["Run two adverts with the same budget for a week. Stop the dearer one and give its money to the other. Change one thing at a time, or you will not know what helped.", "شغّل إعلانين بالميزانية نفسها أسبوعاً. أوقف الأغلى وأعطِ ميزانيته للآخر. غيّر شيئاً واحداً كل مرة وإلا لن تعرف ما الذي نفع."]] },
+    ],
+    asked: [
+      [["How soon can I judge?", "متى أستطيع الحكم؟"], ["After about a week, or twenty messages. The first two days jump about.", "بعد نحو أسبوع أو عشرين رسالة. أول يومين متقلبان."]],
+      [["Many messages but no sales?", "رسائل كثيرة بلا مبيعات؟"], ["Then the advert works and the answer does not. Look at the price, the speed of your reply and who the advert reaches.", "إذن الإعلان ناجح والرد هو المشكلة. راجع السعر وسرعة الرد ومن يصل إليهم الإعلان."]],
+    ],
+  },
+  "starting-online-store-qatar": {
+    parts: [
+      { heading: ["Twenty good pages", "عشرون صفحة جيدة"], text: [["Choose twenty products you have in stock. Give each three photos, the size, the price and how long delivery takes. Leave out anything you cannot send this week.", "اختر عشرين منتجاً متوفراً. لكل منتج ثلاث صور والمقاس والسعر ومدة التوصيل. واترك ما لا تستطيع إرساله هذا الأسبوع."]] },
+      { heading: ["Say the delivery price early", "اذكر سعر التوصيل مبكراً"], text: [["People leave when a fee appears at the last step. Put one clear price for Doha and one for farther places on every page.", "يغادر الناس عندما تظهر رسوم في آخر خطوة. ضع سعراً واضحاً للدوحة وآخر للمناطق الأبعد في كل صفحة."]] },
+      { heading: ["Test it yourself", "جرّبه بنفسك"], text: [["Order from your own store on an old phone, with the slow internet of a lift. Pay, cancel and return. Fix what annoyed you before the first advert.", "اطلب من متجرك بهاتف قديم وإنترنت بطيء. ادفع وألغِ وأرجع. أصلح ما أزعجك قبل أول إعلان."]] },
+    ],
+    asked: [
+      [["Cash or card?", "نقداً أم بالبطاقة؟"], ["Offer both. Cash on delivery helps new customers trust you, and cards reduce orders that are refused at the door.", "وفر الاثنين. الدفع عند الاستلام يكسب ثقة الجدد والبطاقة تقلل الطلبات المرفوضة عند الباب."]],
+      [["Do I need a licence?", "هل أحتاج إلى رخصة؟"], ["Selling online is a business. Ask the Ministry of Commerce and Industry which licence fits before you begin.", "البيع عبر الإنترنت نشاط تجاري. اسأل وزارة التجارة والصناعة عن الرخصة المناسبة قبل البدء."]],
+    ],
+  },
 };

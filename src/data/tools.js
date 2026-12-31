@@ -3,16 +3,17 @@
 
 /** Tool pages. Texts are [english, arabic] pairs; photoOf borrows a banner. */
 import { furniturePages } from "./furniturePages.js";
+import { businessGroup } from "./businessList.js";
 
 export const toolPages = [
   {
     to: "/tools",
     photoOf: "/about-us",
     label: ["All Tools", "جميع الأدوات"],
-    title: ["Free Planning and Design Tools", "أدوات مجانية للتخطيط والتصميم"],
+    title: ["All Free Online Tools for Qatar", "جميع الأدوات المجانية في قطر"],
     description: [
-      "Free online tools for homes and offices in Qatar: preview a custom product on your photo, calculate materials, measure and draw a floor plan.",
-      "أدوات مجانية للمنازل والمكاتب في قطر: معاينة المنتج على صورتك، وحساب المواد، والقياس، ورسم مخطط الغرفة.",
+      "Free online tools for people and companies in Qatar: jobs, forms, addresses, CVs, invoices, cheques, PDF, photos, 3D design and home planning.",
+      "أدوات مجانية للأفراد والشركات في قطر: وظائف ونماذج وعناوين وسير ذاتية وفواتير وشيكات وملفات PDF وصور وتصميم ثلاثي الأبعاد وتخطيط المنزل.",
     ],
   },
   {
@@ -350,6 +351,21 @@ export const toolPages = [
     ],
   },
   {
+    to: "/social-media-ads-manager-qatar",
+    steps: [
+      ["Add your campaigns, or open the sample to see how it works. Give each one a budget and dates.", "أضف حملاتك أو افتح المثال لترى طريقة العمل، وحدد ميزانية وتواريخ لكل حملة."],
+      ["Type the results every few days, or paste them from a file. See the cost of each message and which campaign to stop.", "اكتب النتائج كل بضعة أيام أو الصقها من ملف، وشاهد تكلفة كل رسالة وأي حملة توقفها."],
+      ["Keep the people who wrote to you, answer them on WhatsApp, and send a finished report.", "احتفظ ببيانات من راسلك ورد عليهم عبر واتساب وأرسل تقريراً جاهزاً."],
+    ],
+    photoOf: "/online-ads-services-qatar",
+    label: ["Social Media Ads Manager", "مدير إعلانات التواصل الاجتماعي"],
+    title: ["Social Media Ads Manager: Free Online Tool", "مدير إعلانات التواصل الاجتماعي: أداة مجانية"],
+    description: [
+      "Plan ad campaigns, budgets and posts, follow the cost of every lead, answer customers on WhatsApp and print a report. Free, in Arabic and English.",
+      "خطط حملاتك وميزانياتك ومنشوراتك وتابع تكلفة كل عميل ورد عبر واتساب واطبع تقريراً. مجاناً بالعربية والإنجليزية.",
+    ],
+  },
+  {
     to: "/social-media-ads-maker-qatar",
     steps: [
       ["Type a few keywords: what you sell, the offer and your shop name.", "اكتب بضع كلمات: ما تبيعه والعرض واسم محلك."],
@@ -439,14 +455,150 @@ export const toolPages = [
       "اكتب كلمات واحصل على صياغة جاهزة للعروض والتهاني والإعلانات بالعربية والإنجليزية، مع رموز تعبيرية وصورة رمزية وبطاقة مصورة.",
     ],
   },
+  {
+    to: "/qatar-map-places-visited",
+    steps: [
+      ["Choose a type, such as shopping, mosques, historical or tourist places. Its colour fills the map by itself.", "اختر نوعاً مثل التسوق أو المساجد أو الأماكن التاريخية أو السياحية، فيمتلئ لونه على الخريطة تلقائياً."],
+      ["Or choose an area, a single place in the list, or tap the map. Add your own places too.", "أو اختر منطقة أو مكاناً واحداً من القائمة أو اضغط على الخريطة، وأضف أماكنك الخاصة."],
+      ["Share the picture on Instagram, Facebook, TikTok or WhatsApp, or send a link that opens your map.", "شارك الصورة على إنستغرام أو فيسبوك أو تيك توك أو واتساب، أو أرسل رابطاً يفتح خريطتك."],
+    ],
+    photoOf: "/contact",
+    label: ["My Map of Qatar", "خريطتي في قطر"],
+    title: ["My Map of Qatar: Places Visited and To Visit", "خريطتي في قطر: أماكن زرتها وأريد زيارتها"],
+    description: ["Choose shopping, mosques, historical, tourist places or an area name, and the map of Qatar colours itself. Share it on any social app. Free.", "اختر التسوق أو المساجد أو الأماكن التاريخية والسياحية أو اسم منطقة فتتلون خريطة قطر تلقائياً. شاركها على أي تطبيق. مجاناً."],
+  },
+  {
+    to: "/address-finder-qatar",
+    steps: [
+      ["Type the zone, street and building number from the blue plate, or press “My address now”.", "اكتب رقم المنطقة والشارع والمبنى من اللوحة الزرقاء، أو اضغط «عنواني الآن»."],
+      ["See the building on the map and open directions in Google Maps, Waze or Apple Maps.", "شاهد المبنى على الخريطة وافتح الاتجاهات في خرائط جوجل أو Waze أو خرائط Apple."],
+      ["Send it on WhatsApp, or save a card with a QR code for guests and drivers.", "أرسله عبر واتساب أو احفظ بطاقة برمز QR للضيوف والسائقين."],
+    ],
+    photoOf: "/contact",
+    label: ["Address Finder", "الباحث عن العناوين"],
+    title: ["Find an Address in Qatar: Zone, Street, Building", "ابحث عن عنوان في قطر: المنطقة والشارع والمبنى"],
+    description: ["Turn zone, street and building numbers into a map location, or find the address of the place where you stand. Send it on WhatsApp or print a QR card.", "حوّل رقم المنطقة والشارع والمبنى إلى موقع على الخريطة، أو اعرف عنوان مكانك الآن. أرسله عبر واتساب أو اطبع بطاقة QR."],
+  },
+  {
+    to: "/jobs-careers-qatar",
+    steps: [
+      ["Search by company or kind of work. The button takes you straight to the company's own website.", "ابحث باسم الشركة أو المجال، والزر ينقلك مباشرة إلى موقع الشركة نفسها."],
+      ["Let the page write your application message in English or Arabic, and attach your CV.", "دع الصفحة تكتب رسالة التقديم بالعربية أو الإنجليزية وأرفق سيرتك الذاتية."],
+      ["Need help? Our typing center makes your CV and fills in the form with you.", "تحتاج إلى مساعدة؟ مركز الطباعة لدينا يعد سيرتك ويملأ الطلب معك."],
+    ],
+    photoOf: "/group-work-qatar",
+    label: ["Jobs in Qatar", "وظائف قطر"],
+    title: ["Jobs in Qatar: 600+ Employers to Apply To", "وظائف في قطر: أكثر من 600 جهة عمل"],
+    description: ["Find employers in Qatar by name or sector, go straight to their own website to apply, or let our typing center help you.", "ابحث عن جهات العمل في قطر بالاسم أو المجال، وانتقل مباشرة إلى موقعها للتقديم، أو دع مركز الطباعة لدينا يساعدك."],
+  },
+  {
+    to: "/official-forms-links-qatar",
+    steps: [
+      ["Type what you need, such as health card, change of employer or a bank's name.", "اكتب ما تحتاجه مثل البطاقة الصحية أو تغيير جهة العمل أو اسم البنك."],
+      ["Open the form or service on the official website.", "افتح النموذج أو الخدمة في الموقع الرسمي."],
+      ["Tap the star to keep the ones you use, and send your list on WhatsApp.", "اضغط النجمة لحفظ ما تستخدمه وأرسل قائمتك عبر واتساب."],
+    ],
+    photoOf: "/government-services-qatar",
+    label: ["Forms and Links", "نماذج وروابط"],
+    title: ["Where to Find Forms in Qatar: Government and Banks", "أين تجد النماذج في قطر: الحكومة والبنوك"],
+    description: ["Government, bank, electricity, health, labour and company forms in Qatar, in one list. Every link opens the official website.", "نماذج الحكومة والبنوك والكهرباء والصحة والعمل والشركات في قطر في قائمة واحدة، وكل رابط يفتح الموقع الرسمي."],
+  },
+  {
+    to: "/free-help-qatar",
+    photoOf: "/contact",
+    label: ["Free Help in Qatar", "خدمات مجانية في قطر"],
+    title: ["Free Help for Everyone in Qatar", "خدمات مجانية للجميع في قطر"],
+    description: ["Jobs, forms, addresses, important numbers, renewal reminders, currency, CVs and more. Free from Ehan Tech in Doha, with no sign-up.", "وظائف ونماذج وعناوين وأرقام مهمة وتذكير بالتجديد وعملات وسير ذاتية والمزيد. مجاناً من إيهان تيك في الدوحة ودون تسجيل."],
+  },
+  {
+    to: "/important-numbers-qatar",
+    steps: [
+      ["Tap a number to call it.", "اضغط على الرقم للاتصال به."],
+      ["Press “Add all to my phone” to keep the whole list in your contacts.", "اضغط «أضف الكل إلى هاتفي» لحفظ القائمة في جهات الاتصال."],
+      ["Send the list to family, staff or a driver on WhatsApp.", "أرسل القائمة إلى العائلة أو الموظفين أو السائق عبر واتساب."],
+    ],
+    photoOf: "/contact",
+    label: ["Important Numbers", "أرقام مهمة"],
+    title: ["Important Phone Numbers in Qatar", "أرقام الهاتف المهمة في قطر"],
+    description: ["Police, ambulance, hospitals, electricity, roads, labour, taxi and metro numbers in Qatar. Tap to call, or add them all to your phone.", "أرقام الشرطة والإسعاف والمستشفيات والكهرباء والطرق والعمل والتاكسي والمترو في قطر. اضغط للاتصال أو أضفها كلها إلى هاتفك."],
+  },
+  {
+    to: "/renewal-reminders-qatar",
+    steps: [
+      ["Choose the paper and type its end date.", "اختر الوثيقة واكتب تاريخ انتهائها."],
+      ["See how many days are left: green is good, orange means renew now.", "شاهد الأيام المتبقية: الأخضر سارٍ والبرتقالي يعني جدّد الآن."],
+      ["Add the dates to your phone calendar. It reminds you 30 days and 7 days before.", "أضف التواريخ إلى تقويم هاتفك ليذكّرك قبل 30 يوماً و7 أيام."],
+    ],
+    photoOf: "/government-services-qatar",
+    label: ["Renewal Reminders", "تذكير بمواعيد التجديد"],
+    title: ["QID, Passport and Car Renewal Reminders in Qatar", "تذكير بتجديد الإقامة والجواز والاستمارة في قطر"],
+    description: ["Keep the end dates of your QID, passport, licence, Istimara and rental contract in one list, and add alarms to your phone calendar. Free.", "احتفظ بتواريخ انتهاء البطاقة والجواز والرخصة والاستمارة وعقد الإيجار في قائمة واحدة، وأضف تنبيهات إلى تقويم هاتفك. مجاناً."],
+  },
+  {
+    to: "/currency-converter-qatar",
+    steps: [
+      ["Type the amount.", "اكتب المبلغ."],
+      ["Choose the two currencies, or tap one in the list.", "اختر العملتين أو اضغط على عملة في القائمة."],
+      ["Compare with the rate your exchange house offers before you send money.", "قارن بالسعر الذي يعرضه محل الصرافة قبل إرسال المال."],
+    ],
+    photoOf: "/contact",
+    label: ["Currency Converter", "محوّل العملات"],
+    title: ["Qatari Riyal Rate Today: Currency Converter", "سعر الريال القطري اليوم: محوّل العملات"],
+    description: ["Convert Qatari riyals to Indian, Pakistani, Nepali and Sri Lankan rupees, taka, pesos, pounds, dollars and 160 other currencies. Updated once a day.", "حوّل الريال القطري إلى الروبية والتاكا والبيزو والجنيه والدولار وأكثر من 160 عملة. تحديث يومي."],
+  },
+  {
+    to: "/new-in-qatar-checklist",
+    steps: [
+      ["Read the steps from top to bottom.", "اقرأ الخطوات من الأعلى إلى الأسفل."],
+      ["Tick what is done. Your browser remembers it.", "ضع علامة على ما أنجزته ويتذكره متصفحك."],
+      ["Open the link beside a step for the form, the tool or our help.", "افتح الرابط بجانب كل خطوة للوصول إلى النموذج أو الأداة أو مساعدتنا."],
+    ],
+    photoOf: "/moi-services-qatar",
+    label: ["New in Qatar Checklist", "قائمة القادم الجديد"],
+    title: ["New in Qatar? Your First Steps Checklist", "جديد في قطر؟ قائمة خطواتك الأولى"],
+    description: ["What to do in your first weeks in Qatar: SIM card, medical, QID, National Address, bank, flat, health card and licence. Tick each step as you finish.", "ماذا تفعل في أسابيعك الأولى في قطر: الشريحة والفحص الطبي والبطاقة والعنوان الوطني والبنك والسكن والبطاقة الصحية والرخصة. ضع علامة على كل خطوة."],
+  },
+  {
+    to: "/home-check-qatar",
+    steps: [
+      ["Walk through the home and press “Good” or “To repair” for each item.", "تجوّل في المنزل واضغط «سليم» أو «يحتاج إصلاحاً» لكل بند."],
+      ["Write what is wrong and add photos.", "اكتب المشكلة وأضف صوراً."],
+      ["Save the PDF, sign it with the other side, and ask us for a repair price if you like.", "احفظ ملف PDF ووقّعه مع الطرف الآخر، واطلب منا سعر الإصلاح إن أردت."],
+    ],
+    photoOf: "/building-maintenance-qatar",
+    label: ["Home Check Report", "تقرير فحص المنزل"],
+    title: ["Flat and Villa Check Before You Move, with PDF Report", "فحص الشقة أو الفيلا قبل الانتقال مع تقرير PDF"],
+    description: ["Check a flat or villa before you move in or out: walls, AC, water, electricity and doors. Add photos and save a report for the landlord and tenant.", "افحص الشقة أو الفيلا قبل الاستلام أو التسليم: الجدران والمكيف والماء والكهرباء والأبواب. أضف صوراً واحفظ تقريراً للمالك والمستأجر."],
+  },
 ];
 
 /** The tools menu, in groups. */
 export const toolGroups = [
+  { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/jobs-careers-qatar", "/official-forms-links-qatar", "/address-finder-qatar", "/important-numbers-qatar", "/renewal-reminders-qatar", "/currency-converter-qatar", "/new-in-qatar-checklist", "/home-check-qatar", "/qatar-map-places-visited", "/free-help-qatar"] },
   { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar", "/colour-finder-qatar", "/work-schedule-planner-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
   { label: ["Office documents", "المستندات"], tools: ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
-  { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
+  { label: ["Text, language and ads", "النصوص واللغات والإعلانات"], tools: ["/social-media-ads-manager-qatar", "/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/language-converter-qatar", "/text-avatar-maker-qatar"] },
+];
+
+/** The free help shown in the line under the header, on every page: [address, short name]. */
+export const quickHelp = [
+  ["/jobs-careers-qatar", ["Jobs", "وظائف"]],
+  ["/official-forms-links-qatar", ["Forms", "نماذج"]],
+  ["/address-finder-qatar", ["Find an address", "ابحث عن عنوان"]],
+  ["/important-numbers-qatar", ["Important numbers", "أرقام مهمة"]],
+  ["/renewal-reminders-qatar", ["Renewal reminders", "تذكير التجديد"]],
+  ["/currency-converter-qatar", ["Currency", "عملات"]],
+  ["/cv-maker-qatar", ["CV maker", "سيرة ذاتية"]],
+  ["/qatar-map-places-visited", ["Map of Qatar", "خريطة قطر"]],
+];
+
+/** Everything on the free help page, by what people come for. */
+export const helpGroups = [
+  { label: ["Work and papers", "العمل والأوراق"], tools: ["/jobs-careers-qatar", "/cv-maker-qatar", "/official-forms-links-qatar", "/letter-maker-qatar", "/renewal-reminders-qatar", "/passport-photo-maker-qatar"] },
+  { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/address-finder-qatar", "/important-numbers-qatar", "/new-in-qatar-checklist", "/currency-converter-qatar", "/qatar-map-places-visited", "/daily-calculators-qatar"] },
+  { label: ["Your home", "منزلك"], tools: ["/home-check-qatar", "/redesign-photo-qatar", "/home-design-3d-qatar", "/material-calculator-qatar", "/colour-finder-qatar", "/measuring-tools-qatar"] },
+  { label: ["Your business", "عملك"], tools: ["/quotation-invoice-receipt-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar", "/social-media-ads-manager-qatar", "/pdf-editor-qatar", "/language-converter-qatar"] },
 ];
 
 /** The papers the document maker can make: address part (#…) and name. */
@@ -476,12 +628,12 @@ const office = ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/cv-maker-qat
 const pictures = ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
 export const relatedTools = {
   "/typing-printing-studio-qatar": [...office.slice(0, 3), ...pictures],
-  "/typing-center-qatar": [...office, "/passport-photo-maker-qatar"],
+  "/typing-center-qatar": ["/official-forms-links-qatar", "/jobs-careers-qatar", ...office, "/passport-photo-maker-qatar"],
   "/printing-services-qatar": ["/print-design-quotation-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", ...pictures, "/text-qr-barcode-tools-qatar", "/quotation-invoice-receipt-maker-qatar"],
   "/photo-studio-qatar": pictures,
-  "/digital-marketing-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
-  "/online-ads-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
-  "/digital-services-qatar": ["/social-media-ads-maker-qatar", "/text-avatar-maker-qatar"],
+  "/group-work-qatar": ["/work-schedule-planner-qatar", "/material-calculator-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar"],
+  ...Object.fromEntries(businessGroup("digital").map((d) => [d.to, ["/social-media-ads-manager-qatar", "/social-media-ads-maker-qatar", "/text-qr-barcode-tools-qatar", "/text-avatar-maker-qatar"]])),
+  ...Object.fromEntries(businessGroup("government").map((d) => [d.to, ["/official-forms-links-qatar", "/letter-maker-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", "/language-converter-qatar", "/passport-photo-maker-qatar", "/image-resize-pdf-tools-qatar", "/salary-slip-wps-qatar"]])),
   ...Object.fromEntries(["/construction-maintenance-qatar", "/construction-work-qatar", "/villa-renovation-qatar", "/office-renovation-qatar", "/building-maintenance-qatar", "/flooring-interior-qatar", "/furniture-qatar", "/home-furniture-qatar", "/office-furniture-qatar", "/wardrobes-cabinets-qatar", ...furniturePages.map((f) => f.to)].map((to) => [to, ["/home-design-3d-qatar", "/redesign-photo-qatar", "/3d-model-maker-qatar", "/floor-plan-drawing-qatar", "/material-calculator-qatar", "/work-schedule-planner-qatar"]])),
 };
 
@@ -516,6 +668,10 @@ export const serviceTools = {
   "/wooden-doors-qatar": ["fit"],
   "/epoxy-flooring-qatar": ["floor", "floor", "planks"],
   "/steel-structures-qatar": ["shade", "shade", "canopy"],
+  "/welding-fabrication-qatar": ["bars", "gate", "bars"],
+  "/stainless-steel-fabrication-qatar": ["bars", "railing", "bars"],
+  "/metal-doors-window-grills-qatar": ["bars", "gate", "solid"],
+  "/welding-repair-qatar": ["manpower"],
   "/window-film-qatar": ["glass"],
   "/landscaping-artificial-grass-qatar": ["fit", "sofa", "majlis"],
   "/sign-boards-qatar": ["print", "print", "banner"],
@@ -590,10 +746,10 @@ export const serviceTools = {
   "/office-cleaning-qatar": ["cleaning"],
   "/deep-cleaning-qatar": ["cleaning"],
   "/villa-cleaning-qatar": ["cleaning"],
-  // Manpower
-  "/manpower-supply-qatar": ["manpower"],
-  "/general-labor-supply-qatar": ["manpower"],
-  "/skilled-workers-qatar": ["manpower"],
+  // Group work
+  "/group-work-qatar": ["manpower"],
+  "/general-work-team-qatar": ["manpower"],
+  "/skilled-work-team-qatar": ["manpower"],
   "/carpenters-qatar": ["manpower", "kitchen", "straight"],
   "/electricians-qatar": ["electric"],
   "/plumbers-qatar": ["water"],
@@ -605,12 +761,12 @@ export const serviceTools = {
   "/kiosk-fabrication-qatar": ["print", "booth", "kiosk"],
   "/wedding-decoration-qatar": ["guests", "booth", "wedding"],
   "/stage-setup-qatar": ["guests", "booth", "stage"],
-  // Digital
-  "/digital-services-qatar": ["ads", "digital", "website"],
+  // Digital, government and company papers
+  ...Object.fromEntries(businessGroup("digital").map((d) => [d.to, ["ads"]])),
+  ...Object.fromEntries(businessGroup("government").map((d) => [d.to, ["order"]])),
   "/website-development-qatar": ["ads", "digital", "website"],
-  "/digital-marketing-qatar": ["ads", "digital", "post"],
-  "/seo-services-qatar": ["ads"],
-  "/online-ads-services-qatar": ["ads", "digital", "post"],
+  "/online-store-qatar": ["ads", "digital", "website"],
+  "/social-media-management-qatar": ["ads", "digital", "post"],
   // Shops
   "/mobile-computer-qatar": ["order", "digital", "case"],
   "/mobile-accessories-shop-qatar": ["order", "digital", "case"],

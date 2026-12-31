@@ -1,8 +1,9 @@
 import { lazy } from "react";
-import { createBrowserRouter } from "react-router-dom";
+import { Navigate, createBrowserRouter } from "react-router-dom";
 import { basename } from "../i18n";
 import { toolPages } from "../data/tools";
 import { furniturePages } from "../data/furniturePages";
+import { businessPages } from "../data/businessList";
 
 /** A page that downloads when it is first needed. `preload` starts that early (see prefetch.js). */
 const page = (load) => Object.assign(lazy(load), { preload: load });
@@ -137,7 +138,7 @@ const Deep_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/
 const Villa_Cleaning = page(() => import("../pages/products/Hospitality_Cleaning/Villa_Cleaning"));
 
 // ============================================================================
-// 09. MANPOWER SUPPLY DIVISION
+// 09. GROUP WORK DIVISION
 // ============================================================================
 const Manpower_Supply = page(() => import("../pages/products/Manpower_Supply/Manpower_Supply"));
 const General_Labor_Supply = page(() => import("../pages/products/Manpower_Supply/General_Labor_Supply"));
@@ -158,13 +159,9 @@ const Wedding_Decoration = page(() => import("../pages/products/Events_Exhibitio
 const Stage_Setup = page(() => import("../pages/products/Events_Exhibitions/Stage_Setup"));
 
 // ============================================================================
-// 11. DIGITAL SERVICES DIVISION
+// 11. DIGITAL SERVICES, GOVERNMENT AND COMPANY PAPERS
 // ============================================================================
-const Digital_Services = page(() => import("../pages/products/Digital_Services/Digital_Services"));
-const Website_Development = page(() => import("../pages/products/Digital_Services/Website_Development"));
-const Digital_Marketing = page(() => import("../pages/products/Digital_Services/Digital_Marketing"));
-const SEO_Services = page(() => import("../pages/products/Digital_Services/SEO_Services"));
-const Online_Ads_Services = page(() => import("../pages/products/Digital_Services/Online_Ads_Services"));
+const BusinessPage = page(() => import("../pages/products/Business/BusinessPage"));
 const Tents_Outdoor_Works = page(() => import("../pages/products/Tents_Outdoor_Works/Tents_Outdoor_Works"));
 
 
@@ -290,10 +287,14 @@ const router = createBrowserRouter([
       { path: "/deep-cleaning-qatar", element: <Deep_Cleaning /> },
       { path: "/villa-cleaning-qatar", element: <Villa_Cleaning /> },
 
-      // --- MANPOWER SUPPLY ---
-      { path: "/manpower-supply-qatar", element: <Manpower_Supply /> },
-      { path: "/general-labor-supply-qatar", element: <General_Labor_Supply /> },
-      { path: "/skilled-workers-qatar", element: <Skilled_Workers /> },
+      // --- GROUP WORK --- (the old addresses forward to the new ones)
+      { path: "/manpower-supply-qatar", element: <Navigate to="/group-work-qatar" replace /> },
+      { path: "/general-labor-supply-qatar", element: <Navigate to="/general-work-team-qatar" replace /> },
+      { path: "/skilled-workers-qatar", element: <Navigate to="/skilled-work-team-qatar" replace /> },
+      { path: "/blog/hiring-general-labour-qatar", element: <Navigate to="/blog/group-work-job-checklist" replace /> },
+      { path: "/group-work-qatar", element: <Manpower_Supply /> },
+      { path: "/general-work-team-qatar", element: <General_Labor_Supply /> },
+      { path: "/skilled-work-team-qatar", element: <Skilled_Workers /> },
       { path: "/carpenters-qatar", element: <Carpenters /> },
       { path: "/electricians-qatar", element: <Electricians /> }, // Removed the duplicate that existed in your previous code
       { path: "/painters-qatar", element: <Painters /> },
@@ -307,12 +308,8 @@ const router = createBrowserRouter([
       { path: "/wedding-decoration-qatar", element: <Wedding_Decoration /> },
       { path: "/stage-setup-qatar", element: <Stage_Setup /> },
 
-      // --- DIGITAL SERVICES ---
-      { path: "/digital-services-qatar", element: <Digital_Services /> },
-      { path: "/website-development-qatar", element: <Website_Development /> },
-      { path: "/digital-marketing-qatar", element: <Digital_Marketing /> },
-      { path: "/online-ads-services-qatar", element: <Online_Ads_Services /> },
-      { path: "/seo-services-qatar", element: <SEO_Services /> },
+      // --- DIGITAL SERVICES, GOVERNMENT AND COMPANY PAPERS ---
+      ...businessPages.map(({ to }) => ({ path: to, element: <BusinessPage /> })),
 
       // Retail & business services
       { path: "/mobile-computer-qatar", element: <RetailServicePage slug="mobile-computer-qatar" /> },

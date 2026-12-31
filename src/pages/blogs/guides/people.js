@@ -45,26 +45,26 @@ export default {
       [["What harms marble?", "ما الذي يضر الرخام؟"], ["Vinegar, lemon and toilet cleaner. Use neutral soap only.", "الخل والليمون ومنظف المراحيض. استخدم صابوناً متعادلاً فقط."]],
     ],
   },
-  "hiring-general-labour-qatar": {
+  "group-work-job-checklist": {
     parts: [
-      { heading: ["Describe the job exactly", "صف العمل بدقة"], text: [["\"Six workers for loading, ten days, ground floor, boxes up to 25 kg\" gets the right people. \"Some helpers\" does not. Say if work is outdoors or at height, because that changes training and equipment.", "عبارة ستة عمال للتحميل لعشرة أيام في الطابق الأرضي وصناديق حتى 25 كغ تجلب المناسبين، أما بعض المساعدين فلا. واذكر إن كان العمل خارجياً أو على ارتفاع فهذا يغير التدريب والمعدات."]] },
-      { heading: ["Papers and hours", "الأوراق والساعات"], text: [["Workers must be allowed to work for you. Ask the supplier for valid IDs and the right permits. Agree the hours, rest, overtime and Friday work in writing. In summer, outdoor work stops around midday.", "يجب أن يكون للعمال الحق في العمل لديك. اطلب من المورد بطاقات سارية وتصاريح صحيحة. واتفق كتابياً على الساعات والراحة والإضافي والجمعة. وفي الصيف يتوقف العمل الخارجي ظهراً."]] },
-      { heading: ["Safety on day one", "السلامة من اليوم الأول"], text: [["Helmet, shoes, gloves, water and shade are part of the job, not extras. Ten minutes to show the site, the exits and the first-aid box prevents most accidents.", "الخوذة والحذاء والقفازات والماء والظل جزء من العمل لا إضافات. وعشر دقائق لشرح الموقع والمخارج وصندوق الإسعاف تمنع معظم الحوادث."]] },
+      { heading: ["Describe the result", "صف النتيجة"], text: [["Say what should be finished, not how many people you want: \"Move an office of ten desks from Najma to Lusail, desks assembled again by Saturday.\" Send photos of both places, and mention stairs, lifts and anything heavy.", "اذكر ما يجب إنجازه لا عدد الأشخاص: نقل مكتب من عشر طاولات من نجمة إلى لوسيل وتركيبها قبل السبت. وأرسل صوراً للمكانين واذكر الدرج والمصعد والأشياء الثقيلة."]] },
+      { heading: ["One price, one person in charge", "سعر واحد ومسؤول واحد"], text: [["Ask for a written price for the whole job and what it covers: transport, tools, waste and cleaning after. The company's team leader runs the work. You speak to one person, not to the whole team.", "اطلب سعراً مكتوباً للعمل كله وما يشمله: النقل والأدوات والمخلفات والتنظيف بعده. قائد فريق الشركة يدير العمل، وتتحدث أنت مع شخص واحد."]] },
+      { heading: ["Hours and safety", "الساعات والسلامة"], text: [["Agree the days and hours, and ask your building about lift bookings and quiet times. Plan outdoor work in summer for the early morning, and check the midday rules of the Ministry of Labour.", "اتفق على الأيام والساعات واسأل إدارة المبنى عن حجز المصعد وأوقات الهدوء. وخطط للعمل الخارجي في الصيف في الصباح الباكر وراجع قواعد وزارة العمل لوقت الظهيرة."]] },
     ],
     asked: [
-      [["Who pays for transport and food?", "من يدفع النقل والطعام؟"], ["Decide before the first day and write it in the order.", "حددوا ذلك قبل اليوم الأول واكتبوه في الطلب."]],
-      [["Can numbers change?", "هل يمكن تغيير العدد؟"], ["Usually with a day or two of notice. Ask for the rule.", "غالباً بإشعار يوم أو يومين. اسأل عن القاعدة."]],
+      [["When do I pay?", "متى أدفع؟"], ["As written on the quotation. Look at the finished work with the team leader first.", "حسب المكتوب في عرض السعر، وافحص العمل المنجز مع قائد الفريق أولاً."]],
+      [["What if the job grows?", "ماذا لو زاد العمل؟"], ["Ask for the extra price in writing before the extra work starts.", "اطلب سعر الإضافة كتابياً قبل أن تبدأ."]],
     ],
   },
   "skilled-workers-how-to-test": {
     parts: [
       { heading: ["Ask to see, not to hear", "اطلب أن ترى لا أن تسمع"], text: [["Everyone says they have ten years of experience. Give a small real task: a square metre of tiles, a one-metre weld, a door lock. Watch how they measure and how they leave the place.", "الجميع يقول إن لديه عشر سنوات خبرة. أعطِ مهمة حقيقية صغيرة: متر مربع من البلاط أو لحام متر أو قفل باب. وراقب كيف يقيسون وكيف يتركون المكان."]] },
       { heading: ["Look at their tools", "انظر إلى أدواتهم"], text: [["Good tradesmen care for their tools and know what is missing. For welding, lifting and electrical work ask for certificates that are still valid.", "الحرفي الجيد يعتني بأدواته ويعرف ما ينقصه. وللحام والرفع والكهرباء اطلب شهادات سارية."]] },
-      { heading: ["Build the team", "كوّن الفريق"], text: [["One leader who speaks the workers' language and yours, two skilled people and one helper is a good small team. Agree what \"finished\" means with a sample that stays on site.", "قائد يتحدث لغة العمال ولغتك مع حرفيين ومساعد فريق صغير جيد. واتفقوا على معنى الإنجاز بعينة تبقى في الموقع."]] },
+      { heading: ["Build the team", "كوّن الفريق"], text: [["One leader who speaks the team's language and yours, two skilled people and one helper make a good small team. Agree what \"finished\" means with a sample that stays on site.", "قائد يتحدث لغة العمال ولغتك مع حرفيين ومساعد فريق صغير جيد. واتفقوا على معنى الإنجاز بعينة تبقى في الموقع."]] },
     ],
     asked: [
-      [["Daily rate or by the job?", "أجر يومي أم بالقطعة؟"], ["By the job when the drawing is clear, daily for repairs and changes.", "بالقطعة عند وضوح الرسم ويومي للإصلاحات والتغييرات."]],
-      [["What if the quality is poor?", "ماذا لو كانت الجودة ضعيفة؟"], ["Stop on the first day, show the sample and ask for a replacement in writing.", "أوقف العمل من اليوم الأول وأظهر العينة واطلب البديل كتابياً."]],
+      [["Price by the day or by the job?", "أجر يومي أم بالقطعة؟"], ["By the job when the drawing is clear, daily for repairs and changes.", "بالقطعة عند وضوح الرسم ويومي للإصلاحات والتغييرات."]],
+      [["What if the quality is poor?", "ماذا لو كانت الجودة ضعيفة؟"], ["Stop on the first day, show the sample and ask for the work to be corrected in writing.", "أوقف العمل من اليوم الأول وأظهر العينة واطلب تصحيح العمل كتابياً."]],
     ],
   },
   "when-to-call-a-carpenter": {

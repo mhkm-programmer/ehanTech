@@ -25,14 +25,18 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keywordsFor, seoPages, fullTitle } from "../src/data/seo.js";
 import { bannerSizes, getPageMedia } from "../src/data/media.js";
-import { navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
+import { mainServices, navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
 import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
 import { faqs } from "../src/data/faqs.js";
+import { employers, sectors } from "../src/data/employers.js";
+import { linkGroups } from "../src/data/officialLinks.js";
+import { kinds, places } from "../src/data/qatarMap.js";
+import { checkRooms, newcomerSteps, numberGroups } from "../src/data/helpData.js";
 import { articles, getArticleByPath, guidesFor } from "../src/data/articles.js";
 import { bodies } from "../src/pages/blogs/articleBodies.js";
 import { guideGroups } from "../src/data/guideList.js";
-import { getToolPage } from "../src/data/tools.js";
+import { getToolPage, helpGroups, quickHelp } from "../src/data/tools.js";
 import { gallery } from "../src/data/gallery.js";
 import { getPortfolioPage, portfolioPages, portfolioPath } from "../src/data/portfolio.js";
 import { privacy, terms } from "../src/data/legal.js";
@@ -40,6 +44,8 @@ import { updates } from "../src/data/updates.js";
 import { designGroups, designKeywords, designs, designsFor, getDesign, groupOf, similar, wordsAbout } from "../src/data/designs.js";
 import { getMakePage, makeFor, makePages } from "../src/data/makePages.js";
 import { getFurniturePage } from "../src/data/furniturePages.js";
+import { getBusinessPage } from "../src/data/businessList.js";
+import { businessWords, steps } from "../src/data/businessWords.js";
 import { workPhotos } from "../src/data/workPhotos.js";
 import { answersFor, neighbours } from "../src/data/serviceWords.js";
 
@@ -68,7 +74,7 @@ const toolFiles = importsIn(toolText, "src/pages/tools");
 const inManifest = (path) => path && Object.keys(manifest).find((key) => key.replace(/\.jsx?$/, "") === path.replace(/\.jsx?$/, ""));
 const filesOf = (key, found = new Set()) => { const one = manifest[key]; if (!one || one.isEntry || found.has(one.file)) return found; found.add(one.file); (one.imports || []).forEach((k) => filesOf(k, found)); return found; };
 const neededBy = (path) => {
-  const name = path.startsWith("/portfolio/") ? "PortfolioDetail" : path.startsWith("/blog/") ? "ArticlePage" : getDesign(path) ? "DesignPage" : getMakePage(path) ? "MakePage" : getFurniturePage(path) ? "FurniturePage" : getToolPage(path) ? "ToolPage" : routesText.match(new RegExp(`path: "${path}", element: <(\\w+)`))?.[1];
+  const name = path.startsWith("/portfolio/") ? "PortfolioDetail" : path.startsWith("/blog/") ? "ArticlePage" : getDesign(path) ? "DesignPage" : getMakePage(path) ? "MakePage" : getFurniturePage(path) ? "FurniturePage" : getBusinessPage(path) ? "BusinessPage" : getToolPage(path) ? "ToolPage" : routesText.match(new RegExp(`path: "${path}", element: <(\\w+)`))?.[1];
   const files = [inManifest(pageFiles[name])];
   const guide = path.startsWith("/blog/") && getArticleByPath(path);
   if (guide?.guide) files.push(inManifest(`src/pages/blogs/guides/${guide.group}.js`));
@@ -182,6 +188,7 @@ function structuredData(path, seo, media, lang) {
     about: { "@id": business["@id"] },
     inLanguage: lang,
   });
+  if (path === "/") graph.push({ "@type": "ItemList", name: i ? "روابط الموقع" : "Site links", itemListElement: [...mainServices.slice(0, 8).map((l) => [l.to, l.label]), ...quickHelp.slice(0, 4), ["/service", ["All services", "كل الخدمات"]], ["/contact", ["Contact us", "اتصل بنا"]]].map(([to, label], n) => ({ "@type": "SiteNavigationElement", position: n + 1, name: label[i], url: urlFor(to, lang) })) });
   if (path !== "/") {
     const design = getDesign(path);
     const here = design ? [...trail["/designs"], { name: design.name[i], path }] : [...(path.startsWith("/blog/") ? trail["/blog"] : portfolioPaths.has(path) ? trail["/portfolio"] : []), { name: seo.title, path }];
@@ -289,6 +296,8 @@ function picturesOf(path, lang) {
   if (getDesign(path)) design(getDesign(path));
   if (make) add(make.picture, `${make.label[i]}${comma}${place}`, i ? `${make.label[1]}، نموذج من إيهان تيك في الدوحة` : `${make.label[0]}, sample by Ehan Tech, Doha`);
   if (furniture) { add(`/photos/pages/${furniture.picture}.webp`, `${furniture.label[i]}${comma}${place}`, furniture.title[i]); furniture.types.forEach(([key]) => { const d = designs.find((q) => q.key === key); if (d) design(d); }); }
+  const business = getBusinessPage(path);
+  if (business) add(`/photos/pages/${business.picture}.webp`, `${business.label[i]}${comma}${place}`, business.title[i]);
   (workPhotos[path] || []).forEach((name) => galleryByName[name] && work(galleryByName[name]));
   if (path === "/gallery") gallery.forEach(work);
   const job = getPortfolioPage(path);
@@ -366,7 +375,16 @@ function bodyFor(path, seo, lang) {
   if (path === "/sitemap") parts.push(section(i ? "صمّم واطلب أونلاين" : "Design and order online", makeList(makePages)));
   const furniture = getFurniturePage(path);
   if (furniture) parts.push(section(furniture.heading[i], p(furniture.intro[i])), ...furniture.types.map(([, name, text]) => `<h3>${esc(name[i])}</h3>${p(text[i])}`), ...furniture.choose.map(([name, text]) => `<h3>${esc(name[i])}</h3>${p(text[i])}`));
-  const arabic = lang === "ar" && services[path];
+  const business = getBusinessPage(path);
+  if (business) {
+    const w = businessWords[path];
+    const list = (all) => all.map(([name, text]) => `<h3>${esc(name[i])}</h3>${p(text[i])}`).join("");
+    parts.push(section(w.heading[i], p(w.intro[i])), list([...(w.offers || []), ...(w.more?.list || [])]), section(i ? "كيف نعمل" : "How it goes", list(steps[business.group])));
+    if (w.bring) parts.push(section(i ? "ما الذي تحضره معك" : "What to bring", `<ul>${w.bring.map((b) => `<li>${esc(b[i])}</li>`).join("")}</ul>`));
+    if (w.links) parts.push(section(i ? "المواقع الرسمية" : "Official websites", `<ul>${w.links.map(([name, url]) => `<li><a href="${url}" rel="noopener">${esc(name[i])}</a></li>`).join("")}</ul>`));
+    parts.push(section(i ? "معلومات مفيدة" : "Good to know", list(w.good)));
+  }
+  const arabic = lang === "ar" && !business && services[path];
   if (arabic) parts.push(arabic.flat(Infinity).filter((text) => typeof text === "string" && text !== seo.description).map(p).join(""));
   if (division) parts.push(section(word(division.label, lang), links([division, ...division.items].filter((l) => l.to !== path))));
   if (path === "/" || path === "/service" || path === "/sitemap") for (const d of divisions) parts.push(section(word(d.label, lang), links([d, ...d.items])));
@@ -406,13 +424,21 @@ function bodyFor(path, seo, lang) {
   const guides = isService(path) ? guidesFor(path, divisions.find((d) => d.to === path)?.items.map((l) => l.to)) : [];
   if (guides.length) parts.push(section(i ? "أدلة" : "Guides", links(guides.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] })))));
   const tool = getToolPage(path);
+  if (path === "/jobs-careers-qatar") for (const [key, label] of Object.entries(sectors)) parts.push(section(label[i], p(employers.filter((e) => e.sector === key).map((e) => (i && e.ar) || e.name).join(i ? "، " : ", "))));
+  if (path === "/official-forms-links-qatar") for (const g of linkGroups) parts.push(section(g.label[i], `<ul>${g.items.map(([name, owner, , url]) => `<li><a href="${esc(url)}" rel="noopener">${esc(owner[i])}: ${esc(name[i])}</a></li>`).join("")}</ul>`));
+  if (path === "/important-numbers-qatar") for (const g of numberGroups) parts.push(section(g.label[i], `<ul>${g.items.map(([name, n, about]) => `<li><a href="tel:${n}">${esc(name[i])}: ${n}</a>. ${esc(about[i])}</li>`).join("")}</ul>`));
+  if (path === "/new-in-qatar-checklist") for (const g of newcomerSteps) parts.push(section(g.label[i], g.items.map(([, name, note]) => `<h3>${esc(name[i])}</h3>${p(note[i])}`).join("")));
+  if (path === "/home-check-qatar") for (const [, room, items] of checkRooms) parts.push(section(room[i], p(items.map(([, name]) => name[i]).join(i ? "، " : ", "))));
+  if (path === "/free-help-qatar" || path === "/") for (const g of helpGroups) parts.push(section(g.label[i], `<ul>${g.tools.map(getToolPage).map((x) => `<li><a href="${href(x.to)}">${esc(x.label[i])}</a>: ${esc(x.description[i])}</li>`).join("")}</ul>`));
+  if (path === "/qatar-map-places-visited") for (const [key, label] of Object.entries(kinds)) parts.push(section(label[i], p(places.filter((x) => x.kind === key).map((x) => x.name[i]).join(i ? "، " : ", "))));
   if (tool?.steps) parts.push(`<ol>${tool.steps.map((s) => `<li>${esc(s[i])}</li>`).join("")}</ol>`);
 
   // The same heading line and banner as the page itself, so it is there at once and stays put.
   return `<div id="root">
-    <style>.pre-top{height:36px;background:#3D0917}.pre-bar{height:72px;display:flex;align-items:center;gap:12px;padding:0 24px;max-width:1400px;margin:0 auto}.pre-bar img{width:48px;height:48px}.pre-hero{min-height:calc(100vh - 108px)}@media(max-width:1023px){.pre-top{display:none}.pre-bar{height:64px;padding:0 16px}.pre-bar img{width:40px;height:40px}.pre-hero{min-height:calc(100vh - 64px)}}</style>
+    <style>.pre-top{height:36px;background:#3D0917}.pre-bar{height:72px;display:flex;align-items:center;gap:12px;padding:0 24px;max-width:1400px;margin:0 auto}.pre-bar img{width:48px;height:48px}.pre-hero{min-height:calc(100vh - 108px)}@media(max-width:1279px){.pre-line{display:block!important}}@media(max-width:1023px){.pre-top{display:none}.pre-bar{height:64px;padding:0 16px}.pre-bar img{width:40px;height:40px}.pre-hero{min-height:calc(100vh - 112px)}}</style>
     <div class="pre-top"></div>
     <div class="bg-white"><a href="${href("/")}" class="pre-bar text-ink"><img src="${site.logo}" alt="" width="48" height="48" /><strong style="font-size:1.25rem">${esc(lang === "ar" ? "إيهان تيك" : site.shortName)}</strong></a></div>
+    <div class="bg-limestone pre-line" style="display:none;height:48px;overflow:hidden;white-space:nowrap;padding:12px 16px;border-bottom:1px solid #e5e7eb">${mainServices.map(({ to, label }) => `<a href="${href(to)}" style="margin-inline-end:20px">${esc(label[i])}</a>`).join("")}</div>
     <main>
       <div class="pre-hero" style="background:#8A1538;color:#fff;padding:56px 8% 60px">
         <h1 style="font-size:2.4rem;font-weight:700;line-height:1.15;max-width:34rem">${esc(seo.title)}</h1>
@@ -440,7 +466,7 @@ for (const [path, english, arabic] of pages) {
     [resolve(dist, "ar", file), arabicTemplate, arabic, "ar"],
   ]) {
     mkdirSync(dirname(target), { recursive: true });
-    writeFileSync(target, page.replace(/\s*<div id="loader"[\s\S]*?<\/svg>\s*<\/div>/, "").replace(blockRe, () => headFor(path, seo, lang)).replace(emptyRoot, () => bodyFor(path, seo, lang)));
+    writeFileSync(target, page.replace(/\s*<div id="loader"[^\n]*<\/div>/, "").replace(blockRe, () => headFor(path, seo, lang)).replace(emptyRoot, () => bodyFor(path, seo, lang)));
     written++;
   }
 }

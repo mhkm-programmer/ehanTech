@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { FaCheck, FaEnvelope, FaFacebookF, FaLink, FaLinkedinIn, FaPinterestP, FaTelegramPlane, FaTwitter, FaWhatsapp } from "react-icons/fa";
+import { FaCheck, FaEnvelope, FaFacebookF, FaLink, FaLinkedinIn, FaTwitter, FaWhatsapp } from "react-icons/fa";
 import { site } from "../../data/site";
 import { normalizePath } from "../../data/seo";
-import { getPageMedia } from "../../data/media";
 import { getLocalSeo, lang, pathIn, t } from "../../i18n";
 import { mailLink, sendMail } from "./contact";
 
@@ -15,18 +14,16 @@ const button = "inline-flex items-center justify-center gap-2.5 min-h-[50px] px-
 /** Pages that have a form of their own, or where asking would be in the way. */
 const without = new Set(["/contact", "/get-quotation-qatar", "/order-pictures", "/privacy-policy", "/terms"]);
 
-const copy = (text) => navigator.clipboard.writeText(text);
-
-/** Passes the page on. The last button gives a ready link for someone's own website. */
-const ShareRow = ({ url, title, picture }) => {
-  const [done, setDone] = useState("");
+/** Passes the page on. */
+const ShareRow = ({ url, title }) => {
+  const [done, setDone] = useState(false);
   const [u, x] = [encodeURIComponent(url), encodeURIComponent(title)];
   const places = [
     ["WhatsApp", FaWhatsapp, `https://wa.me/?text=${x}%0A${u}`], ["Facebook", FaFacebookF, `https://www.facebook.com/sharer/sharer.php?u=${u}`], ["X", FaTwitter, `https://twitter.com/intent/tweet?text=${x}&url=${u}`],
-    ["LinkedIn", FaLinkedinIn, `https://www.linkedin.com/sharing/share-offsite/?url=${u}`], ["Telegram", FaTelegramPlane, `https://t.me/share/url?url=${u}&text=${x}`], ["Pinterest", FaPinterestP, `https://pinterest.com/pin/create/button/?url=${u}&media=${encodeURIComponent(picture)}&description=${x}`],
+    ["LinkedIn", FaLinkedinIn, `https://www.linkedin.com/sharing/share-offsite/?url=${u}`],
     [t(["Email", "البريد"]), FaEnvelope, `mailto:?subject=${x}&body=${u}`],
   ];
-  const take = (kind, text) => copy(text).then(() => { setDone(kind); setTimeout(() => setDone(""), 2200); }, () => {});
+  const take = () => navigator.clipboard.writeText(url).then(() => { setDone(true); setTimeout(() => setDone(false), 2200); }, () => {});
   const small = "min-h-[44px] px-3.5 inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white text-sm font-semibold text-ink hover:border-maroon hover:text-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon";
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -34,8 +31,7 @@ const ShareRow = ({ url, title, picture }) => {
       {places.map(([name, Icon, href]) => (
         <a key={name} href={href} {...(href.startsWith("http") && { target: "_blank", rel: "noopener noreferrer" })} aria-label={t([`Share on ${name}`, `شارك عبر ${name}`])} title={name} className="w-11 h-11 grid place-items-center rounded-md border border-gray-300 bg-white text-gray-700 hover:bg-maroon hover:border-maroon hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon"><Icon size={16} aria-hidden="true" /></a>
       ))}
-      <button type="button" onClick={() => take("link", url)} className={small}>{done === "link" ? <FaCheck size={13} aria-hidden="true" /> : <FaLink size={13} aria-hidden="true" />} {done === "link" ? t(["Copied", "تم النسخ"]) : t(["Copy link", "انسخ الرابط"])}</button>
-      <button type="button" onClick={() => take("html", `<a href="${url}">${title.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</a>`)} className={small}>{done === "html" ? t(["Copied", "تم النسخ"]) : t(["Copy link for your website", "انسخ رابطاً لموقعك"])}</button>
+      <button type="button" onClick={take} className={small}>{done ? <FaCheck size={13} aria-hidden="true" /> : <FaLink size={13} aria-hidden="true" />} {done ? t(["Copied", "تم النسخ"]) : t(["Copy link", "انسخ الرابط"])}</button>
     </div>
   );
 };
@@ -79,9 +75,9 @@ const QuickEnquiry = () => {
   if (path === "/order-pictures") return null;
   return (
     <section aria-label={t(["Ask us and share", "اسألنا وشارك"])} className="bg-limestone border-t border-gray-200 -mb-16 md:-mb-24">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 md:py-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 md:py-14">
         {!without.has(path) && (
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-14 pb-10 mb-8 border-b border-gray-300">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-14 pb-8 mb-6 border-b border-gray-300">
             <div className="lg:col-span-5">
               <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(["Ask us now", "اسألنا الآن"])}</h2>
               <p className="mt-3 text-lg text-gray-700 leading-relaxed">{about ? t([`Tell us what you need for ${about}. Send it on WhatsApp or by email from here.`, `أخبرنا بما تحتاجه بخصوص ${about}، وأرسله من هنا على واتساب أو بالبريد.`]) : t(["Tell us what you need. Send it on WhatsApp or by email from here.", "أخبرنا بما تحتاجه، وأرسله من هنا على واتساب أو بالبريد."])}</p>
@@ -109,7 +105,7 @@ const QuickEnquiry = () => {
             </form>
           </div>
         )}
-        <ShareRow url={url} title={`${title} | ${t([site.shortName, "إيهان تيك"])}`} picture={getPageMedia(path).share} />
+        <ShareRow url={url} title={`${title} | ${t([site.shortName, "إيهان تيك"])}`} />
       </div>
     </section>
   );

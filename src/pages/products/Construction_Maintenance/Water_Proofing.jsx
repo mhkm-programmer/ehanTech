@@ -22,7 +22,7 @@ const Water_Proofing = () => {
             secondButtonLink: "#services",
           },
           {
-            tag: "Leak-Free Guaranteed • 10-Year Warranty",
+            tag: "Inspection first • Written quotation",
             title: "Complete Water<br/><span class='text-[#fbe29f]'>Protection Systems</span>",
             subtitle: "Liquid membrane, sheet membrane, epoxy coating, crack injection & drainage systems — engineered for Qatar's harsh climate.",
             bg: "bg-gradient-to-br from-[#0b0c10] to-[#1a1c23]",
@@ -34,7 +34,7 @@ const Water_Proofing = () => {
           {
             tag: "Free site visit • Written quotation",
             title: "Emergency Leak<br/><span class='text-[#fbe29f]'>Repair Services</span>",
-            subtitle: "Swimming pools, balconies, water tanks, foundations, retaining walls — we detect, repair and prevent water ingress permanently.",
+            subtitle: "Swimming pools, balconies, water tanks, foundations, retaining walls — we detect, repair and help to keep water out.",
             bg: "bg-gradient-to-br from-maroon-dark to-maroon",
             buttonText: "Book Free Inspection",
             buttonLink: "https://wa.me/97450755702",

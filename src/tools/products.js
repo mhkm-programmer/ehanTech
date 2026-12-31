@@ -850,7 +850,7 @@ export const products = {
     styles: [["wave", ["Wave curtains", "ستائر ويفي"]], ["sheer", ["Sheer with side panels", "شيفون مع جوانب"]], ["tied", ["Tied back", "ستائر مربوطة"]], ["roller", ["Roller blind", "رول"]], ["venetian", ["Venetian blind", "ستائر معدنية"]], ["vertical", ["Vertical blind", "ستائر عمودية"]]],
   },
   wardrobe: {
-    label: ["Wardrobes", "خزائن الملابس"], kind: "object", scene: "room", size: [300, 240], depth: 60, at: [0.5, 0.79], k: 1.8, colors: colors.wood, ground: true, choices: joineryChoices, draw: drawJoinery("wardrobe"), grid: cellKinds.wardrobe, cellsInside: true, stack: true,
+    label: ["Wardrobes", "خزائن الملابس"], kind: "object", scene: "bedroom", size: [300, 240], depth: 60, at: [0.5, 0.79], k: 1.8, colors: colors.wood, ground: true, choices: joineryChoices, draw: drawJoinery("wardrobe"), grid: cellKinds.wardrobe, cellsInside: true, stack: true,
     styles: [["hinged", ["Hinged doors", "أبواب مفصلية"]], ["sliding", ["Sliding with mirror", "أبواب منزلقة مع مرآة"]], ["open", ["With open shelves", "مع رفوف مفتوحة"]]],
   },
   cabinet: {
@@ -868,7 +868,7 @@ export const products = {
     styleSize: { floating: [260, 210], stand: [200, 52] }, styleDepth: { floating: 40, stand: 42 },
   },
   kitchen: {
-    label: ["Kitchen cabinets", "خزائن المطبخ"], kind: "object", scene: "room", size: [420, 240], depth: 60, at: [0.5, 0.79], k: 1.9, colors: joineryColors, ground: true, choices: joineryChoices, draw: drawJoinery("kitchen"), grid: cellKinds.kitchen, cellsInside: true, stack: true,
+    label: ["Kitchen cabinets", "خزائن المطبخ"], kind: "object", scene: "kitchen", size: [420, 240], depth: 60, at: [0.5, 0.79], k: 1.9, colors: joineryColors, ground: true, choices: joineryChoices, draw: drawJoinery("kitchen"), grid: cellKinds.kitchen, cellsInside: true, stack: true,
     second: { label: ["Worktop colour", "لون سطح العمل"], colors: stone },
     styles: [["straight", ["One wall", "جدار واحد"]], ["tall", ["With tall units and oven", "مع خزائن طويلة وفرن"]], ["corner", ["L-shaped", "على شكل L"]], ["island", ["With island", "مع جزيرة"]]],
     styleDepth: { corner: 240 }, depthLabel: { corner: ["Side length", "طول الجانب"] },
@@ -889,11 +889,11 @@ export const products = {
     styles: [["cove", ["Cove with hidden light", "جبس مع إضاءة مخفية"]], ["stepped", ["Stepped gypsum", "جبس متدرج"]], ["grid", ["Office grid tiles", "بلاطات مكاتب"]]],
   },
   door: {
-    label: ["Doors and windows", "الأبواب والنوافذ"], kind: "object", scene: "room", size: [180, 220], depth: 10, at: [0.5, 0.75], k: 1.8, colors: colors.metal, draw: drawDoor, grid: cellKinds.door, cell: (c, w, h, o) => drawOpening(c, w, h, { ...o, frame: 5 }), stack: true,
+    label: ["Doors and windows", "الأبواب والنوافذ"], kind: "object", scene: "marblehall", size: [180, 220], depth: 10, at: [0.5, 0.75], k: 1.8, colors: colors.metal, draw: drawDoor, grid: cellKinds.door, cell: (c, w, h, o) => drawOpening(c, w, h, { ...o, frame: 5 }), stack: true,
     styles: [["glazed", ["Glass door", "باب زجاجي"]], ["window", ["Window", "نافذة"]], ["solid", ["Panel door", "باب مصمت"]], ["louvre", ["Louvre door", "باب شرائح"]]],
   },
   glass: {
-    label: ["Glass partitions and mirrors", "القواطع الزجاجية والمرايا"], kind: "object", scene: "room", size: [400, 260], depth: 4, at: [0.5, 0.75], k: 1.8, colors: colors.metal, draw: drawGlass, grid: cellKinds.glass, cell: (c, w, h, o) => drawOpening(c, w, h, { ...o, frame: o.layout === "framed" || o.layout === "mirror" ? 4 : 1 }), stack: true,
+    label: ["Glass partitions and mirrors", "القواطع الزجاجية والمرايا"], kind: "object", scene: "office", size: [400, 260], depth: 4, at: [0.5, 0.75], k: 1.8, colors: colors.metal, draw: drawGlass, grid: cellKinds.glass, cell: (c, w, h, o) => drawOpening(c, w, h, { ...o, frame: o.layout === "framed" || o.layout === "mirror" ? 4 : 1 }), stack: true,
     styles: [["framed", ["Framed partition", "قاطع بإطار"]], ["frameless", ["Frameless partition", "قاطع بدون إطار"]], ["frosted", ["Frosted band", "زجاج مثلج"]], ["shower", ["Shower glass", "زجاج شاور"]], ["mirror", ["Mirror", "مرآة"]]],
     styleSize: { shower: [160, 200], mirror: [120, 160] },
   },
@@ -911,17 +911,17 @@ export const products = {
     styles: [["pergola", ["Pergola", "برجولة"]], ["canopy", ["Parking shade", "مظلة سيارات"]], ["majlis", ["Majlis tent", "خيمة مجلس"]], ["event", ["Event tent", "خيمة فعاليات"]]],
   },
   sofa: {
-    label: ["Sofas and majlis seating", "الكنب وجلسات المجلس"], kind: "object", scene: "room", size: [240, 88], depth: 90, styleDepth: { corner: 160 }, at: [0.5, 0.89], k: 2.4, colors: colors.fabric, ground: true, draw: drawSofa,
+    label: ["Sofas and majlis seating", "الكنب وجلسات المجلس"], kind: "object", scene: "marblehall", size: [240, 88], depth: 90, styleDepth: { corner: 160 }, at: [0.5, 0.89], k: 2.4, colors: colors.fabric, ground: true, draw: drawSofa,
     counts: [count("seats", ["Seats", "عدد المقاعد"], 1, 12), count("cushions", ["Loose cushions", "الوسائد"], 0, 12)],
     styles: [["straight", ["Straight sofa", "كنبة مستقيمة"]], ["corner", ["With chaise", "مع شيزلونج"]], ["majlis", ["Majlis seating", "جلسة مجلس"]]],
   },
   bed: {
-    label: ["Beds", "الأسرّة"], kind: "object", scene: "room", size: [190, 125], depth: 210, at: [0.5, 0.92], k: 2.6, colors: colors.fabric, ground: true, draw: drawBed,
+    label: ["Beds", "الأسرّة"], kind: "object", scene: "bedroom", size: [190, 125], depth: 210, at: [0.5, 0.92], k: 2.6, colors: colors.fabric, ground: true, draw: drawBed,
     counts: [count("headCols", ["Headboard columns", "أعمدة الظهر"], 1, 12, ["panel"]), count("headRows", ["Headboard rows", "صفوف الظهر"], 1, 6, ["panel", "tufted"]), count("pillows", ["Pillows", "المخدات"], 0, 4)],
     styles: [["panel", ["Panel headboard", "ظهر مقسم"]], ["tufted", ["Tufted headboard", "ظهر كابتونيه"]], ["plain", ["Plain headboard", "ظهر سادة"]]],
   },
   desk: {
-    label: ["Office furniture", "الأثاث المكتبي"], kind: "object", scene: "room", size: [160, 76], depth: 75, styleDepth: { meeting: 110, chair: 66 }, at: [0.5, 0.9], k: 3, colors: [...colors.wood, ["#2B2C30", ["Black", "أسود"]]], ground: true, draw: drawDesk,
+    label: ["Office furniture", "الأثاث المكتبي"], kind: "object", scene: "office", size: [160, 76], depth: 75, styleDepth: { meeting: 110, chair: 66 }, at: [0.5, 0.9], k: 3, colors: [...colors.wood, ["#2B2C30", ["Black", "أسود"]]], ground: true, draw: drawDesk,
     counts: [count("drawers", ["Drawers in each unit", "الأدراج في كل وحدة"], 0, 6, ["desk"]), count("units", ["Drawer units", "وحدات الأدراج"], 1, 2, ["desk"]), count("legs", ["Legs", "الأرجل"], 2, 6, ["meeting"])],
     styles: [["desk", ["Desk", "مكتب"]], ["meeting", ["Meeting table", "طاولة اجتماعات"]], ["chair", ["Office chair", "كرسي مكتب"]]],
     styleSize: { meeting: [260, 76], chair: [66, 115] }, styleColor: { chair: "#2B2C30" },
@@ -942,7 +942,7 @@ export const products = {
     heightLabel: { profile: ["Length", "الطول"] },
   },
   stairs: {
-    label: ["Stairs", "السلالم والدرج"], kind: "object", scene: "room", size: [420, 400], depth: 110, at: [0.5, 0.9], k: 1.55, colors: [["#A97C50", ["Oak", "بلوط"]], ["#6B4A32", ["Walnut", "جوز"]], ["#F1EFEA", ["White marble", "رخام أبيض"]], ["#2B2C30", ["Black granite", "جرانيت أسود"]], ["#B9B2A6", ["Grey stone", "حجر رمادي"]], ["#D8C3A1", ["Beige marble", "رخام بيج"]]], draw: drawStairs, ground: true,
+    label: ["Stairs", "السلالم والدرج"], kind: "object", scene: "marblehall", size: [420, 400], depth: 110, at: [0.5, 0.9], k: 1.55, colors: [["#A97C50", ["Oak", "بلوط"]], ["#6B4A32", ["Walnut", "جوز"]], ["#F1EFEA", ["White marble", "رخام أبيض"]], ["#2B2C30", ["Black granite", "جرانيت أسود"]], ["#B9B2A6", ["Grey stone", "حجر رمادي"]], ["#D8C3A1", ["Beige marble", "رخام بيج"]]], draw: drawStairs, ground: true,
     second: { label: ["Structure and railing colour", "لون الهيكل والدرابزين"], colors: colors.metal },
     choices: [{ key: "rail", label: ["Railing", "الدرابزين"], options: [["glass", ["Glass", "زجاج"]], ["bars", ["Steel bars", "قضبان حديد"]], ["none", ["No railing", "بدون درابزين"]]] }],
     counts: [count("steps", ["Steps", "عدد الدرجات"], 2, 40)],

@@ -153,12 +153,12 @@ export const retailPages = {
     intro:
       "Our typing center helps individuals and companies prepare applications and documents accurately. Bring your papers and we will type, check and print them, so your submissions are complete the first time.",
     features: [
-      { icon: <FaKeyboard />, title: "Application Typing", desc: "Government and company application forms." },
-      { icon: <FaIdCard />, title: "ID & Residency Papers", desc: "Help preparing ID and residency documents." },
-      { icon: <FaPassport />, title: "Visa Applications", desc: "Visa forms filled and printed correctly." },
+      { icon: <FaKeyboard />, title: "MOI & Metrash", desc: "Residence, visa, traffic and certificate requests." },
+      { icon: <FaIdCard />, title: "Labour & Hukoomi", desc: "Work permits, contracts, health card and e-services." },
+      { icon: <FaPassport />, title: "Attestation", desc: "Certificates and company papers made ready." },
       { icon: <FaLanguage />, title: "Translation", desc: "Arabic and English document translation. Ask us about other languages." },
       { icon: <FaFileAlt />, title: "Letters & Contracts", desc: "Business letters, agreements and CVs." },
-      { icon: <FaUserTie />, title: "Company Documents", desc: "Paperwork support for businesses." },
+      { icon: <FaUserTie />, title: "Company Formation", desc: "Trade name, CR, licence, establishment card and renewals." },
     ],
     services: [
       "Document Typing", "Arabic, English & Bangla Translation", "Online Form Filling", "CV & Cover Letters",

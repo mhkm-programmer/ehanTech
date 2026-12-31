@@ -74,6 +74,46 @@
         "source": "/ar/services-in-your-language-qatar",
         "destination": "/ar",
         "type": 301
+      },
+      {
+        "source": "/manpower-supply-qatar",
+        "destination": "/group-work-qatar",
+        "type": 301
+      },
+      {
+        "source": "/ar/manpower-supply-qatar",
+        "destination": "/ar/group-work-qatar",
+        "type": 301
+      },
+      {
+        "source": "/general-labor-supply-qatar",
+        "destination": "/general-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/ar/general-labor-supply-qatar",
+        "destination": "/ar/general-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/skilled-workers-qatar",
+        "destination": "/skilled-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/ar/skilled-workers-qatar",
+        "destination": "/ar/skilled-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/blog/hiring-general-labour-qatar",
+        "destination": "/blog/group-work-job-checklist",
+        "type": 301
+      },
+      {
+        "source": "/ar/blog/hiring-general-labour-qatar",
+        "destination": "/ar/blog/group-work-job-checklist",
+        "type": 301
       }
     ]
   }

@@ -29,7 +29,7 @@ const pieces = { bricks: 24, tiles: 24, curtains: 2, tent: 2, doors: 2, screen: 
 
 const HeroReveal = ({ path }) => {
   const clean = path.replace(/\/+$/, "") || "/";
-  const kind = kinds[clean] || kinds[getTrail(clean)[0]?.to] || "flag";
+  const kind = kinds[clean] || kinds[getTrail(clean)[0]?.to] || "slide";
   return (
     <div className={`reveal reveal-${kind}`} aria-hidden="true">
       {Array.from({ length: pieces[kind] || 1 }, (_, i) => {

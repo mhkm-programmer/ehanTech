@@ -19,7 +19,7 @@ const Plumbers = () => {
           Expert Plumbers <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Ehan Tech provides expert plumbers across Qatar. We specialize in pipe installation, drainage systems, water supply, bathroom fitting, water heater installation, and plumbing repairs for residential and commercial projects.
+          Ehan Tech does plumbing jobs across Qatar for a written price: pipe installation, drainage systems, water supply, bathroom fitting, water heater installation, and plumbing repairs for residential and commercial projects.
         </p>
       </section>
 

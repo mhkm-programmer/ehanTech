@@ -41,11 +41,11 @@ export const faqs = [
     ],
   },
   {
-    id: "manpower",
-    topic: ["Manpower supply", "توريد العمالة"],
+    id: "group-work",
+    topic: ["Group work", "أعمال الفريق"],
     items: [
-      { q: ["What types of workers can you supply?", "ما أنواع العمالة التي توفرونها؟"], a: ["General labourers, skilled workers (carpenters, electricians, plumbers, painters, welders, masons), supervisors, foremen and event crew.", "عمالة عامة وعمالة ماهرة (نجارون وكهربائيون وسباكون ودهانون ولحامون وبناؤون) ومشرفون ومراقبون وطواقم فعاليات."] },
-      { q: ["How quickly can you deploy workers?", "ما سرعة توفير العمالة؟"], a: ["General labourers within 24 hours and skilled workers within 48 hours, depending on availability.", "العمالة العامة خلال 24 ساعة والعمالة الماهرة خلال 48 ساعة حسب التوفر."] },
+      { q: ["What is group work?", "ما هي أعمال الفريق؟"], a: ["You give us a job, not a list of workers. Our team comes with a team leader and tools, finishes the work and hands it over for a written price.", "تعطينا عملاً وليس طلب عمال. يأتي فريقنا مع قائد فريق وأدوات وينجز العمل ويسلمه بسعر مكتوب."] },
+      { q: ["Do you supply workers?", "هل توفرون عمالة؟"], a: ["No. We do not hire out workers. We take the whole job and our team leader is in charge of it.", "لا، لا نؤجر العمال. نستلم العمل كاملاً ويتولى قائد فريقنا إدارته."] },
     ],
   },
   {
@@ -68,7 +68,7 @@ export const faqs = [
     id: "warranty",
     topic: ["Warranty and support", "الضمان والدعم"],
     items: [
-      { q: ["Do your products come with warranty?", "هل تشمل منتجاتكم ضماناً؟"], a: ["Yes, warranties range from 1 to 5 years depending on the type of work or product.", "نعم، يتراوح الضمان من سنة إلى 5 سنوات حسب نوع العمل أو المنتج."] },
+      { q: ["Do your products come with warranty?", "هل تشمل منتجاتكم ضماناً؟"], a: ["It depends on the work or product. If there is a warranty, its length and what it covers are written on your quotation before you agree.", "يعتمد ذلك على العمل أو المنتج. إذا وُجد ضمان نكتب مدته وما يشمله في عرض السعر قبل موافقتك."] },
       { q: ["Do you offer post-installation support?", "هل تقدمون دعماً بعد التركيب؟"], a: ["Yes, we provide maintenance, repair and after-service support on request.", "نعم، نقدم الصيانة والإصلاح وخدمة ما بعد التركيب عند الطلب."] },
     ],
   },

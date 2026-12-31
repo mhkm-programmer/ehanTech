@@ -10,24 +10,25 @@ import { portfolioPages, portfolioPath } from "./portfolio.js";
 import { getTrail } from "./navigation.js";
 import { toolPages } from "./tools.js";
 import { furniturePages } from "./furniturePages.js";
+import { businessPages } from "./businessList.js";
 import { everyday } from "./searchWords.js";
 
 export const seoPages = {
   "/": {
     title: "Construction, Interiors & Trading Company in Doha, Qatar",
-    description: "Ehan Tech Construction and Trading Services in Doha: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events and retail.",
+    description: "Renovation, aluminium, furniture, curtains, cleaning, printing, typing and digital services in Doha, with free help for all: jobs, forms and addresses.",
   },
   "/about-us": {
     title: "About Us",
-    description: "Meet Ehan Tech Construction and Trading Services, a Doha-based company delivering construction, interiors, manpower and retail services across Qatar.",
+    description: "Meet Ehan Tech Construction and Trading Services, a Doha-based company delivering construction, interiors, group work and retail services across Qatar.",
   },
   "/contact": {
     title: "Contact Us",
-    description: "Call, WhatsApp or visit Ehan Tech in Najma, Doha for free quotes on construction, interiors, furniture, cleaning, manpower, events and retail services.",
+    description: "Call, WhatsApp or visit Ehan Tech in Najma, Doha for free quotes on construction, interiors, furniture, cleaning, group work, events and retail services.",
   },
   "/service": {
     title: "Our Services",
-    description: "Every Ehan Tech service in Qatar: construction, aluminium & glass, tents, flooring, curtains, furniture, cleaning, manpower, events, digital and retail.",
+    description: "Every Ehan Tech service in Qatar: construction, aluminium & glass, tents, flooring, curtains, furniture, cleaning, group work, events, digital and retail.",
   },
   "/portfolio": {
     title: "Portfolio",
@@ -345,33 +346,33 @@ export const seoPages = {
     title: "Villa Cleaning in Qatar",
     description: "Ehan Tech provides complete villa cleaning services in Qatar. We specialize in full-service villa cleaning, interior & exterior cleaning, window cleaning…",
   },
-  "/manpower-supply-qatar": {
-    title: "Manpower Supply in Qatar",
-    description: "Ehan Tech provides complete manpower supply services in Qatar. We specialize in general laborers, skilled workers, carpenters, electricians, plumbers…",
+  "/group-work-qatar": {
+    title: "Group Work in Qatar: One Team, One Price",
+    description: "Tell us the job and our team finishes it for a written price: moving, clearing, repairs, carpentry, electrical, plumbing and painting work across Qatar.",
   },
-  "/general-labor-supply-qatar": {
-    title: "General Labor Supply in Qatar",
-    description: "Ehan Tech provides general labor supply services in Qatar. We specialize in providing reliable general laborers for construction sites, warehouses, events…",
+  "/general-work-team-qatar": {
+    title: "General Work Team in Qatar",
+    description: "Loading, moving, site clearing, clean-up and event setup in Qatar, done as one job by our team for a written price.",
   },
-  "/skilled-workers-qatar": {
-    title: "Skilled Workers in Qatar",
-    description: "Ehan Tech provides skilled workers across Qatar. We specialize in qualified technicians, masons, welders, fabricators, equipment operators, and tradesmen…",
+  "/skilled-work-team-qatar": {
+    title: "Skilled Work Team in Qatar",
+    description: "Masonry, tiling, welding, electrical, plumbing and painting in one project, with one team leader and one written price, across Qatar.",
   },
   "/carpenters-qatar": {
     title: "Carpenters in Qatar",
-    description: "Ehan Tech provides experienced carpenters across Qatar. We specialize in furniture making, joinery, formwork, finishing work, cabinet installation, and…",
+    description: "Ehan Tech does carpentry jobs across Qatar for a written price: furniture making, joinery, formwork, finishing work, cabinet installation, and…",
   },
   "/electricians-qatar": {
     title: "Electricians in Qatar",
-    description: "Ehan Tech provides experienced electricians across Qatar. We specialize in electrical installation, wiring, maintenance, troubleshooting, panel upgrades…",
+    description: "Ehan Tech does electrical jobs across Qatar for a written price: electrical installation, wiring, maintenance, troubleshooting, panel upgrades…",
   },
   "/painters-qatar": {
     title: "Painters in Qatar",
-    description: "Ehan Tech provides professional painters across Qatar. We specialize in interior painting, exterior painting, decorative painting, industrial coating, wall…",
+    description: "Ehan Tech does painting jobs across Qatar for a written price: interior painting, exterior painting, decorative painting, industrial coating, wall…",
   },
   "/plumbers-qatar": {
     title: "Plumbers in Qatar",
-    description: "Ehan Tech provides expert plumbers across Qatar. We specialize in pipe installation, drainage systems, water supply, bathroom fitting, water heater…",
+    description: "Ehan Tech does plumbing jobs across Qatar for a written price: pipe installation, drainage systems, water supply, bathroom fitting, water heater…",
   },
   "/events-exhibitions-qatar": {
     title: "Events & Exhibitions in Qatar",
@@ -396,26 +397,6 @@ export const seoPages = {
   "/stage-setup-qatar": {
     title: "Stage Setup in Qatar",
     description: "Ehan Tech provides professional stage setup services in Qatar. We specialize in stage construction, decoration, lighting, sound system, backdrop design, and…",
-  },
-  "/digital-services-qatar": {
-    title: "Digital Services in Qatar",
-    description: "Ehan Tech provides complete digital services in Qatar. We specialize in web development, graphic design, social media management, SEO, digital marketing…",
-  },
-  "/website-development-qatar": {
-    title: "Website Development in Qatar",
-    description: "Ehan Tech provides website development services in Qatar. We specialize in custom website design, e-commerce development, responsive web development, CMS…",
-  },
-  "/digital-marketing-qatar": {
-    title: "Digital Marketing in Qatar",
-    description: "Ehan Tech provides complete digital marketing services in Qatar. We specialize in SEO, social media management, Google Ads, content marketing, email…",
-  },
-  "/online-ads-services-qatar": {
-    title: "Online Ads Services in Qatar",
-    description: "Ehan Tech provides professional online advertising services in Qatar. We specialize in Google Ads, Facebook Ads, Instagram Ads, LinkedIn Ads, display…",
-  },
-  "/seo-services-qatar": {
-    title: "SEO Services in Qatar",
-    description: "Ehan Tech provides complete SEO services in Qatar. We specialize in on-page SEO, off-page SEO, technical SEO, local SEO, keyword research, link building…",
   },
   "/mobile-computer-qatar": {
     title: "Mobile & Computer in Qatar",
@@ -479,7 +460,7 @@ for (const p of portfolioPages) {
   seoPages[portfolioPath(p)] = { title: `${p.title[0]} in Qatar: Our Work`, description: p.summary[0] };
 }
 
-for (const f of furniturePages) {
+for (const f of [...furniturePages, ...businessPages]) {
   seoPages[f.to] = { title: f.title[0], description: f.description[0] };
 }
 

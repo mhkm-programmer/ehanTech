@@ -2,15 +2,15 @@ import { Link, useLocation } from "react-router-dom";
 import { FaWhatsapp, FaPhoneAlt, FaChevronRight } from "react-icons/fa";
 import HeroReveal from "./HeroReveal";
 import BackgroundVideo from "./BackgroundVideo";
-import Serration from "./Serration";
+import PanelEdge from "./PanelEdge";
 import { getPageMedia, getPageVideo } from "../../data/media";
 import { getTrail } from "../../data/navigation";
 import { site } from "../../data/site";
 import { getLocalSeo, isArabic, t } from "../../i18n";
 import Phone from "./Phone";
 
-// The banner at the top of every inner page: a maroon panel with the
-// flag's serrated edge, the page photo (or clip) beside it, breadcrumbs,
+// The banner at the top of every inner page: a maroon panel with a
+// slanted edge, the page photo (or clip) beside it, breadcrumbs,
 // one h1 and two ways to get in touch. Text props may be a string or an
 // [english, arabic] pair.
 const PageHero = ({
@@ -23,6 +23,7 @@ const PageHero = ({
   primaryLink,
   secondaryText,
   secondaryLink,
+  slim, // tool pages: a low banner, so that the tool itself is near the top
 }) => {
   const { pathname } = useLocation();
   const seo = getLocalSeo(pathname);
@@ -52,15 +53,11 @@ const PageHero = ({
         <HeroReveal key={pathname} path={pathname} />
       </div>
 
-      <div className="relative grid md:grid-cols-12 md:min-h-[440px] lg:min-h-[480px]">
+      <div className={`relative grid md:grid-cols-12 ${slim ? "" : "md:min-h-[440px] lg:min-h-[480px]"}`}>
         <div className="relative md:col-span-7 lg:col-span-6 md:bg-maroon flex items-center">
-          <Serration
-            side="right"
-            color="#8A1538"
-            className="hidden md:block absolute top-0 -end-8 lg:-end-10 h-full w-8 lg:w-10"
-          />
+          <PanelEdge className="hidden md:block absolute top-0 start-[calc(100%-1px)] h-full w-12 lg:w-20 text-[#8A1538]" />
 
-          <div className="w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-8 py-8 md:py-16">
+          <div className={`w-full px-5 sm:px-8 lg:ps-[max(2rem,calc((100vw-80rem)/2+2rem))] lg:pe-8 ${slim ? "py-6 md:py-9" : "py-8 md:py-16"}`}>
             {/* Breadcrumbs */}
             <nav aria-label={t(["You are here", "موقعك الحالي"])}>
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-white/70">
@@ -80,14 +77,14 @@ const PageHero = ({
               </ol>
             </nav>
 
-            <h1 className="mt-5 text-[2rem] leading-[1.12] sm:text-[2.6rem] lg:text-5xl font-bold tracking-tight max-w-xl">
+            <h1 className={`font-bold tracking-tight max-w-xl leading-[1.12] ${slim ? "mt-3 text-[1.65rem] sm:text-4xl" : "mt-5 text-[2rem] sm:text-[2.6rem] lg:text-5xl"}`}>
               {title}
             </h1>
             {subtitle && (
-              <p className="mt-4 text-base sm:text-lg text-white/85 leading-relaxed max-w-lg">{subtitle}</p>
+              <p className={`text-white/85 leading-relaxed max-w-lg ${slim ? "mt-2.5 text-[15px] sm:text-base" : "mt-4 text-base sm:text-lg"}`}>{subtitle}</p>
             )}
 
-            <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+            {!slim && <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">
               <a
                 href={quoteLink}
                 {...(isExternal(quoteLink) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
@@ -106,7 +103,7 @@ const PageHero = ({
                 {(!secondaryLink || secondaryLink.startsWith("tel:")) && <FaPhoneAlt size={14} />}
                 {t(secondaryText) || <span className="whitespace-nowrap">{t(["Call", "اتصل"])} <Phone /></span>}
               </a>
-            </div>
+            </div>}
           </div>
         </div>
       </div>

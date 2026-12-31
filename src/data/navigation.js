@@ -8,11 +8,15 @@ import { toolLinks } from "./tools.js";
 import { portfolioPages, portfolioPath } from "./portfolio.js";
 import { officePages } from "./furniturePages.js";
 import { morePages } from "./morePages.js";
+import { DIGITAL, GOVERNMENT, businessGroup } from "./businessList.js";
 
 export { toolLinks };
 
 /** The newer services of a division, from morePages.js. */
 const more = (division) => morePages.filter((f) => f.inMenu === division).map((f) => ({ label: f.label[0], to: f.to }));
+
+/** The pages of businessList.js, without the first, which is the group itself. */
+const links = (group) => businessGroup(group).slice(1).map((d) => ({ label: d.label[0], to: d.to }));
 
 /** Service menus, grouped into the header mega menus. */
 export const navGroups = [
@@ -147,11 +151,11 @@ export const navGroups = [
         ],
       },
       {
-        label: "Manpower Supply",
-        to: "/manpower-supply-qatar",
+        label: "Group Work",
+        to: "/group-work-qatar",
         items: [
-          { label: "General Labor Supply", to: "/general-labor-supply-qatar" },
-          { label: "Skilled Workers", to: "/skilled-workers-qatar" },
+          { label: "General Work Team", to: "/general-work-team-qatar" },
+          { label: "Skilled Work Team", to: "/skilled-work-team-qatar" },
           { label: "Carpenters", to: "/carpenters-qatar" },
           { label: "Electricians", to: "/electricians-qatar" },
           { label: "Plumbers", to: "/plumbers-qatar" },
@@ -172,13 +176,13 @@ export const navGroups = [
       },
       {
         label: "Digital Services",
-        to: "/digital-services-qatar",
-        items: [
-          { label: "Website Development", to: "/website-development-qatar" },
-          { label: "Digital Marketing", to: "/digital-marketing-qatar" },
-          { label: "SEO Services", to: "/seo-services-qatar" },
-          { label: "Online Ads Services", to: "/online-ads-services-qatar" },
-        ],
+        to: DIGITAL,
+        items: links("digital"),
+      },
+      {
+        label: "Government Services Typing",
+        to: GOVERNMENT,
+        items: links("government"),
       },
     ],
   },
@@ -276,6 +280,22 @@ export function getTrail(pathname) {
   const company = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
   return company ? [{ label: company.label, to: company.to }] : [];
 }
+
+/** The services people order most, with a short name: Home, the phone menu and the line under the phone header. */
+export const mainServices = [
+  ["/villa-renovation-qatar", ["Renovation", "تجديد المنازل"]],
+  ["/ac-maintenance-qatar", ["AC repair and service", "صيانة المكيفات"]],
+  ["/building-maintenance-qatar", ["Home and building repairs", "صيانة المنازل والمباني"]],
+  ["/curtains-blinds-qatar", ["Curtains and blinds", "الستائر"]],
+  ["/furniture-qatar", ["Furniture", "الأثاث"]],
+  ["/aluminium-glass-metal-works-qatar", ["Aluminium and glass", "الألمنيوم والزجاج"]],
+  ["/welding-fabrication-qatar", ["Welding and steel", "اللحام والحديد"]],
+  ["/hospitality-cleaning-qatar", ["Cleaning", "التنظيف"]],
+  ["/typing-center-qatar", ["Typing center", "مركز الطباعة"]],
+  ["/printing-services-qatar", ["Printing", "الطباعة"]],
+  ["/mobile-computer-repair-qatar", ["Phone and computer repair", "تصليح الجوال والكمبيوتر"]],
+  ["/digital-services-qatar", ["Websites and ads", "المواقع والإعلانات"]],
+].map(([to, label]) => ({ to, label }));
 
 /** Shown before anything is typed, and on the "page not found" page. */
 export const popular = [

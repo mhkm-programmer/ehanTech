@@ -6,7 +6,7 @@ import { getPageMedia } from "../../data/media";
 import { getFullTitle, getLocalSeo, lang, pathIn } from "../../i18n";
 
 const DEFAULT_DESCRIPTION =
-  "Ehan Tech Construction and Trading Services: construction, aluminium & glass, tents, interiors, furniture, cleaning, manpower, events, digital and retail services in Qatar.";
+  "Ehan Tech Construction and Trading Services: construction, aluminium & glass, tents, interiors, furniture, cleaning, group work, events, digital and retail services in Qatar.";
 
 const setMeta = (key, content, attr = "name") => {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);

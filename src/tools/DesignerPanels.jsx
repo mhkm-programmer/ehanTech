@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
-import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { FaArrowDown, FaArrowUp, FaEye, FaEyeSlash, FaFont, FaGripVertical, FaLock, FaLockOpen, FaShapes } from "react-icons/fa";
-import { countsOf, howMany, products, sampleScene } from "./products";
+import { countsOf, howMany, products } from "./products";
+import { sceneFile, scenes } from "./scenes";
 import { fonts, kindName, layerName, productLayer, refitQuad, styleDefaults, wholeQuad } from "./layers";
 import { cropQuad, isPlainLook, lookParts, masks, noCrop } from "./picture";
 import { LateField, PictureButton, Section, SizeField, Slider, Stepper, Swatches, Tick, classes } from "./controls";
@@ -354,24 +355,14 @@ export const LayersPanel = ({ layers, selected, photo, plain, onSelect, onMove, 
 
 /* ── Background ───────────────────────────────────────────── */
 
-const scenes = [["room", ["Room", "غرفة"]], ["window", ["Window", "نافذة"]], ["ceiling", ["Ceiling", "سقف"]], ["yard", ["Yard", "فناء"]], ["gate", ["Entrance", "مدخل"]], ["hall", ["Event hall", "قاعة"]], ["studio", ["Plain", "سادة"]]];
-const pictures = {};
-export const sceneCanvas = (name) => (pictures[name] ||= sampleScene(name));
-
-const SceneThumb = ({ name }) => {
-  const ref = useRef(null);
-  useEffect(() => { ref.current.getContext("2d").drawImage(sceneCanvas(name), 0, 0, 180, 120); }, [name]);
-  return <canvas ref={ref} width="180" height="120" aria-hidden="true" className="w-full h-auto rounded-sm" />;
-};
-
 export const ScenePanel = ({ scene, photo, look, onScene, onLook }) => (
   <div>
-    <Section title={["Sample pictures", "صور نموذجية"]} open>
-      <p className="text-sm text-gray-600">{t(["Upload your own photo with the button above the picture, or use a sample.", "ارفع صورتك من الزر أعلى الصورة أو استخدم نموذجاً."])}</p>
+    <Section title={["Places", "الأماكن"]} open>
+      <p className="text-sm text-gray-600">{t(["Choose a place, or upload a photo of your own with the button above the picture.", "اختر مكاناً أو ارفع صورتك من الزر أعلى الصورة."])}</p>
       <div className="grid grid-cols-2 gap-2">
         {scenes.map(([name, label]) => (
           <button key={name} type="button" aria-pressed={!photo && name === scene} onClick={() => onScene(name)} className={`${tile} ${!photo && name === scene ? "border-maroon ring-1 ring-maroon" : "border-gray-300"}`}>
-            <SceneThumb name={name} />
+            <img src={sceneFile(name, true)} alt="" width="360" height="240" loading="lazy" decoding="async" className="w-full h-auto rounded-sm" />
             {t(label)}
           </button>
         ))}

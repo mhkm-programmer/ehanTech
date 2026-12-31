@@ -4,6 +4,7 @@ import { navGroups } from "../data/navigation.js";
 import { toolPages } from "../data/tools.js";
 import { getArticleByPath } from "../data/articles.js";
 import { furniturePages } from "../data/furniturePages.js";
+import { businessPages } from "../data/businessList.js";
 import { portfolioPages, portfolioPath } from "../data/portfolio.js";
 
 export { services };
@@ -114,9 +115,9 @@ export const words = {
   "Office Cleaning": "تنظيف المكاتب",
   "Deep Cleaning": "التنظيف العميق",
   "Villa Cleaning": "تنظيف الفلل",
-  "Manpower Supply": "توريد العمالة",
-  "General Labor Supply": "توريد العمالة العامة",
-  "Skilled Workers": "عمالة ماهرة",
+  "Group Work": "أعمال الفريق",
+  "General Work Team": "فريق الأعمال العامة",
+  "Skilled Work Team": "فريق الأعمال الفنية",
   Carpenters: "نجارون",
   Electricians: "كهربائيون",
   Plumbers: "سباكون",
@@ -162,11 +163,11 @@ export const words = {
 };
 
 const companySeo = {
-  "/": ["شركة بناء وديكور وتجارة في الدوحة، قطر", "إيهان تيك كونستركشن آند تريدينغ سيرفيسز في الدوحة: بناء، ألمنيوم وزجاج، خيام، ديكور، أثاث، تنظيف، توريد عمالة، فعاليات ومتاجر."],
-  "/about-us": ["من نحن", "تعرّف على إيهان تيك، شركة مقرها الدوحة تقدم خدمات البناء والديكور وتوريد العمالة والمتاجر في جميع أنحاء قطر."],
+  "/": ["شركة بناء وديكور وتجارة في الدوحة، قطر", "تجديد وألمنيوم وأثاث وستائر وتنظيف وطباعة ومعاملات وخدمات رقمية في الدوحة، مع خدمات مجانية للجميع: وظائف ونماذج وعناوين."],
+  "/about-us": ["من نحن", "تعرّف على إيهان تيك، شركة مقرها الدوحة تقدم خدمات البناء والديكور وأعمال الفريق والمتاجر في جميع أنحاء قطر."],
   "/contact": ["اتصل بنا", "اتصل بنا أو راسلنا عبر واتساب أو زر مكتبنا في نجمة بالدوحة للحصول على عرض سعر مجاني."],
   "/designs": ["تصاميم ثلاثية الأبعاد في قطر: مطابخ ومجالس ومحلات وفلل", "أكثر من 350 تصميماً ثلاثي الأبعاد جاهزاً للمطابخ والخزائن والمجالس والأبواب والخيام والمحلات واللافتات والشقق والفلل. عدّلها مجاناً واطلب السعر."],
-  "/service": ["خدماتنا", "جميع خدمات إيهان تيك في قطر: البناء، الألمنيوم والزجاج، الخيام، الأرضيات، الستائر، الأثاث، التنظيف، العمالة، الفعاليات والمتاجر."],
+  "/service": ["خدماتنا", "جميع خدمات إيهان تيك في قطر: البناء، الألمنيوم والزجاج، الخيام، الأرضيات، الستائر، الأثاث، التنظيف، أعمال الفريق، الفعاليات والمتاجر."],
   "/portfolio": ["أعمالنا", "نماذج من أعمال إيهان تيك في قطر: فلل ومكاتب وديكور وألمنيوم وزجاج وخيام وتجهيز فعاليات."],
   "/gallery": ["معرض الصور", "صور من أعمال إيهان تيك في قطر: مجالس وستائر ومطابخ وخزائن وأبواب وواجهات وأثاث مكتبي."],
   "/blog": ["أدلة للمنازل والمكاتب والمحلات", "أكثر من 100 دليل عملي في قطر: البناء والزجاج والأرضيات والستائر والأثاث والتنظيف والطباعة وغيرها، دليل لكل خدمة من خدماتنا."],
@@ -182,7 +183,7 @@ for (const page of toolPages) {
   companySeo[page.to] = [page.title[1], page.description[1]];
 }
 
-for (const f of furniturePages) { words[f.label[0]] = f.label[1]; companySeo[f.to] = [f.title[1], f.description[1]]; }
+for (const f of [...furniturePages, ...businessPages]) { words[f.label[0]] = f.label[1]; companySeo[f.to] = [f.title[1], f.description[1]]; }
 
 for (const p of portfolioPages) companySeo[portfolioPath(p)] = [`${p.title[1]}: من أعمالنا في قطر`, p.summary[1]];
 

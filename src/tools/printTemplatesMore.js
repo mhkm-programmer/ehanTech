@@ -8,7 +8,7 @@ const PAINTED = "#FFFFFE"; // white on a coloured shape: stays white on every pr
 
 /** [key, name, (pen) => { paper, room }]: draws the background and says where the words go. */
 const backs = [
-  ["qatari", ["Qatari edge", "حافة قطرية"], (p) => { const w = Math.min(0.24, 0.3 / Math.max(p.aspect, 0.6)); p.shape("teeth", w / 2, 0.5, w, 1, p.main); return { room: room(w + 0.05, 0.06, 0.9 - w, 0.88, p.ink, p.main, [p.main, WHITE]) }; }],
+  ["qatari", ["Slanted edge", "حافة مائلة"], (p) => { const w = Math.min(0.24, 0.3 / Math.max(p.aspect, 0.6)); p.shape("teeth", w / 2, 0.5, w, 1, p.main); return { room: room(w + 0.05, 0.06, 0.9 - w, 0.88, p.ink, p.main, [p.main, WHITE]) }; }],
   ["star", ["Arabic star", "نجمة عربية"], (p) => { [[1, 0, 0.9], [1, 0, 0.6]].forEach(([x, y, d], i) => p.shape("eight", x, y, d, 0, i ? p.second : p.main, { square: true })); p.shape("eight", 0, 1, 0.5, 0, p.second, { square: true, fade: 0.45 }); return { room: room(0.06, 0.2, 0.7, 0.68, p.ink, p.main, [p.main, p.second]) }; }],
   ["slant", ["Slanted", "مائل"], (p) => { const cut = (n) => [n / p.W, n / p.H]; const [a, b] = cut(28); const [c, d] = cut(92); const [e, g] = cut(14); p.bar(1 - a, b, 0.34, 135, p.main).bar(1 - c, d, 0.05, 135, p.second).bar(e, 1 - g, 0.16, 135, p.second); return { room: room(0.08, 0.2, 0.7, 0.68, p.ink, p.main, [p.main, p.second]) }; }],
   ["night", ["Night with gold", "ليلي وذهبي"], (p) => { p.box(0.03, 0.03, 0.94, 0.94, p.second, { hollow: true, fixed: true }); [[0.08, 0.1], [0.92, 0.1], [0.08, 0.9], [0.92, 0.9]].forEach(([x, y]) => p.shape("eight", x, y, 0.09, 0, p.second, { square: true })); return { paper: p.main, room: room(0.12, 0.13, 0.76, 0.74, WHITE, p.second, [p.second, p.main]) }; }],
@@ -105,7 +105,7 @@ export const addTemplates = (made, { say, isArabic, listSide, month, billBody })
     ["graduation", ["Graduation", "تخرج"], "🎓", say("We are proud of our graduate", "نفخر بتخرج"), say("Khalid", "خالد"), say("Join us for dinner\nSunday, 8:00 PM", "شاركونا العشاء\nالأحد 8:00 مساءً"), "qatari"],
     ["baby", ["New baby", "مولود جديد"], "👶", say("Welcome, little one", "أهلاً بالمولود"), say("Maryam", "مريم"), say("Aqiqah lunch\nFriday, 1:00 PM", "غداء العقيقة\nالجمعة 1:00 ظهراً"), "dots"],
     ["opening", ["Shop opening", "افتتاح محل"], "✂️", say("You are invited to the opening of", "ندعوكم لحضور افتتاح"), null, say("Monday, 6:00 PM\nCoffee and sweets", "الاثنين 6:00 مساءً\nقهوة وحلويات"), "panel"],
-    ["national", ["National Day", "اليوم الوطني"], "🇶🇦", say("Celebrate with us", "احتفلوا معنا"), say("Qatar\nNational Day", "اليوم الوطني\nلدولة قطر"), say("18 December, 4:00 PM", "18 ديسمبر، 4:00 مساءً"), "qatari"],
+    ["national", ["National Day", "اليوم الوطني"], "🎆", say("Celebrate with us", "احتفلوا معنا"), say("Qatar\nNational Day", "اليوم الوطني\nلدولة قطر"), say("18 December, 4:00 PM", "18 ديسمبر، 4:00 مساءً"), "qatari"],
     ["henna", ["Henna night", "ليلة الحناء"], "🌿", say("You are invited to", "ندعوكم إلى"), say("Henna Night", "ليلة الحناء"), say("Ladies only\nWednesday, 7:00 PM", "للسيدات فقط\nالأربعاء 7:00 مساءً"), "wave"],
     ["majlis", ["Majlis dinner", "عشاء مجلس"], "☕", say("With pleasure we invite you to", "يسرنا دعوتكم إلى"), say("Dinner at\nour majlis", "عشاء في\nمجلسنا"), say("Tuesday, 8:30 PM", "الثلاثاء 8:30 مساءً"), "stripes"],
   ].forEach(([key, name, sign, a, big, z, at]) => made.invite.push([key, name, (P) => {
@@ -157,14 +157,14 @@ export const addTemplates = (made, { say, isArabic, listSide, month, billBody })
 
   // Letter paper, bills and calendars.
   [
-    ["qatari", ["Qatari edge", "حافة قطرية"], (p) => p.shape("teeth", 0.035, 0.5, 0.07, 1, p.main).logo(0.18, 0.08, 0.17).name(0.29, 0.065, 27, p.main, { at: "start", max: 0.64 }).line(0.29, 0.097, 13, p.ink, { at: "start", max: 0.64 }).phone(0.14, 0.965, 12, p.main, { at: "start", max: 0.35 }).more(0.95, 0.965, 11, p.ink, { at: "end", max: 0.45 })],
+    ["qatari", ["Slanted edge", "حافة مائلة"], (p) => p.shape("teeth", 0.035, 0.5, 0.07, 1, p.main).logo(0.18, 0.08, 0.17).name(0.29, 0.065, 27, p.main, { at: "start", max: 0.64 }).line(0.29, 0.097, 13, p.ink, { at: "start", max: 0.64 }).phone(0.14, 0.965, 12, p.main, { at: "start", max: 0.35 }).more(0.95, 0.965, 11, p.ink, { at: "end", max: 0.45 })],
     ["wave", ["Wave", "موجة"], (p) => p.shape("wave", 0.5, 0.95, 1, 0.12, p.second).shape("wave", 0.5, 0.97, 1, 0.1, p.main).logo(0.5, 0.07, 0.17).name(0.5, 0.152, 25, p.main).line(0.5, 0.178, 13, p.ink).phone(0.94, 0.975, 12, WHITE, { at: "end", max: 0.4 })],
     ["circles", ["Round corner", "زاوية دائرية"], (p) => p.round(1, 0, 0.72, p.main).round(1, 0, 0.52, p.second).round(0, 1, 0.3, p.main).logo(0.12, 0.08, 0.16).name(0.22, 0.066, 26, p.main, { at: "start", max: 0.5 }).line(0.22, 0.096, 13, p.ink, { at: "start", max: 0.5 }).phone(0.94, 0.955, 12, p.ink, { at: "end", max: 0.5 }).more(0.94, 0.975, 11, p.ink, { at: "end", max: 0.6 })],
     ["mark", ["Large pale logo", "شعار كبير باهت"], (p) => { p.logo(0.5, 0.52, 1); p.layers.at(-1).fade = 0.1; return p.logo(0.5, 0.07, 0.17).name(0.5, 0.15, 25, p.main).box(0.06, 0.175, 0.88, 0.003, p.second).box(0.06, 0.94, 0.88, 0.003, p.second).phone(0.06, 0.963, 12, p.ink, { at: "start", max: 0.35 }).more(0.94, 0.963, 11, p.ink, { at: "end", max: 0.5 }); }],
     ["frame", ["Thin frame", "إطار رفيع"], (p) => p.box(0.03, 0.022, 0.94, 0.956, p.main, { hollow: true, fixed: true }).logo(0.12, 0.085, 0.16).name(0.94, 0.07, 25, p.main, { at: "end", max: 0.66 }).line(0.94, 0.1, 13, p.ink, { at: "end", max: 0.66 }).phone(0.5, 0.935, 12, p.ink).more(0.5, 0.957, 11, p.ink)],
   ].forEach(([key, name, draw]) => made.letter.push([key, name, (P) => [draw(P()).side()]]));
   [
-    ["qatari", ["Qatari edge", "حافة قطرية"], (p) => p.shape("teeth", 0.5, 0.012, 0.03, 1, p.main, { turn: 90, long: true }).logo(0.12, 0.085, 0.16).name(0.23, 0.07, 30, p.main, { at: "start", max: 0.7 }).more(0.23, 0.108, 14, p.ink, { at: "start", max: 0.7 })],
+    ["qatari", ["Slanted edge", "حافة مائلة"], (p) => p.shape("teeth", 0.5, 0.012, 0.03, 1, p.main, { turn: 90, long: true }).logo(0.12, 0.085, 0.16).name(0.23, 0.07, 30, p.main, { at: "start", max: 0.7 }).more(0.23, 0.108, 14, p.ink, { at: "start", max: 0.7 })],
     ["centre", ["In the middle", "في الوسط"], (p) => p.logo(0.5, 0.045, 0.11).name(0.5, 0.108, 26, p.main).more(0.5, 0.14, 13, p.ink)],
     ["both", ["Logo at both ends", "شعار في الطرفين"], (p) => p.logo(0.1, 0.075, 0.17).logo(0.9, 0.075, 0.17, p.second, p.main).name(0.5, 0.06, 28, p.main, { max: 0.58 }).line(0.5, 0.095, 14, p.ink, { max: 0.58 }).more(0.5, 0.125, 12, p.ink, { max: 0.58 })],
   ].forEach(([key, name, draw]) => made.bill.push([key, name, (P) => { const p = P(); draw(p); return [billBody(p).side()]; }]));
@@ -187,11 +187,11 @@ export const addTemplates = (made, { say, isArabic, listSide, month, billBody })
   const idBack = (P) => { const p = P(); return p.logo(0.5, 0.25, 0.5).text(say("If found, please return to", "عند العثور عليها يرجى إعادتها إلى"), 0.5, 0.5, 20, p.ink, { max: 0.84 }).name(0.5, 0.58, 32, p.main, { max: 0.84 }).phone(0.5, 0.67, 26, p.ink).more(0.5, 0.75, 18, p.ink, { max: 0.86 }).box(0, 0.93, 1, 0.07, p.main).side(); };
   const square = (p, w) => [w, w * (p.W / p.H) * 1.15];
   [
-    ["qatari", ["Qatari edge", "حافة قطرية"], (p) => { const [w, h] = square(p, 0.5); person(p.shape("teeth", 0.09, 0.5, 0.18, 1, p.main).logo(0.6, 0.12, 0.26).photo(0.35, 0.23, w, h), 0.74, p.ink, p.main, 0.6); }], ["dark", ["Dark", "داكنة"], (p) => { const [w, h] = square(p, 0.56); person(p.box(0.04, 0.025, 0.92, 0.95, p.second, { hollow: true, fixed: true }).logo(0.5, 0.12, 0.26, p.second, p.main).photo(0.22, 0.22, w, h, 0, { mask: "round" }), 0.75, WHITE, p.second); return p.main; }],
+    ["qatari", ["Slanted edge", "حافة مائلة"], (p) => { const [w, h] = square(p, 0.5); person(p.shape("teeth", 0.09, 0.5, 0.18, 1, p.main).logo(0.6, 0.12, 0.26).photo(0.35, 0.23, w, h), 0.74, p.ink, p.main, 0.6); }], ["dark", ["Dark", "داكنة"], (p) => { const [w, h] = square(p, 0.56); person(p.box(0.04, 0.025, 0.92, 0.95, p.second, { hollow: true, fixed: true }).logo(0.5, 0.12, 0.26, p.second, p.main).photo(0.22, 0.22, w, h, 0, { mask: "round" }), 0.75, WHITE, p.second); return p.main; }],
     ["hill", ["Colour hill", "تل ملون"], (p) => { p.shape("half", 0.5, 0.17, 1.3, 0.36, p.main, { turn: 180 }).name(0.5, 0.07, 30, WHITE, { max: 0.8 }).round(0.5, 0.37, 0.66, WHITE).photo(0.5 - 0.29, 0.37 - 0.29 * (p.W / p.H), 0.58, 0.58 * (p.W / p.H), 0, { mask: "circle" }); person(p, 0.68, p.ink, p.main); p.box(0, 0.95, 1, 0.05, p.second); }], ["visitor", ["Visitor", "زائر"], (p) => { p.box(0, 0, 1, 0.18, p.main).name(0.5, 0.09, 34, WHITE, { max: 0.84 }).logo(0.5, 0.36, 0.5).text(say("VISITOR", "زائر"), 0.5, 0.62, 78, p.main, { bold: true, max: 0.9 }).text("001", 0.5, 0.76, 54, p.ink, { bold: true }).box(0, 0.9, 1, 0.1, p.second); }],
   ].forEach(([key, name, draw]) => made.id.push([key, name, (P) => { const p = P(); const paper = draw(p); return [p.side(paper), idBack(P)]; }]));
   const third = 1 / 3;
-  [["qatari", ["Qatari edge", "حافة قطرية"], "teeth"], ["photos", ["Large photos", "صور كبيرة"], "photo"], ["stars", ["Arabic stars", "نجوم عربية"], "eight"]].forEach(([key, name, kind]) => made.folded.push([key, name, (P) => {
+  [["qatari", ["Slanted edge", "حافة مائلة"], "teeth"], ["photos", ["Large photos", "صور كبيرة"], "photo"], ["stars", ["Arabic stars", "نجوم عربية"], "eight"]].forEach(([key, name, kind]) => made.folded.push([key, name, (P) => {
     const p = P();
     const x = third * 2.5;
     if (kind === "teeth") p.box(third * 2, 0, third * 0.12, 1, p.main).shape("teeth", third * 2.2, 0.5, third * 0.18, 1, p.main);

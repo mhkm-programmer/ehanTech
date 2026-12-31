@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import ToolList from "../pages/reusable/ToolList";
 import { normalizePath } from "../data/seo";
 import { pageShops } from "../data/shop";
+import { getBusinessPage } from "../data/businessList";
 import { t } from "../i18n";
 
 const ProductDesigner = lazy(() => import("./ProductDesigner"));
@@ -34,6 +35,7 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
   // Furniture is made to order: its quote request comes after the designer.
   const madeToOrder = shopKeys?.[0] === "furniture";
   // A menu link to a product (?item=…#order) opens the order form straight away.
+  const group = getBusinessPage(normalizePath(pathname))?.group;
   const wantsOrder = !!shopKeys && (hash === "#order" || new URLSearchParams(search).has("item"));
   const [near, setNear] = useState(wantsOrder);
   const ref = useRef(null);
@@ -60,6 +62,8 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
     <div key="order" id="order" className="scroll-mt-28">
       {intro(madeToOrder
         ? ["Choose the piece, the material, doors, drawers, handles and finish, and send it. We reply with a price, or visit to measure.", "اختر القطعة والخامة والأبواب والأدراج والمقابض والتشطيب ثم أرسلها، وسنرد عليك بالسعر أو نزورك للقياس."]
+        : group === "government" ? ["Choose the paper you need, answer the questions and send it on WhatsApp. We reply with the list of papers and our charge. Do not send passwords, card numbers or SMS codes.", "اختر المعاملة وأجب عن الأسئلة وأرسلها على واتساب، وسنرد بقائمة الأوراق وأجرتنا. لا ترسل كلمات المرور أو أرقام البطاقات أو رموز الرسائل."]
+        : group ? ["Choose the service, tell us a little about your business and send it on WhatsApp. We reply with questions, a price and a date.", "اختر الخدمة وأخبرنا قليلاً عن نشاطك وأرسلها على واتساب، وسنرد بالأسئلة والسعر والموعد."]
         : ["Choose what you need, add your name, logo or photos, and send it on WhatsApp. We reply with the price and when it is ready.", "اختر ما تحتاجه وأضف اسمك أو شعارك أو صورك وأرسله على واتساب، وسنرد بالسعر وموعد التجهيز."])}
       <div className="min-h-[420px]">{near && <Suspense fallback={null}><OrderBuilder shopKeys={shopKeys} /></Suspense>}</div>
     </div>,
@@ -115,7 +119,7 @@ const ServiceTools = ({ tools: [calculator, product, style], related }) => {
     <section id="planner" ref={ref} className="bg-limestone/40 py-12 md:py-20 scroll-mt-28">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <h2 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">
-          {t(shopKeys ? ["Order, design and plan", "اطلب وصمّم وخطط"] : ["Plan it and get a price", "خطط واحصل على السعر"])}
+          {t(group ? ["Send your request", "أرسل طلبك"] : shopKeys ? ["Order, design and plan", "اطلب وصمّم وخطط"] : ["Plan it and get a price", "خطط واحصل على السعر"])}
         </h2>
         {panels.length > 1 && (
           <div role="tablist" aria-label={t(["Tools", "الأدوات"])} className="mt-5 mb-6 -mx-5 px-5 sm:mx-0 sm:px-0 flex gap-2 relative overflow-x-auto no-scrollbar">

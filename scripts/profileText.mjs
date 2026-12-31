@@ -64,8 +64,8 @@ housekeeping-services|Daily cleaning|Room tidying|Laundry and ironing|Kitchens a
 office-cleaning|Daily cleaning|Carpet cleaning|Window cleaning|Surface disinfection|Visits after working hours
 deep-cleaning|Before moving in or out|After construction work|Kitchens and grease|Bathrooms and limescale|Carpets and upholstery
 villa-cleaning|Rooms and majlis|Facades and windows|Yards and entrances|Water tanks|One visit or a regular contract
-general-labor-supply|Site labourers|Loading and unloading|Warehouse workers|Event crews|Daily or monthly contracts
-skilled-workers|Masons|Welders|Steel fixers|Equipment operators|Supervisors
+general-work-team|Moving offices and shops|Loading and unloading|Site clearing|Warehouse jobs|Event setup
+skilled-work-team|Masonry|Tiling|Welding|Gypsum work|Renovation projects
 carpenters|Shuttering carpentry|Furniture making|Doors and cabinets|Finishing work|Repair and fitting
 electricians|Wiring|Distribution boards|Lighting|Maintenance|Fault finding
 plumbers|Pipework|Drainage|Bathroom fitting|Water heaters|Leak repair
@@ -109,8 +109,8 @@ housekeeping-services|Daily, weekly or monthly housekeeping for villas, apartmen
 office-cleaning|Clean offices every day without interrupting your work.
 deep-cleaning|Thorough cleaning that reaches the places everyday cleaning does not.
 villa-cleaning|Villas cleaned inside and out by a full team.
-general-labor-supply|General workers for construction sites, warehouses and events.
-skilled-workers|Qualified technicians and tradespeople for your project.
+general-work-team|Moving, loading, clearing and setting up, as one job for a written price.
+skilled-work-team|Several trades in one project, with one team leader.
 carpenters|Experienced carpenters for sites, workshops and finishing.
 electricians|Electricians for installation, maintenance and fault finding.
 plumbers|Plumbers for new projects and maintenance.

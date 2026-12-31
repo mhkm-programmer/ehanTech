@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FaCamera, FaPlus, FaTrashAlt } from "react-icons/fa";
 import SendOrder from "./SendOrder";
 import { orderNumber } from "./orderPhotos";
-import { sampleScene } from "./products";
+import { useScene } from "./scenes";
 import { format } from "./calculators";
 import { FileButton, NumberField, SelectField, photoError, photoToCanvas, plainButton, primaryButton, remember } from "./ui";
 import { t } from "../i18n";
@@ -46,7 +46,8 @@ export const PhotoMeasure = () => {
   const boxRef = useRef(null);
   const drag = useRef(null);
 
-  const picture = useMemo(() => photo || sampleScene("window"), [photo]);
+  const sample = useScene("window");
+  const picture = photo || sample;
   const src = useMemo(() => picture.toDataURL("image/jpeg", 0.88), [picture]);
   const pixels = ({ a, b }) => Math.hypot((a[0] - b[0]) * picture.width, (a[1] - b[1]) * picture.height);
   const knownCm = parseFloat(known);

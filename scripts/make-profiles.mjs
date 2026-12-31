@@ -55,8 +55,8 @@ h3 { font-size: 11.5pt; line-height: 1.35; font-weight: 600; color: #8A1538; }
 img { display: block; object-fit: cover; }
 .cover { background: #8A1538; color: #fff; }
 .cover > img { width: 210mm; height: 158mm; }
-.teeth { position: absolute; inset-block: 158mm 0; inset-inline-start: 0; width: 26mm; height: 139mm; }
-[dir=rtl] .teeth { transform: scaleX(-1); }
+.edge { position: absolute; inset-block: 158mm 0; inset-inline-start: 0; width: 26mm; height: 139mm; }
+[dir=rtl] .edge { transform: scaleX(-1); }
 .cover .text { position: absolute; inset-inline: 38mm 18mm; top: 174mm; }
 .cover .sub { margin-top: 4mm; font-size: 13pt; color: #ffffffd9; }
 .cover .foot { position: absolute; inset-inline: 38mm 18mm; bottom: 16mm; font-size: 9.5pt; line-height: 1.7; }
@@ -95,8 +95,8 @@ const addressAr = "محل 304، سوق الحراج، مبنى 30، شارع 850
 const inLine = (list, arabic) =>
   arabic ? list.join("، ") : list.map((x, n) => (n && /^[A-Z][a-z]/.test(x) && !/^(Arabic|Google|Facebook|LinkedIn)/.test(x) ? x[0].toLowerCase() + x.slice(1) : x)).join(", ");
 
-/** 9 white points beside maroon, as on the flag of Qatar. */
-const teeth = `<svg class="teeth" viewBox="0 0 26 139" preserveAspectRatio="none"><path fill="#fff" d="M0 0H15${Array.from({ length: 9 }, (_, i) => `L26 ${((i + 0.5) * 139) / 9}L15 ${((i + 1) * 139) / 9}`).join("")}L0 139Z"/></svg>`;
+/** The white panel at the edge of the cover, with a slanted side. */
+const edge = `<svg class="edge" viewBox="0 0 26 139" preserveAspectRatio="none"><path fill="#fff" d="M0 0H26L12 139H0Z"/></svg>`;
 
 /** Chrome keeps JPEG photos as they are in a PDF, but stores WebP ones many times larger. */
 const toJpeg = `addEventListener("load", () => document.querySelectorAll('img[src$=".webp"]').forEach((img) => {
@@ -131,7 +131,7 @@ function html(profile, lang) {
   const rows = (pairs) => `<dl>${pairs.map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join("")}</dl>`;
 
   const pages = [
-    `<section class="page cover"><img src="${photo(profile.photo)}" alt=""><img class="logo" style="width:25mm;height:25mm" src="${asset("logo.svg")}" alt="">${teeth}<div class="text"><h1>${esc(title)}</h1><p class="sub">${esc(profile.text[i])}</p></div><p class="foot"><b>${esc(site.name)}</b><br>${esc(w.profile)}<br>${ltr(site.phoneDisplay)}<br>${ltr(site.domain)}</p></section>`,
+    `<section class="page cover"><img src="${photo(profile.photo)}" alt=""><img class="logo" style="width:25mm;height:25mm" src="${asset("logo.svg")}" alt="">${edge}<div class="text"><h1>${esc(title)}</h1><p class="sub">${esc(profile.text[i])}</p></div><p class="foot"><b>${esc(site.name)}</b><br>${esc(w.profile)}<br>${ltr(site.phoneDisplay)}<br>${ltr(site.domain)}</p></section>`,
     page(`<div class="in" style="padding-top:22mm"><h2>${esc(w.about)}</h2><p class="lead">${esc(profile.about[i])}</p>${rows(registration.slice(0, 3).map(({ label, value }) => [label[i], esc(value[i])]).concat([[w.address, esc(address)]]))}
       <h2 style="margin-top:14mm;font-size:17pt">${esc(w.how)}</h2><ol class="steps">${steps.map((s, n) => `<li><b>${n + 1}</b><div><h3>${esc(s.title[i])}</h3><p>${esc(s.text[i])}</p></div></li>`).join("")}</ol>
       <h2 style="margin-top:14mm;font-size:17pt">${esc(w.areas)}</h2><p style="margin-top:3mm;font-size:11pt">${esc(areasServed.map(word).join(i ? "، " : ", "))}</p></div>`),

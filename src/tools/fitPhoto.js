@@ -2,6 +2,7 @@
 // sets products on it at a believable size, and matches the light of the photo.
 
 import { products } from "./products";
+import { indoor } from "./scenes";
 import { fullSize } from "./render";
 
 const clamp = (n, min, max) => Math.min(Math.max(n, min), max);
@@ -94,7 +95,7 @@ const placeIn = (l, photo, { floor, ceiling }) => {
     const top = ceiling || [0, 0];
     return [[0, top[0]], [1, top[1]], [1, line[1]], [0, line[0]]];
   }
-  if (!["room", "window"].includes(p.scene)) return l.quad;
+  if (!indoor.includes(p.scene)) return l.quad;
   const [w, h] = fullSize(l);
   const cx = clamp((l.quad[0][0] + l.quad[1][0] + l.quad[2][0] + l.quad[3][0]) / 4, 0.1, 0.9);
   const wall = mix(line, cx);

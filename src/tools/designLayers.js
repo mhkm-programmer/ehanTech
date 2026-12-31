@@ -19,9 +19,9 @@ export const fonts = [
 export const shapeKinds = [
   ["box", ["Rectangle", "مستطيل"]], ["round", ["Rounded box", "مربع بزوايا دائرية"]], ["circle", ["Circle", "دائرة"]], ["line", ["Line", "خط"]],
   ["star", ["Star", "نجمة"]], ["heart", ["Heart", "قلب"]], ["badge", ["Badge", "شارة"]], ["arrow", ["Arrow", "سهم"]],
-  ["eight", ["Eight-point star", "نجمة ثمانية"]], ["triangle", ["Triangle", "مثلث"]], ["diamond", ["Diamond", "معين"]], ["hexagon", ["Hexagon", "سداسي"]], ["drop", ["Drop", "قطرة"]], ["wave", ["Wave", "موجة"]], ["teeth", ["Qatari edge", "حافة قطرية"]], ["burst", ["Sun rays", "أشعة"]], ["ribbon", ["Ribbon", "شريط"]], ["half", ["Half circle", "نصف دائرة"]],
+  ["eight", ["Eight-point star", "نجمة ثمانية"]], ["triangle", ["Triangle", "مثلث"]], ["diamond", ["Diamond", "معين"]], ["hexagon", ["Hexagon", "سداسي"]], ["drop", ["Drop", "قطرة"]], ["wave", ["Wave", "موجة"]], ["teeth", ["Slanted edge", "حافة مائلة"]], ["burst", ["Sun rays", "أشعة"]], ["ribbon", ["Ribbon", "شريط"]], ["half", ["Half circle", "نصف دائرة"]],
 ];
-export const stickers = ["⭐", "❤️", "🎉", "🎂", "💍", "🌹", "👑", "⚽", "🐪", "🕌", "🌙", "🇶🇦", "📞", "📍", "✉️", "🌐", "✅", "🔥", "☕", "🚗"];
+export const stickers = ["⭐", "❤️", "🎉", "🎂", "💍", "🌹", "👑", "⚽", "🐪", "🕌", "🌙", "🌴", "📞", "📍", "✉️", "🌐", "✅", "🔥", "☕", "🚗"];
 
 let made = 0;
 export const newLayer = (type, more) => ({ type, x: 200, y: 200, size: 60, turn: 0, fade: 1, ...more, id: `${Date.now()}-${(made += 1)}` });
@@ -122,10 +122,8 @@ const outline = (c, kind, w, h) => {
   } else if (kind === "burst") {
     for (let i = 0; i < 16; i += 1) { const a = (i * Math.PI) / 8; c.moveTo(0, 0); c.lineTo((Math.cos(a) * w) / 2, (Math.sin(a) * h) / 2); c.lineTo((Math.cos(a + Math.PI / 16) * w) / 2, (Math.sin(a + Math.PI / 16) * h) / 2); c.closePath(); }
   } else if (kind === "teeth") {
-    // The nine points of the flag, along one side.
-    c.moveTo(x, y);
-    for (let i = 0; i < 9; i += 1) { c.lineTo(x + w * 0.35, y + (h * i) / 9); c.lineTo(x + w, y + (h * (i + 0.5)) / 9); }
-    c.lineTo(x + w * 0.35, y + h); c.lineTo(x, y + h); c.closePath();
+    // A panel with a slanted side. The name stays, as saved designs use it.
+    c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w * 0.35, y + h); c.lineTo(x, y + h); c.closePath();
   } else if (kind === "wave") {
     c.moveTo(x, h / 2); c.lineTo(x, y + h * 0.45);
     c.bezierCurveTo(x + w * 0.25, y - h * 0.25, x + w * 0.45, y + h * 0.95, x + w * 0.7, y + h * 0.4);

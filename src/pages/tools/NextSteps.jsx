@@ -13,7 +13,7 @@ const NextSteps = ({ tool }) => {
   const [title, text, addresses] = step;
   const hello = t([`Hello Ehan Tech, I used your ${tool.label[0]} and would like a price for: `, `مرحباً إيهان تيك، استخدمت أداة ${tool.label[1]} وأرغب في معرفة سعر: `]);
   return (
-    <section className="border-t border-gray-200 py-10 md:py-20" aria-labelledby="next-heading">
+    <section className="border-t border-gray-200 py-10 md:py-14" aria-labelledby="next-heading">
       <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-8 lg:gap-12">
         <div className="lg:col-span-4">
           <h2 id="next-heading" className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(title)}</h2>

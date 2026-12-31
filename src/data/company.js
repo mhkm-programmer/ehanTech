@@ -39,8 +39,8 @@ export const groupIntros = {
     "الأرضيات والأسقف وألواح الجدران والستائر والأثاث المصنوع حسب مقاساتك.",
   ],
   Business: [
-    "Cleaning and housekeeping, skilled and general manpower, exhibition stands and events, plus websites and online marketing for Qatar companies.",
-    "التنظيف والتدبير المنزلي، والعمالة الماهرة والعامة، وأجنحة المعارض والفعاليات، والمواقع الإلكترونية والتسويق الرقمي للشركات في قطر.",
+    "Cleaning and housekeeping, group work by one team, exhibition stands and events, plus websites and online marketing for Qatar companies.",
+    "التنظيف والتدبير المنزلي، وأعمال الفريق، وأجنحة المعارض والفعاليات، والمواقع الإلكترونية والتسويق الرقمي للشركات في قطر.",
   ],
   Shops: [
     "Phones, computers and repairs, typing and printing, a photo studio, and lifestyle shopping for perfume, watches, wallets and sunglasses.",

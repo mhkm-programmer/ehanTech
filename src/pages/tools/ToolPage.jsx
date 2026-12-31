@@ -1,8 +1,10 @@
 import { lazy, useState } from "react";
 import { useLocation } from "react-router-dom";
+import { FaChevronDown } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import NextSteps from "./NextSteps";
+import ServiceLine from "./ServiceLine";
 import ToolList from "../reusable/ToolList";
 import { getToolPage } from "../../data/tools";
 import { normalizePath } from "../../data/seo";
@@ -31,6 +33,7 @@ const TextTools = lazy(() => import("../../tools/TextTools"));
 const PhotoRestore = lazy(() => import("../../tools/PhotoRestore"));
 const FileConverter = lazy(() => import("../../tools/FileConverter"));
 const AdsTools = lazy(() => import("../../tools/AdsTools"));
+const CampaignManager = lazy(() => import("../../tools/CampaignManager"));
 const OrderBuilder = lazy(() => import("../../tools/OrderBuilder"));
 const PrintQuote = () => <OrderBuilder shopKeys={["printing", "photo"]} quote />;
 const LanguageTools = lazy(() => import("../../tools/LanguageTools"));
@@ -39,6 +42,16 @@ const HomeDesigner = lazy(() => import("../../tools/HomeDesigner"));
 const PdfEditor = lazy(() => import("../../tools/PdfEditor"));
 const DailyTools = lazy(() => import("../../tools/DailyTools"));
 const WriterTools = lazy(() => import("../../tools/WriterTools"));
+const QatarMap = lazy(() => import("../../tools/QatarMap"));
+const AddressFinder = lazy(() => import("../../tools/AddressFinder"));
+const JobsFinder = lazy(() => import("../../tools/JobsFinder"));
+const FormsFinder = lazy(() => import("../../tools/FormsFinder"));
+const FreeHelp = lazy(() => import("./FreeHelp"));
+const ImportantNumbers = lazy(() => import("../../tools/ImportantNumbers"));
+const RenewalReminders = lazy(() => import("../../tools/RenewalReminders"));
+const CurrencyConverter = lazy(() => import("../../tools/CurrencyConverter"));
+const NewInQatar = lazy(() => import("../../tools/NewInQatar"));
+const HomeCheck = lazy(() => import("../../tools/HomeCheck"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
 const CameraMeasure = lazy(() => import("../../tools/CameraMeasure"));
 const PhotoMeasure = part("PhotoMeasure");
@@ -102,10 +115,21 @@ const content = {
   "/photo-restoration-qatar": PhotoRestore,
   "/print-design-quotation-qatar": PrintQuote,
   "/social-media-ads-maker-qatar": AdsTools,
+  "/social-media-ads-manager-qatar": CampaignManager,
   "/pdf-word-converter-qatar": FileConverter,
   "/language-converter-qatar": LanguageTools,
   "/daily-calculators-qatar": DailyTools,
   "/text-avatar-maker-qatar": WriterTools,
+  "/qatar-map-places-visited": QatarMap,
+  "/address-finder-qatar": AddressFinder,
+  "/jobs-careers-qatar": JobsFinder,
+  "/official-forms-links-qatar": FormsFinder,
+  "/free-help-qatar": FreeHelp,
+  "/important-numbers-qatar": ImportantNumbers,
+  "/renewal-reminders-qatar": RenewalReminders,
+  "/currency-converter-qatar": CurrencyConverter,
+  "/new-in-qatar-checklist": NewInQatar,
+  "/home-check-qatar": HomeCheck,
 };
 
 const ToolPage = () => {
@@ -117,8 +141,9 @@ const ToolPage = () => {
   return (
     <>
       <PageTitle />
-      <PageHero title={page.title} subtitle={page.description} />
-      <section className="py-8 md:py-20">
+      <PageHero slim title={page.title} subtitle={page.description} />
+      {path !== "/jobs-careers-qatar" && <ServiceLine tool={page} />}
+      <section className="py-6 md:py-14">
         <h2 className="sr-only">{t(page.label)}</h2>
         <div data-still className="max-w-7xl mx-auto px-5 sm:px-8">
           {/* A link to another ready design opens it clean, also when this tool is open already. */}
@@ -127,16 +152,14 @@ const ToolPage = () => {
       </section>
       <NextSteps tool={page} />
       {page.steps && (
-        <section className="bg-limestone py-10 md:py-20">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8">
-            <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(["How to use it", "طريقة الاستخدام"])}</h2>
-            <ol className="mt-5 md:mt-8 grid md:grid-cols-3 gap-3 md:gap-8 list-decimal list-inside marker:text-maroon marker:font-bold">
-              {page.steps.map((step) => (
-                <li key={step[0]} className="text-base md:text-lg text-gray-700 leading-relaxed">{t(step)}</li>
-              ))}
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 pb-8 md:pb-14">
+          <details className="group border-y border-gray-200">
+            <summary className="min-h-[56px] flex items-center justify-between gap-4 cursor-pointer list-none text-lg font-bold text-ink">{t(["How to use it", "طريقة الاستخدام"])} <FaChevronDown size={13} aria-hidden="true" className="transition-transform group-open:rotate-180" /></summary>
+            <ol className="pb-6 grid md:grid-cols-3 gap-3 md:gap-8 list-decimal list-inside marker:text-maroon marker:font-bold">
+              {page.steps.map((step) => <li key={step[0]} className="text-gray-700 leading-relaxed">{t(step)}</li>)}
             </ol>
-          </div>
-        </section>
+          </details>
+        </div>
       )}
     </>
   );

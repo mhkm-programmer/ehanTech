@@ -517,7 +517,7 @@ export const calculators = {
   },
 
   manpower: {
-    title: ["Manpower calculator", "حاسبة العمالة"],
+    title: ["Team and time calculator", "حاسبة الفريق والوقت"],
     fields: [
       { k: "n", label: ["Workers", "عدد العمال"], unit: ["people", "شخص"], v: 10, whole: true },
       { k: "h", label: ["Hours each day", "الساعات يومياً"], unit: HOURS, v: 8 },

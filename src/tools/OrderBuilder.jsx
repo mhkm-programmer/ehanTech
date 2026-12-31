@@ -37,6 +37,9 @@ const ways = {
   other: [["delivery", ["Deliver to me", "التوصيل إلي"]], ["pickup", ["I will pick it up from the shop", "سأستلمه من المحل"]]],
   furniture: [["measure", ["Please visit to measure", "أرجو زيارتي للقياس"]], ["sizes", ["I sent my sizes, quote first", "أرسلت المقاسات، أريد السعر أولاً"]], ["showroom", ["I will visit the shop", "سأزور المحل"]]],
 };
+const papers = ["moi", "labour", "hukoomi", "company", "attest"];
+for (const key of papers) ways[key] = [["visit", ["I will visit the office", "سأزور المكتب"]], ["online", ["Answer me on WhatsApp first", "أجيبوني على واتساب أولاً"]]];
+ways.digital = [["online", ["Talk on WhatsApp or by phone", "نتحدث على واتساب أو الهاتف"]], ["visit", ["I will visit the office", "سأزور المكتب"]], ["come", ["Please visit my shop or office", "أرجو زيارة محلي أو مكتبي"]]];
 const times = [["", ["Any time", "أي وقت"]], ["morning", ["Morning", "صباحاً"]], ["afternoon", ["Afternoon", "ظهراً"]], ["evening", ["Evening", "مساءً"]]];
 
 const Preview = ({ shape, photo, colour, text, line2, photos, choices, title, rows, layers, plain, onCanvas }) => {
@@ -77,6 +80,8 @@ const photoHint = (shop, item) => {
   if (item.custom) return ["The first one is placed on the product. Add more if you want to show us anything else.", "توضع الصورة الأولى على المنتج، ويمكنك إضافة صور أخرى توضح ما تريد."];
   if (shop === "repair") return ["Show us the device and the damage.", "صوّر الجهاز والعطل."];
   if (shop === "typing") return ["A clear photo of each page.", "صورة واضحة لكل صفحة."];
+  if (papers.includes(shop)) return ["Only what the request needs. Cover card numbers and codes.", "فقط ما يحتاجه الطلب. غطِّ أرقام البطاقات والرموز."];
+  if (shop === "digital") return ["Your logo, your shop or an example you like.", "شعارك أو محلك أو مثال يعجبك."];
   if (shop === "photo") return ["The photos you want us to print or edit.", "الصور التي تريد طباعتها أو تعديلها."];
   if (shop === "furniture") return ["The place it goes, or a design you like.", "المكان المخصص له أو تصميم يعجبك."];
   return ["A picture of the one you want, or of yours to match.", "صورة للمنتج الذي تريده أو لجهازك لنختار ما يناسبه."];
@@ -332,7 +337,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     <div ref={root} className="flex flex-col gap-8 lg:gap-10">
       {!format && <FloatPreview source={() => canvas.current} area={root} />}
       {!only && <div className="min-w-0 flex flex-col gap-4">
-        {step(1, t(["Choose a product", "اختر المنتج"]))}
+        {step(1, t(papers.includes(shop) || shop === "digital" ? ["Choose a service", "اختر الخدمة"] : ["Choose a product", "اختر المنتج"]))}
         {shopKeys.length > 1 && (
           <div role="group" aria-label={t(["Shop", "المتجر"])} className={row}>
             {shopKeys.map((key) => (
@@ -440,9 +445,9 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
                   <TextField key={q.key} label={q.label} rows={1} value={answers[q.key] || ""} maxLength={600} onChange={(v) => setAnswers({ ...answers, [q.key]: v })} />
                 ),
               )}
-              <Field label={["Quantity", "الكمية"]}>
+              {!papers.includes(shop) && shop !== "digital" && <Field label={["Quantity", "الكمية"]}>
                 {(id) => <input id={id} type="number" inputMode="numeric" min="1" dir="ltr" value={qty} onChange={(e) => setQty(e.target.value)} className={field} />}
-              </Field>
+              </Field>}
             </div>
             <div className="flex flex-col gap-3">
               {extra.map(([label, value], n) => (

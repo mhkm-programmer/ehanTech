@@ -19,7 +19,7 @@ const Carpenters = () => {
           Professional Carpenters <span className="text-maroon">in Qatar</span>
         </h2>
         <p className="text-gray-500 text-base md:text-lg max-w-4xl mx-auto leading-relaxed">
-          Ehan Tech provides experienced carpenters across Qatar. We specialize in furniture making, joinery, formwork, finishing work, cabinet installation, and custom woodwork for residential and commercial projects.
+          Ehan Tech does carpentry jobs across Qatar for a written price: furniture making, joinery, formwork, finishing work, cabinet installation, and custom woodwork for residential and commercial projects.
         </p>
       </section>
 

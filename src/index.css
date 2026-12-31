@@ -119,30 +119,8 @@ html.contrast :focus-visible { outline: 3px solid currentColor !important; outli
 :where(a, button, summary, [tabindex="0"]):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 /* ── Buttons ──
-   They give way when pressed, and the large maroon and white ones show the flag's
-   serrated edge as the pointer arrives. */
+   They give way when pressed. */
 button:not(:disabled):active, a[class*="rounded-md"]:active { scale: 0.97; }
-:is(a, button):not([aria-pressed], [role="switch"]).bg-maroon:is([class*="px-5"], [class*="px-6"], .col-span-2),
-a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]) {
-  --teeth: rgb(255 255 255 / 0.95);
-  background-image: conic-gradient(from 45deg at 0 50%, var(--teeth) 90deg, transparent 0);
-  background-size: 8px 12px;
-  background-repeat: repeat-y;
-  background-position: -9px 50%;
-  transition: background-position 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.15s, scale 0.12s;
-}
-a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]) { --teeth: rgb(var(--accent)); }
-[dir="rtl"] :is(a, button):not([aria-pressed], [role="switch"]).bg-maroon:is([class*="px-5"], [class*="px-6"], .col-span-2),
-[dir="rtl"] a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]) {
-  background-image: conic-gradient(from 225deg at 100% 50%, var(--teeth) 90deg, transparent 0);
-  background-position: calc(100% + 9px) 50%;
-}
-@media (hover: hover) {
-  :is(a, button):not([aria-pressed], [role="switch"]).bg-maroon:is([class*="px-5"], [class*="px-6"], .col-span-2):hover,
-  a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]):hover { background-position: 0 50%; }
-  [dir="rtl"] :is(a, button):not([aria-pressed], [role="switch"]).bg-maroon:is([class*="px-5"], [class*="px-6"], .col-span-2):hover,
-  [dir="rtl"] a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]):hover { background-position: 100% 50%; }
-}
 
 /* ── How the banner photo is uncovered (src/pages/reusable/HeroReveal.jsx) ──
    One movement when a page opens, taken from what the page is about. */
@@ -207,10 +185,10 @@ a.bg-white.text-maroon:is([class*="px-5"], [class*="px-6"]) { --teeth: rgb(var(-
 .reveal-mist i { inset: 0; background: rgb(255 255 255 / 0.55); backdrop-filter: blur(14px); animation-duration: 1.6s; animation-name: clear; }
 @keyframes clear { to { opacity: 0; } }
 
-/* Company pages and tools: the flag's edge moves across. */
-.reveal-flag i { inset: 0 -40px 0 0; background: rgb(var(--accent)); clip-path: polygon(0 0, 100% 0, calc(100% - 40px) 10%, 100% 20%, calc(100% - 40px) 30%, 100% 40%, calc(100% - 40px) 50%, 100% 60%, calc(100% - 40px) 70%, 100% 80%, calc(100% - 40px) 90%, 100% 100%, 0 100%); animation-name: leave; }
+/* Company pages and tools: a slanted panel moves across. */
+.reveal-slide i { inset: 0 -40px 0 0; background: rgb(var(--accent)); clip-path: polygon(0 0, 100% 0, calc(100% - 40px) 100%, 0 100%); animation-name: leave; }
 @keyframes leave { to { transform: translateX(-101%); } }
-[dir="rtl"] .reveal-flag { transform: scaleX(-1); }
+[dir="rtl"] .reveal-slide { transform: scaleX(-1); }
 
 @media (prefers-reduced-motion: reduce) {
   .reveal { display: none; }
@@ -253,4 +231,10 @@ html.still .reveal { display: none; }
     [dir="rtl"] .read-line { transform-origin: 100% 50%; }
     @keyframes read-line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   }
+}
+
+/* The parts of Qatar fill with colour one after the other on the first page. */
+@media (prefers-reduced-motion: no-preference) {
+  .map-part { animation: map-part 0.7s ease-out both; }
+  @keyframes map-part { from { fill: #f3ebdc; } }
 }

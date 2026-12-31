@@ -166,4 +166,26 @@ export default {
       [["How do I clean it?", "كيف أنظفه؟"], ["Soft cloth, water and a drop of soap. No blades and no ammonia.", "قماش ناعم وماء وقطرة صابون دون شفرات أو أمونيا."]],
     ],
   },
+  "mig-tig-stick-welding-difference": {
+    parts: [
+      { heading: ["MIG: quick and strong", "MIG: سريع وقوي"], text: [["A wire feeds itself through the gun. It is the usual choice in a workshop for gates, frames and shades, because long joints go quickly.", "سلك يتغذى تلقائياً من المسدس. هو الخيار المعتاد في الورشة للبوابات والإطارات والمظلات لأن الوصلات الطويلة تُنجز بسرعة."]] },
+      { heading: ["TIG: slow and fine", "TIG: بطيء ودقيق"], text: [["The welder adds the metal by hand. The line is thin and even, so it is used for stainless railings, kitchens and aluminium that will be seen up close. It costs more because it takes longer.", "يضيف اللحام المعدن بيده. الخط رفيع ومتساوٍ لذا يُستخدم لدرابزين الستانلس والمطابخ والألمنيوم الذي يُرى عن قرب. تكلفته أعلى لأنه أبطأ."]] },
+      { heading: ["Stick: goes anywhere", "الإلكترود: في أي مكان"], text: [["It works outdoors, in wind and on thick or rusty steel, so it is the one you see on site repairs. The joint has a crust that must be knocked off and cleaned before painting.", "يعمل في الخارج ومع الرياح وعلى الحديد السميك أو الصدئ، لذا تراه في إصلاحات الموقع. وله قشرة يجب إزالتها وتنظيف مكانها قبل الدهان."]] },
+    ],
+    asked: [
+      [["How do I know a good weld?", "كيف أعرف اللحام الجيد؟"], ["Even in width, joined to both sides, with no holes and no sharp groove at the edge. Ask to see it before it is painted.", "عرضه متساوٍ ومتصل بالجهتين دون ثقوب أو حز حاد على الحافة. اطلب رؤيته قبل الدهان."]],
+      [["Can I watch?", "هل يمكنني المشاهدة؟"], ["Not with bare eyes, even from far away. The light burns them within seconds.", "ليس بالعين المجردة حتى من بعيد، فالضوء يحرقها خلال ثوانٍ."]],
+    ],
+  },
+  "stainless-steel-304-or-316": {
+    parts: [
+      { heading: ["Two grades, one difference", "درجتان وفرق واحد"], text: [["316 has an extra metal in it, molybdenum, which helps it stand up to salt. For most indoor kitchens 304 is enough. On a balcony by the sea or around a pool, pay for 316.", "تحتوي 316 على معدن إضافي هو الموليبدينوم يساعدها على مقاومة الملح. تكفي 304 لمعظم المطابخ الداخلية. أما الشرفات البحرية وحول المسابح فادفع ثمن 316."]] },
+      { heading: ["Thickness matters too", "السماكة مهمة أيضاً"], text: [["A thin worktop bends and sounds hollow. Ask for the thickness in millimetres in the quotation, and for a board or ribs under long tables.", "السطح الرقيق ينحني وصوته أجوف. اطلب السماكة بالملليمتر في عرض السعر ولوحاً أو دعامات تحت الطاولات الطويلة."]] },
+      { heading: ["Cleaning", "التنظيف"], text: [["Warm water, mild soap and a soft cloth, along the lines of the finish. Bleach and steel wool leave marks that later turn brown.", "ماء دافئ وصابون خفيف وقماش ناعم باتجاه خطوط التشطيب. الكلور وسلك الحديد يتركان آثاراً تتحول إلى بنية."]] },
+    ],
+    asked: [
+      [["Does a magnet prove it?", "هل يثبت المغناطيس النوع؟"], ["Not really. 304 can pull a magnet a little where it was bent. Ask the supplier for the grade in writing.", "ليس تماماً. قد تنجذب 304 قليلاً عند مواضع الثني. اطلب الدرجة مكتوبة من المورد."]],
+      [["Can brown spots be removed?", "هل يمكن إزالة البقع البنية؟"], ["Usually, with a stainless cleaner, if it is done early. Old ones may leave small pits.", "غالباً نعم بمنظف خاص إن كان مبكراً. القديمة قد تترك حفراً صغيرة."]],
+    ],
+  },
 };

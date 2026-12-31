@@ -2,11 +2,11 @@ import { NavLink, Link, useLocation } from "react-router-dom";
 import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaEnvelope, FaClock,
-  FaFacebookF, FaInstagram, FaWhatsapp, FaArrowRight, FaChevronLeft, FaChevronRight,
+  FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaClock,
+  FaWhatsapp, FaArrowRight, FaChevronLeft, FaChevronRight,
 } from "react-icons/fa";
-import { companyLinks, designLinks, navGroups, popular } from "../../../data/navigation";
-import { documentMenu, getToolPage, toolGroups } from "../../../data/tools";
+import { companyLinks, designLinks, mainServices, navGroups } from "../../../data/navigation";
+import { getToolPage, helpGroups, quickHelp } from "../../../data/tools";
 import { productLinks } from "../../../data/products";
 import { site } from "../../../data/site";
 import { isArabic, pathIn, t } from "../../../i18n";
@@ -64,6 +64,8 @@ const design = ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-pho
 
 const menus = [
   { label: ["Services", "الخدمات"], all: { label: ["All services", "كل الخدمات"], to: "/service" }, parts: services.flatMap((g) => g.divisions.map((d, i) => ({ ...d, heading: i ? null : g.label }))) },
+  // A product opens the order form of its shop with it chosen.
+  { label: ["Shops", "المحلات"], parts: shops.divisions.flatMap((d) => d.items.map((page, i) => ({ ...page, heading: i ? null : d.label, items: productLinks(page.to), order: `${page.to}#order` }))) },
   {
     label: ["Design in 3D", "صمّم بأبعاد ثلاثية"], all: { label: ["All 3D designs", "كل التصاميم ثلاثية الأبعاد"], to: "/designs" },
     parts: [
@@ -71,13 +73,8 @@ const menus = [
       { label: ["Ready 3D designs", "تصاميم جاهزة"], to: "/designs", items: designLinks },
     ],
   },
-  // A product opens the order form of its shop with it chosen.
-  { label: ["Shops", "المحلات"], parts: shops.divisions.flatMap((d) => d.items.map((page, i) => ({ ...page, heading: i ? null : d.label, items: productLinks(page.to), order: `${page.to}#order` }))) },
-  {
-    label: ["Papers and tools", "المستندات والأدوات"], all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" },
-    parts: [...documentMenu.map((g, i) => ({ ...g, heading: i ? null : "Documents" })), ...toolGroups.filter((g) => g.label[0] !== "Office documents").map((g) => ({ label: g.label, items: g.tools.filter((to) => !design.includes(to)).map(toolLink) })).filter((g) => g.items.length).map((g, i) => ({ ...g, heading: i ? null : "Tools" }))],
-  },
-  { label: "Company", links: [...companyLinks, { label: "Contact Us", to: "/contact" }] },
+  { label: ["Free help", "خدمات مجانية"], all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" }, parts: helpGroups.map((g) => ({ label: g.label, tiles: g.tools.map(toolLink) })) },
+  { label: "Company", links: [...companyLinks.filter((l) => l.to !== "/designs" && l.to !== "/service"), { label: "Contact Us", to: "/contact" }] },
 ];
 
 /* ─────────────────────── Desktop menu ─────────────────────── */
@@ -222,20 +219,19 @@ const HeaderCurtainsFurniture = () => {
         <div className="h-full max-w-[1400px] mx-auto px-6 flex justify-between items-center">
           <div className="flex items-center gap-6">
             <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-white"><FaPhoneAlt size={11} aria-hidden="true" /> <Phone /></a>
-            <a href={`mailto:${site.email}`} className="flex items-center gap-2 hover:text-white"><FaEnvelope size={12} aria-hidden="true" /> {site.email}</a>
             <span className="flex items-center gap-2"><FaClock size={12} aria-hidden="true" /> {t(site.hours)}</span>
-            <span className="hidden min-[1360px]:flex items-center gap-2"><FaWhatsapp size={13} aria-hidden="true" /> {t(site.whatsappHours)}</span>
           </div>
-          <div className="flex items-center gap-4">
-            <div role="group" aria-label={t(["Language", "اللغة"])} dir="ltr" className="flex items-center gap-3 pe-4 border-e border-white/25">
+          <div className="flex items-center gap-5">
+            <nav aria-label={t(["Free help", "خدمات مجانية"])} className="flex items-center gap-5 pe-5 border-e border-white/25">
+              {quickHelp.slice(0, 4).map(([to, label]) => <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className="hover:text-white aria-[current]:text-white aria-[current]:font-semibold">{t(label)}</Link>)}
+            </nav>
+            <div role="group" aria-label={t(["Language", "اللغة"])} dir="ltr" className="flex items-center gap-3">
               {languages.map((l) => (
                 <a key={l.code} href={pathIn(l.code, pathname)} lang={l.code} hrefLang={l.code} aria-current={l.active ? "true" : undefined} className={l.active ? "font-semibold text-white" : "hover:text-white"}>{l.name}</a>
               ))}
             </div>
             <AccessMenu slim />
             <ThemeMenu slim />
-            <a href={site.social.facebook} target="_blank" rel="noreferrer" aria-label="Facebook" className="p-1 hover:text-white"><FaFacebookF size={13} /></a>
-            <a href={site.social.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" className="p-1 hover:text-white"><FaInstagram size={14} /></a>
           </div>
         </div>
       </div>
@@ -256,7 +252,7 @@ const HeaderCurtainsFurniture = () => {
                       aria-haspopup="true"
                       aria-expanded={isOpen}
                       onClick={() => toggle(nameOf(m))}
-                      className={`h-full px-2.5 min-[1360px]:px-3.5 2xl:px-4 flex items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-maroon ${
+                      className={`h-full px-2.5 min-[1360px]:px-3 2xl:px-4 flex items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-maroon ${
                         isOpen || isActive(m) ? "border-b-maroon text-maroon" : "border-b-transparent text-gray-800 hover:text-maroon"
                       }`}
                     >
@@ -291,10 +287,10 @@ const HeaderCurtainsFurniture = () => {
           </nav>
 
           <div className="flex items-center shrink-0 gap-1 sm:gap-2">
-            <button type="button" onClick={() => { setOpenMenu(null); setSearching(!searching); }} aria-expanded={searching} className="hidden xl:flex items-center gap-2.5 h-11 w-52 min-[1360px]:w-64 px-3.5 rounded-md border border-gray-300 bg-limestone text-[15px] text-gray-700 hover:border-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">
+            <button type="button" onClick={() => { setOpenMenu(null); setSearching(!searching); }} aria-expanded={searching} className="hidden min-[1440px]:flex items-center gap-2.5 h-11 w-52 2xl:w-64 px-3.5 rounded-md border border-gray-300 bg-limestone text-[15px] text-gray-700 hover:border-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">
               <FaSearch size={14} aria-hidden="true" className="text-maroon" /> {t(["What do you need?", "ماذا تحتاج؟"])}
             </button>
-            <button type="button" aria-label={t(["Search", "بحث"])} aria-expanded={searching} onClick={() => { setOpenMenu(null); setSearching(!searching); }} className={`xl:!hidden ${iconButton}`}>
+            <button type="button" aria-label={t(["Search", "بحث"])} aria-expanded={searching} onClick={() => { setOpenMenu(null); setSearching(!searching); }} className={`min-[1440px]:!hidden ${iconButton}`}>
               {searching ? <FaTimes size={17} aria-hidden="true" /> : <FaSearch size={16} aria-hidden="true" />}
             </button>
             <div className="lg:hidden"><LanguageSwitch /></div>
@@ -344,11 +340,10 @@ const HeaderCurtainsFurniture = () => {
                 <div className="menu-part">
                   <div className="p-4 border-b border-gray-200">
                     <Suspense fallback={<div className="h-12" />}><SiteSearch onNavigate={afterNavigate} /></Suspense>
-                    <ul aria-label={t(["Often looked for", "الأكثر طلباً"])} className="mt-4 grid grid-cols-4 gap-x-2 gap-y-3">
-                      {popular.map((l) => (
-                        <li key={l.to}>
-                          <Link to={l.to} onClick={afterNavigate} className="block text-center text-xs leading-tight text-gray-800"><LinkPicture to={l.to} className="rounded-md mb-1.5" />{t(l.label)}</Link>
-                        </li>
+                    <p className="mt-5 mb-3 text-base font-bold text-ink">{t(["Our services", "خدماتنا"])}</p>
+                    <ul className="grid grid-cols-3 gap-x-3 gap-y-4">
+                      {mainServices.map((l) => (
+                        <li key={l.to}><Link to={l.to} onClick={afterNavigate} className="block text-center text-[13px] font-medium leading-tight text-gray-800"><LinkPicture to={l.to} className="rounded-md mb-1.5" />{t(l.label)}</Link></li>
                       ))}
                     </ul>
                   </div>
