@@ -459,13 +459,13 @@ export const toolPages = [
     to: "/qatar-map-places-visited",
     steps: [
       ["Choose a type, such as shopping, mosques, historical or tourist places. Its colour fills the map by itself.", "اختر نوعاً مثل التسوق أو المساجد أو الأماكن التاريخية أو السياحية، فيمتلئ لونه على الخريطة تلقائياً."],
-      ["Or choose an area, a single place in the list, or tap the map. Add your own places too.", "أو اختر منطقة أو مكاناً واحداً من القائمة أو اضغط على الخريطة، وأضف أماكنك الخاصة."],
+      ["Zoom in and tap single places. Add your own photos, text and stickers, drag them where you like, and rub out what you do not want.", "كبّر الخريطة واضغط على الأماكن. أضف صورك ونصوصك وملصقاتك واسحبها حيث تريد، وامسح ما لا تريده بالممحاة."],
       ["Share the picture on Instagram, Facebook, TikTok or WhatsApp, or send a link that opens your map.", "شارك الصورة على إنستغرام أو فيسبوك أو تيك توك أو واتساب، أو أرسل رابطاً يفتح خريطتك."],
     ],
     photoOf: "/contact",
     label: ["My Map of Qatar", "خريطتي في قطر"],
     title: ["My Map of Qatar: Places Visited and To Visit", "خريطتي في قطر: أماكن زرتها وأريد زيارتها"],
-    description: ["Choose shopping, mosques, historical, tourist places or an area name, and the map of Qatar colours itself. Share it on any social app. Free.", "اختر التسوق أو المساجد أو الأماكن التاريخية والسياحية أو اسم منطقة فتتلون خريطة قطر تلقائياً. شاركها على أي تطبيق. مجاناً."],
+    description: ["Choose shopping, mosques, historical, tourist places or an area name, and the map of Qatar colours itself. Add photos, text and stickers, then share it. Free.", "اختر التسوق أو المساجد أو الأماكن التاريخية والسياحية أو اسم منطقة فتتلون خريطة قطر تلقائياً. أضف صوراً ونصوصاً وملصقات ثم شاركها. مجاناً."],
   },
   {
     to: "/address-finder-qatar",

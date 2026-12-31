@@ -2,6 +2,7 @@
 
 import { MAP, areas, kindColors, kinds, land, places, toMap, townColors } from "../data/qatarMap";
 import { regions } from "../data/qatarRegions";
+import { drawItems, loadPhotos, openItems, packItems } from "./mapItems";
 import { paperFonts } from "./paper";
 import { isArabic, t } from "../i18n";
 
@@ -18,7 +19,7 @@ export const colouring = [
   ["town", ["Area", "المنطقة"]],
   ["plan", ["My plan", "خطتي"]],
 ];
-export const emptyMap = () => ({ by: "kind", name: "", title: "", places: {}, own: [], colors: {}, labels: {} });
+export const emptyMap = () => ({ by: "kind", name: "", title: "", places: {}, own: [], items: [], colors: {}, labels: {} });
 export const markOf = (map, key) => { const m = marks.find((x) => x.key === key) || marks[0]; return { ...m, color: map.colors[key] || m.color, label: map.labels[key] ? [map.labels[key], map.labels[key]] : m.label }; };
 
 const MINE = { key: "mine", label: ["My own places", "أماكني الخاصة"], color: "#1F1D24" };
@@ -49,7 +50,7 @@ export const PIN = "M0 0C-.35-.75-.95-1.15-.95-1.9A.95.95 0 1 1 .95-1.9C.95-1.15
 export function packMap(map) {
   const groups = {};
   for (const [k, m] of Object.entries(map.places)) (groups[m] ||= []).push(k);
-  const small = [map.name, map.title, groups, map.own.map((o) => [o.name, +o.lat.toFixed(4), +o.lon.toFixed(4), o.mark]), map.by, map.colors, map.labels];
+  const small = [map.name, map.title, groups, map.own.map((o) => [o.name, +o.lat.toFixed(4), +o.lon.toFixed(4), o.mark]), map.by, map.colors, map.labels, packItems(map.items)];
   const bytes = new TextEncoder().encode(JSON.stringify(small));
   return btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
@@ -58,7 +59,7 @@ export function packMap(map) {
 export function openMap(text) {
   try {
     const bytes = Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-    const [name, title, groups, own, by, colors, labels] = JSON.parse(new TextDecoder().decode(bytes));
+    const [name, title, groups, own, by, colors, labels, items] = JSON.parse(new TextDecoder().decode(bytes));
     const known = (m) => marks.some((x) => x.key === m);
     const words = (s, n) => String(s || "").slice(0, n);
     const map = emptyMap();
@@ -69,6 +70,7 @@ export function openMap(text) {
     map.own = (own || []).slice(0, 60).filter((o) => Number.isFinite(o[1]) && Number.isFinite(o[2]) && known(o[3])).map((o) => ({ name: words(o[0], 40), lat: o[1], lon: o[2], mark: o[3] }));
     for (const [k, c] of Object.entries(colors || {})) if ((known(k) || k in kinds || k in townColors || k === "mine") && color.test(c)) map.colors[k] = c;
     for (const [k, l] of Object.entries(labels || {})) if (known(k)) map.labels[k] = words(l, 24);
+    map.items = openItems(items);
     return map;
   } catch {
     return null;
@@ -84,7 +86,7 @@ export const sizes = {
 
 const SEA = "#D5E4EA", SAND = "#F3EBDC", LINE = "#CDBFA6";
 
-function drawMap(c, map, [x, y, w, h], [vx, vy, vw, vh], dot) {
+function drawMap(c, map, [x, y, w, h], [vx, vy, vw, vh], dot, photos, u, closer) {
   const k = Math.min(w / vw, h / vh);
   c.save();
   c.beginPath(); c.roundRect(x, y, w, h, 18); c.clip();
@@ -108,6 +110,7 @@ function drawMap(c, map, [x, y, w, h], [vx, vy, vw, vh], dot) {
     c.fillStyle = groupOf(map, { kind: "mine", town: "mine", mark: o.mark }).color; c.strokeStyle = "#fff"; c.lineWidth = 0.3;
     const pin = new Path2D(PIN); c.stroke(pin); c.fill(pin); c.restore();
   }
+  drawItems(c, map.items, photos, k, w, u, [vx, vy, vw, vh], closer);
   c.restore();
 }
 
@@ -117,6 +120,7 @@ export const DOHA = [632, 760, 236, 270];
 export async function drawVisitMap(map, size) {
   const [, W, H] = sizes[size];
   await paperFonts();
+  const photos = await loadPhotos(map.items);
   const canvas = document.createElement("canvas");
   canvas.width = W; canvas.height = H;
   const c = canvas.getContext("2d");
@@ -136,11 +140,11 @@ export async function drawVisitMap(map, size) {
   const top = head + 50 * u, foot = H - 146 * u, high = foot - top;
   const mapW = Math.min(high * (MAP.w / MAP.h), (W - 2 * m) * (H > W * 1.5 ? 0.66 : 0.62)), side = W - 2 * m - mapW - 30 * u;
   const mapH = Math.min(high, mapW * (MAP.h / MAP.w) * 1.04);
-  drawMap(c, map, [isArabic ? W - m - mapW : m, top, mapW, mapH], [0, 0, MAP.w, MAP.h], 11 * u);
+  drawMap(c, map, [isArabic ? W - m - mapW : m, top, mapW, mapH], [0, 0, MAP.w, MAP.h], 11 * u, photos, u, DOHA);
   const beside = side > 760 * u, insetW = beside ? Math.min(high * 0.92, side * 0.52) : side;
   const insetH = beside ? high : Math.min(insetW * 1.12, mapH * 0.6);
   const sx = isArabic ? m + (side - insetW) : m + mapW + 30 * u;
-  drawMap(c, map, [sx, top, insetW, insetH], DOHA, 13 * u);
+  drawMap(c, map, [sx, top, insetW, insetH], DOHA, 13 * u, photos, u);
   font(22, 700);
   const closer = t(["Doha and Lusail, closer", "الدوحة ولوسيل عن قرب"]), wideTag = c.measureText(closer).width + 28 * u;
   c.fillStyle = "#1F1D24"; c.beginPath(); c.roundRect(isArabic ? sx + insetW - 14 * u - wideTag : sx + 14 * u, top + 14 * u, wideTag, 40 * u, 8 * u); c.fill();
