@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FaCheck, FaDownload, FaEraser, FaExpand, FaFont, FaImage, FaLocationArrow, FaMapMarkerAlt, FaMinus, FaPaintBrush, FaPlus, FaRegSmile, FaTimes, FaTrashAlt, FaUndo } from "react-icons/fa";
+import { FaCheck, FaChevronDown, FaDownload, FaEraser, FaExpand, FaFont, FaImage, FaLocationArrow, FaMapMarkerAlt, FaMinus, FaPlus, FaRegSmile, FaTimes, FaTrashAlt, FaUndo } from "react-icons/fa";
 import { MAP, areas, fromMap, inQatar, kinds, land, places } from "../data/qatarMap";
 import { regions } from "../data/qatarRegions";
 import { DOHA, PIN, colorOf, colouring, drawVisitMap, emptyMap, groupOf, legendOf, markOf, markedPlaces, marks, openMap, packMap, placesIn, sizes } from "./visitMap";
@@ -31,6 +31,7 @@ const inside = ([x, y, w, h]) => [Math.min(Math.max(x, -w / 2), MAP.w - w / 2), 
 const google = (p) => `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.own === undefined ? `${p.name[0]}, Qatar` : `${p.lat},${p.lon}`)}`;
 
 const toolButton = (on) => `min-h-[56px] px-1 flex flex-col items-center justify-center gap-1 rounded-md border text-[13px] font-semibold leading-tight disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-ink enabled:hover:border-maroon enabled:hover:text-maroon"}`;
+const smallButton = (on) => `min-h-[44px] px-2.5 sm:px-3.5 inline-flex items-center gap-1.5 rounded-md border text-sm font-semibold disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-ink enabled:hover:border-maroon enabled:hover:text-maroon"}`;
 const zoomButton = "w-12 h-12 grid place-items-center text-ink enabled:hover:text-maroon disabled:opacity-35 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon";
 
 const QatarMap = () => {
@@ -80,10 +81,12 @@ const QatarMap = () => {
   /* Words, photos and stickers */
   const setOne = (id, part, tag) => change((m) => ({ ...m, items: m.items.map((o) => (o.id === id ? { ...o, ...part, size: Math.min(600, Math.max(2, part.size || o.size)) } : o)) }), tag);
   const drop = (id) => { change((m) => ({ ...m, items: m.items.filter((o) => o.id !== id) })); setItem(null); };
+  /** On a phone the buttons are under the map: bring it back into view. */
+  const showMap = () => { const { top, bottom } = svg.current.getBoundingClientRect(); if (top < 60 || bottom > window.innerHeight) svg.current.scrollIntoView({ behavior: "smooth", block: "center" }); };
   const put = (what) => {
     const id = `i${Date.now()}`, n = latest.current.items.length % 5;
     change((m) => ({ ...m, items: [...m.items, { x: Math.min(MAP.w, Math.max(0, vx + vw * (0.5 + n * 0.03))), y: Math.min(MAP.h, Math.max(0, vy + vh * (0.42 + n * 0.04))), turn: 0, ...what, id }] }));
-    setItem(id); setChosen(null); setTray(false); setTool("colour"); setNote("");
+    setItem(id); setChosen(null); setTray(false); setTool("colour"); setNote(""); showMap();
   };
   const addPhoto = async (file) => {
     if (!file) return;
@@ -194,7 +197,7 @@ const QatarMap = () => {
   const Group = ({ color, label, keys, onPick, on }) => {
     const done = keys.filter((k) => map.places[k]).length, full = done === keys.length;
     return (
-      <button type="button" aria-pressed={full} onClick={onPick} style={full ? { background: color, borderColor: color } : { borderColor: on ? color : undefined }} className={`min-h-[52px] px-3 py-2 flex items-center gap-2.5 rounded-md border-2 text-start text-[15px] font-semibold leading-tight ${full ? "text-white" : "border-gray-300 text-ink hover:border-ink"}`}>
+      <button type="button" aria-pressed={full} onClick={onPick} style={full ? { background: color, borderColor: color } : { borderColor: on ? color : undefined }} className={`shrink-0 min-h-[52px] px-3 py-2 flex items-center gap-2.5 rounded-md border-2 text-start text-[15px] font-semibold leading-tight ${full ? "text-white" : "border-gray-300 text-ink hover:border-ink"}`}>
         <span aria-hidden="true" className="w-6 h-6 shrink-0 rounded grid place-items-center border-2 border-white" style={{ background: color }}>{full && <FaCheck size={11} />}</span>
         <span className="flex-1">{t(label)}</span><span dir="ltr" className={`text-xs font-medium ${full ? "" : "text-gray-600"}`}>{done}/{keys.length}</span>
       </button>
@@ -210,32 +213,46 @@ const QatarMap = () => {
           <button type="button" onClick={() => { setGuest(false); setChosen(null); window.history.replaceState(null, "", window.location.pathname); }} className="min-h-[44px] px-5 rounded-md bg-white text-maroon font-semibold hover:bg-limestone">{t(["Make my own map", "أصنع خريطتي"])}</button>
         </div>
       )}
-      <div className="grid lg:grid-cols-12 gap-6 lg:gap-10">
-        <div className="min-w-0 lg:col-span-6 lg:sticky lg:top-24 self-start">
-          <div className="flex gap-2 mb-3 overflow-x-auto no-scrollbar" role="group" aria-label={t(["Part of the map", "جزء الخريطة"])}>
-            {views.map(([key, label, part]) => <button key={key} type="button" aria-pressed={same(box, part)} onClick={() => setBox(part)} className={`${tab(same(box, part))} shrink-0`}>{t(label)}</button>)}
+      <div className="grid lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-x-10 gap-y-5">
+        {guest ? (
+          <div className="min-w-0 order-last lg:order-none lg:col-start-8 lg:col-span-5">
+            <ul className="divide-y divide-gray-200 border-y border-gray-200">
+              {all.map((p) => <li key={p.id}><button type="button" onClick={() => setChosen(p.id)} className="w-full min-h-[48px] flex items-center gap-3 text-start hover:text-maroon"><span aria-hidden="true" className="w-4 h-4 rounded-sm shrink-0" style={{ background: groupOf(map, p).color }} /><span className="flex-1 font-medium">{t(p.name)}</span><span className="text-sm text-gray-600">{t(groupOf(map, p).label)}</span></button></li>)}
+            </ul>
           </div>
-          {!guest && (
-            <div role="group" aria-label={t(["Tools for the map", "أدوات الخريطة"])} className="mb-3 grid grid-cols-4 sm:grid-cols-8 gap-1.5">
-              <button type="button" aria-pressed={tool === "colour"} onClick={() => { setTool("colour"); setTray(false); }} className={toolButton(tool === "colour" && !tray)}><FaPaintBrush size={17} aria-hidden="true" /> {t(["Colour", "تلوين"])}</button>
-              <button type="button" aria-pressed={tool === "erase"} onClick={() => { setTool("erase"); setTray(false); setItem(null); setChosen(null); }} className={toolButton(tool === "erase")}><FaEraser size={18} aria-hidden="true" /> {t(["Eraser", "ممحاة"])}</button>
-              <button type="button" onClick={() => put({ type: "text", text: t(["My text", "نصي"]), size: vw * 0.055, color: textColors[1], box: false })} className={toolButton()}><FaFont size={16} aria-hidden="true" /> {t(["Text", "نص"])}</button>
-              <FileButton onFile={addPhoto} className={`${toolButton()} cursor-pointer`}><FaImage size={18} aria-hidden="true" /> {t(["Photo", "صورة"])}</FileButton>
-              <button type="button" aria-expanded={tray} onClick={() => setTray(!tray)} className={toolButton(tray)}><FaRegSmile size={18} aria-hidden="true" /> {t(["Sticker", "ملصق"])}</button>
-              <button type="button" aria-pressed={adding} onClick={() => { setTool(adding ? "colour" : "pin"); setTray(false); setItem(null); setChosen(null); }} className={toolButton(adding)}><FaMapMarkerAlt size={17} aria-hidden="true" /> {t(["My place", "مكاني"])}</button>
-              <button type="button" disabled={!steps} onClick={undo} className={toolButton()}><FaUndo size={15} aria-hidden="true" /> {t(["Undo", "تراجع"])}</button>
-              <button type="button" disabled={!count && !map.own.length && !map.items.length} onClick={clear} className={toolButton()}><FaTrashAlt size={15} aria-hidden="true" /> {t(["Clear", "مسح"])}</button>
+        ) : (
+          <section aria-labelledby="by-kind" className="min-w-0 lg:col-start-8 lg:col-span-5">
+            <h3 id="by-kind" className="text-xl font-bold text-ink">{t(["1. Where have you been?", "1. أين ذهبت؟"])}</h3>
+            <p className="mt-1 text-gray-700">{t(["Tap a type to colour it, or tap places on the map.", "اضغط على نوع لتلوينه، أو اضغط على الأماكن في الخريطة."])}</p>
+            <div className="mt-3 flex lg:grid lg:grid-cols-2 gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 lg:mx-0 lg:px-0">
+              {Object.entries(kinds).map(([key, label]) => { const keys = places.filter((p) => p.kind === key).map((p) => p.key); return <Group key={key} label={label} keys={keys} on={kind === key} color={groupOf({ ...map, by: "kind" }, { kind: key }).color} onPick={() => { toggleAll(keys); setKind(key); }} />; })}
+              <Group label={["All of Qatar", "قطر كلها"]} keys={placesIn()} color="#5B1230" onPick={() => toggleAll(placesIn())} />
             </div>
-          )}
-          {tray && <ul aria-label={t(["Stickers", "الملصقات"])} className="mb-3 p-2 grid grid-cols-8 sm:grid-cols-11 rounded-md border border-gray-300">{stickers.map((s) => <li key={s}><button type="button" onClick={() => put({ type: "sticker", text: s, size: vw * 0.1 })} className="w-full h-11 text-2xl rounded hover:bg-limestone">{s}</button></li>)}</ul>}
-          {tool === "erase" && <p className="mb-3 text-ink">{t(["Tap or rub over anything on the map to take it off.", "اضغط أو مرّر على أي شيء في الخريطة لإزالته."])}</p>}
+          </section>
+        )}
+
+        <div className="min-w-0 lg:col-start-1 lg:col-span-7 lg:row-start-1 lg:row-span-2 lg:sticky lg:top-24 self-start">
+          <div className="mb-2 flex items-center gap-2">
+            <select aria-label={t(["Part of the map", "جزء الخريطة"])} value={views.find((v) => same(box, v[2]))?.[0] || ""} onChange={(e) => setBox(views.find((v) => v[0] === e.target.value)[2])} className="min-w-0 flex-1 sm:flex-none sm:w-56 min-h-[44px] px-3 bg-white border border-gray-300 rounded-md text-ink text-base font-medium focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20">
+              {!views.some((v) => same(box, v[2])) && <option value="">{t(["Zoomed in", "مكبّرة"])}</option>}
+              {views.map(([key, label]) => <option key={key} value={key}>{t(label)}</option>)}
+            </select>
+            {!guest && (
+              <div role="group" aria-label={t(["Correct the map", "تصحيح الخريطة"])} className="ms-auto flex gap-2">
+                <button type="button" disabled={!steps} onClick={undo} className={smallButton()}><FaUndo size={14} className="hidden sm:block" aria-hidden="true" /> {t(["Undo", "تراجع"])}</button>
+                <button type="button" aria-pressed={tool === "erase"} onClick={() => { setTool(tool === "erase" ? "colour" : "erase"); setTray(false); setItem(null); setChosen(null); }} className={smallButton(tool === "erase")}><FaEraser size={15} className="hidden sm:block" aria-hidden="true" /> {t(["Eraser", "ممحاة"])}</button>
+                <button type="button" disabled={!count && !map.own.length && !map.items.length} onClick={clear} className={smallButton()}><FaTrashAlt size={14} className="hidden sm:block" aria-hidden="true" /> {t(["Clear", "مسح"])}</button>
+              </div>
+            )}
+          </div>
+          {tool === "erase" && <p className="mb-2 flex items-center justify-between gap-3 text-ink">{t(["Tap or rub over anything to take it off.", "اضغط أو مرّر على أي شيء لإزالته."])} <button type="button" onClick={() => setTool("colour")} className={`${primaryButton} shrink-0`}>{t(["Done", "تم"])}</button></p>}
           {adding && (
             <div className="mb-3 p-3 rounded-md bg-limestone flex flex-wrap items-center gap-3">
               <p className="text-ink">{t(["Tap the map where your place is.", "اضغط على موقع مكانك في الخريطة."])}</p>
               <button type="button" onClick={here} className={plainButton}><FaLocationArrow size={13} aria-hidden="true" /> {t(["Use where I am now", "استخدم موقعي الآن"])}</button>
             </div>
           )}
-          {note && <p role="status" className="mb-3 text-maroon font-medium">{note}</p>}
+          {note && <p role="status" className="mb-2 text-maroon font-medium">{note}</p>}
           <div className="relative">
           <svg ref={svg} viewBox={box.join(" ")} onPointerDown={down} onPointerMove={drag} onPointerUp={up} onPointerCancel={up} role="group" aria-label={t(["Map of Qatar", "خريطة قطر"])} style={{ touchAction: box === ALL && !item && tool !== "erase" ? "pan-y" : "none" }} className={`block w-full h-[58vh] sm:h-[min(62vh,44rem)] rounded-lg bg-[#D5E4EA] select-none ${adding || tool === "erase" ? "cursor-crosshair" : box === ALL ? "" : "cursor-grab active:cursor-grabbing"}`}>
             <path d={land} fill="#F3EBDC" />
@@ -270,14 +287,8 @@ const QatarMap = () => {
             </div>
           </div>
           {!guest && active && <ItemPanel item={active} set={(part) => setOne(active.id, part, `${active.id}${Object.keys(part)}`)} remove={() => drop(active.id)} done={() => setItem(null)} />}
-          <p aria-live="polite" className="mt-3 text-lg font-semibold text-ink">{count === places.length ? t(["All of Qatar is full of colour", "امتلأت قطر كلها بالألوان"]) : t([`${count} of ${places.length} places chosen`, `اخترت ${count} من ${places.length} مكاناً`])}</p>
-          {legend.length > 0 && <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-gray-800">{legend.map((g) => <li key={g.key} className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="w-4 h-4 rounded-sm" style={{ background: g.color }} /> {t(g.label)} <span className="text-gray-600">{g.count}</span></li>)}</ul>}
-          <p className="mt-2 text-xs text-gray-600">{t(["Map © OpenStreetMap contributors, simplified for fun, not for legal use. Borders are approximate.", "الخريطة © مساهمو OpenStreetMap، مبسطة وليست للاستخدام الرسمي. الحدود تقريبية."])}</p>
-        </div>
-
-        <div className="min-w-0 lg:col-span-6 space-y-7">
           {now && (
-            <div className="p-4 rounded-md border-2 border-ink">
+            <div className="mt-3 p-4 rounded-md border-2 border-ink">
               <div className="flex items-start justify-between gap-3">
                 <div><h3 className="text-xl font-bold text-ink">{t(now.name)}</h3>{!isOwn && <p className="text-gray-600">{t(kinds[now.kind])}, {t(areas.find((a) => a[0] === regions[now.key][0])[1])}</p>}</div>
                 <button type="button" onClick={() => setChosen(null)} aria-label={t(["Close", "إغلاق"])} className="w-11 h-11 -mt-2 -me-2 grid place-items-center text-gray-600 hover:text-maroon"><FaTimes aria-hidden="true" /></button>
@@ -291,25 +302,57 @@ const QatarMap = () => {
             </div>
           )}
 
-          {guest ? (
-            <ul className="divide-y divide-gray-200 border-y border-gray-200">
-              {all.map((p) => <li key={p.id}><button type="button" onClick={() => setChosen(p.id)} className="w-full min-h-[48px] flex items-center gap-3 text-start hover:text-maroon"><span aria-hidden="true" className="w-4 h-4 rounded-sm shrink-0" style={{ background: groupOf(map, p).color }} /><span className="flex-1 font-medium">{t(p.name)}</span><span className="text-sm text-gray-600">{t(groupOf(map, p).label)}</span></button></li>)}
-            </ul>
-          ) : (
-            <>
-              <section aria-labelledby="by-kind">
-                <h3 id="by-kind" className="text-xl font-bold text-ink">{t(["Choose by type of place", "اختر حسب نوع المكان"])}</h3>
-                <p className="mt-1 text-gray-700">{t(["Each type brings its own colour. Tap one to fill the map, or tap single places on the map.", "لكل نوع لونه الخاص. اضغط على نوع لتلوين الخريطة، أو اضغط على الأماكن في الخريطة."])}</p>
-                <div className="mt-3 grid grid-cols-2 xl:grid-cols-3 gap-2">
-                  {Object.entries(kinds).map(([key, label]) => { const keys = places.filter((p) => p.kind === key).map((p) => p.key); return <Group key={key} label={label} keys={keys} on={kind === key} color={groupOf({ ...map, by: "kind" }, { kind: key }).color} onPick={() => { toggleAll(keys); setKind(key); }} />; })}
-                </div>
-              </section>
+          <p aria-live="polite" className="mt-3 text-lg font-semibold text-ink">{count === places.length ? t(["All of Qatar is full of colour", "امتلأت قطر كلها بالألوان"]) : t([`${count} of ${places.length} places chosen`, `اخترت ${count} من ${places.length} مكاناً`])}</p>
+          {legend.length > 0 && <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-gray-800">{legend.map((g) => <li key={g.key} className="inline-flex items-center gap-1.5"><span aria-hidden="true" className="w-4 h-4 rounded-sm" style={{ background: g.color }} /> {t(g.label)} <span className="text-gray-600">{g.count}</span></li>)}</ul>}
+          <p className="mt-2 text-xs text-gray-600">{t(["Map © OpenStreetMap contributors, simplified for fun, not for legal use. Borders are approximate.", "الخريطة © مساهمو OpenStreetMap، مبسطة وليست للاستخدام الرسمي. الحدود تقريبية."])}</p>
+        </div>
+
+        {!guest && (
+          <div className="min-w-0 lg:col-start-8 lg:col-span-5 space-y-6">
+            <section aria-labelledby="make-yours">
+              <h3 id="make-yours" className="text-xl font-bold text-ink">{t(["2. Make it yours", "2. أضف لمستك"])}</h3>
+              <div role="group" aria-labelledby="make-yours" className="mt-3 grid grid-cols-4 gap-2">
+                <FileButton onFile={addPhoto} className={`${toolButton()} cursor-pointer`}><FaImage size={18} aria-hidden="true" /> {t(["Photo", "صورة"])}</FileButton>
+                <button type="button" onClick={() => put({ type: "text", text: t(["My text", "نصي"]), size: vw * 0.055, color: textColors[1], box: false })} className={toolButton()}><FaFont size={16} aria-hidden="true" /> {t(["Text", "نص"])}</button>
+                <button type="button" aria-expanded={tray} onClick={() => setTray(!tray)} className={toolButton(tray)}><FaRegSmile size={18} aria-hidden="true" /> {t(["Sticker", "ملصق"])}</button>
+                <button type="button" aria-pressed={adding} onClick={() => { setTool(adding ? "colour" : "pin"); setTray(false); setItem(null); setChosen(null); if (!adding) showMap(); }} className={toolButton(adding)}><FaMapMarkerAlt size={17} aria-hidden="true" /> {t(["My place", "مكاني"])}</button>
+              </div>
+          {tray && <ul aria-label={t(["Stickers", "الملصقات"])} className="mt-3 p-2 grid grid-cols-8 sm:grid-cols-11 rounded-md border border-gray-300">{stickers.map((s) => <li key={s}><button type="button" onClick={() => put({ type: "sticker", text: s, size: vw * 0.1 })} className="w-full h-11 text-2xl rounded hover:bg-limestone">{s}</button></li>)}</ul>}
+              <p className="mt-2 text-sm text-gray-600">{t(["It lands on the map. Drag it where you want.", "يظهر على الخريطة، ثم اسحبه حيث تريد."])}</p>
+            </section>
+            <section aria-labelledby="send-it">
+              <h3 id="send-it" className="text-xl font-bold text-ink">{t(["3. Save or share", "3. احفظ أو شارك"])}</h3>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button type="button" disabled={!picture} onClick={() => download(picture.blob, `my-qatar-map-${size}.png`)} className={primaryButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "احفظ الصورة"])}</button>
+                {picture && <ShareButton blob={picture.blob} name="my-qatar-map.png" />}
+                <a href="#share-map" className={plainButton}>{t(["Name, size and link", "الاسم والمقاس والرابط"])}</a>
+              </div>
+            </section>
+            <details className="group border-y border-gray-200">
+              <summary className="min-h-[56px] flex items-center justify-between gap-3 cursor-pointer list-none text-lg font-bold text-ink">{t(["More choices: area, colours, one place", "خيارات أخرى: المنطقة والألوان ومكان واحد"])} <FaChevronDown size={13} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary>
+              <div className="pb-6 space-y-7">
               <section aria-labelledby="by-area">
-                <h3 id="by-area" className="text-xl font-bold text-ink">{t(["Or by area", "أو حسب المنطقة"])}</h3>
+                <h3 id="by-area" className="text-xl font-bold text-ink">{t(["By area", "حسب المنطقة"])}</h3>
                 <div className="mt-3 grid grid-cols-2 xl:grid-cols-3 gap-2">
                   {areas.map(([key, name]) => <Group key={key} label={name} keys={placesIn(key)} color={map.by === "town" ? shade(key) : "#5C5764"} onPick={() => toggleAll(placesIn(key))} />)}
-                  <button type="button" onClick={() => toggleAll(placesIn())} className={`${primaryButton} min-h-[52px]`}>{t(["All of Qatar", "قطر كلها"])}</button>
                 </div>
+              </section>
+              <section aria-labelledby="one-place">
+                <h3 id="one-place" className="text-xl font-bold text-ink">{t(["Find one place", "ابحث عن مكان واحد"])}</h3>
+                <div className="mt-3 grid sm:grid-cols-2 gap-3">
+                  <TextField label={["Find a place", "ابحث عن مكان"]} value={find} onChange={setFind} placeholder={t(["Souq Waqif, Al Wakrah…", "سوق واقف، الوكرة…"])} />
+                  <label className="block text-sm font-medium text-gray-700">{t(["Show", "عرض"])}
+                    <select value={kind} onChange={(e) => setKind(e.target.value)} className="mt-1.5 w-full min-h-[44px] px-3 bg-white border border-gray-300 rounded-md text-ink text-base font-normal focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20"><option value="">{t([`All ${places.length} places`, `كل الأماكن (${places.length})`])}</option>{Object.entries(kinds).map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}</select>
+                  </label>
+                </div>
+                <ul tabIndex={0} aria-label={t(["Places", "الأماكن"])} className="mt-3 max-h-72 overflow-y-auto divide-y divide-gray-200 border-y border-gray-200">
+                  {list.map((p) => { const on = !!map.places[p.key], c = on ? colorOf(map, p.key) : groupOf({ ...map, by: map.by === "plan" ? "kind" : map.by }, { kind: p.kind, town: regions[p.key][0] }).color; return (
+                    <li key={p.key}><button type="button" role="checkbox" aria-checked={on} onClick={() => { toggle(p.key); setChosen(p.key); }} className="w-full min-h-[48px] flex items-center gap-3 text-start hover:text-maroon">
+                      <span aria-hidden="true" className="w-6 h-6 shrink-0 rounded border-2 grid place-items-center text-white" style={{ borderColor: c, background: on ? c : "transparent" }}>{on && <FaCheck size={11} />}</span>
+                      <span className="flex-1 font-medium text-ink">{t(p.name)}</span><span className="text-sm text-gray-600">{t(kinds[p.kind])}</span>
+                    </button></li>); })}
+                  {!list.length && <li className="py-5 text-gray-600">{t(["Not in the list. Press “My place” to add it.", "غير موجود في القائمة. اضغط «مكاني» لإضافته."])}</li>}
+                </ul>
               </section>
               <section aria-labelledby="by-colour">
                 <h3 id="by-colour" className="text-xl font-bold text-ink">{t(["What the colours show", "معنى الألوان"])}</h3>
@@ -326,31 +369,15 @@ const QatarMap = () => {
                   </details>
                 )}
               </section>
-              <section aria-labelledby="one-place">
-                <h3 id="one-place" className="text-xl font-bold text-ink">{t(["Or one place at a time", "أو مكاناً تلو الآخر"])}</h3>
-                <div className="mt-3 grid sm:grid-cols-2 gap-3">
-                  <TextField label={["Find a place", "ابحث عن مكان"]} value={find} onChange={setFind} placeholder={t(["Souq Waqif, Al Wakrah…", "سوق واقف، الوكرة…"])} />
-                  <label className="block text-sm font-medium text-gray-700">{t(["Show", "عرض"])}
-                    <select value={kind} onChange={(e) => setKind(e.target.value)} className="mt-1.5 w-full min-h-[44px] px-3 bg-white border border-gray-300 rounded-md text-ink text-base font-normal focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20"><option value="">{t([`All ${places.length} places`, `كل الأماكن (${places.length})`])}</option>{Object.entries(kinds).map(([k, label]) => <option key={k} value={k}>{t(label)}</option>)}</select>
-                  </label>
-                </div>
-                <ul tabIndex={0} aria-label={t(["Places", "الأماكن"])} className="mt-3 max-h-72 overflow-y-auto divide-y divide-gray-200 border-y border-gray-200">
-                  {list.map((p) => { const on = !!map.places[p.key], c = on ? colorOf(map, p.key) : groupOf({ ...map, by: map.by === "plan" ? "kind" : map.by }, { kind: p.kind, town: regions[p.key][0] }).color; return (
-                    <li key={p.key}><button type="button" role="checkbox" aria-checked={on} onClick={() => { toggle(p.key); setChosen(p.key); }} className="w-full min-h-[48px] flex items-center gap-3 text-start hover:text-maroon">
-                      <span aria-hidden="true" className="w-6 h-6 shrink-0 rounded border-2 grid place-items-center text-white" style={{ borderColor: c, background: on ? c : "transparent" }}>{on && <FaCheck size={11} />}</span>
-                      <span className="flex-1 font-medium text-ink">{t(p.name)}</span><span className="text-sm text-gray-600">{t(kinds[p.kind])}</span>
-                    </button></li>); })}
-                  {!list.length && <li className="py-5 text-gray-600">{t(["Not in the list. Press “My place” above the map to add it.", "غير موجود في القائمة. اضغط «مكاني» فوق الخريطة لإضافته."])}</li>}
-                </ul>
-              </section>
-            </>
-          )}
-        </div>
+              </div>
+            </details>
+          </div>
+        )}
       </div>
 
       <section className="mt-10 pt-8 border-t border-gray-200 grid lg:grid-cols-12 gap-6 lg:gap-10" aria-labelledby="share-map">
         <div className="lg:col-span-7 space-y-5">
-          <h3 id="share-map" className="text-2xl font-bold text-ink">{t(["Share your map", "شارك خريطتك"])}</h3>
+          <h3 id="share-map" className="scroll-mt-24 text-2xl font-bold text-ink">{t(["Share your map", "شارك خريطتك"])}</h3>
           {!guest && <div className="grid sm:grid-cols-2 gap-4"><TextField label={["Title on the picture", "العنوان على الصورة"]} value={map.title} maxLength={60} onChange={(title) => change({ title })} placeholder={t(["My map of Qatar", "خريطتي في قطر"])} /><TextField label={["Your name", "اسمك"]} value={map.name} maxLength={40} onChange={(name) => change({ name })} /></div>}
           <div role="group" aria-label={t(["Picture size", "مقاس الصورة"])} className="grid sm:grid-cols-2 gap-2">
             {Object.entries(sizes).map(([key, [label]]) => <button key={key} type="button" aria-pressed={size === key} onClick={() => setSize(key)} className={`min-h-[48px] px-3 py-2 rounded-md border text-start text-sm font-medium ${size === key ? "border-maroon bg-maroon text-white" : "border-gray-300 text-ink hover:border-maroon"}`}>{t(label)}</button>)}

@@ -6,8 +6,11 @@
 //   picture  image, ratio (height / width), mask: none | round | circle; qr: the code's text
 //   shape    shape, colour, ratio, hollow
 //   arc      text, colour, font, bold, letter (height of the letters), low (along the bottom): words round a circle `size` wide
+//   grid     grid (see grid.js) whose cells are photo {image}, fill {color}, words {text, ink, color} or space; gap, corner, ratio; pick: the chosen cells
 // `role` says which of the customer's details a layer shows (printTemplates.js), `side` "left" or
 // "right" that a text keeps that edge when its words change, `slot` that a picture keeps its shape.
+
+import { boxes } from "./grid";
 
 export const fonts = [
   ["plain", ["Modern", "عصري"], '"Readex Pro", system-ui, sans-serif'],
@@ -22,6 +25,15 @@ export const shapeKinds = [
   ["eight", ["Eight-point star", "نجمة ثمانية"]], ["triangle", ["Triangle", "مثلث"]], ["diamond", ["Diamond", "معين"]], ["hexagon", ["Hexagon", "سداسي"]], ["drop", ["Drop", "قطرة"]], ["wave", ["Wave", "موجة"]], ["teeth", ["Slanted edge", "حافة مائلة"]], ["burst", ["Sun rays", "أشعة"]], ["ribbon", ["Ribbon", "شريط"]], ["half", ["Half circle", "نصف دائرة"]],
 ];
 export const stickers = ["⭐", "❤️", "🎉", "🎂", "💍", "🌹", "👑", "⚽", "🐪", "🕌", "🌙", "🌴", "📞", "📍", "✉️", "🌐", "✅", "🔥", "☕", "🚗"];
+
+const evenly = (c, r) => () => ({ cols: Array(c).fill(1), rows: Array(r).fill(1), cells: Array.from({ length: c * r }, (_, i) => ({ c: i % c, r: Math.floor(i / c), cs: 1, rs: 1, type: "photo" })) });
+const placed = (cols, rows, cells) => () => ({ cols: Array(cols).fill(1), rows: Array(rows).fill(1), cells: cells.map(([c, r, cs, rs, type = "photo"]) => ({ c, r, cs, rs, type })) });
+/** Layouts to begin a photo grid with: [key, name, make]. */
+export const startLayouts = [
+  ["two", ["Two side by side", "صورتان"], evenly(2, 1)], ["four", ["Four", "أربع"], evenly(2, 2)], ["nine", ["Nine", "تسع"], evenly(3, 3)], ["strip", ["Strip", "شريط"], evenly(1, 4)],
+  ["big", ["One big, two small", "كبيرة وصغيرتان"], placed(3, 2, [[0, 0, 2, 2], [2, 0, 1, 1], [2, 1, 1, 1]])], ["top", ["Wide on top", "عريضة أعلى"], placed(3, 2, [[0, 0, 3, 1], [0, 1, 1, 1], [1, 1, 1, 1], [2, 1, 1, 1]])],
+  ["words", ["Photos with words", "صور مع كلمات"], placed(2, 3, [[0, 0, 1, 2], [1, 0, 1, 2], [0, 2, 2, 1, "words"]])], ["table", ["Table", "جدول"], () => { const g = evenly(3, 4)(); return { ...g, cells: g.cells.map((q) => ({ ...q, type: "words", text: "", color: q.r ? "#FFFFFF" : "#C8A464" })) }; }],
+];
 
 let made = 0;
 export const newLayer = (type, more) => ({ type, x: 200, y: 200, size: 60, turn: 0, fade: 1, ...more, id: `${Date.now()}-${(made += 1)}` });
@@ -138,6 +150,46 @@ const outline = (c, kind, w, h) => {
   }
 };
 
+/** A photo grid, its middle at the origin. */
+const drawGrid = (c, l, w, h) => {
+  for (const q of boxes(l.grid, [-w / 2, -h / 2, w, h])) {
+    if (q.type === "space") continue;
+    const g = Math.min(l.gap, q.w * 0.6, q.h * 0.6), [x, y, cw, ch] = [q.x + g / 2, q.y + g / 2, q.w - g, q.h - g];
+    c.save();
+    c.beginPath();
+    c.roundRect(x, y, cw, ch, Math.min(l.corner, cw / 2, ch / 2));
+    c.clip();
+    if (q.type === "photo" && q.image) {
+      const k = Math.max(cw / q.image.width, ch / q.image.height), [iw, ih] = [q.image.width * k, q.image.height * k];
+      c.imageSmoothingQuality = "high";
+      c.drawImage(q.image, x + (cw - iw) / 2, y + (ch - ih) / 2, iw, ih);
+    } else {
+      c.fillStyle = q.type === "photo" ? "#D9D6CF" : q.color || (q.type === "words" ? "#FFFFFF" : "#C8A464");
+      c.fillRect(x, y, cw, ch);
+      if (q.type === "photo") { c.fillStyle = "#8B877E"; const s = Math.min(cw, ch) * 0.3; c.beginPath(); c.moveTo(x + cw / 2 - s, y + ch / 2 + s * 0.6); c.lineTo(x + cw / 2 - s * 0.3, y + ch / 2 - s * 0.4); c.lineTo(x + cw / 2 + s * 0.2, y + ch / 2 + s * 0.2); c.lineTo(x + cw / 2 + s * 0.5, y + ch / 2 - s * 0.1); c.lineTo(x + cw / 2 + s, y + ch / 2 + s * 0.6); c.fill(); }
+      if (q.type === "words" && q.text) {
+        const lines = q.text.split("\n");
+        let size = Math.min((ch * 0.8) / lines.length / 1.2, 60);
+        const font = () => { c.font = `700 ${size}px ${fonts[0][2]}`; };
+        font();
+        const long = Math.max(...lines.map((line) => c.measureText(line).width));
+        if (long > cw * 0.9) { size *= (cw * 0.9) / long; font(); }
+        c.fillStyle = q.ink || "#1F1D24"; c.textAlign = "center"; c.textBaseline = "middle";
+        if (/[\u0600-\u06FF]/.test(q.text)) c.direction = "rtl";
+        lines.forEach((line, i) => c.fillText(line, x + cw / 2, y + ch / 2 + (i - (lines.length - 1) / 2) * size * 1.2));
+      }
+    }
+    c.restore();
+  }
+};
+/** The cell of a photo grid at a point in the units of the drawing, or undefined. */
+export const cellOfLayer = (l, x, y, loose) => {
+  const a = (-l.turn * Math.PI) / 180, [dx, dy] = [x - l.x, y - l.y], [w, h] = extent(l);
+  let [u, v] = [dx * Math.cos(a) - dy * Math.sin(a), dx * Math.sin(a) + dy * Math.cos(a)];
+  if (loose) [u, v] = [Math.min(Math.max(u, -w / 2), w / 2 - 0.01), Math.min(Math.max(v, -h / 2), h / 2 - 0.01)];
+  return boxes(l.grid, [-w / 2, -h / 2, w, h]).find((q) => u >= q.x && u < q.x + q.w && v >= q.y && v < q.y + q.h);
+};
+
 export const drawLayer = (c, l) => {
   const [w, h] = extent(l);
   c.save();
@@ -180,7 +232,8 @@ export const drawLayer = (c, l) => {
       c.fillText(p, 0, 0);
       c.restore();
     });
-  } else if (l.type === "picture") {
+  } else if (l.type === "grid") drawGrid(c, l, w, h);
+  else if (l.type === "picture") {
     if (l.mask && l.mask !== "none") {
       outline(c, l.mask, w, h);
       c.clip();

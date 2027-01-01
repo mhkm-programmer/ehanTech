@@ -16,6 +16,15 @@ import DesignConnect from "./DesignConnect";
 import { orderNumber } from "./orderPhotos";
 import { openDesign, packDesign } from "./designFile";
 import { PictureButton } from "./controls";
+import DesignStrip from "./DesignStrip";
+import PartsBar from "./PartsBar";
+import PartsOverlay from "./PartsOverlay";
+import QuickBar from "./QuickBar";
+import { gridArea, startGrid } from "./grid";
+import { useGridEdit } from "./useGridEdit";
+import { useDesigns } from "./useDesigns";
+import { smallPicture } from "./designStore";
+import { Tick } from "./controls";
 import { AddPanel, EditPanel, LayersPanel, ScenePanel } from "./DesignerPanels";
 import { indoor, sceneCanvas, useScene } from "./scenes";
 import { FileButton, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
@@ -34,6 +43,12 @@ const views = [["photo", ["On the photo", "على الصورة"]], ["3d", ["3D v
 const cutModes = [["outline", ["Draw round it", "ارسم حوله"]], ["add", ["Brush", "فرشاة"]], ["erase", ["Erase", "ممحاة"]]];
 
 const baseOf = (doc) => correctedPhoto(doc.photo || sceneCanvas(doc.scene), doc.look);
+/** The products of a design as one short name. */
+const layerNames = (layers) => {
+  const main = layers.filter((l) => l.type === "product" || l.model), some = main.length ? main : layers;
+  const names = some.slice(0, 2).map((l) => (l.type === "product" ? products[l.name].label : layerName(l)));
+  return [0, 1].map((i) => names.map((name) => name[i]).join([", ", "، "][i]) + (some.length > 2 ? ` +${some.length - 2}` : ""));
+};
 const emptyLike = ({ width, height }) => {
   const canvas = document.createElement("canvas");
   [canvas.width, canvas.height] = [width, height];
@@ -47,6 +62,7 @@ const emptyLike = ({ width, height }) => {
 const historyReducer = (state, action) => {
   const { past, now, future } = state;
   if (action.type === "undo") return past.length ? { past: past.slice(0, -1), now: past.at(-1), future: [now, ...future] } : state;
+  if (action.type === "open") return { past: [], now: action.now, future: [] };
   if (action.type === "redo") return future.length ? { past: [...past, now], now: future[0], future: future.slice(1) } : state;
   const next = action.edit(now);
   if (next === now) return state;
@@ -60,13 +76,15 @@ const historyReducer = (state, action) => {
  * `product` and `style` are what it starts with.
  */
 
-const ProductDesigner = ({ product: wanted = "curtain", style }) => {
+const ProductDesigner = ({ product: given, style }) => {
+  const wanted = given || "curtain";
   const product = Object.hasOwn(products, wanted) ? wanted : "curtain";
   const [history, dispatch] = useReducer(historyReducer, null, () => {
     const { scene } = products[product];
     return { past: [], now: { scene, photo: null, layers: [productLayer(product, style, sceneCanvas(scene))] }, future: [] };
   });
   const doc = history.now;
+  const fresh = useRef(doc); // the design as it began: until something changes there is nothing to keep
   const [number] = useState(orderNumber);
   const { layers } = doc;
   useScene(doc.scene);
@@ -87,6 +105,10 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   const [video, setVideo] = useState(null); // what the 3D video shows, while its window is open
   const [dropping, setDropping] = useState(false);
   const [beside, setBeside] = useState(false); // another product stands beside the last one instead of taking its place
+
+  const [parts, setParts] = useState(false); // working on the columns and rows of the chosen product
+  const [pickedPart, setPickedPart] = useState(null);
+  const [together, setTogether] = useState(false); // all designs go in one message
 
   const canvasRef = useRef(null);
   const boxRef = useRef(null);
@@ -115,6 +137,13 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     if (sketch && !moving && !cut) pencilSketch(canvasRef.current);
   }, [base, layers, moving, fontsReady, cut, in3D, sketch]);
 
+  /* Columns and rows, on the picture itself */
+  const divided = selected?.type === "product" && products[selected.name].grid ? selected : null;
+  const grid = divided && (divided.grid || startGrid(divided.name, divided.style, ...divided.size));
+  const partEdit = useGridEdit(grid, (next, key) => change({ grid: next }, key), pickedPart, setPickedPart);
+  const inParts = parts && divided && !divided.locked && !divided.hidden && !cut && !in3D;
+  useEffect(() => { setPickedPart(null); }, [selectedId, divided?.name, divided?.style]);
+
   /* Changing the design */
   const edit = useCallback((change, key) => dispatch({ edit: change, key }), []);
   const editLayer = (id, change, key) =>
@@ -135,6 +164,22 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     return { ...layer, quad: moveQuad(layer.quad, point[0] - x, point[1] - y) };
   };
   const ownPhoto = doc.photo && !doc.plain;
+  const show = (now, chosen) => { dispatch({ type: "open", now }); setSelectedId(chosen ?? now.layers.at(-1)?.id ?? null); setCut(null); setParts(false); setView("photo"); setProblem(null); };
+  const designs = useDesigns({
+    shelf: "products", value: doc, changed: doc !== fresh.current, resume: given ? undefined : (list, last) => list.find((d) => d.id === last),
+    show: () => ({ title: layers.length ? layerNames(layers) : ["Empty design", "تصميم فارغ"], picture: smallPicture(finished()) }),
+    onOpen: (kept) => { fresh.current = null; show(kept); },
+    // Numbers of layers begin again on each visit, so kept ones get new ones.
+    read: (kept) => Array.isArray(kept?.layers) && { ...kept, layers: kept.layers.filter((l) => l.type !== "product" || products[l.name]).map((l) => ({ ...l, id: newId() })) },
+  });
+  /** Another design on the screen. The one before is kept in the row of designs. */
+  const begin = (next, chosen) => { designs.begin(); fresh.current = next; show(next, chosen); };
+  const newDesign = () => {
+    const { scene } = products[product];
+    begin({ scene, photo: null, layers: [productLayer(product, style, sceneCanvas(scene))] });
+    setBeside(false);
+    setTab("add");
+  };
   const addProduct = (name, point, values) => {
     const scene = sceneFor(name, layers.length);
     let layer = { ...productLayer(name, values?.style, scene ? sceneCanvas(scene) : base), ...values };
@@ -154,6 +199,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     if (ownPhoto) [layer] = fitToPhoto([layer], base);
     // Among other things it stands where the last one stood.
     if (!scene && products[name].kind !== "surface" && products[old.name].kind !== "surface") layer = { ...layer, quad: moveQuad(layer.quad, centre(old.quad)[0] - centre(layer.quad)[0], 0) };
+    if (beside === false) { begin({ ...doc, scene: scene || doc.scene, layers: [layer] }, layer.id); return; }
     edit((d) => {
       const others = scene ? onNewPhoto(rest, base, picture) : rest;
       const next = [...others];
@@ -169,7 +215,9 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     const items = (ownPhoto ? fitToPhoto(roomLayers(key, base), base) : roomLayers(key, room)).map((l) => ({ ...l, ofRoom: true }));
     // What the customer added stays in front; only the furniture of an earlier ready room goes.
     const mine = beside === true && history.past.length ? layers.filter((l) => !l.ofRoom) : [];
-    edit((d) => ({ ...d, ...(ownPhoto ? {} : { scene: "room", photo: null, plain: false, original: undefined, look: undefined }), layers: [...items, ...(ownPhoto ? mine : onNewPhoto(mine, base, room))] }));
+    const next = { ...doc, ...(ownPhoto ? {} : { scene: "room", photo: null, plain: false, original: undefined, look: undefined }), layers: [...items, ...(ownPhoto ? mine : onNewPhoto(mine, base, room))] };
+    if (beside === false) { begin(next); setSelectedId(null); return; }
+    edit(() => next);
     setSelectedId(null);
     setCut(null);
   };
@@ -178,7 +226,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     try {
       const { modelPicture } = await import("./modelPicture");
       const layer = { ...imageLayer(modelPicture(parts), base, 0.5), title: t(name || ["3D product", "منتج ثلاثي الأبعاد"]), model: { parts, turn: 30, high: 14 } };
-      if (!beside) { edit((d) => ({ ...d, layers: [layer] })); setSelectedId(layer.id); setView("photo"); return; }
+      if (!beside) { begin({ ...doc, layers: [layer] }, layer.id); return; }
       const old = beside === "one" && (selected?.type === "product" || selected?.model) ? selected : null;
       if (!old) { add(layer); return; }
       const [a, b] = [centre(old.quad), centre(layer.quad)];
@@ -292,19 +340,8 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   };
   const saveDesign = () => download(new Blob([packDesign(doc)], { type: "application/json" }), "ehan-tech-design.json");
   const reopen = (file) =>
-    openDesign(file, sceneCanvas).then((next) => { edit(() => next); setSelectedId(next.layers.at(-1)?.id || null); setCut(null); setView("photo"); setProblem(null); },
+    openDesign(file, sceneCanvas).then((next) => { begin(next); fresh.current = null; },
       () => setProblem(["This is not a saved design. Choose the .json file you saved from this page.", "هذا الملف ليس تصميماً محفوظاً. اختر ملف ‎.json الذي حفظته من هذه الصفحة."]));
-
-  const showGrid = () => {
-    setTab("edit");
-    // After the panel is on the page.
-    requestAnimationFrame(() => {
-      const section = document.getElementById("rows-and-columns");
-      if (!section) return;
-      section.open = true;
-      section.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  };
 
   /* Dragging on the picture */
   const pointOf = (e) => {
@@ -339,7 +376,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   const startDrag = (e, layer, handle, index, pick) => {
     e.currentTarget.setPointerCapture(e.pointerId);
     drags.current += 1;
-    drag.current = { layer, handle, index, pick, start: pointOf(e), key: `drag ${drags.current}` };
+    drag.current = { layer, handle, index, pick, again: layer && layer === selected, start: pointOf(e), key: `drag ${drags.current}` };
   };
   /** Moves the text or logo on a product by shares of the product's size. */
   const placeLogo = (from, dx, dy) => {
@@ -368,6 +405,8 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     if (d && !d.moved && d.pick !== undefined) {
       setSelectedId(d.pick);
       if (d.pick) setTab((now) => (now === "layers" ? now : "edit"));
+      // A tap on the product that is chosen already goes inside it.
+      if (d.again && d.pick === d.layer.id && products[d.layer.name]?.grid && !d.layer.locked) setParts(true);
     }
     drag.current = null;
     setMoving(false);
@@ -416,6 +455,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
       return;
     }
     const top = topmost(point);
+    if (parts) setParts(false); // beside the parts: back to moving things
     // Drag what is already chosen, even where something covers it; a plain click picks the front item.
     const chosen = selected && touches(selected, point, cache.current, base) ? selected : top;
     if (placing && chosen === selected && products[selected?.name]?.art) {
@@ -449,7 +489,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
     const stop = () => e.preventDefault();
     if (command && key === "z") { stop(); dispatch({ type: e.shiftKey ? "redo" : "undo" }); }
     else if (command && key === "y") { stop(); dispatch({ type: "redo" }); }
-    else if (key === "escape") { if (cut) setCut(null); else setSelectedId(null); }
+    else if (key === "escape") { if (cut) setCut(null); else if (parts) setParts(false); else setSelectedId(null); }
     else if (!selected || cut) return;
     else if (command && key === "d") { stop(); duplicate(); }
     else if (key === "delete" || key === "backspace") { stop(); removeLayer(selected.id); }
@@ -462,6 +502,13 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   };
 
   /* What the customer sends */
+  const pictureOf = (one) => {
+    if (one === doc) return finished();
+    const under = baseOf(one), canvas = Object.assign(document.createElement("canvas"), { width: under.width, height: under.height });
+    paintDesign(canvas.getContext("2d"), under, one.layers, new Map(), { fontsReady });
+    if (one.sketch) pencilSketch(canvas);
+    return canvas;
+  };
   const finished = () => {
     const canvas = document.createElement("canvas");
     [canvas.width, canvas.height] = [base.width, base.height];
@@ -471,10 +518,12 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
   };
   const save = async () => download(await toBlob(finished()), "ehan-tech-design.png");
   const items = layers.filter((l) => l.type === "product" && (!l.hidden || l === model));
+  const wordsOf = (one) => [...(one === doc ? items : one.layers.filter((l) => l.type === "product" && !l.hidden)).map(describe), ...one.layers.filter((l) => l.model && !l.hidden).map((l) => l.title)];
+  const sent = () => { const all = together ? designs.all().map((d) => d.value) : []; return all.length > 1 ? all : [doc]; };
+  const pictures = () => sent().map((one, i, all) => ({ canvas: pictureOf(one), name: `${number}-design${all.length > 1 ? `-${i + 1}` : ""}` }));
   const message = (links) => [
     t(["Hello Ehan Tech, I designed this on your website:", "مرحباً إيهان تيك، صممت هذا في موقعكم:"]),
-    ...items.map(describe),
-    ...layers.filter((l) => l.model && !l.hidden).map((l) => l.title),
+    ...sent().flatMap((one, i, all) => [...(all.length > 1 ? [`*${t([`Design ${i + 1}`, `التصميم ${i + 1}`])}*`] : []), ...wordsOf(one)]),
     links ? `${t(["Picture of the design:", "صورة التصميم:"])}\n${links.join("\n")}` : t(["The picture of the design follows this message.", "صورة التصميم تتبع هذه الرسالة."]),
     t(["Please send me a quote.", "أرجو إرسال عرض سعر."]),
   ].join("\n\n");
@@ -482,7 +531,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
 
   /* Handles, as fractions of the picture */
   const spot = ([x, y]) => ({ left: `${Math.min(Math.max(x, 0.015), 0.985) * 100}%`, top: `${Math.min(Math.max(y, 0.02), 0.98) * 100}%` });
-  const showHandles = selected?.quad && !selected.locked && !selected.hidden && !cut;
+  const showHandles = selected?.quad && !selected.locked && !selected.hidden && !cut && !inParts;
   const quad = selected?.quad;
   const sideSpot = (i) => [(quad[i][0] + quad[(i + 1) % 4][0]) / 2, (quad[i][1] + quad[(i + 1) % 4][1]) / 2];
   // The turn handle sits above the item, or below it, or inside when neither has room.
@@ -511,6 +560,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
 
   return (
     <>
+    <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: layers.length ? layerNames(layers) : ["Empty design", "تصميم فارغ"] }} onOpen={designs.open} onNew={newDesign} onRemove={(id) => designs.remove(id, () => { const { scene } = products[product]; const next = { scene, photo: null, layers: [productLayer(product, style, sceneCanvas(scene))] }; fresh.current = next; show(next); })} />
     <div className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
       <div className="contents lg:block lg:col-span-8 bg-limestone lg:p-6 min-w-0">
         <div className="flex lg:flex-wrap gap-2 p-3 lg:p-0 lg:mb-3 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
@@ -575,6 +625,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
                 </>
               ) : (
                 <>
+                  {divided && <button type="button" aria-pressed={Boolean(inParts)} onClick={() => setParts(!parts)} className={`${small} ${inParts ? "!bg-maroon !border-maroon !text-white" : "!border-maroon !text-maroon"}`}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>}
                   {selected && (
                     <>
                       <button type="button" disabled={selected === layers.at(-1)} onClick={() => reorder(selected.id, 1)} className={small}><FaArrowUp size={12} aria-hidden="true" /> {t(["Move up", "للأعلى"])}</button>
@@ -590,7 +641,6 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
                   )}
                   <button type="button" aria-pressed={Boolean(sketch)} onClick={() => edit((d) => ({ ...d, sketch: !d.sketch }))} className={`${small} ${sketch ? chosenClass : ""}`}><FaPencilAlt size={12} aria-hidden="true" /> {t(["Pencil sketch", "رسم بالقلم"])}</button>
                   {ownPhoto && <button type="button" onClick={fitAll} className={small}><FaMagic size={13} aria-hidden="true" /> {t(["Fit to the photo", "ملاءمة مع الصورة"])}</button>}
-                  {products[selected?.name]?.grid && <button type="button" onClick={showGrid} className={small}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>}
                   <button type="button" onClick={() => startCut()} className={small}><FaCut size={13} aria-hidden="true" /> {t(["Cut out from photo", "قص من الصورة"])}</button>
                   {selected && (
                     <>
@@ -631,7 +681,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
                 )}
                 <canvas ref={canvasRef} width={base.width} height={base.height} role="img" aria-label={layers.filter((l) => !l.hidden).map((l) => t(layerName(l))).join(", ")} className="block w-full h-auto" />
                 <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" className="absolute inset-0 w-full h-full pointer-events-none">
-                  {quad && !cut && !selected.hidden && (
+                  {quad && !cut && !selected.hidden && !inParts && (
                     <polygon points={svgPoints(quad)} fill="transparent" stroke="#8A1538" strokeWidth="2" strokeDasharray={selected.locked ? "5 5" : undefined} vectorEffect="non-scaling-stroke" className={selected.locked ? "" : "pointer-events-auto touch-none cursor-move"} />
                   )}
                   {middle[0] === 0.5 && <line x1="50" x2="50" y1="0" y2="100" stroke="#C8A464" strokeWidth="2" vectorEffect="non-scaling-stroke" />}
@@ -640,6 +690,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
                     <polyline points={svgPoints(stroke)} fill={cut.mode === "outline" ? "rgba(138,21,56,.2)" : "none"} stroke="#8A1538" strokeOpacity={cut.mode === "outline" ? 1 : 0.4} strokeWidth={cut.mode === "outline" ? 2 : 0.035 * (boxRef.current?.clientWidth || 600)} strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
                   )}
                 </svg>
+                {inParts && <PartsOverlay quad={divided.quad} flip={divided.flip} size={divided.size} whole={fullSize(divided)} area={gridArea(divided.name, divided.style, ...divided.size)} edit={partEdit} />}
                 {stretchable && [0, 1, 2, 3].map((i) => (
                   <button key={i} type="button" aria-label={t([`Stretch the ${sideNames[i][0]} side`, `تمديد الجانب ${sideNames[i][1]}`])} className={`${handleClass} cursor-pointer`} style={spot(sideSpot(i))} {...handleProps("side", i)}>
                     <span className={`rounded-full bg-white border-2 border-maroon shadow ${i % 2 ? "w-2.5 h-6" : "w-6 h-2.5"}`} />
@@ -658,10 +709,17 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
               </div>
             </div>
             </div>
+            {selected?.type === "product" && !cut && !selected.locked && (
+              <div className="px-3 pt-3 lg:px-0">
+                {inParts
+                  ? <PartsBar edit={partEdit} kinds={products[divided.name].grid} countAs={divided.name} size={divided.size} colours={products[divided.name].colors} colour={partEdit.first?.color || divided.color} onColour={(color) => partEdit.set({ color }, "part colour")} onDone={() => setParts(false)} />
+                  : <QuickBar layer={selected} change={change} resize={resize} />}
+              </div>
+            )}
             <p className="px-3 lg:px-0 my-3 lg:mb-0 lg:mt-4 text-sm text-gray-600" aria-live="polite">
               {cut
                 ? t(["Draw round anything in the photo that should stand in front, such as a sofa or a plant. Then use the brush or eraser to tidy the edge.", "ارسم حول أي شيء في الصورة يجب أن يظهر في الأمام، مثل كنبة أو نبتة، ثم استخدم الفرشاة أو الممحاة لتحسين الحواف."])
-                : t(["Click an item to choose it, then drag to move it. Squares resize, side bars stretch, and the round arrow turns it.", "انقر على عنصر لاختياره ثم اسحبه لتحريكه. المربعات لتغيير الحجم، والأشرطة الجانبية للتمديد، والسهم الدائري للتدوير."])}
+                : t(["Tap an item to choose it and drag to move it. Tap it again to change its columns and rows. Squares resize, side bars stretch, the round arrow turns.", "اضغط على عنصر لاختياره واسحبه لتحريكه. اضغط عليه مرة أخرى لتغيير أعمدته وصفوفه. المربعات للحجم، والأشرطة للتمديد، والسهم الدائري للتدوير."])}
               {" "}
               {t(["Your photo stays on your device.", "صورتك تبقى على جهازك."])}
             </p>
@@ -680,6 +738,8 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
         <div className="p-5 sm:p-6 flex flex-col gap-5 lg:max-h-[78vh] lg:overflow-y-auto">
           {tab === "edit" && (
             <EditPanel
+              picked={pickedPart}
+              onPicked={setPickedPart}
               layer={selected}
               change={change}
               changeText={(values, key) => editLayer(selectedId, (l, photo) => editText(l, values, photo), key)}
@@ -722,10 +782,11 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
           <button type="button" onClick={save} className={primaryButton}>
             <FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "حفظ الصورة"])}
           </button>
+          {designs.list.length > 1 && <Tick label={[`Send all my ${designs.list.length} designs together`, `أرسل تصاميمي كلها معاً (${designs.list.length})`]} checked={together} onChange={setTogether} />}
           <SendOrder
             number={number}
             message={message}
-            pictures={() => [{ canvas: finished(), name: `${number}-design` }]}
+            pictures={pictures}
             subject={t([`Quotation request ${number}`, `طلب عرض سعر ${number}`])}
             whatsappLabel={["Ask for a quote", "اطلب عرض سعر"]}
             emailLabel={["Ask by email", "اطلب بالبريد"]}
@@ -751,7 +812,7 @@ const ProductDesigner = ({ product: wanted = "curtain", style }) => {
         </Suspense>
       )}
     </div>
-    <DesignConnect disabled={!layers.length} name={items.length ? items.slice(0, 3).map((l) => t(layerName(l))).join(t([", ", "، "])) : t(["Your design", "تصميمك"])} number={number} message={message} pictures={() => [{ canvas: finished(), name: `${number}-design` }]} subject={t([`Quotation request ${number}`, `طلب عرض سعر ${number}`])} />
+    <DesignConnect disabled={!layers.length} name={items.length ? items.slice(0, 3).map((l) => t(layerName(l))).join(t([", ", "، "])) : t(["Your design", "تصميمك"])} number={number} message={message} pictures={pictures} subject={t([`Quotation request ${number}`, `طلب عرض سعر ${number}`])} />
     </>
   );
 };

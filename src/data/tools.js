@@ -21,7 +21,8 @@ export const toolPages = [
     steps: [
       ["Upload a clear photo, or use the sample picture.", "ارفع صورة واضحة أو استخدم الصورة النموذجية."],
       ["Add products, text or pictures. Drag them from the list on to the picture. Products fit themselves to the floor and light of your photo.", "أضف المنتجات والنصوص والصور، واسحبها من القائمة إلى الصورة لتتلاءم مع أرضية صورتك وإضاءتها."],
-      ["Set the style, colour and size, then add, merge or split rows and columns. Open the doors, see the whole room in 3D, switch to a pencil sketch or record a 3D video.", "حدد النوع واللون والمقاس، ثم أضف الصفوف والأعمدة أو ادمجها أو قسّمها. افتح الأبواب وشاهد الغرفة كاملة بعرض ثلاثي الأبعاد أو كرسم بالقلم أو سجّل فيديو."],
+      ["Tap the product again to work inside it: tap a door or shelf, slide over several to merge them, drag a line to move it, press + for another column or row.", "اضغط على المنتج مرة أخرى للعمل داخله: اضغط على باب أو رف، ومرّر فوق عدة أجزاء لدمجها، واسحب الخط لتحريكه، واضغط + لعمود أو صف آخر."],
+      ["Choose another product any time. Each design waits in “My designs”; tap it to go back.", "اختر منتجاً آخر في أي وقت. كل تصميم ينتظرك في «تصاميمي»، اضغط عليه للعودة إليه."],
       ["Open the preview to print the drawings with sizes, or make a quotation from your design.", "افتح المعاينة لطباعة الرسومات مع المقاسات، أو أنشئ عرض سعر من تصميمك."],
     ],
     photoOf: "/wallpaper-installation-qatar",
@@ -482,14 +483,26 @@ export const toolPages = [
   {
     to: "/jobs-careers-qatar",
     steps: [
-      ["Search by company or kind of work. The button takes you straight to the company's own website.", "ابحث باسم الشركة أو المجال، والزر ينقلك مباشرة إلى موقع الشركة نفسها."],
-      ["Let the page write your application message in English or Arabic, and attach your CV.", "دع الصفحة تكتب رسالة التقديم بالعربية أو الإنجليزية وأرفق سيرتك الذاتية."],
+      ["Choose the work you want. You see today's openings and the companies that often need it.", "اختر العمل الذي تريده لتظهر وظائف اليوم والشركات التي تحتاج إليه عادة."],
+      ["“Apply on their jobs page” opens the company's own page.", "زر «قدّم في صفحة وظائفهم» يفتح صفحة الشركة نفسها."],
       ["Need help? Our typing center makes your CV and fills in the form with you.", "تحتاج إلى مساعدة؟ مركز الطباعة لدينا يعد سيرتك ويملأ الطلب معك."],
     ],
     photoOf: "/group-work-qatar",
-    label: ["Jobs in Qatar", "وظائف قطر"],
-    title: ["Jobs in Qatar: 600+ Employers to Apply To", "وظائف في قطر: أكثر من 600 جهة عمل"],
-    description: ["Find employers in Qatar by name or sector, go straight to their own website to apply, or let our typing center help you.", "ابحث عن جهات العمل في قطر بالاسم أو المجال، وانتقل مباشرة إلى موقعها للتقديم، أو دع مركز الطباعة لدينا يساعدك."],
+    label: ["Jobs in Qatar", "وظائف في قطر"],
+    title: ["Jobs in Qatar: 860+ Employers, Entry Level to Manager", "وظائف في قطر: أكثر من 860 جهة عمل لكل المستويات"],
+    description: ["Choose your work, from cleaner and driver to engineer and manager, see today's jobs in Qatar and apply on the company's own jobs page.", "اختر عملك من عامل وسائق إلى مهندس ومدير، وشاهد وظائف اليوم في قطر وقدّم في صفحة وظائف الشركة نفسها."],
+  },
+  {
+    to: "/embassies-visas-qatar",
+    steps: [
+      ["Type the country. You see its embassy in Doha with address, phone and map.", "اكتب اسم الدولة لتظهر سفارتها في الدوحة مع العنوان والهاتف والخريطة."],
+      ["Press “Visa website” to apply on the country's own site, and “Papers needed” for the list.", "اضغط «موقع التأشيرة» للتقديم في موقع الدولة نفسها و«الأوراق المطلوبة» لعرض القائمة."],
+      ["Tick what you have. Our typing center can prepare the rest.", "ضع علامة على ما لديك، ويجهّز مركز الطباعة لدينا الباقي."],
+    ],
+    photoOf: "/government-services-qatar",
+    label: ["Embassies and Visas", "السفارات والتأشيرات"],
+    title: ["Embassies in Qatar: Addresses, Visas and Papers", "السفارات في قطر: العناوين والتأشيرات والأوراق"],
+    description: ["Embassies in Doha with address, phone and map, the official visa website of each country and a checklist of the papers needed. Free.", "السفارات في الدوحة مع العنوان والهاتف والخريطة وموقع التأشيرة الرسمي لكل دولة وقائمة بالأوراق المطلوبة. مجاناً."],
   },
   {
     to: "/official-forms-links-qatar",
@@ -574,7 +587,7 @@ export const toolPages = [
 
 /** The tools menu, in groups. */
 export const toolGroups = [
-  { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/jobs-careers-qatar", "/official-forms-links-qatar", "/address-finder-qatar", "/important-numbers-qatar", "/renewal-reminders-qatar", "/currency-converter-qatar", "/new-in-qatar-checklist", "/home-check-qatar", "/qatar-map-places-visited", "/free-help-qatar"] },
+  { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/jobs-careers-qatar", "/embassies-visas-qatar", "/official-forms-links-qatar", "/address-finder-qatar", "/important-numbers-qatar", "/renewal-reminders-qatar", "/currency-converter-qatar", "/new-in-qatar-checklist", "/home-check-qatar", "/qatar-map-places-visited", "/free-help-qatar"] },
   { label: ["Design and plan", "التصميم والتخطيط"], tools: ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar", "/colour-finder-qatar", "/work-schedule-planner-qatar", "/material-calculator-qatar", "/measuring-tools-qatar", "/get-quotation-qatar", "/daily-calculators-qatar"] },
   { label: ["Office documents", "المستندات"], tools: ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/print-design-quotation-qatar", "/quotation-invoice-receipt-maker-qatar", "/cv-maker-qatar", "/letter-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar"] },
   { label: ["Photos and images", "الصور"], tools: ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"] },
@@ -583,8 +596,9 @@ export const toolGroups = [
 
 /** The free help shown in the line under the header, on every page: [address, short name]. */
 export const quickHelp = [
-  ["/jobs-careers-qatar", ["Jobs", "وظائف"]],
+  ["/jobs-careers-qatar", ["Jobs in Qatar", "وظائف في قطر"]],
   ["/qatar-map-places-visited", ["My map", "خريطتي"]],
+  ["/embassies-visas-qatar", ["Embassies and visas", "السفارات والتأشيرات"]],
   ["/official-forms-links-qatar", ["Forms", "نماذج"]],
   ["/address-finder-qatar", ["Find an address", "ابحث عن عنوان"]],
   ["/important-numbers-qatar", ["Important numbers", "أرقام مهمة"]],
@@ -595,7 +609,7 @@ export const quickHelp = [
 
 /** Everything on the free help page, by what people come for. */
 export const helpGroups = [
-  { label: ["Jobs, map and papers", "الوظائف والخريطة والأوراق"], tools: ["/jobs-careers-qatar", "/qatar-map-places-visited", "/cv-maker-qatar", "/official-forms-links-qatar", "/letter-maker-qatar", "/renewal-reminders-qatar", "/passport-photo-maker-qatar"] },
+  { label: ["Jobs, map and papers", "الوظائف والخريطة والأوراق"], tools: ["/jobs-careers-qatar", "/qatar-map-places-visited", "/cv-maker-qatar", "/embassies-visas-qatar", "/official-forms-links-qatar", "/letter-maker-qatar", "/renewal-reminders-qatar", "/passport-photo-maker-qatar"] },
   { label: ["Living in Qatar", "الحياة في قطر"], tools: ["/address-finder-qatar", "/important-numbers-qatar", "/new-in-qatar-checklist", "/currency-converter-qatar", "/daily-calculators-qatar"] },
   { label: ["Your home", "منزلك"], tools: ["/home-check-qatar", "/redesign-photo-qatar", "/home-design-3d-qatar", "/material-calculator-qatar", "/colour-finder-qatar", "/measuring-tools-qatar"] },
   { label: ["Your business", "عملك"], tools: ["/quotation-invoice-receipt-maker-qatar", "/cheque-writer-qatar", "/salary-slip-wps-qatar", "/social-media-ads-manager-qatar", "/pdf-editor-qatar", "/language-converter-qatar"] },
@@ -628,7 +642,7 @@ const office = ["/pdf-editor-qatar", "/pdf-word-converter-qatar", "/cv-maker-qat
 const pictures = ["/passport-photo-maker-qatar", "/image-tools-qatar", "/photo-restoration-qatar", "/background-remover-qatar", "/image-resize-pdf-tools-qatar"];
 export const relatedTools = {
   "/typing-printing-studio-qatar": [...office.slice(0, 3), ...pictures],
-  "/typing-center-qatar": ["/official-forms-links-qatar", "/jobs-careers-qatar", ...office, "/passport-photo-maker-qatar"],
+  "/typing-center-qatar": ["/embassies-visas-qatar", "/official-forms-links-qatar", "/jobs-careers-qatar", ...office, "/passport-photo-maker-qatar"],
   "/printing-services-qatar": ["/print-design-quotation-qatar", "/pdf-editor-qatar", "/pdf-word-converter-qatar", ...pictures, "/text-qr-barcode-tools-qatar", "/quotation-invoice-receipt-maker-qatar"],
   "/photo-studio-qatar": pictures,
   "/group-work-qatar": ["/work-schedule-planner-qatar", "/material-calculator-qatar", "/floor-plan-drawing-qatar", "/get-quotation-qatar"],

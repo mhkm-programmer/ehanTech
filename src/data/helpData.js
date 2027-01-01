@@ -75,7 +75,7 @@ export const newcomerSteps = [
     ["card", ["Health card and health centre", "البطاقة الصحية والمركز الصحي"], ["Each health centre serves certain areas.", "يخدم كل مركز صحي مناطق محددة."], "/official-forms-links-qatar", ["Health card links", "روابط البطاقة الصحية"]],
     ["attest", ["Attest your certificates", "صدّق شهاداتك"], ["Degrees, marriage and birth certificates, often started in your home country.", "الشهادات الدراسية وعقد الزواج وشهادات الميلاد، وتبدأ غالباً في بلدك."], "/document-attestation-qatar", ["How it goes", "طريقة التصديق"]],
     ["drive", ["Driving licence", "رخصة القيادة"], ["Ask whether your licence can be changed or a test is needed.", "اسأل إن كانت رخصتك تُستبدل أو تحتاج إلى اختبار."], "/moi-services-qatar", ["Traffic papers", "أوراق المرور"]],
-    ["job", ["Look for work", "ابحث عن عمل"], ["Never pay anyone for a job or a visa.", "لا تدفع لأحد مقابل وظيفة أو تأشيرة."], "/jobs-careers-qatar", ["600+ employers", "أكثر من 600 جهة عمل"]],
+    ["job", ["Look for work", "ابحث عن عمل"], ["Never pay anyone for a job or a visa.", "لا تدفع لأحد مقابل وظيفة أو تأشيرة."], "/jobs-careers-qatar", ["860+ employers", "أكثر من 860 جهة عمل"]],
     ["see", ["See Qatar", "اكتشف قطر"], ["Start with Souq Waqif, the Corniche and Katara.", "ابدأ بسوق واقف والكورنيش وكتارا."], "/qatar-map-places-visited", ["Colour your map", "لوّن خريطتك"]],
   ] },
 ];

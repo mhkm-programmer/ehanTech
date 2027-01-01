@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { FaCheck, FaDownload, FaEnvelope, FaTimes, FaWhatsapp } from "react-icons/fa";
 import { site } from "../data/site";
 import { t } from "../i18n";
-import { canShare, toFiles, uploadFiles, uploadsOn } from "./orderPhotos";
+import { canShare, toFiles, uploadFiles, uploadsReady } from "./orderPhotos";
 import { orderSheet } from "./orderSheet";
 import { download, plainButton, primaryButton, remember, toBlob, whatsappLink } from "./ui";
 
@@ -27,11 +27,11 @@ const copyPicture = async (canvas) => {
  *   pictures()      [{ canvas, name }] to go with it, now or as a promise; an empty list sends text only
  *   check()         false stops the sending, e.g. when the name is missing
  *
- * A WhatsApp link can only carry text. With uploads on, the text carries a link to the
- * pictures. Without them a phone shows both steps before it leaves the page: open our
- * chat, then share the pictures into it. (WhatsApp lists us to share with only once
- * there is a chat, so the chat comes first.) On a computer the order picture is already
- * on the clipboard, ready to paste.
+ * A WhatsApp link can only carry text. Where pictures can be stored, the text carries a
+ * link to them, so one tap sends everything. Otherwise a phone shares the order and its
+ * pictures together; WhatsApp lists us to share with only once there is a chat, so a new
+ * customer says hello first. On a computer the order picture, which has all the details,
+ * is already on the clipboard, ready to paste.
  *
  * `className` gives a single WhatsApp button for a toolbar, without the email one.
  */
@@ -42,9 +42,15 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
   const [saved, setSaved] = useState(false);
   const [sent, setSent] = useState(false);
   const [chatted, setChatted] = useState(false); // our chat was opened for this order
+  const [store, setStore] = useState(false); // pictures can go with the message as a link
   const place = useRef(null);
   const sendButton = useRef(null);
 
+  useEffect(() => {
+    let here = true;
+    uploadsReady().then((yes) => { if (here) setStore(yes); });
+    return () => { here = false; };
+  }, []);
   // Coming back from WhatsApp brings up the reminder, wherever the page was left.
   useEffect(() => {
     if (!left) return undefined;
@@ -85,12 +91,12 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
     const phone = onPhone();
     // With uploads the tab opens on the tap itself, or browsers block it. Without them the
     // page has to stay in front until the pictures are ready.
-    const tab = way !== "email" && uploadsOn ? window.open("", "_blank") : null;
+    const tab = way !== "email" && store ? window.open("", "_blank") : null;
     setBusy(true);
     try {
       const list = await pictures();
       if (!list.length) { open(way, text, tab); return; }
-      if (uploadsOn) {
+      if (store) {
         try {
           open(way, message(await uploadFiles(number, await toFiles(list))), tab);
           return;
@@ -103,7 +109,11 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
       const copied = !phone && (await copyPicture(sheet));
       const files = await toFiles([{ canvas: sheet, name: `${number}-order` }, ...list]);
       setChatted(!!tab);
-      setLeft({ files, text, way, copied, phone });
+      // A phone that has our chat already sends order and pictures straight away, together.
+      if (phone && way !== "email" && !tab && remember.get("our-chat", false) && canShare(files)) {
+        try { await navigator.share({ files, text }); setSent(true); return; } catch { /* closed, or too late after the tap: the steps follow */ }
+      }
+      setLeft({ files, text, way, copied, phone, inChat: !!tab });
       if (tab || phone) setAsk(true);
       if (!tab && (way === "email" || !phone)) open(way, text);
     } finally {
@@ -111,9 +121,9 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
     }
   };
 
-  // The order text is in the chat already when it was opened from here, so it is not sent twice.
+  // After a failed upload the order text is in the chat already, so it is not sent twice.
   const share = () =>
-    navigator.share({ files: left.files, text: chatted ? number : left.text }).then(() => { setLeft(null); setAsk(false); setSent(true); }, () => {});
+    navigator.share({ files: left.files, text: left.inChat ? number : left.text }).then(() => { setLeft(null); setAsk(false); setSent(true); }, () => {});
   const save = () => {
     left.files.forEach((f) => download(f, f.name));
     setSaved(true);
@@ -134,13 +144,13 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
 
   const box = left && (left.phone && left.way !== "email" ? (
     <>
-      <p className="text-lg font-bold text-ink pe-10">{t(["Send your order and design picture", "أرسل طلبك وصورة التصميم"])}</p>
+      <p className="text-lg font-bold text-ink pe-10">{t(["Send your order with its pictures", "أرسل طلبك مع الصور"])}</p>
       <ol className="flex flex-col gap-5">
         <li className={step}>
           <span className={mark(known)} aria-hidden="true">{known ? <FaCheck size={13} /> : 1}</span>
           <div className="flex-1 flex flex-col gap-2">
-            <p className="leading-relaxed text-gray-700">{t(["Open our chat and press send. Then come back here.", "افتح محادثتنا واضغط إرسال، ثم ارجع إلى هنا."])}</p>
-            <a ref={ask && !known ? sendButton : undefined} href={whatsappLink(left.text)} target="_blank" rel="noopener noreferrer" onClick={openChat} className={known ? plainButton : `${green} ${wide}`}>
+            <p className="leading-relaxed text-gray-700">{known ? t(["You have our chat already.", "محادثتنا موجودة لديك."]) : t(["First time only: open our chat and send the hello. Then come back here.", "للمرة الأولى فقط: افتح محادثتنا وأرسل التحية، ثم ارجع إلى هنا."])}</p>
+            <a ref={ask && !known ? sendButton : undefined} href={whatsappLink(left.inChat ? left.text : t([`Hello Ehan Tech, I am sending my order ${number} with pictures now.`, `مرحباً إيهان تيك، سأرسل الآن طلبي رقم ${number} مع الصور.`]))} target="_blank" rel="noopener noreferrer" onClick={openChat} className={known ? plainButton : `${green} ${wide}`}>
               <FaWhatsapp size={18} aria-hidden="true" /> {t(["Open chat with Ehan Tech", "افتح المحادثة مع إيهان تيك"])}
             </a>
           </div>
@@ -150,12 +160,12 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
           <div className="flex-1 flex flex-col gap-2">
             <p className="leading-relaxed text-gray-700">
               {shareable
-                ? t(["Send the picture of your design: choose WhatsApp, then Ehan Tech.", "أرسل صورة تصميمك: اختر واتساب ثم إيهان تيك."])
+                ? t(["Send the order and the pictures together: choose WhatsApp, then Ehan Tech.", "أرسل الطلب والصور معاً: اختر واتساب ثم إيهان تيك."])
                 : t(["Save the pictures, then attach them in the same chat.", "احفظ الصور ثم أرفقها في المحادثة نفسها."])}
             </p>
             {shareable && (
               <button ref={ask && known ? sendButton : undefined} type="button" onClick={share} className={known ? `${green} ${wide}` : plainButton}>
-                <FaWhatsapp size={18} aria-hidden="true" /> {t([`Send design and photos (${count})`, `أرسل التصميم والصور (${count})`])}
+                <FaWhatsapp size={18} aria-hidden="true" /> {t([`Send order and ${count} pictures`, `أرسل الطلب والصور (${count})`])}
               </button>
             )}
             <button type="button" onClick={save} className={plainButton}>

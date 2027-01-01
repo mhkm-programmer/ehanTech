@@ -97,7 +97,7 @@ const PrintStudio = ({ format: given, name, onChange, kept = null, onKeep, tint 
   const touched = state.past.length > 0;
   const tell = useRef(onChange);
   tell.current = onChange;
-  useEffect(() => { tell.current({ format, sides: now.sides, colour: now.colour, info: now.info, look: now.look, touched }); }, [format, now, touched]);
+  useEffect(() => { tell.current({ format, sides: now.sides, colour: now.colour, info: now.info, look: now.look, own: now.own, touched }); }, [format, now, touched]);
   // The name, phone and address are kept for the button "Use my details", never put in by themselves.
   const [mine] = useState(() => remember.get("print-info", null));
   useEffect(() => { if (touched) { const { logo, ...words } = now.info; if (JSON.stringify(words) !== plainWords) remember.set("print-info", words); } }, [now.info, touched, plainWords]); // eslint-disable-line no-unused-vars

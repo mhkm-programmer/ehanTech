@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FaArrowsAlt, FaArrowsAltV, FaChevronLeft, FaChevronRight, FaDoorOpen, FaDrawPolygon, FaEraser, FaExpandArrowsAlt, FaFillDrip, FaRegCircle, FaRegSquare, FaRulerHorizontal, FaSync } from "react-icons/fa";
+import { FaArrowsAlt, FaArrowsAltV, FaChevronLeft, FaChevronRight, FaDoorOpen, FaDrawPolygon, FaEraser, FaExpandArrowsAlt, FaFillDrip, FaRegCircle, FaRegSquare, FaRulerHorizontal, FaSync, FaThLarge } from "react-icons/fa";
 import { looks } from "./modelParts";
 import { partName, small } from "./modelWords";
 import { t } from "../i18n";
@@ -9,6 +9,7 @@ const on = (yes) => `min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-
 /** [key, name, icon, how it is used, the letter that takes it] */
 export const sketchTools = [
   ["move", ["Move", "تحريك"], FaArrowsAlt, ["Drag a product over the floor. Tap it again to choose one part of it.", "اسحب المنتج على الأرض، واضغط عليه مرة أخرى لاختيار قطعة منه."], "m"],
+  ["parts", ["Columns and rows", "الأعمدة والصفوف"], FaThLarge, ["Tap a door, drawer or shelf to change it. Slide over several to merge them, or drag the line between two.", "اضغط على باب أو درج أو رف لتغييره. مرّر فوق عدة أجزاء لدمجها، أو اسحب الخط بينها."], "g"],
   ["pull", ["Push and pull", "دفع وسحب"], FaExpandArrowsAlt, ["Drag any side to make it longer, wider or higher.", "اسحب أي جانب لتطويله أو توسيعه أو رفعه."], "p"],
   ["rect", ["Rectangle", "مستطيل"], FaRegSquare, ["Drag on the floor or on any side to draw a board, then pull it up.", "اسحب على الأرض أو على أي جانب لرسم لوح، ثم اسحبه للأعلى."], "r"],
   ["circle", ["Circle", "دائرة"], FaRegCircle, ["Drag from the middle to draw a circle, then pull it up.", "اسحب من المركز لرسم دائرة، ثم اسحبها للأعلى."], "c"],

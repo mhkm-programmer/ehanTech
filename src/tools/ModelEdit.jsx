@@ -73,7 +73,7 @@ export const Colours = ({ chosen, onChange }) => {
  * In the home designer `whole` is true for a whole piece of furniture, and `origin` is the
  * corner that places are measured from. The rest are the actions of partTools.js.
  */
-const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch, onTurn, onDrop, onRepeat, onOpens, onMerge, onSplit, onJoin, onUnit, onMakeUnit, onLine, onSpace, onStyle, onSize, onGrow, onMirror, onCut, onOpening, onAdd, onAlike, whole, origin }) => {
+const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch, onTurn, onDrop, onRepeat, onOpens, onMerge, onSplit, onJoin, onUnit, onMakeUnit, onLine, onSpace, onStyle, onSize, onGrow, onMirror, onCut, onOpening, onAdd, onAlike, whole, origin, picked, onPicked }) => {
   const [grid, setGrid] = useState({ way: "copy", columns: 3, rows: 1, lines: 1, gap: 5 });
   const [bad, setBad] = useState(false);
   const styles = <StyleRow onPick={onStyle} />;
@@ -128,7 +128,7 @@ const ModelEdit = ({ chosen, unit, things, locked, onUnlock, onChange, onStretch
         </div>
       )}
       {unit
-        ? <Fold key="grid" title={["Rows and columns", "الصفوف والأعمدة"]} open><ModelGrid unit={unit} onChange={onUnit} /></Fold>
+        ? <Fold key="grid" title={["Rows and columns", "الصفوف والأعمدة"]} open><ModelGrid unit={unit} onChange={onUnit} picked={picked} onPicked={onPicked} /></Fold>
         : things === 1 && !one && (
           <div>
             <button type="button" onClick={onMakeUnit} className={small}><FaThLarge size={13} aria-hidden="true" /> {t(["Divide it into rows and columns", "قسّمه إلى صفوف وأعمدة"])}</button>

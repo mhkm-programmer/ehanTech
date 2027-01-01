@@ -8,7 +8,7 @@ import GridBoard, { gridTool } from "./GridBoard";
 import { t } from "../i18n";
 
 /** Divides a product of the designer into rows and columns. */
-const GridEditor = ({ layer, change }) => {
+const GridEditor = ({ layer, change, picked, onPicked }) => {
   const { name, style, size } = layer;
   const product = products[name];
   const shape = useShape(layer);
@@ -26,6 +26,8 @@ const GridEditor = ({ layer, change }) => {
       onChange={(grid, key) => change({ grid }, key)}
       size={size}
       area={gridArea(name, style, ...size)}
+      picked={picked}
+      onPicked={onPicked}
       kinds={product.grid}
       countAs={name}
       drawing={<canvas ref={canvas} aria-hidden="true" className="block w-full h-auto" />}

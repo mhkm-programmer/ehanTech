@@ -23,8 +23,8 @@ const PortfolioPage = () => {
       <PageHero
         title={["Our portfolio", "أعمالنا"]}
         subtitle={[
-          "Construction, interiors, aluminium and glass, tents and events across Qatar.",
-          "مشاريع بناء وديكور وألمنيوم وزجاج وخيام وفعاليات في أنحاء قطر.",
+          "Our own photos first, then the kinds of work we take on, with a calculator to plan yours.",
+          "صورنا أولاً، ثم أنواع الأعمال التي ننفذها مع حاسبة لتخطيط عملك.",
         ]}
       />
 
@@ -71,7 +71,7 @@ const PortfolioPage = () => {
         </div>
       </section>
 
-      <section id="profiles" className="py-20 md:py-24 border-t border-gray-200 scroll-mt-28">
+      <section id="profiles" className="py-12 md:py-20 border-t border-gray-200 scroll-mt-28">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10">
           <div className="lg:col-span-4">
             <h2 className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Company profiles to download", "ملفات الشركة للتحميل"])}</h2>

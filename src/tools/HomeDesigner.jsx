@@ -21,6 +21,9 @@ import { boxesOf, buildingPart, cutThing, mergeThings, partAt, repeatThing, take
 import { small } from "./modelWords";
 import { orderNumber } from "./orderPhotos";
 import { useNear } from "./useNear";
+import DesignStrip from "./DesignStrip";
+import { useDesigns } from "./useDesigns";
+import { smallPicture } from "./designStore";
 import { FileButton, TextField, download, photoError, photoToCanvas, primaryButton, remember, toBlob } from "./ui";
 import { Tick } from "./controls";
 import { t } from "../i18n";
@@ -36,6 +39,7 @@ const make = (key) => templates.find(([k]) => k === key)[2]();
 const reducer = (state, action) => {
   const { past, now, future } = state;
   if (action.type === "undo") return past.length ? { past: past.slice(0, -1), now: past.at(-1), future: [now, ...future] } : state;
+  if (action.type === "open") return { past: [], now: action.now, future: [] };
   if (action.type === "redo") return future.length ? { past: [...past, now], now: future[0], future: future.slice(1) } : state;
   const next = action.edit(now);
   if (next === now) return state;
@@ -47,13 +51,16 @@ const begin = () => {
   let kept = null;
   try { kept = readHome(JSON.stringify(remember.get("home", null))); } catch { /* nothing kept yet */ }
   const now = templates.some(([k]) => k === wanted) ? make(wanted) : kept || make("flat2");
-  return { past: kept && now !== kept ? [kept] : [], now, future: [] };
+  return { past: [], now, future: [], kept };
 };
 
 /** A room, a flat, a villa or a whole building: drawn on a plan, furnished, seen in 3D and walked through. */
 const HomeDesigner = () => {
   const [history, dispatch] = useReducer(reducer, null, begin);
   const home = history.now;
+  // The home that was on the screen last time, and whether this is that one.
+  const [old] = useState(() => { const { kept, now } = history, sheet = remember.get("home", null)?.sheet; return { mine: kept === now, start: kept === now ? sheet : undefined, before: kept && kept !== now && !sheet ? kept : undefined }; });
+  const fresh = useRef(old.mine ? null : home); // as it began: until something changes there is nothing to keep
   const [level, setLevel] = useState(0);
   const active = Math.min(level, home.floors.length - 1);
   const floor = home.floors[active];
@@ -125,8 +132,15 @@ const HomeDesigner = () => {
   }, [view, active]); // eslint-disable-line react-hooks/exhaustive-deps
   // Something else to change is read from its beginning.
   useEffect(() => { if (panel.current) panel.current.scrollTop = 0; }, [tab, selected?.id]);
-  const touched = history.past.length > 0;
-  useEffect(() => { if (touched) remember.set("home", { ehanHome: 1, ...home }); }, [home, touched]);
+  const nameOfHome = (one) => { const n = one.floors.length, rooms = one.floors.reduce((a, f) => a + f.rooms.length, 0); return n > 1 ? [`${n} floors, ${rooms} rooms`, `${n} طوابق، ${rooms} غرف`] : [`${rooms} ${rooms === 1 ? "room" : "rooms"}`, `الغرف: ${rooms}`]; };
+  const designs = useDesigns({
+    shelf: "homes", value: home, changed: home !== fresh.current, start: old.start, before: old.before,
+    show: () => ({ title: nameOfHome(home), picture: stage.current ? smallPicture(stage.current.canvas) : "" }),
+    onOpen: (kept) => { fresh.current = null; screen(kept); },
+    read: (kept) => readHome(JSON.stringify({ ehanHome: 1, ...kept })),
+  });
+  const { active: sheet } = designs;
+  useEffect(() => { if (home !== fresh.current) remember.set("home", { ehanHome: 1, ...home, sheet }); }, [home, sheet]);
   useEffect(() => { if (window.location.search.includes("home=")) window.history.replaceState(window.history.state, "", window.location.pathname); }, []);
 
   // Walking goes on while a key or a button is held.
@@ -149,7 +163,9 @@ const HomeDesigner = () => {
   useEffect(() => remember.set("home-draw", draw), [draw]);
   const walkKeys = { ArrowUp: "ahead", w: "ahead", ArrowDown: "back", s: "back", ArrowLeft: "left", ArrowRight: "right", a: "sideleft", d: "sideright" };
 
-  const start = (next) => { setNear(false); setGuide(null); setOpen(false); setWho((q) => ({ ...q, notes: "" })); edit(() => next); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
+  /** Another home on the screen. The one before is kept in the row of designs. */
+  const start = (next) => { designs.begin(); fresh.current = next; screen(next); };
+  const screen = (next) => { setNear(false); setGuide(null); setOpen(false); setWho((q) => ({ ...q, notes: "" })); dispatch({ type: "open", now: next }); setLevel(0); setSelected(null); setTool(""); setWhole(next.floors.length > 1); if (view === "walk") setView("3d"); setShown((n) => n + 1); };
   const travel = (type) => { dispatch({ type }); };
   const change = (list, id) => (values, key) => editFloor((f) => ({ ...f, [list]: f[list].map((o) => (o.id === id ? { ...o, ...values } : o)) }), key && `${id} ${key}`);
   /** New furniture stands in the chosen room, else in the largest one. */
@@ -381,7 +397,7 @@ const HomeDesigner = () => {
     setBusy(false);
   };
   const reopen = async (file) => {
-    try { start(readHome(await file.text())); } catch { setProblem(["This is not a saved home. Choose the .json file you saved from this page.", "هذا الملف ليس تصميم منزل محفوظاً. اختر ملف json الذي حفظته من هذه الصفحة."]); }
+    try { start(readHome(await file.text())); fresh.current = null; } catch { setProblem(["This is not a saved home. Choose the .json file you saved from this page.", "هذا الملف ليس تصميم منزل محفوظاً. اختر ملف json الذي حفظته من هذه الصفحة."]); }
   };
   const message = (links) => [
     t(["Hello Ehan Tech, I designed this home on your website. Please send me a price.", "مرحباً إيهان تيك، صممت هذا المنزل في موقعكم. أرجو إرسال السعر."]),
@@ -411,6 +427,7 @@ const HomeDesigner = () => {
   const padButton = "w-12 h-12 grid place-items-center rounded-full bg-white/90 text-ink shadow border border-gray-300 touch-none select-none active:bg-maroon active:text-white";
   return (
     <>
+    <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: nameOfHome(home) }} onOpen={designs.open} onNew={() => { start(make("flat2")); setTab("start"); }} onRemove={(id) => designs.remove(id, () => { const next = make("flat2"); fresh.current = next; screen(next); })} />
       <div onKeyDown={onKey} onKeyUp={(e) => { const way = walkKeys[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (way) steps.current.delete(way); }} className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
         <div className="contents lg:block lg:col-span-7 xl:col-span-8 lg:bg-limestone lg:p-5 min-w-0">
           <div className="stay lg:sticky lg:top-24 min-w-0 bg-limestone p-2 sm:p-3 lg:p-0">

@@ -22,7 +22,7 @@ const basicColors = [["#FFFFFF", ["White", "أبيض"]], ["#1B1C20", ["Black", "
 
 /* ── Edit ─────────────────────────────────────────────────── */
 
-const EditProduct = ({ layer, change, resize, onProduct, beside, one, onBeside, placing, onPlacing }) => {
+const EditProduct = ({ picked, onPicked, layer, change, resize, onProduct, beside, one, onBeside, placing, onPlacing }) => {
   const { name, style, size: [w, h] } = layer;
   const product = products[name];
   const flat = name === "floor" || name === "ceiling";
@@ -83,7 +83,7 @@ const EditProduct = ({ layer, change, resize, onProduct, beside, one, onBeside, 
 
       {product.grid && (
         <Section id="rows-and-columns" title={["Rows and columns", "الصفوف والأعمدة"]} open>
-          <GridEditor layer={layer} change={change} />
+          <GridEditor layer={layer} change={change} picked={picked} onPicked={onPicked} />
         </Section>
       )}
 
@@ -180,11 +180,11 @@ const Look = ({ look, onLook }) => (
 
 const places = [["left", ["Left", "يسار"]], ["centre", ["Centre", "وسط"]], ["right", ["Right", "يمين"]], ["top", ["Top", "أعلى"]], ["middle", ["Middle", "منتصف"]], ["bottom", ["Bottom", "أسفل"]]];
 
-export const EditPanel = ({ layer, change, changeText, resize, onProduct, beside, one, onBeside, onModel, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
+export const EditPanel = ({ picked, onPicked, layer, change, changeText, resize, onProduct, beside, one, onBeside, onModel, cropTo, onAlign, onBackground, onCutMore, placing, onPlacing }) => {
   if (!layer) return <p className="text-gray-600">{t(["Choose an item on the picture or in the Layers tab, or add a new one.", "اختر عنصراً من الصورة أو من تبويب الطبقات، أو أضف عنصراً جديداً."])}</p>;
   return (
     <>
-      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ layer, change, resize, onProduct, beside, one, onBeside, placing, onPlacing }} />}
+      {layer.type === "product" && <EditProduct key={`${layer.id} ${layer.name}`} {...{ picked, onPicked, layer, change, resize, onProduct, beside, one, onBeside, placing, onPlacing }} />}
       {layer.type === "text" && <EditText key={layer.id} {...{ layer, change, changeText }} />}
       {layer.type === "image" && <EditPicture key={layer.id} {...{ layer, change, cropTo, onBackground, onModel }} />}
       {layer.type === "shape" && <Swatches label={["Colour", "اللون"]} colors={basicColors} value={layer.color} onChange={(color) => change({ color }, "color")} />}

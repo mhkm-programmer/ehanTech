@@ -63,8 +63,9 @@ export const remove = (grid, way, i) => {
 export const merge = (grid, rect) => {
   const inside = cellsIn(grid, rect);
   const first = inside.reduce((a, b) => (b.r < a.r || (b.r === a.r && b.c < a.c) ? b : a));
-  const { type, color, look } = first;
-  return { ...grid, cells: [...grid.cells.filter((q) => !inside.includes(q)), { ...rect, type, ...(color && { color }), ...(look && { look }) }] };
+  // How many shelves or drawers there are follows the new size, so `n` goes.
+  const { n, ...kept } = first; // eslint-disable-line no-unused-vars
+  return { ...grid, cells: [...grid.cells.filter((q) => !inside.includes(q)), { ...kept, ...rect }] };
 };
 /** Cuts one cell in two. A cell that covers one column gets a new column of its own. */
 export const split = (grid, cell, way) => {
@@ -105,6 +106,25 @@ export const resizeTo = (grid, way, from, span, share) => {
   if (!rest) return grid;
   const s = Math.min(Math.max(share, 0.03), 0.97);
   return { ...grid, [way]: sizes.map((v, i) => (inside(i) ? (v / was) * s : (v / rest) * (1 - s))) };
+};
+/** Moves the line after column (or row) `i - 1` to a share of the whole, 0 to 1. Only the two beside it change. */
+export const moveLine = (grid, way, i, share) => {
+  const sizes = grid[way];
+  const all = total(sizes);
+  const [from, to] = [total(sizes.slice(0, i - 1)), total(sizes.slice(0, i + 1))];
+  const least = Math.min(all * 0.03, (to - from) / 4);
+  const at = Math.min(Math.max(share * all, from + least), to - least);
+  return { ...grid, [way]: sizes.map((v, k) => (k === i - 1 ? at - from : k === i ? to - at : v)) };
+};
+/** The stretches of the line before column (or row) `i` that no merged cell covers: [[from, to], ...] in numbers of rows (or columns). */
+export const openLine = ({ cols, rows, cells }, way, i) => {
+  const [count, at, span, other, wide] = way === "cols" ? [rows.length, "c", "cs", "r", "rs"] : [cols.length, "r", "rs", "c", "cs"];
+  const made = [];
+  for (let k = 0; k < count; k++) {
+    if (cells.some((q) => q[at] < i && q[at] + q[span] > i && q[other] <= k && q[other] + q[wide] > k)) continue;
+    if (made.length && made.at(-1)[1] === k) made.at(-1)[1] = k + 1; else made.push([k, k + 1]);
+  }
+  return made;
 };
 export const even = (grid) => ({ ...grid, cols: grid.cols.map(() => 1), rows: grid.rows.map(() => 1) });
 /** Left becomes right, and hinges change side. */

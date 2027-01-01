@@ -38,12 +38,12 @@ const Front = ({ plan }) => {
 };
 
 /** Adds, removes, merges and splits the rows and columns of a unit in the 3D maker. */
-const ModelGrid = ({ unit, onChange }) => {
+const ModelGrid = ({ unit, onChange, picked, onPicked }) => {
   const plan = planOf(unit);
   const [w, h] = plan.size;
   const material = ["Material of this part", "خامة هذا الجزء"];
   return (
-    <GridBoard grid={plan.grid} onChange={(grid, key) => onChange({ grid }, key)} size={[w, h]} area={[0, 0, w, h]} kinds={unitKinds} countAs="wardrobe" drawing={<Front plan={plan} />}
+    <GridBoard picked={picked} onPicked={onPicked} grid={plan.grid} onChange={(grid, key) => onChange({ grid }, key)} size={[w, h]} area={[0, 0, w, h]} kinds={unitKinds} countAs="wardrobe" drawing={<Front plan={plan} />}
       tools={<div className="w-full max-w-[15rem] mt-1"><SelectField label={["Handles", "المقابض"]} value={plan.grip} options={grips} onChange={(grip) => onChange({ grip })} /></div>}
     >
       {({ rect, first, cells, set }) => {

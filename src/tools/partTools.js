@@ -288,6 +288,7 @@ export const partActions = ({ parts, ids, commit, fail, onOpened, step = 1 }) =>
       } else swap(lineUp(things, space, key));
     },
     onCopy: () => { const [min, max] = boundsOfAll(chosen); const w = max[0] - min[0]; const next = copyParts(chosen, [w + Math.min(Math.max(w * 0.1, 1), 20), 0, 0]); put([...parts, ...next], next.map((p) => p.id)); },
+    onStack: () => { const [min, max] = boundsOfAll(chosen); const next = copyParts(chosen, [0, max[1] - min[1], 0]); put([...parts, ...next], next.map((p) => p.id)); },
     /** Cuts what is chosen into equal pieces, or in two at a share of its size. */
     onCut: ({ axis, count = 2, gap = 0, share }) => {
       const pieces = share ? cutAt(free, axis, share) : cutInto(free, axis, count, gap);

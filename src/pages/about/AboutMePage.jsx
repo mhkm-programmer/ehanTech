@@ -3,7 +3,9 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import KeyFigures from "../reusable/KeyFigures";
 import ContactCta from "../reusable/ContactCta";
+import ProcessSteps from "../reusable/ProcessSteps";
 import { registration, leadership } from "../../data/company";
+import { quickHelp } from "../../data/tools";
 import { gallery } from "../../data/gallery";
 import { navGroups } from "../../data/navigation";
 import { site } from "../../data/site";
@@ -46,13 +48,13 @@ const AboutMePage = () => (
     <PageHero
       title={["About Ehan Tech", "عن إيهان تيك"]}
       subtitle={[
-        "A Doha company delivering construction, interiors, business services and retail across Qatar, established in February 2025.",
-        "شركة في الدوحة تقدم خدمات البناء والديكور وخدمات الأعمال والمتاجر في أنحاء قطر، تأسست في فبراير 2025.",
+        "A Doha company for building, interiors, furniture, cleaning, typing, printing and digital work, registered in February 2025.",
+        "شركة في الدوحة للبناء والديكور والأثاث والتنظيف والطباعة والخدمات الرقمية، مسجلة منذ فبراير 2025.",
       ]}
     />
 
     {/* Profile */}
-    <section className="py-20 md:py-24">
+    <section className="py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
           <h2 className={`${h2} lg:col-span-5 leading-tight`}>
@@ -78,7 +80,7 @@ const AboutMePage = () => (
     </section>
 
     {/* Mission, vision, values */}
-    <section className="bg-limestone py-20 md:py-24">
+    <section className="bg-limestone py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <h2 className={h2}>{t(["What we work by", "ما نعمل وفقه"])}</h2>
         <dl className="mt-10">
@@ -93,7 +95,7 @@ const AboutMePage = () => (
     </section>
 
     {/* Registration */}
-    <section className="bg-maroon-deep text-white py-20 md:py-24">
+    <section className="bg-maroon-deep text-white py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">{t(["Company registration", "بيانات الشركة"])}</h2>
         <dl className="mt-12 grid md:grid-cols-2 gap-x-12">
@@ -108,7 +110,7 @@ const AboutMePage = () => (
     </section>
 
     {/* Leadership */}
-    <section className="py-20 md:py-24">
+    <section className="py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         {[
           { heading: ["Leadership", "الإدارة"], rows: leadership.map((p) => [p.name, p.role]) },
@@ -129,10 +131,10 @@ const AboutMePage = () => (
     </section>
 
     {/* Divisions */}
-    <section className="bg-limestone py-20 md:py-24">
+    <section className="bg-limestone py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        <h2 className={h2}>{t(["Fourteen divisions", "أربعة عشر قسماً"])}</h2>
-        <div className="mt-10 grid md:grid-cols-3 gap-10">
+        <h2 className={h2}>{t(["What we do", "ماذا نقدم"])}</h2>
+        <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-10">
           {navGroups.map((g) => (
             <div key={g.label}>
               <h3 className="text-lg font-semibold text-maroon pb-3 border-b-2 border-maroon">{t(g.label)}</h3>
@@ -151,8 +153,22 @@ const AboutMePage = () => (
       </div>
     </section>
 
+    <ProcessSteps />
+
+    {/* Free help */}
+    <section className="bg-limestone py-12 md:py-20">
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <h2 className={h2}>{t(["Free for everyone in Qatar", "مجاناً للجميع في قطر"])}</h2>
+        <p className="mt-4 text-lg text-gray-700 max-w-3xl">{t(["You do not have to be a customer. Use these on any phone, with no sign-up.", "لا يلزم أن تكون عميلاً. استخدمها من أي هاتف ودون تسجيل."])}</p>
+        <ul className="mt-6 flex flex-wrap gap-3">
+          {quickHelp.map(([to, label]) => <li key={to}><Link to={to} className="min-h-[48px] px-5 inline-flex items-center rounded-md bg-white border border-gray-300 font-semibold text-maroon hover:border-maroon">{t(label)}</Link></li>)}
+          <li><Link to="/free-help-qatar" className="min-h-[48px] px-5 inline-flex items-center rounded-md bg-maroon text-white font-semibold hover:bg-maroon-deep">{t(["See all", "عرض الكل"])}</Link></li>
+        </ul>
+      </div>
+    </section>
+
     {/* News */}
-    <section className="pt-20 md:pt-24">
+    <section className="pt-12 md:pt-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className={h2}>{t(["What is new", "آخر المستجدات"])}</h2>
@@ -171,7 +187,7 @@ const AboutMePage = () => (
     </section>
 
     {/* Work */}
-    <section className="py-20 md:py-24">
+    <section className="py-12 md:py-20">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <h2 className={h2}>{t(["A look at our work", "نماذج من أعمالنا"])}</h2>

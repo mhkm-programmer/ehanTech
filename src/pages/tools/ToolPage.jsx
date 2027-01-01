@@ -51,6 +51,7 @@ const ImportantNumbers = lazy(() => import("../../tools/ImportantNumbers"));
 const RenewalReminders = lazy(() => import("../../tools/RenewalReminders"));
 const CurrencyConverter = lazy(() => import("../../tools/CurrencyConverter"));
 const NewInQatar = lazy(() => import("../../tools/NewInQatar"));
+const EmbassyFinder = lazy(() => import("../../tools/EmbassyFinder"));
 const HomeCheck = lazy(() => import("../../tools/HomeCheck"));
 const part = (name) => lazy(() => import("../../tools/MeasuringTools").then((m) => ({ default: m[name] })));
 const CameraMeasure = lazy(() => import("../../tools/CameraMeasure"));
@@ -123,6 +124,7 @@ const content = {
   "/qatar-map-places-visited": QatarMap,
   "/address-finder-qatar": AddressFinder,
   "/jobs-careers-qatar": JobsFinder,
+  "/embassies-visas-qatar": EmbassyFinder,
   "/official-forms-links-qatar": FormsFinder,
   "/free-help-qatar": FreeHelp,
   "/important-numbers-qatar": ImportantNumbers,

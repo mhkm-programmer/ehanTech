@@ -1,12 +1,15 @@
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FaCheck, FaDownload, FaEnvelope, FaExternalLinkAlt, FaPlus, FaTrashAlt, FaWhatsapp } from "react-icons/fa";
-import { employers, jobSites, liveSearch, sectors } from "../data/employers";
+import { employers as all, jobSites, liveSearch, sectors } from "../data/employers";
+import { levels, openings } from "../data/professions";
 import { SelectField, TextField, WhatsappButton, download, plainButton, primaryButton, remember } from "./ui";
 import { Box, CopyButton, tab } from "./textUi";
 import { longDate, today } from "./dates";
 import { isArabic, lang, t } from "../i18n";
 
+// Those with their own jobs page first.
+const employers = [...all.filter((e) => e.careers), ...all.filter((e) => !e.careers)];
 const PAGE = 20;
 const white = "min-h-[48px] px-5 inline-flex items-center gap-2 rounded-md bg-white text-maroon font-semibold hover:bg-limestone";
 const stages = [["saved", ["Saved", "محفوظة"]], ["sent", ["Applied", "تم التقديم"]], ["talk", ["Interview", "مقابلة"]], ["offer", ["Offer", "عرض عمل"]], ["no", ["Not this time", "لم تتم"]]];
@@ -25,6 +28,58 @@ function letter({ name, job, years, skills, visa, start, phone, email, language,
     body: ["Dear Hiring Manager,", "", `I would like to apply for the position of ${job || "…"}${firm ? ` at ${firm}` : ""}.`, years && `I have ${years} of experience in this work.`, skills && `My main skills are ${skills}.`, visa && `Visa status: ${visa}.`, start && `I can start: ${start}.`, "", "My CV is attached. I would be glad to send my certificates or come for an interview at a time that suits you.", "", "Kind regards,", name, phone, email].filter((x) => x !== false && x !== undefined && x !== null).join("\n").replace(/\n{3,}/g, "\n\n").trim(),
   };
 }
+
+/** One employer: the button opens its jobs page, or a search for jobs inside its own website. */
+const Employer = ({ e, kept, add, apply }) => {
+  const live = liveSearch(e), small = "inline-flex items-center min-h-[36px] font-medium text-maroon underline underline-offset-4 hover:no-underline";
+  return (
+    <li className="py-4 grid lg:grid-cols-12 gap-x-6 gap-y-2 items-center">
+      <div className="lg:col-span-5 min-w-0">
+        <p className="text-lg font-semibold text-ink"><bdi>{nameIn(e)}</bdi></p>
+        <p className="text-sm text-gray-600 flex flex-wrap items-center gap-x-4"><span>{t(sectors[e.sector])}</span>{e.web && <a href={e.web} target="_blank" rel="noopener noreferrer" className={small}>{t(["Website", "الموقع"])}</a>}<a href={live.linkedin} target="_blank" rel="noopener noreferrer" className={small}>LinkedIn</a></p>
+      </div>
+      <div className="lg:col-span-7 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 lg:justify-end">
+        <a href={e.careers || live.web} target="_blank" rel="noopener noreferrer" className={`${e.careers ? primaryButton : plainButton} col-span-2`}>{e.careers ? t(["Apply on their jobs page", "قدّم في صفحة وظائفهم"]) : t(["Search their jobs", "ابحث عن وظائفهم"])} <FaExternalLinkAlt size={11} aria-hidden="true" /></a>
+        <button type="button" onClick={() => apply(e)} className={`${plainButton} !px-3 text-sm`}>{t(["Write to them", "اكتب لهم"])}</button>
+        <button type="button" disabled={kept} onClick={() => add(e.name)} className={`${plainButton} !px-3 text-sm`}>{kept ? <><FaCheck size={12} aria-hidden="true" /> {t(["In my list", "في قائمتي"])}</> : <><FaPlus size={11} aria-hidden="true" /> {t(["My list", "قائمتي"])}</>}</button>
+      </div>
+    </li>
+  );
+};
+
+/** Jobs from entry level to director: openings today, and the employers that often need them. */
+const ByLevel = ({ list, add, apply }) => {
+  const [job, setJob] = useState(null);
+  const [find, setFind] = useState("");
+  const result = useRef(null);
+  const typed = find.trim().toLowerCase();
+  const open = (j) => { setJob(j); setTimeout(() => result.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60); };
+  const firms = job ? employers.filter((e) => job.kinds.includes(e.sector)).sort((a, b) => !!b.careers - !!a.careers || job.kinds.indexOf(a.sector) - job.kinds.indexOf(b.sector)).slice(0, 12) : [];
+  const shown = levels.map((l) => ({ ...l, jobs: l.jobs.filter((j) => !typed || j.label.some((x) => x.toLowerCase().includes(typed))) })).filter((l) => l.jobs.length);
+  return (
+    <div>
+      <div className="max-w-md"><TextField label={["What work do you want?", "ما العمل الذي تريده؟"]} value={find} onChange={setFind} placeholder={t(["Driver, nurse, accountant…", "سائق، ممرض، محاسب…"])} /></div>
+      {!shown.length && <button type="button" onClick={() => open({ label: [find.trim(), find.trim()], kinds: ["group"] })} className={`${primaryButton} mt-4`}>{t([`Search jobs for “${find.trim()}”`, `ابحث عن وظائف «${find.trim()}»`])}</button>}
+      <div className="mt-6 space-y-6">
+        {shown.map((l) => (
+          <section key={l.key} aria-labelledby={`level-${l.key}`}>
+            <h3 id={`level-${l.key}`} className="text-lg font-bold text-ink">{t(l.label)}</h3>
+            <div className="mt-2 flex flex-wrap gap-2">{l.jobs.map((j) => <button key={j.label[0]} type="button" aria-pressed={job?.label[0] === j.label[0]} onClick={() => open(j)} className={tab(job?.label[0] === j.label[0])}>{t(j.label)}</button>)}</div>
+          </section>
+        ))}
+      </div>
+      {job && (
+        <section ref={result} aria-labelledby="job-now" className="mt-10 pt-8 border-t border-gray-200 scroll-mt-24">
+          <h3 id="job-now" className="text-2xl font-bold text-ink">{t([`${job.label[0]} jobs in Qatar`, `وظائف ${job.label[1]} في قطر`])}</h3>
+          <p className="mt-2 text-gray-700">{t(["See what is open today:", "شاهد الوظائف المتاحة اليوم:"])}</p>
+          <div className="mt-3 flex flex-wrap gap-2">{openings(job.label[0]).map(([name, url], i) => <a key={name} href={url} target="_blank" rel="noopener noreferrer" className={i ? plainButton : primaryButton}>{name} <FaExternalLinkAlt size={11} aria-hidden="true" /></a>)}</div>
+          <h4 className="mt-8 text-lg font-bold text-ink">{t(["Employers that often need this work", "جهات تحتاج إلى هذا العمل عادة"])}</h4>
+          <ul className="mt-3 divide-y divide-gray-200 border-y border-gray-200">{firms.map((e) => <Employer key={e.name} e={e} kept={list.some((a) => a.firm === e.name)} add={add} apply={apply} />)}</ul>
+        </section>
+      )}
+    </div>
+  );
+};
 
 const Companies = ({ list, add, apply }) => {
   const { state } = useLocation();
@@ -47,20 +102,7 @@ const Companies = ({ list, add, apply }) => {
       </div>
       <ul className="mt-4 divide-y divide-gray-200 border-y border-gray-200">
         {shown.slice(0, many).map((e) => {
-          const live = liveSearch(e), kept = list.some((a) => a.firm === e.name);
-          return (
-            <li key={e.name} className="py-4 grid lg:grid-cols-12 gap-x-6 gap-y-2 items-center">
-              <div className="lg:col-span-5 min-w-0">
-                <p className="text-lg font-semibold text-ink"><bdi>{nameIn(e)}</bdi></p>
-                <p className="text-sm text-gray-600">{t(sectors[e.sector])}</p>
-              </div>
-              <div className="lg:col-span-7 grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 lg:justify-end">
-                <a href={e.careers || e.web || live.web} target="_blank" rel="noopener noreferrer" className={`${primaryButton} col-span-2`}>{e.careers ? t(["Apply on their website", "قدّم عبر موقعهم"]) : e.web ? t(["Go to their website", "افتح موقعهم"]) : t(["Find their website", "ابحث عن موقعهم"])} <FaExternalLinkAlt size={11} aria-hidden="true" /></a>
-                <button type="button" onClick={() => apply(e)} className={`${plainButton} !px-3 text-sm`}>{t(["Write to them", "اكتب لهم"])}</button>
-                <button type="button" disabled={kept} onClick={() => add(e.name)} className={`${plainButton} !px-3 text-sm`}>{kept ? <><FaCheck size={12} aria-hidden="true" /> {t(["In my list", "في قائمتي"])}</> : <><FaPlus size={11} aria-hidden="true" /> {t(["My list", "قائمتي"])}</>}</button>
-              </div>
-            </li>
-          );
+          return <Employer key={e.name} e={e} kept={list.some((a) => a.firm === e.name)} add={add} apply={apply} />;
         })}
       </ul>
       {shown.length > many && <button type="button" onClick={() => setMany(many + PAGE * 2)} className={`${plainButton} mt-5`}>{t([`Show more (${shown.length - many} left)`, `عرض المزيد (بقي ${shown.length - many})`])}</button>}
@@ -146,12 +188,14 @@ const Applications = ({ list, setList, add }) => {
 };
 
 const JobsFinder = () => {
-  const [view, setView] = useState("firms");
+  const { state } = useLocation();
+  const [view, setView] = useState(state?.find ? "firms" : "level");
   const [firm, setFirm] = useState("");
   const [list, keepList] = useState(() => remember.get("job-applications", []));
   const setList = (next) => { keepList(next); remember.set("job-applications", next); };
   const add = (name, stage = "saved", job = "") => { const old = list.find((a) => a.firm === name); setList(old ? list.map((a) => (a === old ? { ...a, stage, job: job || a.job, date: today() } : a)) : [{ id: `${Date.now()}${list.length}`, firm: name, job, stage, date: today(), note: "" }, ...list]); };
-  const tabs = [["firms", ["Companies", "الشركات"]], ["write", ["Write my application", "اكتب طلبي"]], ["mine", [`My applications (${list.length})`, `طلباتي (${list.length})`]]];
+  const write = (e) => { setFirm(e.name); setView("write"); window.scrollTo({ top: document.querySelector("[data-still]").offsetTop - 90, behavior: "smooth" }); };
+  const tabs = [["level", ["Find a job", "ابحث عن وظيفة"]], ["firms", ["Companies", "الشركات"]], ["write", ["Write my application", "اكتب طلبي"]], ["mine", [`My applications (${list.length})`, `طلباتي (${list.length})`]]];
   return (
     <div>
       <div className="mb-8 p-5 sm:p-6 rounded-lg bg-maroon text-white flex flex-wrap items-center justify-between gap-5">
@@ -165,7 +209,8 @@ const JobsFinder = () => {
         </div>
       </div>
       <div role="group" aria-label={t(["Jobs", "الوظائف"])} className="mb-8 flex flex-wrap gap-2">{tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={view === key} onClick={() => setView(key)} className={tab(view === key)}>{t(label)}</button>)}</div>
-      {view === "firms" && <Companies list={list} add={add} apply={(e) => { setFirm(e.name); setView("write"); window.scrollTo({ top: document.querySelector("[data-still]").offsetTop - 90, behavior: "smooth" }); }} />}
+      {view === "level" && <ByLevel list={list} add={add} apply={write} />}
+      {view === "firms" && <Companies list={list} add={add} apply={write} />}
       {view === "write" && <Writer firm={firm} setFirm={setFirm} sent={(name, job) => add(name, "sent", job)} />}
       {view === "mine" && <Applications list={list} setList={setList} add={add} />}
       <p className="mt-10 text-ink max-w-3xl"><strong>{t(["Never pay anyone for a job.", "لا تدفع لأحد مقابل وظيفة."])}</strong> {t(["Real employers do not ask for money, a visa fee or a bank code.", "أصحاب العمل الحقيقيون لا يطلبون مالاً أو رسوم تأشيرة أو رمزاً بنكياً."])}</p>

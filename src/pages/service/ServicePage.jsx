@@ -18,8 +18,8 @@ const ServicePage = () => (
     <PageHero
       title={["Our services", "خدماتنا"]}
       subtitle={[
-        "Fourteen divisions covering construction, interiors, business services and shops, from one company in Doha.",
-        "أربعة عشر قسماً تغطي البناء والديكور وخدمات الأعمال والمتاجر من شركة واحدة في الدوحة.",
+        "Building, interiors, business services and shops, from one company in Doha. Choose a service to see what it includes.",
+        "البناء والديكور وخدمات الأعمال والمتاجر من شركة واحدة في الدوحة. اختر خدمة لمعرفة ما تشمله.",
       ]}
     />
 
@@ -39,7 +39,7 @@ const ServicePage = () => (
       <section
         key={group.label}
         id={idOf(group)}
-        className={`scroll-mt-24 lg:scroll-mt-28 py-20 md:py-24 ${index % 2 ? "bg-limestone" : "bg-white"}`}
+        className={`scroll-mt-24 lg:scroll-mt-28 py-12 md:py-20 ${index % 2 ? "bg-limestone" : "bg-white"}`}
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <div className="w-12 h-[3px] bg-pearl mb-5" />

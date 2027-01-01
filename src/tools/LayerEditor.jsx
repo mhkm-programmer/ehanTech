@@ -1,7 +1,9 @@
 import { useRef, useState } from "react";
-import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaPlus, FaQrcode, FaRegSmile, FaShapes, FaTrash } from "react-icons/fa";
+import { FaArrowDown, FaArrowUp, FaClone, FaExpand, FaFont, FaImage, FaPlus, FaQrcode, FaRegSmile, FaShapes, FaTh, FaTrash } from "react-icons/fa";
+import GridLayer, { LayoutTray } from "./GridLayer";
+import { cover } from "./grid";
 import { Slider, Swatches, Tick, classes } from "./controls";
-import { covered, extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, retext, shapeKinds, spread, stickers } from "./designLayers";
+import { cellOfLayer, covered, extent, fonts, layerAt, newLayer, pictureLayer, qrPicture, retext, shapeKinds, spread, stickers } from "./designLayers";
 import { FileButton, SelectField, TextField, photoError, photoToCanvas, plainButton } from "./ui";
 import { t } from "../i18n";
 
@@ -30,7 +32,10 @@ export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 
     onChoose(hit?.id || null);
     if (!hit) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { id: hit.id, dx: hit.x - x, dy: hit.y - y };
+    // Inside a photo grid: a tap takes a part. Once one is taken, sliding takes several.
+    const cell = hit.type === "grid" && hit.id === chosen && cellOfLayer(hit, x, y);
+    if (cell && hit.pick) { drag.current = { id: hit.id, cells: cell }; change(hit.id, { pick: cover(hit.grid, cell, cell) }); return; }
+    drag.current = { id: hit.id, dx: hit.x - x, dy: hit.y - y, tap: cell, from: [e.clientX, e.clientY] };
   };
   const pull = (e) => {
     e.stopPropagation();
@@ -42,6 +47,9 @@ export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 
     const d = drag.current;
     if (!d) return;
     const [x, y] = at(e);
+    if (d.cells) { const l = layers.find(({ id }) => id === d.id), to = cellOfLayer(l, x, y, true); if (to) change(d.id, { pick: cover(l.grid, d.cells, to) }); return; }
+    if (d.tap && Math.hypot(e.clientX - d.from[0], e.clientY - d.from[1]) < 6) return;
+    d.tap = null;
     if (!d.pull) {
       // It catches on the middle lines, so centring is easy.
       const snap = (n, long) => (Math.abs(n - long / 2) < 4 ? long / 2 : clamp(n, 0, long));
@@ -54,7 +62,7 @@ export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 
     if (Math.abs(turn) < 5) turn = 0;
     change(d.id, { size: clamp((d.size * Math.hypot(x - l.x, y - l.y)) / Math.max(d.far, 4), 6, 900), turn });
   };
-  const up = () => { drag.current = null; };
+  const up = () => { const d = drag.current; drag.current = null; if (d?.tap) { const l = layers.find(({ id }) => id === d.id); change(d.id, { pick: cover(l.grid, d.tap, d.tap) }); } };
   const keys = (e) => {
     if (!layer) return;
     const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
@@ -85,6 +93,10 @@ export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 
       {children}
       {layer && (
         <div className="absolute border-2 border-dashed border-maroon pointer-events-none" style={{ left: `${layer.x / 4 / sx}%`, top: `${layer.y / 4 / sy}%`, width: `${w / 4 / sx}%`, height: `${h / 4 / sy}%`, transform: `translate(-50%, -50%) rotate(${layer.turn}deg)` }}>
+          {layer.type === "grid" && layer.pick && layer.pick.c + layer.pick.cs <= layer.grid.cols.length && layer.pick.r + layer.pick.rs <= layer.grid.rows.length && (() => {
+            const part = (list, from, n) => (list.slice(from, from + n).reduce((a, b) => a + b, 0) / list.reduce((a, b) => a + b, 0)) * 100, { cols, rows } = layer.grid, { c, r, cs, rs } = layer.pick;
+            return <span className="absolute border-[3px] border-maroon bg-maroon/25" style={{ left: `${part(cols, 0, c)}%`, top: `${part(rows, 0, r)}%`, width: `${part(cols, c, cs)}%`, height: `${part(rows, r, rs)}%` }} />;
+          })()}
           <span onPointerDown={pull} onPointerMove={move} onPointerUp={up} onPointerCancel={up} className="absolute -right-4 -bottom-4 w-8 h-8 flex items-center justify-center pointer-events-auto cursor-nwse-resize touch-none">
             <span className="w-4 h-4 rounded-full bg-white border-2 border-maroon shadow" />
           </span>
@@ -96,10 +108,11 @@ export const LayerStage = ({ layers: kept, chosen, onChoose, onChange, aspect = 
 
 const nameOf = (l) => {
   if (["text", "arc"].includes(l.type)) return l.text.trim().split("\n")[0] || t(["Text", "نص"]);
+  if (l.type === "grid") return t(["Photo grid", "شبكة صور"]);
   if (l.type === "shape") return t(shapeKinds.find(([k]) => k === l.shape)[1]);
   return l.qr !== undefined ? t(["QR code", "رمز QR"]) : t(["Picture", "صورة"]);
 };
-const typeIcon = (l) => (["text", "arc"].includes(l.type) ? FaFont : l.type === "shape" ? FaShapes : l.qr !== undefined ? FaQrcode : FaImage);
+const typeIcon = (l) => (["text", "arc"].includes(l.type) ? FaFont : l.type === "shape" ? FaShapes : l.type === "grid" ? FaTh : l.qr !== undefined ? FaQrcode : FaImage);
 const tool = `min-h-[52px] px-2 flex flex-col items-center justify-center gap-1 rounded-md border border-gray-300 bg-white text-xs sm:text-sm font-medium text-ink cursor-pointer hover:border-maroon hover:text-maroon ${classes.focus}`;
 
 /** Every text of the design in one list, a box for each: change, colour, resize or remove it, or add lines. */
@@ -187,14 +200,16 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
 
   return (
     <div className="flex flex-col gap-4">
-      <div role="group" aria-label={t(["Add to the design", "أضف إلى التصميم"])} className="grid grid-cols-5 gap-2">
+      <div role="group" aria-label={t(["Add to the design", "أضف إلى التصميم"])} className="grid grid-cols-3 sm:grid-cols-6 gap-2">
         <button type="button" onClick={() => add("text", { text: t(["Your text", "نصك هنا"]), size: 34, colour: ink, font: "plain", bold: true, back: "" })} className={tool}><FaFont size={15} aria-hidden="true" /> {t(["Text", "نص"])}</button>
         <FileButton multiple onFile={addPictures} className={tool}><FaImage size={15} aria-hidden="true" /> {t(["Picture", "صورة"])}</FileButton>
+        <button type="button" aria-expanded={tray === "layouts"} onClick={() => setTray(tray === "layouts" ? null : "layouts")} className={tool}><FaTh size={15} aria-hidden="true" /> {t(["Photo grid", "شبكة صور"])}</button>
         <button type="button" aria-expanded={tray === "shapes"} onClick={() => setTray(tray === "shapes" ? null : "shapes")} className={tool}><FaShapes size={15} aria-hidden="true" /> {t(["Shape", "شكل"])}</button>
         <button type="button" aria-expanded={tray === "stickers"} onClick={() => setTray(tray === "stickers" ? null : "stickers")} className={tool}><FaRegSmile size={15} aria-hidden="true" /> {t(["Sticker", "ملصق"])}</button>
         <button type="button" onClick={async () => add("picture", { qr: "https://", image: await qrPicture("https://"), ratio: 1, size: 100, mask: "none" })} className={tool}><FaQrcode size={15} aria-hidden="true" /> {t(["QR code", "رمز QR"])}</button>
       </div>
       {problem && <p role="alert" className="text-red-700">{t(photoError)}</p>}
+      {tray === "layouts" && <LayoutTray onPick={(grid) => { const ratio = grid.rows.length / grid.cols.length; add("grid", { grid, ratio: Math.min(ratio, 2), size: Math.min(240, 260 / ratio), gap: 4, corner: 0, pick: null }); }} />}
       {tray === "shapes" && (
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
           {shapeKinds.map(([shape, label]) => (
@@ -257,6 +272,7 @@ export const LayerPanel = ({ layers, chosen, onChoose, onChange, ink, aspect = 1
               <Swatches label={["Colour", "اللون"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />
             </>
           )}
+          {layer.type === "grid" && <GridLayer key={layer.id} layer={layer} colours={layerColours} onProblem={setProblem} update={(make) => onChange((now) => now.map((l) => (l.id === layer.id ? make(l) : l)))} />}
           {layer.type === "shape" && (
             <>
               <Swatches label={["Colour", "اللون"]} colors={layerColours} value={layer.colour} onChange={(colour) => change({ colour })} />

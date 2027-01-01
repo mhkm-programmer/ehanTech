@@ -1,18 +1,27 @@
 // The pictures that go with an order: the design preview and the customer's own
 // photos, as files ready to share, attach or upload.
 //
-// WhatsApp and email links carry text only. With VITE_ORDER_UPLOADS set (see README,
-// "Order photos") the pictures are stored in the company's Firebase project and the
-// message carries their link, so they arrive with the order from any device:
-//   "free"  Firestore, which needs no billing plan; /order-pictures shows them
-//   "on"    Firebase Storage
-// Without it the customer shares the pictures into the chat with one more tap.
+// WhatsApp and email links carry text only. So the pictures are stored in the company's
+// Firebase project and the message carries their link: they arrive with the order, from
+// any device. Firestore is used when it is set up (README, "Order photos"); the page asks
+// once whether it is. VITE_ORDER_UPLOADS=on uses Firebase Storage instead, "off" neither.
+// Without a store the customer shares the order and its pictures into the chat together.
 
 import { toBlob } from "./ui";
 
 const env = import.meta.env || {};
-const free = env.VITE_ORDER_UPLOADS === "free" && !!env.VITE_PROJECTID;
-export const uploadsOn = free || (env.VITE_ORDER_UPLOADS === "on" && !!env.VITE_STORAGEBUCKET);
+const mode = env.VITE_ORDER_UPLOADS || "free";
+const free = mode === "free" && !!env.VITE_PROJECTID && !!env.VITE_APIKEY;
+const stored = mode === "on" && !!env.VITE_STORAGEBUCKET;
+
+let asked;
+/** True when the message can carry a link to the pictures. Asks the store once per visit. */
+export const uploadsReady = () => {
+  // A ready store answers that this picture is missing; one that was never set up says so or refuses.
+  asked ||= !free ? Promise.resolve(stored) : fetch(`${store()}/none/pictures/0?key=${env.VITE_APIKEY}`, { signal: AbortSignal.timeout?.(8000) })
+    .then(async (answer) => answer.status === 404 && /^Document /.test((await answer.json()).error?.message || ""), () => false);
+  return asked;
+};
 
 export const orderNumber = () => {
   const d = new Date();

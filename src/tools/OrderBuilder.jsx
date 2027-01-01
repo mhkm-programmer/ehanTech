@@ -1,25 +1,29 @@
 import { Suspense, lazy, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { FaArrowRight, FaCheck, FaCopy, FaDownload, FaPlus, FaSearch, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { FaArrowRight, FaCheck, FaCopy, FaDownload, FaExchangeAlt, FaPen, FaPlus, FaSearch, FaTimes, FaTrash, FaTruck } from "react-icons/fa";
 import { rates } from "../data/rates";
-import { itemPicture, shopNames, shops } from "../data/shop";
+import { itemPicture, pageShops, shopNames, shops } from "../data/shop";
 import { site } from "../data/site";
 import { t } from "../i18n";
 import { Swatches, Tick } from "./controls";
 import { LayerPanel, LayerStage } from "./LayerEditor";
 import { newLayer, pictureLayer } from "./designLayers";
+import DesignStrip from "./DesignStrip";
+import { smallPicture } from "./designStore";
+import { useDesigns } from "./useDesigns";
 import FloatPreview from "./FloatPreview";
 import { formatOf } from "./printFormats";
 import { getMakePage, makePath } from "../data/makePages";
 import PhotoDrop from "./PhotoDrop";
 import SendOrder from "./SendOrder";
 import { money } from "./documents";
-import { copyCanvas, orderNumber, uploadsOn } from "./orderPhotos";
+import { copyCanvas, orderNumber, uploadsReady } from "./orderPhotos";
 import { darkFace, drawItem, previewColours, wordy } from "./shopPreview";
 import { loadReal } from "./realShapes";
 import { IdeaField, SelectField, TextField, download, plainButton, remember, toBlob } from "./ui";
 
 const PrintStudio = lazy(() => import("./PrintStudio"));
+const ProductPicker = lazy(() => import("./ProductPicker"));
 
 // Three steps: choose a product; answer its questions, add photos, a logo or a name
 // and watch the preview; then send the whole order on WhatsApp or by email.
@@ -99,11 +103,29 @@ const findItem = (shopKeys, id) => {
 const findOne = (shopKeys, id) => shopKeys.flatMap((key) => shops[key].flatMap((g) => g.items)).find((i) => i.id === id);
 const plainWord = (v) => v.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه");
 
+const everyShop = Object.keys(shops);
+/** A personalised item takes its colour from the swatches beside the preview. */
+const tidy = (item) => (item.custom ? { ...item, fields: item.fields.filter((q) => q.key !== "colour") } : item);
+/** A product nobody has touched yet. */
+const blank = (id) => ({ itemId: id, photos: [], name: "", line2: "", layers: [], plain: false, extra: [], answers: {}, qty: 1, colour: findOne(everyShop, id)?.tint || previewColours[0][0], design: null, sure: false });
+/** The page on which a product is made. */
+const pageOf = (id) => {
+  if (makePath(id)) return makePath(id);
+  const [shop] = findItem(everyShop, id);
+  const pages = Object.entries(pageShops).filter(([, keys]) => keys.includes(shop)).sort((a, b) => a[1].length - b[1].length);
+  return `${pages[0][0]}?item=${id}`;
+};
+const formatFor = (item, answers) => formatOf(item.id, Object.fromEntries(item.fields.map((q) => [q.key, answers[q.key] ?? q.options?.[0][1]])));
+/** Whether the customer put something of their own on it. */
+const personalOf = (v) => !!v.design?.touched || v.photos.length > 0 || !!v.name.trim() || !!v.line2.trim() || v.layers.length > 0 || v.extra.some(([, q]) => q.trim());
+
 // These lay several photos out by themselves.
 const manyPhotos = new Set(["frame"]);
 
 /** `only` is the one item of a product page: the list of products is left out. */
 const OrderBuilder = ({ shopKeys, quote = false, only }) => {
+  const [stored, setStored] = useState(false); // photos can go with the message as a link
+  useEffect(() => { let here = true; uploadsReady().then((yes) => { if (here) setStored(yes); }); return () => { here = false; }; }, []);
   // A menu link such as ?item=business-cards opens with that item chosen.
   const [params] = useSearchParams();
   const asked = only || params.get("item");
@@ -122,11 +144,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   const [photos, setPhotos] = useState([]);
   const [allItems, setAllItems] = useState(false);
   const [looking, setLooking] = useState(""); // what is typed in the search
-  const item = useMemo(() => {
-    const found = groups.flatMap((g) => g.items).find((i) => i.id === itemId) || groups[0].items[0];
-    // A personalised item takes its colour from the swatches beside the preview.
-    return found.custom ? { ...found, fields: found.fields.filter((q) => q.key !== "colour") } : found;
-  }, [groups, itemId]);
+  const item = useMemo(() => tidy(groups.flatMap((g) => g.items).find((i) => i.id === itemId) || groups[0].items[0]), [groups, itemId]);
   const [answers, setAnswers] = useState({});
   const [qty, setQty] = useState(1);
   const [colour, setColour] = useState(item.tint || previewColours[0][0]);
@@ -136,9 +154,9 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   const [chosenLayer, setChosenLayer] = useState(null);
   const [plain, setPlain] = useState(false); // the sample design is off
   const [design, setDesign] = useState(null); // what was made in the print studio
-  const [round, setRound] = useState(0); // a new one for each product that is added
   const [extra, setExtra] = useState([]); // questions the customer added: [name, answer]
-  const [cart, setCart] = useState([]);
+  const [sure, setSure] = useState(false); // put in the order as it is, with nothing of their own on it
+  const [picking, setPicking] = useState(false); // the window with every product
   const [who, setWho] = useState(() => remember.get("order-details", { name: "", phone: "", area: "" }));
   const [way, setWay] = useState("");
   const [date, setDate] = useState("");
@@ -156,21 +174,55 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
 
   useEffect(() => remember.set("order-details", who), [who]);
 
-  const format = useMemo(() => formatOf(item.id, Object.fromEntries(item.fields.map((q) => [q.key, answers[q.key] ?? q.options?.[0][1]]))), [item, answers]);
+  const format = useMemo(() => formatFor(item, answers), [item, answers]);
   // The drawing code for sending comes with the studio, so it is there once a design is.
   const pictures3 = useRef(null);
-  useEffect(() => { if (format) import("./PrintStudio").then((m) => { pictures3.current = m.designPictures; }); }, [format]);
-  /* Each product has a design of its own. Going to another one begins clean, and coming back finds it as it was left. */
-  const shelf = useRef({});
-  const studios = useRef({});
+  const [drawable, setDrawable] = useState(false);
+  /* Every product that is designed or added waits in one row, and all of them are the order. They are
+     still there on another page of the shop, and on the next visit. */
+  const value = useMemo(() => ({ itemId: item.id, photos, name, line2, layers, plain, extra, answers, qty, colour, design, sure }), [item, photos, name, line2, layers, plain, extra, answers, qty, colour, design, sure]);
+  const go = useNavigate();
+  const { state: came } = useLocation();
+  const studios = useRef({}); // what the print studio had open, by design
+  const load = (v) => {
+    setPhotos(v.photos); setName(v.name); setLine2(v.line2); setLayers(v.layers); setPlain(v.plain); setExtra(v.extra); setAnswers(v.answers); setQty(v.qty); setColour(v.colour); setDesign(v.design); setSure(v.sure);
+    setChosenLayer(null);
+    const place = findItem(shopKeys, v.itemId);
+    if (place) { setShop(place[0]); setGroup(place[1]); setItemId(v.itemId); }
+  };
+  const designs = useDesigns({
+    shelf: quote ? "quote" : "order", value, changed: sure || personalOf(value) || Object.keys(answers).length > 0,
+    show: () => {
+      const own = personalOf(value), print = value.design?.touched && pictures3.current ? pictures3.current(value.design)[0].canvas : null;
+      const seen = print || (own && !format && (item.custom || layers.length > 0) ? canvas.current : null);
+      return { title: item.label, picture: value.design?.touched && !print ? "" : seen ? smallPicture(seen) : itemPicture(item.id), preview: seen && !print ? copyCanvas(seen) : null };
+    },
+    onOpen: load, again: drawable,
+    read: (v) => findOne(everyShop, v?.itemId) && { ...blank(v.itemId), ...v },
+    resume: (list) => list.find((d) => d.id === came?.design) || (asked && list.findLast((d) => d.value.itemId === asked)),
+  });
+  const prints = !!format || designs.list.some((d) => d.value.design?.touched);
+  useEffect(() => { if (prints) import("./PrintStudio").then((m) => { pictures3.current = m.designPictures; setDrawable(true); }); }, [prints]);
   const pickItem = (id) => {
     if (id === item.id) return;
-    shelf.current[item.id] = { photos, name, line2, layers, plain, extra, answers, qty, colour };
-    const was = shelf.current[id] || {};
-    setPhotos(was.photos || []); setName(was.name || ""); setLine2(was.line2 || ""); setLayers(was.layers || []); setPlain(was.plain || false);
-    setExtra(was.extra || []); setAnswers(was.answers || {}); setQty(was.qty || 1); setColour(was.colour || findOne(shopKeys, id)?.tint || previewColours[0][0]);
-    setChosenLayer(null); setDesign(null); setItemId(id);
+    const was = designs.all().findLast((d) => d.value.itemId === id);
+    if (was) { designs.open(was.id); return; }
+    designs.begin();
+    load(blank(id));
   };
+  const openDesign = (id) => {
+    const found = designs.all().find((d) => d.id === id);
+    if (!found) return;
+    const mine = only ? found.value.itemId === only : findItem(shopKeys, found.value.itemId);
+    if (mine) designs.open(id); else go(pageOf(found.value.itemId), { state: { design: id } });
+  };
+  /** Another product, here or on its own page. */
+  const change = (id) => {
+    setPicking(false);
+    if (id !== item.id && (only || !findItem(shopKeys, id))) { go(pageOf(id)); return; }
+    if (!only) choose(id);
+  };
+  const another = () => { designs.begin(); load(blank(item.id)); };
   const pickShop = (key) => {
     setShop(key);
     setGroup(0);
@@ -178,9 +230,8 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     setAllItems(false);
   };
 
-  const chosen = item.fields.map((q) => [q.label, answers[q.key] ?? (q.options ? q.options[0][1] : "")]).filter(([, v]) => (Array.isArray(v) ? v[0] : v));
-  const made = format && design?.touched ? design : null;
-  const personal = !!made || photos.length > 0 || !!name.trim() || !!line2.trim() || layers.length > 0 || extra.some(([, v]) => v.trim());
+  const chosenOf = (one, v) => one.fields.map((q) => [q.label, v.answers[q.key] ?? (q.options ? q.options[0][1] : "")]).filter(([, a]) => (Array.isArray(a) ? a[0] : a));
+  const chosen = chosenOf(item, value);
   // Something without a printed face gets a blank sheet once the customer draws on it.
   const board = !item.custom && layers.length > 0;
   const designed = !format && (item.custom || board);
@@ -215,8 +266,11 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     setLine2("");
     setPhotos((now) => now.slice(1));
   };
-  const current = () => {
-    const details = [...chosen];
+  /** One design as a line of the order. */
+  const lineOf = (v, key, preview) => {
+    const item = tidy(findOne(everyShop, v.itemId)), format = formatFor(item, v.answers); // eslint-disable-line no-shadow
+    const { name, line2, layers, colour, extra, photos, qty } = v, made = format && v.design?.touched ? v.design : null; // eslint-disable-line no-shadow
+    const details = [...chosenOf(item, v)];
     if (made) {
       const { name: company, line, phone, more } = made.info;
       details.push([["Size", "المقاس"], made.format.size.map((n) => Math.round(n) / 10).join(" × ") + " cm"]);
@@ -233,31 +287,13 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
     layers.filter((l) => l.qr !== undefined).forEach((l) => details.push([["QR code opens", "رمز QR يفتح"], l.qr]));
     extra.filter(([, v]) => v.trim()).forEach(([label, v]) => details.push([label.trim() ? [label.trim(), label.trim()] : ["Note", "ملاحظة"], v.trim()]));
     // The pictures in the design go along in full quality too.
-    const used = layers.filter((l) => l.type === "picture" && l.qr === undefined).map((l) => l.image);
-    return { key: `${item.id}-${Date.now()}`, made, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, photos: [...new Set([...photos, ...used])], price: priceOf(item.id) };
-  };
-  const addToOrder = () => {
-    delete shelf.current[item.id];
-    studios.current[item.id] = "added"; // the next one of it begins clean
-    setDesign(null);
-    setRound(round + 1);
-    setCart([...cart, { ...current(), preview: personal && designed && canvas.current ? copyCanvas(canvas.current) : null }]);
-    setName("");
-    setLine2("");
-    setPhotos([]);
-    setLayers([]);
-    setChosenLayer(null);
-    setPlain(false);
-    setExtra([]);
-    setAnswers({});
-    setQty(1);
-    setColour(item.tint || previewColours[0][0]);
+    const used = layers.flatMap((l) => (l.type === "grid" ? l.grid.cells.flatMap((q) => q.image || []) : l.type === "picture" && l.qr === undefined ? [l.image] : []));
+    return { key, preview, made, id: item.id, label: item.label, unit: item.unit, qty: Math.max(1, Math.round(qty) || 1), details, photos: [...new Set([...photos, ...used])], price: priceOf(item.id) };
   };
 
-  // The item on screen is part of the order until something is added, and after that
-  // whenever the customer has put a photo, a text or an answer on it.
-  const open = !cart.length || personal || Object.keys(answers).length > 0;
-  const lines = open ? [...cart, current()] : cart;
+  // What is on the screen is the order until something was made or added; then it is all of those.
+  const waiting = designs.all();
+  const lines = waiting.length ? waiting.map((d) => lineOf(d.value, d.id, d.preview)) : [lineOf(value, designs.active, null)];
   const photoCount = lines.reduce((n, l) => n + l.photos.length + (l.made ? 1 + l.made.sides.length : 0), 0);
   const priced = lines.every((l) => l.price !== undefined);
   const total = lines.reduce((s, l) => s + (l.price || 0) * l.qty, 0);
@@ -295,7 +331,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
   };
   const pictures = () =>
     lines.flatMap((l, i) => {
-      const shown = l.preview || (open && i === lines.length - 1 && designed && personal ? canvas.current : null);
+      const shown = l.key === designs.active ? (designed && personalOf(value) ? canvas.current : null) : l.preview;
       return [
         ...(l.made && pictures3.current ? pictures3.current(l.made).map((p) => ({ canvas: p.canvas, name: `${number}-${i + 1}-${l.id}-${p.name}` })) : []),
         ...(shown ? [{ canvas: shown, name: `${number}-${i + 1}-${l.id}-design` }] : []),
@@ -372,11 +408,14 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
       </div>}
 
       <div ref={studio} className="min-w-0 flex flex-col gap-4 scroll-mt-20 lg:scroll-mt-24">
+        <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: item.label, picture: itemPicture(item.id) }} onOpen={openDesign} onNew={() => setPicking(true)} onRemove={(id) => designs.remove(id, () => load(blank(item.id)), true)}
+          newLabel={["Another product", "منتج آخر"]} title={["My designs and order", "تصاميمي وطلبي"]} note={["Everything here goes in one order.", "كل ما هنا يُرسل في طلب واحد."]} />
+        {picking && <Suspense fallback={null}><ProductPicker shopKeys={quote ? shopKeys : [...shopKeys, ...["printing", "photo", "typing", "mobile", "computer", "perfume", "watch", "sunglasses", "wallet"].filter((key) => !shopKeys.includes(key))]} now={item.id} onPick={change} onClose={() => setPicking(false)} /></Suspense>}
         {step(first, item.custom ? t(["Make it yours", "صمّمه على ذوقك"]) : t(["Tell us the details", "أخبرنا بالتفاصيل"]))}
         {!only && getMakePage(item.id) && !format && <Link to={makePath(item.id)} className="self-start inline-flex items-center gap-2 min-h-[44px] font-semibold text-maroon underline underline-offset-4">{t(["Open this product on its own page", "افتح هذا المنتج في صفحته"])} <FaArrowRight size={11} aria-hidden="true" className="rtl:rotate-180" /></Link>}
         {format && (
           <div className="rounded-lg border border-gray-200 bg-white">
-            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${round}`} tint={item.tint} format={format} name={t(item.label)} onChange={setDesign} kept={studios.current[item.id]?.now ? studios.current[item.id] : null} onKeep={(left) => { studios.current[item.id] = studios.current[item.id] === "added" ? null : left; }} /></Suspense>
+            <Suspense fallback={<div className="min-h-[520px]" />}><PrintStudio key={`${item.id} ${designs.active}`} tint={item.tint} format={format} name={t(item.label)} onChange={setDesign} kept={studios.current[designs.active] || (design?.touched ? { past: [design], future: [], other: {}, now: { info: design.info, look: design.look, colour: design.colour, own: design.own, sides: design.sides } } : null)} onKeep={(left) => { studios.current[designs.active] = left; }} /></Suspense>
           </div>
         )}
         <div className={`rounded-lg border border-gray-200 bg-white ${format ? "" : "lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-start"}`}>
@@ -407,6 +446,7 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
                   ? <><strong dir="ltr">QAR {money(priceOf(item.id))}</strong> {t(["each", "للقطعة"])}</>
                   : t(["Price sent on WhatsApp", "السعر على واتساب"])}
               </p>
+              <button type="button" onClick={() => setPicking(true)} className="mt-1 me-4 min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline"><FaExchangeAlt size={12} aria-hidden="true" /> {t(["Change product", "غيّر المنتج"])}</button>
               <button type="button" onClick={savePicture} className="mt-1 min-h-[44px] inline-flex items-center gap-2 text-sm font-semibold text-maroon hover:underline"><FaDownload size={12} aria-hidden="true" /> {t(["Save preview", "حفظ المعاينة"])}</button>
             </div>
           </div>}
@@ -459,7 +499,13 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
               ))}
               {extra.length < 12 && <button type="button" onClick={() => setExtra([...extra, ["", ""]])} className={`${plainButton} self-start`}><FaPlus size={13} aria-hidden="true" /> {t(["Add your own field", "أضف حقلاً خاصاً بك"])}</button>}
             </div>
-            <button type="button" onClick={addToOrder} className={`${plainButton} self-start`}><FaPlus size={13} aria-hidden="true" /> {t(["Add and choose another", "أضف واختر منتجاً آخر"])}</button>
+            <div className="flex flex-wrap items-center gap-2 border-t border-gray-200 pt-4">
+              {designs.list.some((d) => d.id === designs.active)
+                ? <p role="status" className="min-h-[44px] inline-flex items-center gap-2 font-semibold text-green-800"><FaCheck size={14} aria-hidden="true" /> {t(["In your order", "ضمن طلبك"])}</p>
+                : <button type="button" onClick={() => setSure(true)} className={plainButton}><FaPlus size={13} aria-hidden="true" /> {t(["Add to my order", "أضف إلى طلبي"])}</button>}
+              <button type="button" onClick={() => setPicking(true)} className={plainButton}><FaExchangeAlt size={13} aria-hidden="true" /> {t(["Another product", "منتج آخر"])}</button>
+              {designs.list.some((d) => d.id === designs.active) && <button type="button" onClick={another} className={plainButton}><FaCopy size={13} aria-hidden="true" /> {t(["Another of this, different design", "واحد آخر بتصميم مختلف"])}</button>}
+            </div>
           </div>
         </div>
       </div>
@@ -471,8 +517,9 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
             <p className="font-bold text-ink">{t(["Your order", "طلبك"])} <span className="text-sm font-medium text-gray-500" dir="ltr">{number}</span></p>
             <ul className="mt-2 divide-y divide-gray-100">
               {lines.map((l, i) => (
-                <li key={i < cart.length ? l.key : "open"} className="py-3 flex items-start justify-between gap-3">
-                  <div className="min-w-0">
+                <li key={l.key} className="py-3 flex items-start justify-between gap-3">
+                  <img src={waiting[i]?.picture || itemPicture(l.id)} alt="" className="w-14 h-14 shrink-0 object-contain rounded border border-gray-200 bg-white" />
+                  <div className="min-w-0 flex-1">
                     <p className="font-semibold text-gray-900">{t(l.label)} × {l.qty}</p>
                     <p className="text-sm text-gray-600 break-words">{l.details.map(([, v]) => show(v)).filter(Boolean).join(", ")}</p>
                     {l.photos.length > 0 && (
@@ -481,12 +528,16 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
                       </div>
                     )}
                   </div>
-                  {i < cart.length && (
-                    <button type="button" aria-label={t(["Remove", "إزالة"])} onClick={() => setCart(cart.filter((c) => c.key !== l.key))} className="w-11 h-11 shrink-0 flex items-center justify-center rounded-md text-gray-500 hover:text-maroon"><FaTrash size={13} aria-hidden="true" /></button>
+                  {waiting.length > 0 && (
+                    <div className="shrink-0 flex">
+                      {l.key !== designs.active && <button type="button" aria-label={t([`Change ${l.label[0]}`, `تعديل ${l.label[1]}`])} onClick={() => { openDesign(l.key); studio.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }} className="w-11 h-11 flex items-center justify-center rounded-md text-gray-600 hover:text-maroon"><FaPen size={13} aria-hidden="true" /></button>}
+                      <button type="button" aria-label={t([`Remove ${l.label[0]}`, `إزالة ${l.label[1]}`])} onClick={() => designs.remove(l.key, () => load(blank(item.id)), true)} className="w-11 h-11 flex items-center justify-center rounded-md text-gray-600 hover:text-maroon"><FaTrash size={13} aria-hidden="true" /></button>
+                    </div>
                   )}
                 </li>
               ))}
             </ul>
+            {waiting.length > 1 && <button type="button" onClick={() => { designs.clear(); load(blank(item.id)); }} className="min-h-[44px] text-sm font-semibold text-maroon underline underline-offset-4">{t(["Empty the order", "إفراغ الطلب"])}</button>}
             {priced && <p className="pt-3 border-t border-gray-200 font-semibold text-gray-900">{t(["Total", "الإجمالي"])}: <span dir="ltr">QAR {money(total)}</span></p>}
           </div>
 
@@ -521,10 +572,10 @@ const OrderBuilder = ({ shopKeys, quote = false, only }) => {
               {copied ? <FaCheck size={13} aria-hidden="true" /> : <FaCopy size={13} aria-hidden="true" />} {copied ? t(["Copied", "تم النسخ"]) : t(["Copy the order text", "نسخ نص الطلب"])}
             </button>
             <p className="text-sm text-gray-600">
-              {uploadsOn
+              {stored
                 ? t(["Your photos are uploaded to us when you press send, and the message carries their links.", "تُرفع صورك إلينا عند الإرسال، وتحمل الرسالة روابطها."])
                 : photoCount
-                  ? t(["Your order goes to our chat on WhatsApp, then one more tap sends the design and photos to the same chat.", "يصل طلبك إلى محادثتنا على واتساب، ثم بضغطة أخرى يُرسل التصميم والصور إلى المحادثة نفسها."])
+                  ? t(["Your order and your photos go to our WhatsApp chat together. On a computer, paste the order picture with Ctrl+V.", "يصل طلبك وصورك معاً إلى محادثتنا على واتساب. وعلى الكمبيوتر الصق صورة الطلب بالضغط على Ctrl+V."])
                   : t(["Nothing is paid here. We reply with the price and when it is ready.", "لا يوجد دفع هنا. سنرد بالسعر وموعد التجهيز."])}
             </p>
           </div>

@@ -25,6 +25,8 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keywordsFor, seoPages, fullTitle } from "../src/data/seo.js";
 import { bannerSizes, getPageMedia } from "../src/data/media.js";
+import { embassies, visaPapers } from "../src/data/embassies.js";
+import { levels } from "../src/data/professions.js";
 import { mainServices, navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
 import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
@@ -424,6 +426,11 @@ function bodyFor(path, seo, lang) {
   const guides = isService(path) ? guidesFor(path, divisions.find((d) => d.to === path)?.items.map((l) => l.to)) : [];
   if (guides.length) parts.push(section(i ? "أدلة" : "Guides", links(guides.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] })))));
   const tool = getToolPage(path);
+  if (path === "/jobs-careers-qatar") for (const l of levels) parts.push(section(l.label[i], p(l.jobs.map((j) => j.label[i]).join(i ? "، " : ", "))));
+  if (path === "/embassies-visas-qatar") {
+    parts.push(section(i ? "السفارات في الدوحة" : "Embassies in Doha", `<ul>${embassies.map((e) => `<li>${esc([e.names[i], e.address && `${e.address}, Doha`, e.phone].filter(Boolean).join(". "))}${e.visa ? ` <a href="${esc(e.visa)}" rel="noopener">${i ? "موقع التأشيرة" : "Visa website"}</a>` : ""}</li>`).join("")}</ul>`));
+    for (const g of visaPapers) parts.push(section(g.label[i], `<ul>${g.items.map((x) => `<li>${esc(x[i])}</li>`).join("")}</ul>`));
+  }
   if (path === "/jobs-careers-qatar") for (const [key, label] of Object.entries(sectors)) parts.push(section(label[i], p(employers.filter((e) => e.sector === key).map((e) => (i && e.ar) || e.name).join(i ? "، " : ", "))));
   if (path === "/official-forms-links-qatar") for (const g of linkGroups) parts.push(section(g.label[i], `<ul>${g.items.map(([name, owner, , url]) => `<li><a href="${esc(url)}" rel="noopener">${esc(owner[i])}: ${esc(name[i])}</a></li>`).join("")}</ul>`));
   if (path === "/important-numbers-qatar") for (const g of numberGroups) parts.push(section(g.label[i], `<ul>${g.items.map(([name, n, about]) => `<li><a href="tel:${n}">${esc(name[i])}: ${n}</a>. ${esc(about[i])}</li>`).join("")}</ul>`));

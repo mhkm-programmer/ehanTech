@@ -6,13 +6,17 @@ import PageHero from "../reusable/PageHero";
 import OfficeMap from "../reusable/OfficeMap";
 import Phone from "../reusable/Phone";
 import { sendMail } from "../share/contact";
+import { mainServices } from "../../data/navigation";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 
-const empty = { name: "", email: "", message: "" };
+const empty = { name: "", email: "", phone: "", service: "", message: "" };
+const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Souq Al Haraz, Najma, Doha, Qatar")}`;
 
 const field =
   "mt-2 w-full px-4 py-3 bg-white border border-gray-300 rounded-md text-ink placeholder:text-gray-400 focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20";
+
+const quick = "min-h-[52px] px-6 inline-flex items-center justify-center gap-2.5 rounded-md border border-maroon text-maroon font-semibold hover:bg-maroon hover:text-white";
 
 const ContactPage = () => {
   const [form, setForm] = useState(empty);
@@ -20,10 +24,14 @@ const ContactPage = () => {
 
   const onChange = (e) => setForm((f) => ({ ...f, [e.target.name]: e.target.value }));
 
+  // The phone number and the service travel inside the message, in the customer's language.
+  const letter = () => [form.service, form.message, form.phone && t([`Phone: ${form.phone}`, `الهاتف: ${form.phone}`])].filter(Boolean).join("\n");
+  const chat = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent([t(["Hello Ehan Tech", "مرحباً إيهان تيك"]) + (form.name && `, ${form.name}`), letter()].filter(Boolean).join("\n"))}`;
+
   const onSubmit = (e) => {
     e.preventDefault();
     setStatus("sending");
-    sendMail(form)
+    sendMail({ ...form, message: letter() })
       .then(() => {
         setStatus("sent");
         setForm(empty);
@@ -40,6 +48,7 @@ const ContactPage = () => {
       icon: FaMapMarkerAlt,
       label: ["Office", "المكتب"],
       value: `${t(site.address.street)}${t([", Doha, Qatar", "، الدوحة، قطر"])}`,
+      href: directions,
     },
     {
       icon: FaClock,
@@ -54,12 +63,19 @@ const ContactPage = () => {
       <PageHero
         title={["Contact us", "اتصل بنا"]}
         subtitle={[
-          "Call, WhatsApp, write or visit our office in Souq Al Haraz, Najma, Doha.",
-          "اتصل بنا أو راسلنا أو زر مكتبنا في سوق الحراج بمنطقة نجمة في الدوحة.",
+          "WhatsApp is the quickest. You can also call, write, or visit us in Souq Al Haraz, Najma, Doha.",
+          "واتساب هو الأسرع، ويمكنك أيضاً الاتصال أو الكتابة أو زيارتنا في سوق الحراج بمنطقة نجمة في الدوحة.",
         ]}
       />
 
-      <section className="py-20 md:py-24">
+      <section aria-label={t(["Quick contact", "تواصل سريع"])} className="border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-5 grid grid-cols-2 sm:flex gap-3">
+          <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="min-h-[52px] px-3 sm:px-6 inline-flex items-center justify-center gap-2.5 rounded-md bg-[#157A3C] text-white font-semibold hover:bg-[#11642F]"><FaWhatsapp size={20} aria-hidden="true" /> {t(["WhatsApp us", "راسلنا عبر واتساب"])}</a>
+          <a href={directions} target="_blank" rel="noopener noreferrer" className={quick}><FaMapMarkerAlt size={16} aria-hidden="true" /> {t(["Directions", "الاتجاهات"])}</a>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-20">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-14">
           <div className="lg:col-span-5">
             <h2 className="text-3xl font-bold text-ink tracking-tight">{t(["Reach us directly", "تواصل معنا مباشرة"])}</h2>
@@ -110,6 +126,20 @@ const ContactPage = () => {
                   <input type="email" name="email" autoComplete="email" required value={form.email} onChange={onChange} className={field} />
                 </label>
               </div>
+              <div className="grid sm:grid-cols-2 gap-6">
+                <label className="block font-medium text-ink">
+                  {t(["Phone or WhatsApp number", "رقم الهاتف أو واتساب"])}
+                  <input type="tel" name="phone" autoComplete="tel" dir="ltr" value={form.phone} onChange={onChange} className={field} />
+                </label>
+                <label className="block font-medium text-ink">
+                  {t(["Service", "الخدمة"])}
+                  <select name="service" value={form.service} onChange={onChange} className={field}>
+                    <option value="">{t(["Choose, or leave empty", "اختر أو اتركه فارغاً"])}</option>
+                    {mainServices.map(({ to, label }) => <option key={to} value={t(label)}>{t(label)}</option>)}
+                    <option value={t(["Something else", "شيء آخر"])}>{t(["Something else", "شيء آخر"])}</option>
+                  </select>
+                </label>
+              </div>
               <label className="block font-medium text-ink">
                 {t(["What do you need?", "ما الذي تحتاجه؟"])}
                 <textarea
@@ -122,6 +152,7 @@ const ContactPage = () => {
                   className={field}
                 />
               </label>
+              <div className="flex flex-wrap gap-3">
               <button
                 type="submit"
                 disabled={status === "sending"}
@@ -129,6 +160,8 @@ const ContactPage = () => {
               >
                 {status === "sending" ? t(["Sending...", "جارٍ الإرسال..."]) : t(["Send message", "إرسال الرسالة"])}
               </button>
+              <a href={chat} target="_blank" rel="noopener noreferrer" className="w-full sm:w-auto min-h-[52px] px-6 inline-flex items-center justify-center gap-2.5 rounded-md border border-[#157A3C] bg-white text-[#157A3C] font-semibold hover:bg-[#157A3C] hover:text-white"><FaWhatsapp size={19} aria-hidden="true" /> {t(["Send it on WhatsApp", "أرسلها عبر واتساب"])}</a>
+              </div>
               <p role="status" className={`font-medium ${status === "failed" ? "text-red-700" : "text-green-700"}`}>
                 {status === "sent" && t(["Message sent. We will reply within 24 hours.", "تم إرسال الرسالة. سنرد خلال 24 ساعة."])}
                 {status === "failed" && (

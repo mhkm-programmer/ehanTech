@@ -1,22 +1,28 @@
+import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import ContactCta from "../reusable/ContactCta";
-import { faqs } from "../../data/faqs";
+import { faqs as all } from "../../data/faqs";
+import { TextField } from "../../tools/ui";
 import { t } from "../../i18n";
 
-const FaqPage = () => (
+const FaqPage = () => {
+  const [find, setFind] = useState("");
+  const typed = find.trim().toLowerCase();
+  const faqs = all.map((c) => ({ ...c, items: c.items.filter((f) => !typed || [...f.q, ...f.a, ...c.topic].some((x) => x.toLowerCase().includes(typed))) })).filter((c) => c.items.length);
+  return (
   <>
     <PageTitle />
     <PageHero
       title={["Frequently asked questions", "الأسئلة الشائعة"]}
       subtitle={[
-        "Short answers about our services, timing, warranty and payment in Qatar.",
-        "إجابات مختصرة عن خدماتنا والمواعيد والضمان والدفع في قطر.",
+        "Short answers about ordering, prices, timing, papers and payment.",
+        "إجابات مختصرة عن الطلب والأسعار والمواعيد والأوراق والدفع.",
       ]}
     />
 
-    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-20 md:py-24 grid lg:grid-cols-12 gap-12">
+    <div className="max-w-7xl mx-auto px-5 sm:px-8 py-10 md:py-20 grid lg:grid-cols-12 gap-12">
       <nav aria-label={t(["Topics", "المواضيع"])} className="lg:col-span-4">
         <div className="lg:sticky lg:top-48">
           <h2 className="text-lg font-semibold text-ink">{t(["Topics", "المواضيع"])}</h2>
@@ -33,12 +39,14 @@ const FaqPage = () => (
       </nav>
 
       <div className="lg:col-span-8 space-y-14">
+        <TextField label={["Find an answer", "ابحث عن إجابة"]} value={find} onChange={setFind} placeholder={t(["Payment, photos, cleaning…", "الدفع، الصور، التنظيف…"])} />
+        {!faqs.length && <p className="text-lg text-gray-700">{t(["No answer has this word. Ask us on WhatsApp below.", "لا توجد إجابة بهذه الكلمة. اسألنا عبر واتساب في الأسفل."])}</p>}
         {faqs.map((c) => (
           <section key={c.id} id={c.id} className="scroll-mt-24 lg:scroll-mt-28">
             <h2 className="text-2xl font-bold text-maroon">{t(c.topic)}</h2>
             <div className="mt-5 border-b border-gray-200">
               {c.items.map((f) => (
-                <details key={f.q[0]} className="group border-t border-gray-200">
+                <details key={f.q[0]} open={typed.length > 2} className="group border-t border-gray-200">
                   <summary className="flex items-center justify-between gap-6 py-5 cursor-pointer list-none [&::-webkit-details-marker]:hidden font-semibold text-lg text-ink hover:text-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon rounded-sm">
                     {t(f.q)}
                     <FaPlus size={14} className="shrink-0 text-maroon transition-transform group-open:rotate-45" aria-hidden="true" />
@@ -57,6 +65,7 @@ const FaqPage = () => (
       text={["Ask us directly and we will answer during working hours.", "اسألنا مباشرة وسنجيبك خلال ساعات العمل."]}
     />
   </>
-);
+  );
+};
 
 export default FaqPage;

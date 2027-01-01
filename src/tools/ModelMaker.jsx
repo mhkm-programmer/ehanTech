@@ -1,11 +1,11 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import { FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
 import { createModelStage, places } from "./modelStage";
-import { MOST, boundsOfAll, copyParts, cutList, lookOf, newId, newPart, kinds, pushPull, readModel, snapBy, stretch, turnAll, wholeSize } from "./modelParts";
+import { looks, MOST, boundsOfAll, copyParts, cutList, lookOf, newId, newPart, kinds, pushPull, readModel, snapBy, stretch, turnAll, wholeSize } from "./modelParts";
 import { partActions, tooMany } from "./partTools";
 import { library } from "./modelLibrary";
 import { sets } from "./modelSets";
-import { readPlan, resizeUnit, unitOf, units } from "./modelUnit";
+import { lookOfCell, planOf, readPlan, resizeUnit, unitKinds, unitOf, units } from "./modelUnit";
 import { makeRun, readRecipe, recipeOf, remakeRun, runs } from "./modelRuns";
 import { restyle } from "./modelStyles";
 import ProductShelf from "./ProductShelf";
@@ -21,6 +21,13 @@ import { useNear } from "./useNear";
 import FloatPreview from "./FloatPreview";
 import SendOrder from "./SendOrder";
 import DesignConnect from "./DesignConnect";
+import DesignStrip from "./DesignStrip";
+import ModelQuick from "./ModelQuick";
+import PartsBar from "./PartsBar";
+import { boxes, moveLine, openLine } from "./grid";
+import { useGridEdit } from "./useGridEdit";
+import { useDesigns } from "./useDesigns";
+import { smallPicture } from "./designStore";
 import { orderNumber } from "./orderPhotos";
 import { FileButton, ShareButton, TextField, download, photoError, photoToCanvas, primaryButton, remember, toBlob } from "./ui";
 import { Tick } from "./controls";
@@ -49,10 +56,20 @@ const thingsOf = (parts) => {
 };
 const first = () => { const [, , name, make] = library.find(([key]) => key === "wardrobe"); return productOf(make(), name); };
 
+/** The front of some cells of a unit, as a box the stage can colour. */
+const cellBox = (unit, { size: [uw, uh], grid }, { c, r, cs, rs }) => {
+  const sum = (list) => list.reduce((a, b) => a + b, 0), { cols, rows } = grid, [min, max] = boundsOfAll(unit), turn = unit[0].turn, a = (turn * Math.PI) / 180;
+  const [wide, high] = [sum(cols), sum(rows)], x = ((sum(cols.slice(0, c)) + sum(cols.slice(c, c + cs)) / 2) / wide - 0.5) * uw;
+  const ch = (sum(rows.slice(r, r + rs)) / high) * uh, low = uh - (sum(rows.slice(0, r)) / high) * uh - ch;
+  const deep = Math.max(...unit.map((p) => p.size[2])) + 4;
+  return [{ size: [(sum(cols.slice(c, c + cs)) / wide) * uw, ch, deep], at: [(min[0] + max[0]) / 2 + x * Math.cos(a), min[1] + low, (min[2] + max[2]) / 2 - x * Math.sin(a)], turn }, 2, 1];
+};
+
 /** Undo and redo; edits in a row with the same key count as one. */
 const reducer = (state, action) => {
   const { past, now, future } = state;
   if (action.type === "undo") return past.length ? { past: past.slice(0, -1), now: past.at(-1), future: [now, ...future] } : state;
+  if (action.type === "open") return { past: [], now: action.now, future: [] };
   if (action.type === "redo") return future.length ? { past: [...past, now], now: future[0], future: future.slice(1) } : state;
   const next = action.edit(now);
   if (next === now) return state;
@@ -66,11 +83,13 @@ const ModelMaker = () => {
     let parts = null;
     try { parts = readModel(JSON.stringify(remember.get("model", null)), readPlan, readRecipe); } catch { /* nothing kept yet */ }
     const wanted = asked();
-    // What was made before stays one Undo away.
-    if (wanted) return { past: parts?.length ? [parts] : [], now: wanted, future: [] };
+    if (wanted) return { past: [], now: wanted, future: [] };
     return { past: [], now: parts?.length ? parts : first(), future: [] };
   });
   const parts = history.now;
+  // The design that was on the screen last time, and whether this is that one.
+  const [old] = useState(() => { const kept = remember.get("model", null), some = kept?.parts?.length > 0; return { start: some && !asked() ? kept.sheet : undefined, before: some && asked() && !kept.sheet ? kept.parts : undefined, mine: some && !asked() }; });
+  const fresh = useRef(old.mine ? null : parts); // the design as it began: until something changes there is nothing to keep
   const [ids, setIds] = useState([]); // the parts that are chosen
   const [beside, setBeside] = useState(false); // another product stands beside the last one instead of taking its place
   const [several, setSeveral] = useState(false); // each tap adds to what is chosen
@@ -126,8 +145,14 @@ const ModelMaker = () => {
   }, []);
   useEffect(() => { stage.current?.show(seen, ids); }, [seen, ids]);
   useEffect(() => { if (!drag.current) stage.current?.follow(); }, [w, h, d]);
-  const touched = history.past.length > 0;
-  useEffect(() => { if (touched) remember.set("model", { ehanModel: 1, parts }); }, [parts, touched]);
+  const nameAll = () => (things.length ? [0, 1].map((i) => things.slice(0, 2).map(([, all]) => (all[0].of || all[0].name || ["3D design", "تصميم"])[i]).join(["، ", ", "][1 - i]) + (things.length > 2 ? ` +${things.length - 2}` : "")) : ["Empty design", "تصميم فارغ"]);
+  const designs = useDesigns({
+    shelf: "models", value: parts, changed: parts !== fresh.current, start: old.start, before: old.before,
+    show: () => ({ title: nameAll(), picture: stage.current ? smallPicture(stage.current.canvas) : "" }),
+    onOpen: (kept) => { fresh.current = null; screen(kept); },
+    read: (kept) => readModel(JSON.stringify({ ehanModel: 1, parts: kept }), readPlan, readRecipe),
+  });
+  useEffect(() => { if (parts !== fresh.current) remember.set("model", { ehanModel: 1, parts, sheet: designs.active }); }, [parts, designs.active]);
   useEffect(() => { stage.current?.open(open); }, [open]);
   useEffect(() => { stage.current?.outline(edges); }, [edges]);
   // One part of a product is chosen: it is seen by itself, not mixed with the others.
@@ -189,6 +214,11 @@ const ModelMaker = () => {
     // The whole design makes room, with everything that was added to it. "Only the chosen one" changes one of several.
     const old = beside === true || item?.kind ? [] : beside === "one" && free.length ? parts.filter((p) => free.some((q) => (q.group || q.id) === (p.group || p.id))) : parts;
     if (!old.length) { add(made, name); return; }
+    if (beside === false && parts.length) {
+      // Another design: the one before waits in the row of designs.
+      begin(productOf(made, name));
+      return;
+    }
     const gone = new Set(old.map((p) => p.id));
     const [from, to] = [boundsOfAll(old), boundsOfAll(made)];
     const alone = old.length === parts.length;
@@ -197,18 +227,80 @@ const ModelMaker = () => {
     if (!insert(next, [...gone])) return;
     setIds(next.map((p) => p.id));
     setOpen([]);
-    if (alone) { cleanUp(); look(views[0][2]); }
+    if (alone) look(views[0][2]);
   };
   /** What belonged to the design before: its section, its measurements, its pictures and its notes. */
   const cleanUp = () => { setCut(["", 0.5]); setTool("move"); line.current = []; stage.current?.tape(); setReal(null); setPhoto(null); setWho((q) => ({ ...q, notes: "", qty: "1" })); };
-  const begin = (next) => { edit(() => next); setIds([]); setOpen([]); cleanUp(); look(views[0][2]); };
+  const screen = (next) => { setProblem(null); dispatch({ type: "open", now: next }); setIds([]); setOpen([]); setCell(null); cleanUp(); look(views[0][2]); };
+  /** Another design on the screen. The one before is kept in the row of designs. */
+  const begin = (next, kept) => { designs.begin(); fresh.current = kept ? null : next; screen(next); if (next.length && thingsOf(next).length === 1) setIds(next.map((p) => p.id)); };
+  const empty = () => { edit(() => []); setIds([]); setOpen([]); };
   const drop = (gone) => { edit((all) => all.filter((p) => !gone.includes(p.id))); setIds((was) => was.filter((id) => !gone.includes(id))); };
   const remove = () => drop(free.map((p) => p.id));
   /** Hides, locks or names parts, chosen or not. */
   const setSome = (some, values, key) => { const at = new Set(some.map((p) => p.id)); edit((all) => all.map((p) => (at.has(p.id) ? { ...p, ...values } : p)), key && `${key} ${some[0].id}`); };
   /** A plain part of any form, with the size the visitor will change. */
   const addPart = (kind) => { const [, name, size] = kinds.find(([k]) => k === kind); add([newPart(kind, size, [0, 0, 0], { name })]); setTab("edit"); };
-  const rowsAndColumns = () => { setTab("edit"); if (!chosen.length) add(units[0][2](), units[0][1]); };
+  const rowsAndColumns = () => {
+    setTab("edit");
+    setTool("parts");
+    if (picked.length === 1 && !inside) return;
+    if (family.length) setIds(family.map((p) => p.id));
+    else if (things.length) setIds(things[0][1].map((p) => p.id));
+    else add(units[0][2](), units[0][1]);
+  };
+
+  /* Columns and rows, on the 3D design itself */
+  const [cell, setCell] = useState(null); // { of: the unit, rect }
+  const unitKey = unit?.[0].unit;
+  const pickCell = (rect) => setCell(rect && { of: unitKey, rect });
+  const plan = useMemo(() => (unit ? planOf(unit) : null), [unit]);
+  const partEdit = useGridEdit(plan?.grid, (grid, key) => actions.onUnit({ grid }, key), cell && cell.of === unitKey ? cell.rect : null, pickCell);
+  const inParts = tool === "parts";
+  const part = partEdit.rect;
+  useEffect(() => {
+    const s = stage.current;
+    if (!s || drag.current?.cells) return;
+    if (!inParts || !unit || !part) { s.tint(null); return; }
+    s.tint(...cellBox(unit, plan, part));
+  }); // after every drawing, as the design may have moved
+  /** Where the finger is on the front of a unit: shares of its width and height, from the top left. */
+  const onFront = (e, one) => {
+    const hit = stage.current.pick(e), found = hit && one.some((p) => p.id === hit.id) ? hit.point : null;
+    if (!found) return null;
+    const [min, max] = boundsOfAll(one), turn = (one[0].turn * Math.PI) / 180, { size: [uw, uh] } = planOf(one);
+    const x = (found.x - (min[0] + max[0]) / 2) * Math.cos(turn) - (found.z - (min[2] + max[2]) / 2) * Math.sin(turn);
+    return [Math.min(Math.max(x / uw + 0.5, 0.001), 0.999), Math.min(Math.max(1 - (found.y - min[1]) / uh, 0.001), 0.999)];
+  };
+  const cellOn = (grid, [x, y]) => boxes(grid, [0, 0, 1, 1]).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
+  /** The line between two columns or rows under the finger, or nothing. */
+  const lineOn = (grid, [x, y], [uw, uh]) => {
+    for (const [way, at, across, long] of [["cols", x, y, uw], ["rows", y, x, uh]]) {
+      const sizes = grid[way], other = grid[way === "cols" ? "rows" : "cols"], all = sizes.reduce((a, b) => a + b), rest = other.reduce((a, b) => a + b);
+      let sum = 0;
+      for (let i = 1; i < sizes.length; i += 1) {
+        sum += sizes[i - 1];
+        if (Math.abs(sum / all - at) * long > Math.max(2, long * 0.012)) continue;
+        const edge = (k) => other.slice(0, k).reduce((a, b) => a + b, 0) / rest;
+        if (openLine(grid, way, i).some(([a, b]) => across >= edge(a) && across <= edge(b))) return { way, i };
+      }
+    }
+    return null;
+  };
+  const onCells = (e, hit, touched) => {
+    const s = stage.current, whole = touched.group ? parts.filter((p) => p.group === touched.group) : [touched], one = unitOf(whole.filter((p) => !p.locked), parts);
+    choose(whole.map((p) => p.id));
+    s.canvas.setPointerCapture(e.pointerId);
+    s.controls.enabled = false;
+    drag.current = { x: e.clientX, y: e.clientY, pointer: e.pointerId, cells: true, part: touched };
+    if (!one) return;
+    const { grid, size } = planOf(one), at = onFront(e, one);
+    if (!at) return;
+    const moved = lineOn(grid, at, size), from = cellOn(grid, at);
+    drags.current += 1;
+    Object.assign(drag.current, moved ? { ...moved, key: `line ${drags.current}` } : { from });
+    if (!moved && from) { setCell({ of: one[0].unit, rect: { c: from.c, r: from.r, cs: from.cs, rs: from.rs } }); s.tint(...cellBox(one, planOf(one), from)); }
+  };
   const all = (part) => (part.group ? parts.filter((p) => p.group === part.group).map((p) => p.id) : [part.id]);
 
   /* The finger on the design */
@@ -217,6 +309,7 @@ const ModelMaker = () => {
     if (!s || e.button || drag.current || progress !== null) return;
     const hit = s.pick(e);
     const part = hit && parts.find((p) => p.id === hit.id);
+    if (tool === "parts" && hit) { onCells(e, hit, part); return; }
     if (["rect", "circle"].includes(tool)) {
       const plane = planeOf(hit, s.onLevel(e, 0));
       if (!plane) return;
@@ -256,6 +349,14 @@ const ModelMaker = () => {
     if (tool === "line" && line.current.length && s && !g) {
       const at = s.onLevel(e, line.current[0].y);
       if (at) { const to = straightFrom(line.current.at(-1), at, step); s.tape([...line.current, to], `${round(to.distanceTo(line.current.at(-1)))} ${t(CM)}`); }
+      return;
+    }
+    if (g?.cells) {
+      if (g.pointer !== e.pointerId || !unit) return;
+      const at = onFront(e, unit);
+      if (!at) return;
+      if (g.way) partEdit.save(moveLine(plan.grid, g.way, g.i, at[g.way === "cols" ? 0 : 1]), partEdit.rect, g.key);
+      else if (g.from) { const to = cellOn(plan.grid, at); if (to) partEdit.range(g.from, to); }
       return;
     }
     if (g?.plane && g.pointer === e.pointerId) {
@@ -369,6 +470,7 @@ const ModelMaker = () => {
     const g = drag.current;
     if (!g || g.pointer !== e.pointerId) return;
     const tapped = e.type === "pointerup" && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5;
+    if (g.cells) { drag.current = null; stage.current.controls.enabled = true; stage.current.canvas.releasePointerCapture?.(e.pointerId); setCell((was) => was && { ...was }); return; }
     if (g.plane) {
       drag.current = null;
       stage.current.controls.enabled = true;
@@ -406,7 +508,7 @@ const ModelMaker = () => {
 
   const reopen = async (file) => {
     try {
-      begin(readModel(await file.text(), readPlan, readRecipe));
+      begin(readModel(await file.text(), readPlan, readRecipe), true);
     } catch {
       setProblem(["This is not a saved 3D design. Choose the .json file you saved from this page.", "هذا الملف ليس تصميماً محفوظاً. اختر ملف json الذي حفظته من هذه الصفحة."]);
     }
@@ -443,11 +545,18 @@ const ModelMaker = () => {
     "",
     `${t(["Parts", "القطع"])}:`,
     ...some(lines, 30),
+    ...others().flatMap((d, i) => ["", `*${t([`Design ${i + 2}`, `التصميم ${i + 2}`])}: ${t(d.title)}*`, `${t(["Whole size", "المقاس الكامل"])}: ${sizeText(wholeSize(d.value))} ${t(CM)}`, ...some(cutList(d.value).map(({ part: p, qty }) => `${qty} × ${partName(p)}: ${sizeText(p.size)} ${t(CM)}, ${t(lookOf(p.look)[1])}`), 15)]),
     ...(who.name.trim() ? ["", `${t(["Name", "الاسم"])}: ${who.name.trim()}`] : []),
     ...(who.notes.trim() ? [`${t(["Notes", "ملاحظات"])}: ${who.notes.trim()}`] : []),
     ...(links ? ["", `${t(["Pictures", "الصور"])}:`, ...links] : []),
   ].join("\n");
-  const pictures = () => (stage.current ? [["design", 0], ["front", 1], ["side", 2]].map(([name, i]) => ({ canvas: stage.current.picture(views[i][2]), name: `${number}-${name}` })) : []);
+  const [together, setTogether] = useState(false); // all designs go in one message
+  const others = () => (together ? designs.all().filter((d) => d.id !== designs.active) : []);
+  const pictures = async () => {
+    const more = others(), made = more.length ? (await import("./modelPicture")).modelPicture : null;
+    return [...own(), ...more.map((d, i) => ({ canvas: made(d.value, { whole: true }), name: `${number}-design-${i + 2}` }))];
+  };
+  const own = () => (stage.current ? [["design", 0], ["front", 1], ["side", 2]].map(([name, i]) => ({ canvas: stage.current.picture(views[i][2]), name: `${number}-${name}` })) : []);
   const openPreview = () => {
     const from = (i) => stage.current.picture(views[i][2]);
     const size = (...n) => `${sizeText(n)} ${t(CM)}`;
@@ -460,10 +569,26 @@ const ModelMaker = () => {
   };
   const active = sketchTools.find(([k]) => k === tool);
   const busy = progress !== null;
+  // On a phone only the design stays on the screen; its tools scroll with the rest.
+  const narrow = window.innerWidth < 1024;
+  const bar = inParts ? (
+            <div className="lg:mt-2">
+              {plan
+                ? <PartsBar edit={partEdit} kinds={unitKinds} countAs="wardrobe" size={plan.size} colours={looks.map(([, name, hex]) => [hex, name])} colour={partEdit.first ? lookOfCell(plan, partEdit.first)[1] : "#FFFFFF"} onColour={(hex) => { const look = looks.find(([, , c]) => c === hex)?.[0] || lookOfCell(plan, partEdit.first)[0]; partEdit.set({ look, color: hex }, "cell colour"); }} onDone={() => { setTool("move"); setCell(null); }} />
+                : (
+                  <div className="rounded-md border-2 border-maroon bg-white p-3 flex flex-wrap items-center justify-between gap-3">
+                    <p className="flex-1 min-w-[14rem] text-sm text-ink">{picked.length === 1 ? t(["This product is not divided yet. It is built again as shelves, doors and drawers of the same size. Undo brings it back.", "هذا المنتج غير مقسم بعد. يُعاد بناؤه كرفوف وأبواب وأدراج بالمقاس نفسه، وزر التراجع يعيده."]) : t(["Tap one product in the design.", "اضغط على منتج واحد في التصميم."])}</p>
+                    {picked.length === 1 && <button type="button" onClick={() => { actions.onMakeUnit(); setOpen([]); }} className={`${primaryButton} text-sm`}><FaThLarge size={13} aria-hidden="true" /> {t(["Divide it", "قسّمه"])}</button>}
+                    <button type="button" onClick={() => setTool("move")} className={small}>{t(["Done", "تم"])}</button>
+                  </div>
+                )}
+            </div>
+          ) : free.length > 0 && <ModelQuick parts={free} actions={actions} things={picked.length} unit={unit} onParts={rowsAndColumns} />;
 
   if (failed) return <p role="alert" className="bg-white border border-gray-200 rounded p-6 text-gray-700">{t(["This device or browser cannot show 3D.", "لا يدعم هذا الجهاز أو المتصفح العرض ثلاثي الأبعاد."])}</p>;
   return (
     <>
+    <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: nameAll() }} onOpen={designs.open} onNew={() => { begin(first()); setBeside(false); setTab("add"); }} onRemove={(id) => designs.remove(id, () => { const next = first(); fresh.current = next; screen(next); })} />
     <div ref={root} className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
       <div className="contents lg:block lg:col-span-7 xl:col-span-8 lg:bg-limestone lg:p-5 min-w-0">
         <div className="stay lg:sticky lg:top-24 min-w-0 bg-limestone p-2 sm:p-3 lg:p-0">
@@ -473,10 +598,9 @@ const ModelMaker = () => {
             <button type="button" aria-label={t(["Redo", "إعادة"])} disabled={!history.future.length} onClick={() => travel("redo")} className={small}><FaRedo size={13} aria-hidden="true" /></button>
             <button type="button" disabled={!free.length} onClick={remove} className={small}><FaTrash size={12} aria-hidden="true" /> {t(["Delete", "حذف"])}</button>
             <button type="button" disabled={!chosen.length} onClick={copy} className={small}><FaClone size={13} aria-hidden="true" /> {t(["Copy", "نسخ"])}</button>
-            <button type="button" onClick={rowsAndColumns} className={small}><FaThLarge size={12} aria-hidden="true" /> {t(["Rows and columns", "الصفوف والأعمدة"])}</button>
             {picked.length > 1 && <button type="button" onClick={merge} className={small}>{t(["Merge", "دمج"])}</button>}
             <button type="button" aria-pressed={several} onClick={() => setSeveral(!several)} className={chip(several)}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Choose several", "اختيار عدة قطع"])}</button>
-            <ToolRow tool={tool} onTool={setTool} />
+            <ToolRow tool={tool} onTool={(key) => (key === "parts" ? rowsAndColumns() : setTool(key))} />
           </div>
           {tool === "paint" && <PaintRow paint={paint} onPaint={setPaint} />}
           {inside && <PartBar parts={family} part={chosen.length === 1 ? chosen[0] : null} rest={rest} onRest={setRest} onPart={(id) => { setIds([id]); setTab("edit"); }} onWhole={() => setIds(family.map((p) => p.id))} />}
@@ -505,6 +629,7 @@ const ModelMaker = () => {
             <button type="button" aria-label={t(["Zoom in", "تكبير"])} onClick={() => stage.current?.zoom(0.8)} className={small}><FaPlus size={12} aria-hidden="true" /></button>
             <button type="button" aria-label={t(["Zoom out", "تصغير"])} onClick={() => stage.current?.zoom(1.25)} className={small}><FaMinus size={12} aria-hidden="true" /></button>
           </div>
+          {!narrow && bar}
           <div className="mt-2 hidden sm:flex flex-wrap items-center gap-x-5 gap-y-2">
             <SizeBox hint={free.length ? "120, 75, 60" : "W, H, D"} onSizes={typed} />
             <label className="flex items-center gap-2 text-sm font-medium text-gray-700">{t(["Cut it open", "مقطع"])}
@@ -517,6 +642,7 @@ const ModelMaker = () => {
             <strong className="font-semibold text-ink">{t(["Whole size", "المقاس الكامل"])}: <bdi dir="ltr">{sizeText([w, h, d])}</bdi> {t(CM)}</strong>
           </p>
         </div>
+        {narrow && bar && <div className="bg-limestone px-2 pb-2">{bar}</div>}
       </div>
 
       <div className="lg:col-span-5 xl:col-span-4 min-w-0 lg:border-s border-gray-200">
@@ -559,7 +685,7 @@ const ModelMaker = () => {
             )}
             {recipe && <button type="button" onClick={() => setTab("shape")} className={`${small} mb-4`}><FaExpandArrowsAlt size={13} aria-hidden="true" /> {t(["Change its shape and sizes", "غيّر الشكل والمقاسات"])}</button>}
             <ModelEdit
-              {...actions} chosen={free} unit={unit} things={picked.length} locked={chosen.length > 0 && !free.length} onUnlock={() => setSome(chosen, { locked: undefined })}
+              {...actions} picked={partEdit.rect} onPicked={pickCell} chosen={free} unit={unit} things={picked.length} locked={chosen.length > 0 && !free.length} onUnlock={() => setSome(chosen, { locked: undefined })}
               onMakeUnit={() => { actions.onMakeUnit(); setOpen([]); }}
               onStyle={(key) => (free.length ? actions.onStyle(key) : edit((every) => { const next = restyle(every, key); return every.map((p, i) => (p.locked ? p : next[i])); }))}
             />
@@ -568,7 +694,7 @@ const ModelMaker = () => {
 
         {tab === "layers" && (
           <div className="p-4 sm:p-5">
-            <ModelLayers things={things} ids={ids} onChoose={setIds} onSet={setSome} onDrop={(gone) => drop(gone.filter((p) => !p.locked).map((p) => p.id))} onCopy={copy} onMerge={merge} onSplit={separate} onLine={align} onClear={() => begin([])} />
+            <ModelLayers things={things} ids={ids} onChoose={setIds} onSet={setSome} onDrop={(gone) => drop(gone.filter((p) => !p.locked).map((p) => p.id))} onCopy={copy} onMerge={merge} onSplit={separate} onLine={align} onClear={empty} />
           </div>
         )}
 
@@ -614,6 +740,7 @@ const ModelMaker = () => {
               <TextField label={["Quantity", "الكمية"]} maxLength={4} value={who.qty} onChange={(qty) => setWho({ ...who, qty })} />
             </div>
             <TextField label={["Notes: place, delivery, anything else", "ملاحظات: المكان والتوصيل وغير ذلك"]} rows={2} maxLength={400} value={who.notes} onChange={(notes) => setWho({ ...who, notes })} />
+            {designs.list.length > 1 && <Tick label={[`Send all my ${designs.list.length} designs together`, `أرسل تصاميمي كلها معاً (${designs.list.length})`]} checked={together} onChange={setTogether} />}
             {seen.length > 0 && <SendOrder number={number} message={message} pictures={pictures} subject={t([`3D design ${number}`, `تصميم ثلاثي الأبعاد ${number}`])} whatsappLabel={["Order on WhatsApp", "اطلب على واتساب"]} emailLabel={["Send by email", "أرسل بالبريد"]} />}
             <details className="border-t border-gray-200 pt-1">
               <summary className="min-h-[44px] flex items-center cursor-pointer font-bold text-ink">{t(["Cutting list", "قائمة القطع"])} ({seen.length})</summary>

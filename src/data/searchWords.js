@@ -10,6 +10,7 @@ export const everyday = [
   ["خريطة خرائط أماكن سياحة زيارة رحلة map maps places visit visited travel tourism trip souq waqif katara", /qatar-map-places/],
   ["عنوان عناوين منطقة شارع مبنى موقع لوكيشن address zone street building location gps blue plate national address find", /address-finder/],
   ["وظيفة وظائف عمل شغل توظيف شاغر job jobs career careers vacancy vacancies hiring work company companies chakri naukri", /jobs-careers|cv-maker/],
+  ["سفارة سفارات قنصلية تأشيرة فيزا شنغن embassy embassies consulate visa visas schengen passport indian nepal philippines egypt", /embassies-visas|passport-photo/],
   ["نموذج نماذج استمارة رابط روابط حكومة بنك form forms official link links government bank moi hukoomi kahramaa health card", /official-forms/],
   ["كنبة كنب كنبات أريكة صوفا قنفة جلسة couch settee sofa", /sofa|majlis-seating/],
   ["مجلس مجالس ديوانية diwaniya majlis", /majlis|sofa-sets/],

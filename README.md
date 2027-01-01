@@ -225,18 +225,17 @@ Share pictures are in `public/og` (1200 by 630, Arabic ones in `public/og/ar`). 
 
 ## Order photos
 
-Customers add photos to an order in every shop. A WhatsApp or email link can only carry text, so there are two ways the photos arrive:
+Customers add photos to an order in every shop. A WhatsApp or email link can only carry text, so the photos go to the company's Firebase project and the message carries their link. Run this once:
 
-- **Uploads off (the default).** On a phone the customer sees two steps: open our chat, then share the design and photos into it. On a computer the order picture is on the clipboard, ready to paste.
-- **Uploads on.** The photos go to the company's Firebase project and the message carries their link, so nothing is left to attach.
+```
+npm run photos-on
+```
 
-### Free uploads (no bank card)
+It makes the free Firestore database (in Doha) and puts `firestore.rules` in place: visitors can add order pictures, and nothing else. Anyone who has an order's link can open its pictures. If the command stops, do the same by hand: Firebase console, **Firestore Database**, **Create database**, then paste `firestore.rules` in its **Rules** tab and press **Publish**.
 
-1. In the Firebase console open **Firestore Database** and press **Create database** (production mode, any region).
-2. Open its **Rules** tab, paste everything from `firestore.rules` and press **Publish**. Visitors can then add order pictures, and nothing else. Anyone who has an order's link can open its pictures.
-3. Add `VITE_ORDER_UPLOADS=free` to `.env.local`, then build and deploy.
+The website notices by itself that the database is there; nothing has to be built again. The link in the order opens `/order-pictures`, which shows the pictures with a button to save each one. The free plan holds 1 GB; delete old orders in the console.
 
-The link in the order opens `/order-pictures`, which shows the pictures with a button to save each one. The free plan holds 1 GB; delete old orders in the console.
+Until then a phone shares the order and its pictures into our chat together, and on a computer the order picture is on the clipboard, ready to paste. `VITE_ORDER_UPLOADS=off` in `.env.local` keeps it that way.
 
 ### Firebase Storage
 
