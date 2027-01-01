@@ -7,13 +7,14 @@ import { articles } from "../data/articles";
 import { makePages } from "../data/makePages";
 import { shopNames } from "../data/shop";
 import { companyLinks, navGroups } from "../data/navigation";
-import { portfolioPages, portfolioPath } from "../data/portfolio";
+import { policies } from "../data/policies";
+import { allPortfolio, portfolioPath } from "../data/portfolio";
 import { getToolPage, toolGroups } from "../data/tools";
 import { t } from "../i18n";
 
 const more = [
-  { label: "Company", items: [{ label: "Home", to: "/" }, ...companyLinks, { label: "Contact Us", to: "/contact" }, { label: ["Privacy Policy", "سياسة الخصوصية"], to: "/privacy-policy" }, { label: ["Terms & Conditions", "الشروط والأحكام"], to: "/terms" }] },
-  { label: "Portfolio", items: portfolioPages.map((p) => ({ label: p.title, to: portfolioPath(p) })) },
+  { label: "Company", items: [{ label: "Home", to: "/" }, ...companyLinks, { label: "Contact Us", to: "/contact" }, ...policies.map(([to, label]) => ({ to, label }))] },
+  { label: "Portfolio", items: allPortfolio.map((p) => ({ label: p.title, to: portfolioPath(p) })) },
   ...toolGroups.map((g) => ({ label: g.label, items: g.tools.map(getToolPage).map((p) => ({ label: p.label, to: p.to })) })),
   { label: "Blog", items: articles.map((a) => ({ label: a.title, to: `/blog/${a.slug}` })) },
 ];

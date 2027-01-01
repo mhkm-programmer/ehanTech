@@ -38,7 +38,7 @@ const FreeHelp = () => (
     </div>
     <section className="mt-10 pt-8 border-t border-gray-200">
       <h2 className="mb-4 text-xl font-bold text-ink">{t(["Someone you know needs this? Share it", "هل يحتاجها شخص تعرفه؟ شاركها"])}</h2>
-      <ShareLinks url={`${site.url}${pathIn(lang, "/free-help-qatar")}`} text={t(["Free help for everyone in Qatar: jobs, forms, addresses, numbers and more", "خدمات مجانية للجميع في قطر: وظائف ونماذج وعناوين وأرقام والمزيد"])} />
+      <ShareLinks url={`${site.url}${pathIn(lang, "/free-help-qatar")}`} text={t([`${site.helpName[0]}, free for everyone: jobs, forms, addresses, numbers and more`, `${site.helpName[1]}، مجاناً للجميع: وظائف ونماذج وعناوين وأرقام والمزيد`])} />
     </section>
   </div>
 );

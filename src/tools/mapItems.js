@@ -7,7 +7,10 @@ import { photoToCanvas } from "./ui";
 export const FONT = '"Readex Pro", system-ui, sans-serif';
 export const stickers = ["😀", "😂", "😍", "😎", "🤩", "🥳", "😜", "🤔", "😴", "🥵", "🤣", "🙈", "🐪", "🌴", "🏜️", "🏖️", "🌊", "🕌", "⛵", "🎣", "🏕️", "🦅", "🐬", "🚗", "✈️", "🚶", "📸", "🏠", "💼", "🛍️", "☕", "🍔", "🍽️", "⚽", "🎂", "🎉", "👑", "🔥", "💯", "❤️", "⭐", "📍", "👣", "👋"];
 export const textColors = ["#1F1D24", "#8A1538", "#1D6FA8", "#1E7B4B", "#D97E00", "#C2477F", "#FFFFFF"];
+/** Colours for one place: [colour, name]. */
+export const inks = [["#8A1538", ["Maroon", "عنابي"]], ["#D64545", ["Red", "أحمر"]], ["#D97E00", ["Orange", "برتقالي"]], ["#B8930B", ["Gold", "ذهبي"]], ["#1E7B4B", ["Green", "أخضر"]], ["#0F8C8C", ["Turquoise", "فيروزي"]], ["#1D6FA8", ["Blue", "أزرق"]], ["#6A4BA3", ["Purple", "بنفسجي"]], ["#C2477F", ["Pink", "وردي"]], ["#4A4E55", ["Grey", "رمادي"]]];
 export const MOST_PHOTOS = 10;
+export const MOST_TRIPS = 30; // photos that belong to a place
 const MOST = 60;
 
 let ruler;
@@ -21,8 +24,8 @@ export function itemBox(o) {
 }
 
 /** A photo made small enough to stay in the browser. */
-export async function photoItem(file) {
-  const c = await photoToCanvas(file, 480);
+export async function photoItem(file, most = 480) {
+  const c = await photoToCanvas(file, most);
   const paper = document.createElement("canvas");
   paper.width = c.width; paper.height = c.height;
   const p = paper.getContext("2d");
@@ -32,6 +35,8 @@ export async function photoItem(file) {
 
 const kept = new Map();
 const load = (src) => { if (!kept.has(src)) kept.set(src, new Promise((done) => { const i = new Image(); i.onload = () => done(i); i.onerror = () => done(null); i.src = src; })); return kept.get(src); };
+/** A trip photo of one place. */
+export const tripPhoto = async (file) => { const { image } = await photoItem(file, 360); return { image, fill: false }; };
 export const loadPhotos = async (items) => Object.fromEntries(await Promise.all(items.filter((o) => o.type === "photo").map(async (o) => [o.image, await load(o.image)])));
 
 /**

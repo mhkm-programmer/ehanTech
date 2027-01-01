@@ -5,12 +5,16 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import FilterBar from "../reusable/FilterBar";
 import ContactCta from "../reusable/ContactCta";
-import PortfolioTiles from "./PortfolioTiles";
+import PortfolioTiles, { IdeaTiles } from "./PortfolioTiles";
+import { designs } from "../../data/designs";
 import RoomsPlanner from "../../tools/RoomsPlanner";
 import { categories, projects } from "../../data/projects";
 import { plainButton } from "../../tools/ui";
 import { profiles } from "../../data/profiles";
 import { t } from "../../i18n";
+
+const book = profiles.find((p) => p.book);
+const cover = ["set-family", "kitchengreen", "home-beach", "villadoor", "bookladder", "karakstand", "pergolalouvre", "kosha", "home-courtyard", "unit-entrance", "floatstairs", "set-library"].map((key) => designs.find((d) => d.key === key)).filter(Boolean);
 
 // Our own work by kind, then the kinds of project we take on, each linked to its service page, and the project calculator.
 const PortfolioPage = () => {
@@ -23,8 +27,8 @@ const PortfolioPage = () => {
       <PageHero
         title={["Our portfolio", "أعمالنا"]}
         subtitle={[
-          "Our own photos first, then the kinds of work we take on, with a calculator to plan yours.",
-          "صورنا أولاً، ثم أنواع الأعمال التي ننفذها مع حاسبة لتخطيط عملك.",
+          "Our own photos first, then design ideas for every service and our Design Book to download.",
+          "صورنا أولاً، ثم أفكار تصميم لكل خدمة وكتاب التصاميم للتحميل.",
         ]}
       />
 
@@ -35,6 +39,28 @@ const PortfolioPage = () => {
             <Link to="/gallery" className="font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["All photos", "جميع الصور"])}</Link>
           </div>
           <PortfolioTiles />
+        </div>
+      </section>
+
+      <section className="bg-maroon text-white py-12 md:py-20" aria-labelledby="book-heading">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-8 lg:gap-14 items-center">
+          <div className="lg:col-span-5">
+            <h2 id="book-heading" className="text-3xl sm:text-4xl font-bold tracking-tight">{t(book.title)}</h2>
+            <p className="mt-4 text-lg text-white/90 leading-relaxed">{t(book.text)}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              {[["en", "English"], ["ar", "العربية"]].map(([key, label]) => <a key={key} href={book.file[key]} download hrefLang={key} className="min-h-[50px] px-6 inline-flex items-center gap-2.5 rounded-md bg-white text-maroon font-semibold hover:bg-limestone focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"><FaFilePdf size={17} aria-hidden="true" /> <span lang={key}>{label}</span></a>)}
+              <Link to="/designs" className="min-h-[50px] px-6 inline-flex items-center rounded-md border border-white/60 font-semibold hover:bg-white/10">{t(["Look through it here", "تصفحه هنا"])}</Link>
+            </div>
+          </div>
+          <ul aria-hidden="true" className="lg:col-span-7 grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3">{cover.map((d, i) => <li key={d.key} className={i > 8 ? "hidden sm:block" : ""}><img src={d.picture} alt="" width="800" height="600" loading="lazy" className="w-full rounded bg-white" /></li>)}</ul>
+        </div>
+      </section>
+
+      <section className="py-12 md:py-24" aria-labelledby="ideas-heading">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <h2 id="ideas-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Design ideas for every service", "أفكار تصميم لكل خدمة"])}</h2>
+          <p className="mt-3 text-lg text-gray-700 max-w-3xl">{t(["3D designs and the services behind them. They show what we can make, not finished jobs.", "تصاميم ثلاثية الأبعاد والخدمات المرتبطة بها. توضح ما يمكننا تنفيذه وليست أعمالاً منفذة."])}</p>
+          <IdeaTiles />
         </div>
       </section>
 

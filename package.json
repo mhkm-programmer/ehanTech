@@ -6,8 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
-    "deploy": "npm run build && firebase deploy --only hosting && npm run indexnow",
-    "photos-on": "firebase deploy --only firestore",
+    "deploy": "npm run build && firebase deploy --only hosting && npm run photos-on && npm run indexnow",
+    "photos-on": "node scripts/photos.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "profiles": "node scripts/make-profiles.mjs",
     "lint": "eslint src --ext js,jsx --report-unused-disable-directives --max-warnings 0",

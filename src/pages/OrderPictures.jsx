@@ -10,7 +10,7 @@ import { t } from "../i18n";
 const OrderPictures = () => {
   const [query] = useSearchParams();
   const order = query.get("o") || "";
-  const count = Math.min(Math.max(Number.parseInt(query.get("n"), 10) || 0, 0), 20);
+  const count = Math.min(Math.max(Number.parseInt(query.get("n"), 10) || 0, 0), 70);
   const [pictures, setPictures] = useState(null); // null while they load
 
   useEffect(() => {

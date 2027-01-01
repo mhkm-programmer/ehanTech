@@ -111,9 +111,13 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
   ground.position.y = -4;
   ground.receiveShadow = true;
   const mark = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)), new THREE.LineBasicMaterial({ color: "#8A1538", depthTest: false }));
+  // The front of a door, drawer or shelf that is being worked on.
+  const front = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: "#8A1538", transparent: true, opacity: 0.45, depthTest: false, side: THREE.DoubleSide }));
+  front.visible = false;
+  front.renderOrder = 9;
   mark.renderOrder = 9;
   mark.visible = false;
-  scene.add(ground, floorsRoot, mark);
+  scene.add(ground, floorsRoot, mark, front);
 
   let home = null;
   let storeys = []; // { group, shell, top, things: Map, doors: [], key, walls }
@@ -482,6 +486,17 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
       later();
     },
     /** Looks at one piece of furniture from close by, with nothing else in the way; null brings the home back. */
+    /** Colours the front of a box among the parts of a piece of furniture, or nothing. */
+    tint(thing, box) {
+      front.visible = Boolean(box);
+      if (box) {
+        const a = rad(thing.turn), b = rad(thing.turn + box.turn), [x, y, z] = box.at, out = box.size[2] / 2 + 1;
+        front.position.set(thing.x + x * Math.cos(a) + z * Math.sin(a) + out * Math.sin(b), thing.y + levelOf(home, view.active) + y + box.size[1] / 2, thing.z - x * Math.sin(a) + z * Math.cos(a) + out * Math.cos(b));
+        front.rotation.y = b;
+        front.scale.set(box.size[0], box.size[1], 1);
+      }
+      later();
+    },
     close(id) { alone = id; show(); light(); later(); },
     /** The storey under the finger, when the whole building is shown. */
     storeyAt(e) { aim(e); const hit = ray.intersectObjects(storeys.map((s) => s.group), true).find((h) => h.object.visible); return hit ? hit.object.userData.floor ?? null : null; },
@@ -557,7 +572,9 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
       const single = alone;
       if (whole !== undefined) alone = null;
       const kept = [camera.position.clone(), controls.target.clone(), mark.visible, { ...view }];
+      const fronted = front.visible;
       mark.visible = false;
+      front.visible = false;
       if (whole !== undefined) { view = { ...view, whole, low: false }; show(); light(); }
       if (from) stage.look(from);
       draw();
@@ -566,6 +583,7 @@ export const createHomeStage = (host, ratio = Math.min(window.devicePixelRatio, 
       camera.position.copy(kept[0]);
       controls.target.copy(kept[1]);
       mark.visible = kept[2];
+      front.visible = fronted;
       alone = single;
       if (whole !== undefined) { view = kept[3]; show(); light(); }
       if (walking) eye(); else controls.update();

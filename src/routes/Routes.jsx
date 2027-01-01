@@ -4,6 +4,7 @@ import { basename } from "../i18n";
 import { toolPages } from "../data/tools";
 import { furniturePages } from "../data/furniturePages";
 import { businessPages } from "../data/businessList";
+import { policies } from "../data/policies";
 
 /** A page that downloads when it is first needed. `preload` starts that early (see prefetch.js). */
 const page = (load) => Object.assign(lazy(load), { preload: load });
@@ -38,8 +39,7 @@ const FurniturePage = page(() => import("../pages/products/Furniture/FurniturePa
 const BlogPage = page(() => import("../pages/blogs/BlogPage"));
 const ArticlePage = page(() => import("../pages/blogs/ArticlePage"));
 const FaqPage = page(() => import("../pages/FAQ/FaqPage"));
-const Terms = page(() => import("../pages/terms/Terms"));
-const PrivacyPolicy = page(() => import("../pages/terms/PrivacyPolicy"));
+const LegalPage = page(() => import("../pages/terms/LegalPage"));
 
 // ============================================================================
 // 02. CONSTRUCTION & MAINTENANCE DIVISION
@@ -198,8 +198,7 @@ const router = createBrowserRouter([
       { path: "/blog", element: <BlogPage /> },
       { path: "/blog/:slug", element: <ArticlePage /> },
       { path: "/faq", element: <FaqPage /> },
-      { path: "/terms", element: <Terms /> },
-      { path: "/privacy-policy", element: <PrivacyPolicy /> },
+      ...policies.map(([path]) => ({ path, element: <LegalPage /> })),
 
       // --- CONSTRUCTION & MAINTENANCE ---
       { path: "/construction-maintenance-qatar", element: <Construction_Maintenance /> },

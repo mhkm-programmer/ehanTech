@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FaCheck, FaChevronDown, FaDownload, FaEraser, FaExpand, FaFont, FaImage, FaLocationArrow, FaMapMarkerAlt, FaMinus, FaPlus, FaRegSmile, FaTimes, FaTrashAlt, FaUndo } from "react-icons/fa";
 import { MAP, areas, fromMap, inQatar, kinds, land, places } from "../data/qatarMap";
 import { regions } from "../data/qatarRegions";
-import { DOHA, PIN, colorOf, colouring, drawVisitMap, emptyMap, groupOf, legendOf, markOf, markedPlaces, marks, openMap, packMap, placesIn, sizes } from "./visitMap";
-import { MOST_PHOTOS, photoItem, stickers, textColors } from "./mapItems";
+import { DOHA, PIN, colorOf, colouring, drawVisitMap, emptyMap, groupOf, legendOf, markedPlaces, marksOf, openMap, packMap, placesIn, sizes } from "./visitMap";
+import { MOST_PHOTOS, MOST_TRIPS, inks, photoItem, stickers, textColors, tripPhoto } from "./mapItems";
+import { MarkPicker, PhotoFills, PhotoPins, PlaceList, PlaceLook } from "./MapPlace";
 import { ItemPanel, ItemsLayer } from "./MapAddOns";
 import { FileButton, ShareButton, TextField, download, photoError, plainButton, primaryButton, remember, toBlob } from "./ui";
 import { tab } from "./textUi";
@@ -44,7 +45,7 @@ const QatarMap = () => {
   const [tray, setTray] = useState(false); // the stickers
   const [item, setItem] = useState(null); // the word, photo or sticker that is being changed
   const [chosen, setChosen] = useState(null);
-  const [brush, setBrush] = useState("b"); // only for "My plan"
+  const [brush, setBrush] = useState("b"); // what the next tap means: I went, I plan to go…
   const [find, setFind] = useState("");
   const [kind, setKind] = useState("");
   const [size, setSize] = useState("square");
@@ -71,9 +72,37 @@ const QatarMap = () => {
   const dot = vw / 62;
   const all = markedPlaces(map), count = Object.keys(map.places).length, legend = legendOf(map);
 
-  const toggle = (key) => change((m) => { const next = { ...m.places }; if (next[key] && (m.by !== "plan" || next[key] === brush)) delete next[key]; else next[key] = brush; return { ...m, places: next }; });
+  const toggle = (key) => change((m) => {
+    const next = { ...m.places }; const paint = { ...m.paint };
+    if (next[key] && (m.by !== "plan" || next[key] === brush)) { delete next[key]; delete paint[key]; } else { next[key] = brush; delete paint[key]; }
+    return { ...m, places: next, paint };
+  });
   /** Chooses a whole group, or clears it when all of it is chosen already. */
-  const toggleAll = (keys) => change((m) => { const full = keys.every((k) => m.places[k]), next = { ...m.places }; for (const k of keys) if (full) delete next[k]; else next[k] ||= brush; return { ...m, places: next }; });
+  const toggleAll = (keys) => change((m) => { const mine = (k) => m.places[k] && (m.by !== "plan" || m.places[k] === brush), full = keys.every(mine), next = { ...m.places }, paint = { ...m.paint }; for (const k of keys) if (full) { delete next[k]; delete paint[k]; } else if (!next[k] || m.by === "plan") { next[k] = brush; delete paint[k]; } return { ...m, places: next, paint }; });
+  /** Changes one place, chosen or the person's own: its colour or its photo. */
+  const setLook = (p, { paint, photo, mark }, tag) => change((m) => {
+    if (p.own !== undefined) return { ...m, own: m.own.map((o, i) => (i === p.own ? { ...o, ...(mark && { mark, color: undefined }), ...(paint !== undefined && { color: paint || undefined }), ...(photo !== undefined && { photo: photo || undefined }) } : o)) };
+    const key = p.id || p.key, next = { ...m, places: { ...m.places, [key]: mark || m.places[key] || brush } };
+    if (mark) { next.paint = { ...m.paint }; delete next.paint[key]; }
+    if (paint !== undefined) { next.paint = { ...m.paint }; if (paint) next.paint[key] = paint; else delete next.paint[key]; }
+    if (photo !== undefined) { next.photos = { ...m.photos }; if (photo) next.photos[key] = photo; else delete next.photos[key]; }
+    return next;
+  }, tag);
+  /* The colours and what they mean */
+  const pickMark = (key) => { setBrush(key); setTool("colour"); if (latest.current.by !== "plan") change({ by: "plan" }); };
+  const editMark = (key, { label, color }) => change((m) => ({ ...m, ...(label !== undefined && { labels: { ...m.labels, [key]: label } }), ...(color && { colors: { ...m.colors, [key]: color } }) }), `mark ${key}`);
+  const addMark = () => {
+    const key = `x${Date.now().toString(36)}`, extra = latest.current.extra || [], used = new Set(marksOf(latest.current).map((m) => m.color));
+    const color = [...inks.map(([c]) => c), "#8C5A2B", "#1F2A44", "#E0559A", "#5B8C1F"].find((c) => !used.has(c)) || "#8C5A2B";
+    change((m) => ({ ...m, by: "plan", extra: [...extra, { key, label: ["My colour", "لوني"], color }] }));
+    setBrush(key); setTool("colour");
+  };
+  const dropMark = (key) => { change((m) => { const swap = (k) => (k === key ? "b" : k); return { ...m, extra: m.extra.filter((x) => x.key !== key), places: Object.fromEntries(Object.entries(m.places).map(([place, k]) => [place, swap(k)])), own: m.own.map((o) => ({ ...o, mark: swap(o.mark) })) }; }); setBrush("b"); };
+  const addTrip = async (p, file) => {
+    if (!file) return;
+    if (!p.photo && all.filter((o) => o.photo).length >= MOST_TRIPS) { setNote(t([`Up to ${MOST_TRIPS} trip photos fit.`, `الحد الأقصى ${MOST_TRIPS} صورة.`])); return; }
+    try { setLook(p, { photo: { ...(await tripPhoto(file)), fill: !!p.photo?.fill } }); setNote(""); } catch { setNote(t(photoError)); }
+  };
   const tap = (key) => { if (!guest) toggle(key); setChosen(key); };
   const setOwn = (i, part) => change((m) => ({ ...m, own: part ? m.own.map((o, j) => (j === i ? { ...o, ...part } : o)) : m.own.filter((_, j) => j !== i) }));
   const addOwn = (lat, lon) => { change((m) => ({ ...m, own: [...m.own, { name: t(["My place", "مكاني"]), lat, lon, mark: brush }] })); setChosen(`own${latest.current.own.length - 1}`); setItem(null); setTool("colour"); setNote(""); };
@@ -93,13 +122,13 @@ const QatarMap = () => {
     if (latest.current.items.filter((o) => o.type === "photo").length >= MOST_PHOTOS) { setNote(t([`Up to ${MOST_PHOTOS} photos fit. Delete one first.`, `الحد الأقصى ${MOST_PHOTOS} صور. احذف واحدة أولاً.`])); return; }
     try { put({ ...(await photoItem(file)), size: vw * 0.26 }); } catch { setNote(t(photoError)); }
   };
-  const clear = () => { change((m) => ({ ...emptyMap(), by: m.by, name: m.name, title: m.title, colors: m.colors })); setChosen(null); setItem(null); setNote(t(["The map is clear. Press Undo to bring it back.", "تم مسح الخريطة. اضغط تراجع لاستعادتها."])); };
+  const clear = () => { change((m) => ({ ...emptyMap(), by: m.by, name: m.name, title: m.title, colors: m.colors, labels: m.labels, extra: m.extra })); setChosen(null); setItem(null); setNote(t(["The map is clear. Press Undo to bring it back.", "تم مسح الخريطة. اضغط تراجع لاستعادتها."])); };
   const eraseAt = (el) => {
     const hit = el?.closest?.("[data-item],[data-own],[data-key]");
     if (!hit || !svg.current.contains(hit)) return;
     const { item: id, own, key } = hit.dataset;
     if (id) drop(id);
-    else if (own) { setChosen(null); setOwn(+own); } else if (latest.current.places[key]) { change((m) => { const next = { ...m.places }; delete next[key]; return { ...m, places: next }; }, "erase"); setChosen(null); }
+    else if (own) { setChosen(null); setOwn(+own); } else if (latest.current.places[key]) { change((m) => { const next = { ...m.places }; const photos = { ...m.photos }, paint = { ...m.paint }; delete next[key]; delete photos[key]; delete paint[key]; return { ...m, places: next, photos, paint }; }, "erase"); setChosen(null); }
   };
 
   /* Fingers and mouse: one moves the map or an item, two zoom, a short tap does what the tool says. */
@@ -188,14 +217,15 @@ const QatarMap = () => {
   }, [map, size]);
 
   const link = `${window.location.origin}${window.location.pathname}?map=${packMap(map)}`;
-  const words = map.title || t(["My map of Qatar: the places I have visited", "خريطتي في قطر: الأماكن التي زرتها"]);
+  const words = map.title || t(["My Qatar Map: the places I have visited", "خريطتي لقطر: الأماكن التي زرتها"]);
   const typed = find.trim().toLowerCase();
   const list = places.filter((p) => (!kind || p.kind === kind) && (!typed || p.name.some((n) => n.toLowerCase().includes(typed))));
   const isOwn = chosen?.startsWith("own"), ownAt = isOwn ? +chosen.slice(3) : -1;
   const active = map.items.find((o) => o.id === item);
-  const now = !chosen ? null : isOwn ? all.find((p) => p.id === chosen) : places.find((p) => p.key === chosen);
-  const Group = ({ color, label, keys, onPick, on }) => {
-    const done = keys.filter((k) => map.places[k]).length, full = done === keys.length;
+  const now = !chosen ? null : all.find((p) => p.id === chosen) || places.find((p) => p.key === chosen);
+  const Group = ({ color: given, label, keys, onPick, on }) => {
+    const mine = (k) => map.places[k] && (map.by !== "plan" || map.places[k] === brush), done = keys.filter(mine).length, full = done === keys.length;
+    const color = map.by === "plan" ? groupOf(map, { mark: brush }).color : given;
     return (
       <button type="button" aria-pressed={full} onClick={onPick} style={full ? { background: color, borderColor: color } : { borderColor: on ? color : undefined }} className={`shrink-0 min-h-[52px] px-3 py-2 flex items-center gap-2.5 rounded-md border-2 text-start text-[15px] font-semibold leading-tight ${full ? "text-white" : "border-gray-300 text-ink hover:border-ink"}`}>
         <span aria-hidden="true" className="w-6 h-6 shrink-0 rounded grid place-items-center border-2 border-white" style={{ background: color }}>{full && <FaCheck size={11} />}</span>
@@ -203,7 +233,7 @@ const QatarMap = () => {
       </button>
     );
   };
-  const shade = (key) => (map.by === "plan" ? "#5C5764" : colorOf(map, placesIn(key)[0]));
+  const shade = (key) => (map.by === "plan" ? "#5C5764" : groupOf({ ...map, by: "town" }, { town: key }).color);
 
   return (
     <div>
@@ -222,9 +252,12 @@ const QatarMap = () => {
           </div>
         ) : (
           <section aria-labelledby="by-kind" className="min-w-0 lg:col-start-8 lg:col-span-5">
-            <h3 id="by-kind" className="text-xl font-bold text-ink">{t(["1. Where have you been?", "1. أين ذهبت؟"])}</h3>
-            <p className="mt-1 text-gray-700">{t(["Tap a type to colour it, or tap places on the map.", "اضغط على نوع لتلوينه، أو اضغط على الأماكن في الخريطة."])}</p>
-            <div className="mt-3 flex lg:grid lg:grid-cols-2 gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 lg:mx-0 lg:px-0">
+            <h3 id="by-kind" className="text-xl font-bold text-ink">{t(["1. Colour your map", "1. لوّن خريطتك"])}</h3>
+            <p className="mt-1 text-gray-700">{map.by === "plan" ? t(["Choose a colour, then tap the places on the map. Use as many colours as you like.", "اختر لوناً ثم اضغط على الأماكن في الخريطة. استخدم ما تشاء من الألوان."]) : t(["Tap a type to colour it, or tap places on the map.", "اضغط على نوع لتلوينه، أو اضغط على الأماكن في الخريطة."])}</p>
+            <div role="group" aria-label={t(["How to colour", "طريقة التلوين"])} className="mt-3 flex flex-wrap gap-2">{colouring.map(([key, label]) => <button key={key} type="button" aria-pressed={map.by === key} onClick={() => change({ by: key })} className={tab(map.by === key)}>{t(label)}</button>)}</div>
+            {map.by === "plan" && <div className="mt-3"><MarkPicker map={map} value={brush} onPick={pickMark} onEdit={editMark} onAdd={addMark} onRemove={dropMark} label={["Colour for the next places", "لون الأماكن التالية"]} /></div>}
+            <p className="mt-4 font-semibold text-ink">{t(["Colour many places at once", "لوّن عدة أماكن دفعة واحدة"])}</p>
+            <div className="mt-2 flex lg:grid lg:grid-cols-2 gap-2 overflow-x-auto no-scrollbar -mx-5 px-5 lg:mx-0 lg:px-0">
               {Object.entries(kinds).map(([key, label]) => { const keys = places.filter((p) => p.kind === key).map((p) => p.key); return <Group key={key} label={label} keys={keys} on={kind === key} color={groupOf({ ...map, by: "kind" }, { kind: key }).color} onPick={() => { toggleAll(keys); setKind(key); }} />; })}
               <Group label={["All of Qatar", "قطر كلها"]} keys={placesIn()} color="#5B1230" onPick={() => toggleAll(placesIn())} />
             </div>
@@ -264,6 +297,7 @@ const QatarMap = () => {
                 </path>
               );
             })}
+            <PhotoFills pins={all.filter((p) => p.photo?.fill)} shapes={Object.fromEntries(Object.entries(regions).map(([k, r]) => [k, r[1]]))} />
             <g pointerEvents="none" fill="none" strokeLinejoin="round">
               {places.filter((p) => map.places[p.key]).map((p) => <path key={p.key} d={regions[p.key][1]} stroke="#fff" strokeOpacity=".7" strokeWidth={dot * 0.09} />)}
               {areas.map(([key, , d]) => <path key={key} d={d} stroke="#B9A98C" strokeWidth={dot * 0.12} />)}
@@ -275,6 +309,7 @@ const QatarMap = () => {
                 <title>{t(p.name)}</title>
               </g>
             ))}
+            <PhotoPins r={px * 20} pins={all.filter((p) => p.photo && !p.photo.fill).map((p) => ({ ...p, at: p.own === undefined ? p.at : [p.at[0], p.at[1] - dot * 3.7 - px * 22], color: groupOf(map, p).color }))} />
             <g pointerEvents="none" textAnchor="middle" fontSize={13 * px} fontWeight="600" fill="#1F1D24" stroke="#fff" strokeWidth={3 * px} strokeLinejoin="round" paintOrder="stroke">{names.map((p) => <text key={p.key} x={p.at[0]} y={p.at[1]}>{t(p.name)}</text>)}</g>
             <ItemsLayer items={map.items} chosen={item} px={px} />
             {now && (() => { const [x, y] = now.at, label = t(now.name), wide = Math.min(vw * 0.9, label.length * dot * 1.35 + dot * 2), left = Math.max(vx + dot, Math.min(vx + vw - wide - dot, x - wide / 2)), up = y - vy > dot * 7 ? y - dot * (isOwn ? 6.6 : 4.4) : y + dot * 1.8; return (
@@ -290,12 +325,14 @@ const QatarMap = () => {
           {now && (
             <div className="mt-3 p-4 rounded-md border-2 border-ink">
               <div className="flex items-start justify-between gap-3">
-                <div><h3 className="text-xl font-bold text-ink">{t(now.name)}</h3>{!isOwn && <p className="text-gray-600">{t(kinds[now.kind])}, {t(areas.find((a) => a[0] === regions[now.key][0])[1])}</p>}</div>
+                <div><h3 className="text-xl font-bold text-ink">{t(now.name)}</h3>{!isOwn && <p className="text-gray-600">{t(kinds[now.kind])}, {t(areas.find((a) => a[0] === regions[chosen][0])[1])}</p>}</div>
                 <button type="button" onClick={() => setChosen(null)} aria-label={t(["Close", "إغلاق"])} className="w-11 h-11 -mt-2 -me-2 grid place-items-center text-gray-600 hover:text-maroon"><FaTimes aria-hidden="true" /></button>
               </div>
               {!guest && isOwn && <div className="mt-2"><TextField label={["Name of the place", "اسم المكان"]} value={mine.own[ownAt]?.name || ""} maxLength={40} onChange={(name) => setOwn(ownAt, { name })} /></div>}
-              <div className="mt-3 flex flex-wrap gap-2">
-                {!guest && !isOwn && <button type="button" onClick={() => toggle(chosen)} className={map.places[chosen] ? plainButton : primaryButton}>{map.places[chosen] ? t(["Take it off", "إزالة"]) : t(["Choose it", "اختره"])}</button>}
+              {!guest && (isOwn || map.places[chosen]) && <PlaceLook map={map} place={now} onMark={(mark) => setLook(now, { mark })} own={isOwn} onColor={(c) => setLook(now, { paint: c }, `${chosen} colour`)} onPhoto={(file) => addTrip(now, file)} onFill={() => setLook(now, { photo: { ...now.photo, fill: !now.photo.fill } })} onDrop={() => setLook(now, { photo: null })} />}
+              {guest && now.photo && <img src={now.photo.image} alt="" className="mt-3 w-full max-h-60 rounded-md object-cover" />}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {!guest && !isOwn && <button type="button" onClick={() => (map.places[chosen] ? change((m) => { const next = { ...m.places }, paint = { ...m.paint }, photos = { ...m.photos }; delete next[chosen]; delete paint[chosen]; delete photos[chosen]; return { ...m, places: next, paint, photos }; }) : toggle(chosen))} className={map.places[chosen] ? plainButton : primaryButton}>{map.places[chosen] ? t(["Take it off", "إزالة"]) : t(["Choose it", "اختره"])}</button>}
                 {!guest && isOwn && <button type="button" onClick={() => { setChosen(null); setOwn(ownAt); }} className={plainButton}>{t(["Remove", "إزالة"])}</button>}
                 <a href={google(now)} target="_blank" rel="noopener noreferrer" className={plainButton}><FaMapMarkerAlt size={14} aria-hidden="true" /> {t(["How to get there", "كيف أصل"])}</a>
               </div>
@@ -320,8 +357,15 @@ const QatarMap = () => {
           {tray && <ul aria-label={t(["Stickers", "الملصقات"])} className="mt-3 p-2 grid grid-cols-8 sm:grid-cols-11 rounded-md border border-gray-300">{stickers.map((s) => <li key={s}><button type="button" onClick={() => put({ type: "sticker", text: s, size: vw * 0.1 })} className="w-full h-11 text-2xl rounded hover:bg-limestone">{s}</button></li>)}</ul>}
               <p className="mt-2 text-sm text-gray-600">{t(["It lands on the map. Drag it where you want.", "يظهر على الخريطة، ثم اسحبه حيث تريد."])}</p>
             </section>
+            {all.length > 0 && (
+              <section aria-labelledby="each-place">
+                <h3 id="each-place" className="text-xl font-bold text-ink">{t([`3. Your places (${all.length}): colour and photo`, `3. أماكنك (${all.length}): اللون والصورة`])}</h3>
+                <p className="mt-1 text-gray-700">{t(["Tap the colour to change it, or the camera to add your trip photo.", "اضغط على اللون لتغييره، أو على الكاميرا لإضافة صورة رحلتك."])}</p>
+                <PlaceList map={map} places={all} onMark={(p, mark) => setLook(p, { mark })} colorFor={(p) => groupOf(map, p).color} onOpen={(p) => { setChosen(p.id); setItem(null); if (box !== ALL || unitOf(box) > 0.75) setBox(zoomed(ALL, 0.3, p.at)); showMap(); }} onColor={(p, c) => setLook(p, { paint: c }, `${p.id} colour`)} onPhoto={addTrip} />
+              </section>
+            )}
             <section aria-labelledby="send-it">
-              <h3 id="send-it" className="text-xl font-bold text-ink">{t(["3. Save or share", "3. احفظ أو شارك"])}</h3>
+              <h3 id="send-it" className="text-xl font-bold text-ink">{t(all.length ? ["4. Save or share", "4. احفظ أو شارك"] : ["3. Save or share", "3. احفظ أو شارك"])}</h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button type="button" disabled={!picture} onClick={() => download(picture.blob, `my-qatar-map-${size}.png`)} className={primaryButton}><FaDownload size={14} aria-hidden="true" /> {t(["Save the picture", "احفظ الصورة"])}</button>
                 {picture && <ShareButton blob={picture.blob} name="my-qatar-map.png" />}
@@ -329,7 +373,7 @@ const QatarMap = () => {
               </div>
             </section>
             <details className="group border-y border-gray-200">
-              <summary className="min-h-[56px] flex items-center justify-between gap-3 cursor-pointer list-none text-lg font-bold text-ink">{t(["More choices: area, colours, one place", "خيارات أخرى: المنطقة والألوان ومكان واحد"])} <FaChevronDown size={13} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary>
+              <summary className="min-h-[56px] flex items-center justify-between gap-3 cursor-pointer list-none text-lg font-bold text-ink">{t(["More choices: area or one place", "خيارات أخرى: المنطقة أو مكان واحد"])} <FaChevronDown size={13} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary>
               <div className="pb-6 space-y-7">
               <section aria-labelledby="by-area">
                 <h3 id="by-area" className="text-xl font-bold text-ink">{t(["By area", "حسب المنطقة"])}</h3>
@@ -354,21 +398,12 @@ const QatarMap = () => {
                   {!list.length && <li className="py-5 text-gray-600">{t(["Not in the list. Press “My place” to add it.", "غير موجود في القائمة. اضغط «مكاني» لإضافته."])}</li>}
                 </ul>
               </section>
-              <section aria-labelledby="by-colour">
-                <h3 id="by-colour" className="text-xl font-bold text-ink">{t(["What the colours show", "معنى الألوان"])}</h3>
-                <div role="group" aria-labelledby="by-colour" className="mt-3 flex flex-wrap gap-2">{colouring.map(([key, label]) => <button key={key} type="button" aria-pressed={map.by === key} onClick={() => change({ by: key })} className={tab(map.by === key)}>{t(label)}</button>)}</div>
-                {map.by === "plan" && (
-                  <div role="group" aria-label={t(["Colour", "اللون"])} className="mt-3 grid grid-cols-2 gap-2">
-                    {marks.map(({ key }) => { const k = markOf(map, key), on = brush === key; return <button key={key} type="button" aria-pressed={on} onClick={() => setBrush(key)} style={on ? { background: k.color, borderColor: k.color } : undefined} className={`min-h-[48px] px-3 flex items-center gap-2.5 rounded-md border-2 text-start font-semibold ${on ? "text-white" : "border-gray-300 text-ink hover:border-ink"}`}><span aria-hidden="true" className="w-5 h-5 shrink-0 rounded border-2 border-white" style={{ background: k.color }} /> {t(k.label)}</button>; })}
-                  </div>
-                )}
-                {legend.length > 0 && (
-                  <details className="mt-3">
-                    <summary className="min-h-[44px] flex items-center cursor-pointer font-semibold text-maroon">{t(["Change the colours", "غيّر الألوان"])}</summary>
-                    <ul className="mt-2 flex flex-wrap gap-3">{legend.map((g) => <li key={g.key}><label className="inline-flex items-center gap-2 text-sm font-medium text-gray-800"><input type="color" value={g.color} onChange={(e) => change((m) => ({ ...m, colors: { ...m.colors, [g.key]: e.target.value } }))} className="w-11 h-11 rounded cursor-pointer" /> {t(g.label)}</label></li>)}</ul>
-                  </details>
-                )}
-              </section>
+              {map.by !== "plan" && legend.some((g) => !g.paint) && (
+                <section aria-labelledby="by-colour">
+                  <h3 id="by-colour" className="text-xl font-bold text-ink">{t(["Change the colours", "غيّر الألوان"])}</h3>
+                  <ul className="mt-3 flex flex-wrap gap-3">{legend.filter((g) => !g.paint).map((g) => <li key={g.key}><label className="inline-flex items-center gap-2 text-sm font-medium text-gray-800"><input type="color" value={g.color} onChange={(e) => change((m) => ({ ...m, colors: { ...m.colors, [g.key]: e.target.value } }))} className="w-11 h-11 rounded cursor-pointer" /> {t(g.label)}</label></li>)}</ul>
+                </section>
+              )}
               </div>
             </details>
           </div>
@@ -378,7 +413,7 @@ const QatarMap = () => {
       <section className="mt-10 pt-8 border-t border-gray-200 grid lg:grid-cols-12 gap-6 lg:gap-10" aria-labelledby="share-map">
         <div className="lg:col-span-7 space-y-5">
           <h3 id="share-map" className="scroll-mt-24 text-2xl font-bold text-ink">{t(["Share your map", "شارك خريطتك"])}</h3>
-          {!guest && <div className="grid sm:grid-cols-2 gap-4"><TextField label={["Title on the picture", "العنوان على الصورة"]} value={map.title} maxLength={60} onChange={(title) => change({ title })} placeholder={t(["My map of Qatar", "خريطتي في قطر"])} /><TextField label={["Your name", "اسمك"]} value={map.name} maxLength={40} onChange={(name) => change({ name })} /></div>}
+          {!guest && <div className="grid sm:grid-cols-2 gap-4"><TextField label={["Title on the picture", "العنوان على الصورة"]} value={map.title} maxLength={60} onChange={(title) => change({ title })} placeholder={t(["My Qatar Map", "خريطتي لقطر"])} /><TextField label={["Your name", "اسمك"]} value={map.name} maxLength={40} onChange={(name) => change({ name })} /></div>}
           <div role="group" aria-label={t(["Picture size", "مقاس الصورة"])} className="grid sm:grid-cols-2 gap-2">
             {Object.entries(sizes).map(([key, [label]]) => <button key={key} type="button" aria-pressed={size === key} onClick={() => setSize(key)} className={`min-h-[48px] px-3 py-2 rounded-md border text-start text-sm font-medium ${size === key ? "border-maroon bg-maroon text-white" : "border-gray-300 text-ink hover:border-maroon"}`}>{t(label)}</button>)}
           </div>

@@ -30,7 +30,7 @@ const copyPicture = async (canvas) => {
  * A WhatsApp link can only carry text. Where pictures can be stored, the text carries a
  * link to them, so one tap sends everything. Otherwise a phone shares the order and its
  * pictures together; WhatsApp lists us to share with only once there is a chat, so a new
- * customer says hello first. On a computer the order picture, which has all the details,
+ * customer sends the order text first and the pictures after it. On a computer the order picture, which has all the details,
  * is already on the clipboard, ready to paste.
  *
  * `className` gives a single WhatsApp button for a toolbar, without the email one.
@@ -105,7 +105,7 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
         }
       }
       if (tab) open(way, text, tab);
-      const sheet = await orderSheet(number, text, list);
+      const sheet = await orderSheet(number, text, list.slice(0, 9)); // of a long book only the first pages
       const copied = !phone && (await copyPicture(sheet));
       const files = await toFiles([{ canvas: sheet, name: `${number}-order` }, ...list]);
       setChatted(!!tab);
@@ -123,7 +123,7 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
 
   // After a failed upload the order text is in the chat already, so it is not sent twice.
   const share = () =>
-    navigator.share({ files: left.files, text: left.inChat ? number : left.text }).then(() => { setLeft(null); setAsk(false); setSent(true); }, () => {});
+    navigator.share({ files: left.files, text: left.inChat || chatted ? number : left.text }).then(() => { setLeft(null); setAsk(false); setSent(true); }, () => {});
   const save = () => {
     left.files.forEach((f) => download(f, f.name));
     setSaved(true);
@@ -149,8 +149,8 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
         <li className={step}>
           <span className={mark(known)} aria-hidden="true">{known ? <FaCheck size={13} /> : 1}</span>
           <div className="flex-1 flex flex-col gap-2">
-            <p className="leading-relaxed text-gray-700">{known ? t(["You have our chat already.", "محادثتنا موجودة لديك."]) : t(["First time only: open our chat and send the hello. Then come back here.", "للمرة الأولى فقط: افتح محادثتنا وأرسل التحية، ثم ارجع إلى هنا."])}</p>
-            <a ref={ask && !known ? sendButton : undefined} href={whatsappLink(left.inChat ? left.text : t([`Hello Ehan Tech, I am sending my order ${number} with pictures now.`, `مرحباً إيهان تيك، سأرسل الآن طلبي رقم ${number} مع الصور.`]))} target="_blank" rel="noopener noreferrer" onClick={openChat} className={known ? plainButton : `${green} ${wide}`}>
+            <p className="leading-relaxed text-gray-700">{known ? t(["You have our chat already.", "محادثتنا موجودة لديك."]) : t(["First time only: open our chat and send your order. Then come back here for the pictures.", "للمرة الأولى فقط: افتح محادثتنا وأرسل طلبك، ثم ارجع إلى هنا لإرسال الصور."])}</p>
+            <a ref={ask && !known ? sendButton : undefined} href={whatsappLink(left.inChat ? left.text : `${left.text}\n\n${t(["I am sending the pictures now.", "سأرسل الصور الآن."])}`)} target="_blank" rel="noopener noreferrer" onClick={openChat} className={known ? plainButton : `${green} ${wide}`}>
               <FaWhatsapp size={18} aria-hidden="true" /> {t(["Open chat with Ehan Tech", "افتح المحادثة مع إيهان تيك"])}
             </a>
           </div>
@@ -164,7 +164,7 @@ const SendOrder = ({ number, message, pictures, check = () => true, subject, wha
                 : t(["Save the pictures, then attach them in the same chat.", "احفظ الصور ثم أرفقها في المحادثة نفسها."])}
             </p>
             {shareable && (
-              <button ref={ask && known ? sendButton : undefined} type="button" onClick={share} className={known ? `${green} ${wide}` : plainButton}>
+              <button ref={ask && known ? sendButton : undefined} type="button" onClick={share} className={`${green} ${wide}`}>
                 <FaWhatsapp size={18} aria-hidden="true" /> {t([`Send order and ${count} pictures`, `أرسل الطلب والصور (${count})`])}
               </button>
             )}

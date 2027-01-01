@@ -5,9 +5,12 @@ import PageHero from "../reusable/PageHero";
 import ContactCta from "../reusable/ContactCta";
 import Designs3D from "../reusable/Designs3D";
 import LinkPicture from "../reusable/LinkPicture";
-import PortfolioTiles from "./PortfolioTiles";
+import PortfolioTiles, { IdeaTiles, designsOf } from "./PortfolioTiles";
+import DesignCard from "../designs/DesignCard";
 import { gallery } from "../../data/gallery";
-import { portfolioPages } from "../../data/portfolio";
+import { allPortfolio } from "../../data/portfolio";
+import { getPageMedia } from "../../data/media";
+import { getLocalSeo } from "../../i18n";
 import { stepLink } from "../../data/nextSteps";
 import { site } from "../../data/site";
 import { primaryButton } from "../../tools/ui";
@@ -18,17 +21,44 @@ const h2 = "text-2xl sm:text-4xl font-bold text-ink tracking-tight";
 /** One kind of work: our own photos, what the customer decides, and what to send for a price. */
 const PortfolioDetail = () => {
   const { slug } = useParams();
-  const page = portfolioPages.find((p) => p.slug === slug);
+  const page = allPortfolio.find((p) => p.slug === slug);
   if (!page) return <Navigate to="/portfolio" replace />;
-  const photos = gallery.filter((p) => p.category === page.category);
-  const ask = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t([`Hello Ehan Tech, I saw your work "${page.title[0]}" and would like a price. My sizes: `, `مرحباً إيهان تيك، شاهدت أعمالكم في ${page.title[1]} وأرغب في معرفة السعر. المقاسات: `]))}`;
+  const photos = page.from ? [] : gallery.filter((p) => p.category === page.category);
+  const ideas = page.from ? designsOf(page).slice(0, 24) : [];
+  const ask = `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t([`Hello Ehan Tech, I saw "${page.title[0]}" in your portfolio and would like a price. My sizes: `, `مرحباً إيهان تيك، شاهدت ${page.title[1]} في موقعكم وأرغب في معرفة السعر. المقاسات: `]))}`;
 
   return (
     <>
       <PageTitle />
-      <PageHero title={page.title} subtitle={page.summary} image={photos[0].src} imageAlt={t(photos[0].caption)} video={null} primaryLink={ask} />
+      <PageHero title={page.title} subtitle={page.summary} {...(photos.length && { image: photos[0].src, imageAlt: t(photos[0].caption), video: null })} primaryLink={ask} />
 
-      <section className="py-12 md:py-24" aria-labelledby="photos-heading">
+      {ideas.length > 0 && (
+        <section className="py-12 md:py-24" aria-labelledby="ideas-heading">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <h2 id="ideas-heading" className={h2}>{t(["Design ideas you can change", "أفكار يمكنك تعديلها"])}</h2>
+            <p className="mt-3 text-lg text-gray-700 max-w-3xl">{t(["These are 3D designs, not photos of finished jobs. Open one, change its size, columns, rows and colour, and send it for a price.", "هذه تصاميم ثلاثية الأبعاد وليست صور أعمال منفذة. افتح أحدها وغيّر المقاس والأعمدة والصفوف واللون وأرسله لمعرفة السعر."])}</p>
+            <ul className="mt-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">{ideas.map((d) => <li key={d.key}><DesignCard design={d} className="h-full" /></li>)}</ul>
+          </div>
+        </section>
+      )}
+      {page.from && (
+        <section className={`${ideas.length ? "border-t border-gray-200 " : ""}py-12 md:py-24`} aria-labelledby="kinds-heading">
+          <div className="max-w-7xl mx-auto px-5 sm:px-8">
+            <h2 id="kinds-heading" className={h2}>{t(["What we do here", "ما نقدمه هنا"])}</h2>
+            <p className="mt-3 text-gray-600">{t(["Some pictures come from photo libraries and show the kind of work.", "بعض الصور من مكتبات صور وتوضح نوع العمل."])}</p>
+            <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-9">
+              {page.services.map((to) => { const s = getLocalSeo(to), photo = getPageMedia(to); return (
+                <li key={to}><Link to={to} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon">
+                  <img src={photo.image} srcSet={photo.srcSet} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" alt="" loading="lazy" decoding="async" className="w-full aspect-[16/10] object-cover rounded bg-limestone" />
+                  <span className="mt-3 block text-lg font-semibold text-ink group-hover:text-maroon">{t(stepLink(to)?.label) || s.title}</span>
+                  <span className="mt-1 block text-gray-700 line-clamp-2">{s.description}</span>
+                </Link></li>
+              ); })}
+            </ul>
+          </div>
+        </section>
+      )}
+      {photos.length > 0 && <section className="py-12 md:py-24" aria-labelledby="photos-heading">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <h2 id="photos-heading" className={h2}>{t(["Our own work", "من أعمالنا"])}</h2>
           <ul className="mt-8 columns-2 lg:columns-3 gap-4">
@@ -42,7 +72,7 @@ const PortfolioDetail = () => {
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
       <section className="bg-limestone py-12 md:py-24">
         <div className="max-w-7xl mx-auto px-5 sm:px-8 grid md:grid-cols-2 gap-10 lg:gap-16">
@@ -58,14 +88,14 @@ const PortfolioDetail = () => {
         </div>
       </section>
 
-      <Designs3D
+      {page.films && <Designs3D
         key={slug}
         films={page.films.map((key) => [key, "tour"])}
         title={["Try an example in 3D", "جرّب مثالاً ثلاثي الأبعاد"]}
         text={["These are example designs, not photos of finished jobs. Change the size and colour, then send yours.", "هذه تصاميم توضيحية وليست صوراً لأعمال منفذة. غيّر المقاس واللون ثم أرسل تصميمك."]}
-      />
+      />}
 
-      <section className="pb-12 md:pb-24" aria-labelledby="services-heading">
+      {page.links && <section className="pb-12 md:pb-24" aria-labelledby="services-heading">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <h2 id="services-heading" className={h2}>{t(["Services behind this work", "الخدمات المرتبطة"])}</h2>
           <ul className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -74,12 +104,14 @@ const PortfolioDetail = () => {
             ))}
           </ul>
         </div>
-      </section>
+      </section>}
 
       <section className="border-t border-gray-200 py-12 md:py-24" aria-labelledby="more-heading">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
           <h2 id="more-heading" className={h2}>{t(["More of our work", "المزيد من أعمالنا"])}</h2>
           <PortfolioTiles without={slug} />
+          <h2 className={`${h2} mt-14`}>{t(["Design ideas for every service", "أفكار تصميم لكل خدمة"])}</h2>
+          <IdeaTiles without={slug} />
         </div>
       </section>
       <ContactCta title={["Want something like this?", "هل تريد شيئاً مشابهاً؟"]} />

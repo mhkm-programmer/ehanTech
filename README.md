@@ -134,6 +134,10 @@ file opens. Pages that are pictures are read by `tools/ocr.js` (Tesseract, on th
   quotation fills them in; a service without a price says "To be confirmed".
 - `PassportPhoto`, `BackgroundRemover` and `ImageTools` work on the visitor's device. People are
   found with the files in `public/person-cutout/` (see its README.txt).
+- The name of the free help ("Qatar Life Hub") is `helpName` in `src/data/site.js`.
+- Live chat: put the code of a free tawk.to account in `liveChat` in `src/data/site.js`; the chat window then gets a "Live chat" button.
+- The policies in the footer are in `src/data/policies.js` (names) and `src/data/legal.js` (text). Read them once and change what is not true for you.
+- `npm run profiles -- book` makes only the Design Book again, after the 3D designs change.
 - The PDF profiles on the Portfolio page are listed in `src/data/profiles.js`. After changing
   services, the address or the phone number, run `npm run profiles`.
 
@@ -225,13 +229,15 @@ Share pictures are in `public/og` (1200 by 630, Arabic ones in `public/og/ar`). 
 
 ## Order photos
 
-Customers add photos to an order in every shop. A WhatsApp or email link can only carry text, so the photos go to the company's Firebase project and the message carries their link. Run this once:
+Double-click `DEPLOY.cmd` to put the website online and switch the photos on. It stays open, so you can read whether ORDER PHOTOS is ON.
+
+Customers add photos to an order in every shop. A WhatsApp or email link can only carry text, so the photos go to the company's Firebase project and the message carries their link. `npm run deploy` switches this on by itself and ends with **ORDER PHOTOS: ON** or **STILL OFF**. To do only this step:
 
 ```
 npm run photos-on
 ```
 
-It makes the free Firestore database (in Doha) and puts `firestore.rules` in place: visitors can add order pictures, and nothing else. Anyone who has an order's link can open its pictures. If the command stops, do the same by hand: Firebase console, **Firestore Database**, **Create database**, then paste `firestore.rules` in its **Rules** tab and press **Publish**.
+It makes the free Firestore database (in Doha) and puts `firestore.rules` in place: visitors can add order pictures, and nothing else. Anyone who has an order's link can open its pictures. When it stays off, the command prints the three steps for the Firebase console.
 
 The website notices by itself that the database is there; nothing has to be built again. The link in the order opens `/order-pictures`, which shows the pictures with a button to save each one. The free plan holds 1 GB; delete old orders in the console.
 

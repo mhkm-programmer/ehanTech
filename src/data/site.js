@@ -8,6 +8,9 @@ export const site = {
   arabicName: "إيهان تيك كونستركشن آند تريدينغ سيرفيسز",
   founded: "2025-02-23",
   shortName: "Ehan Tech",
+  // The name of the free tools and help, in the menu, the footer and on their page. Change it here only.
+  // Others that would fit: ["Doha Helper", "مساعد الدوحة"], ["Salam Qatar Guide", "دليل سلام قطر"], ["Easy Qatar", "قطر أسهل"].
+  helpName: ["Qatar Life Hub", "دليلك في قطر"],
   tagline: "Construction and Trading Services",
   // The live address, used for canonical links, sitemap and social previews.
   // It must be where the site really opens, or Google will not index it.
@@ -45,4 +48,8 @@ export const site = {
     instagram: "https://www.instagram.com/qatar.interior.maintenance/",
   },
   twitterHandle: "",
+  // Live chat on the site itself: make a free account at https://www.tawk.to, open Administration > Chat Widget,
+  // and copy the two codes at the end of the "Direct Chat Link" here, like "64ab…/1h5…". The chat window then
+  // gets a "Live chat" button, and you answer on your phone in the tawk.to app. Empty: no such button.
+  liveChat: "",
 };

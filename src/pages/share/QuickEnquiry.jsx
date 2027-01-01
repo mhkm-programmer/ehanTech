@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { FaCheck, FaEnvelope, FaFacebookF, FaLink, FaLinkedinIn, FaTwitter, FaWhatsapp } from "react-icons/fa";
 import { site } from "../../data/site";
+import { policies } from "../../data/policies";
 import { normalizePath } from "../../data/seo";
 import { getLocalSeo, lang, pathIn, t } from "../../i18n";
 import { mailLink, sendMail } from "./contact";
@@ -12,7 +13,7 @@ import { mailLink, sendMail } from "./contact";
 const field = "mt-1.5 w-full min-h-[48px] px-3.5 bg-white border border-gray-300 rounded-md text-ink placeholder:text-gray-400 focus:outline-none focus:border-maroon focus:ring-2 focus:ring-maroon/20";
 const button = "inline-flex items-center justify-center gap-2.5 min-h-[50px] px-6 rounded-md font-semibold disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2";
 /** Pages that have a form of their own, or where asking would be in the way. */
-const without = new Set(["/contact", "/get-quotation-qatar", "/order-pictures", "/privacy-policy", "/terms"]);
+const without = new Set(["/contact", "/get-quotation-qatar", "/order-pictures", ...policies.map(([to]) => to)]);
 
 /** Passes the page on. */
 const ShareRow = ({ url, title }) => {

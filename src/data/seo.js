@@ -6,7 +6,8 @@
 // under ~160.
 
 import { articles } from "./articles.js";
-import { portfolioPages, portfolioPath } from "./portfolio.js";
+import { policies } from "./policies.js";
+import { allPortfolio, portfolioPath } from "./portfolio.js";
 import { getTrail } from "./navigation.js";
 import { toolPages } from "./tools.js";
 import { furniturePages } from "./furniturePages.js";
@@ -40,7 +41,7 @@ export const seoPages = {
   },
   "/designs": {
     title: "3D Designs in Qatar: Kitchens, Majlis, Shops, Villas",
-    description: "Browse over 350 ready 3D designs of kitchens, wardrobes, majlis, doors, tents, shops, signs, flats and villas. Change any of them free and ask for a price.",
+    description: "Browse nearly 500 ready 3D designs of kitchens, wardrobes, majlis, doors, tents, shops, signs, flats and villas. Change any of them free and ask for a price.",
   },
   "/blog": {
     title: "Guides for Homes, Offices and Shops",
@@ -50,10 +51,6 @@ export const seoPages = {
     title: "FAQ",
     description: "Answers to common questions about Ehan Tech services, quotes, timelines, warranties and payment in Qatar.",
   },
-  "/terms": {
-    title: "Terms & Conditions",
-    description: "Prices, orders, made-to-measure products, delivery, payment and use of the free tools at Ehan Tech in Qatar.",
-  },
   "/updates": {
     title: "News and Updates",
     description: "What is new at Ehan Tech in Doha: new services, free tools, designs you can order and company news.",
@@ -61,10 +58,6 @@ export const seoPages = {
   "/sitemap": {
     title: "Sitemap: All Pages",
     description: "Every page of the Ehan Tech website in one list: services, shops, free tools, portfolio, guides and company pages.",
-  },
-  "/privacy-policy": {
-    title: "Privacy Policy",
-    description: "How Ehan Tech Construction and Trading Services uses the information you send, what stays on your device, and your rights in Qatar.",
   },
   "/construction-maintenance-qatar": {
     title: "Construction & Maintenance Services in Qatar",
@@ -456,8 +449,9 @@ for (const a of articles) {
   seoPages[`/blog/${a.slug}`] = { title: a.title[0], description: a.summary[0] };
 }
 
-for (const p of portfolioPages) {
-  seoPages[portfolioPath(p)] = { title: `${p.title[0]} in Qatar: Our Work`, description: p.summary[0] };
+for (const [path, name, text] of policies) seoPages[path] = { title: name[0], description: text[0] };
+for (const p of allPortfolio) {
+  seoPages[portfolioPath(p)] = { title: `${p.title[0]} in Qatar: ${p.from ? "Design Ideas" : "Our Work"}`, description: p.summary[0] };
 }
 
 for (const f of [...furniturePages, ...businessPages]) {

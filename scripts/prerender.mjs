@@ -40,8 +40,8 @@ import { bodies } from "../src/pages/blogs/articleBodies.js";
 import { guideGroups } from "../src/data/guideList.js";
 import { getToolPage, helpGroups, quickHelp } from "../src/data/tools.js";
 import { gallery } from "../src/data/gallery.js";
-import { getPortfolioPage, portfolioPages, portfolioPath } from "../src/data/portfolio.js";
-import { privacy, terms } from "../src/data/legal.js";
+import { getPortfolioPage, allPortfolio, portfolioPath } from "../src/data/portfolio.js";
+import { policyText } from "../src/data/legal.js";
 import { updates } from "../src/data/updates.js";
 import { designGroups, designKeywords, designs, designsFor, getDesign, groupOf, similar, wordsAbout } from "../src/data/designs.js";
 import { getMakePage, makeFor, makePages } from "../src/data/makePages.js";
@@ -109,7 +109,7 @@ for (const group of navGroups) {
 }
 const otherLinks = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }];
 for (const link of otherLinks) trail[link.to] = [{ name: link.label, path: link.to }];
-const portfolioPaths = new Set(portfolioPages.map(portfolioPath));
+const portfolioPaths = new Set(allPortfolio.map(portfolioPath));
 for (const m of makePages) trail[m.to] = [...trail[m.home].slice(-1), { name: m.label, path: m.to }];
 const isMake = (path) => Boolean(getMakePage(path));
 const isService = (path) => Boolean(trail[path]) && !isMake(path) && !otherLinks.some((l) => l.to === path);
@@ -303,7 +303,8 @@ function picturesOf(path, lang) {
   (workPhotos[path] || []).forEach((name) => galleryByName[name] && work(galleryByName[name]));
   if (path === "/gallery") gallery.forEach(work);
   const job = getPortfolioPage(path);
-  if (job) gallery.filter((g) => g.category === job.category).forEach(work);
+  if (job?.from) designs.filter((d) => job.from.includes(d.service)).slice(0, 24).forEach(design);
+  else if (job) gallery.filter((g) => g.category === job.category).forEach(work);
   if (path === "/designs") designs.forEach(design);
   else if (isService(path)) designsFor(path).slice(0, 12).forEach(design);
   if (makeFor(path).length) makeFor(path).forEach((m) => add(m.picture, `${m.label[i]}${comma}${place}`));
@@ -408,13 +409,16 @@ function bodyFor(path, seo, lang) {
   }
   if (path === "/faq") for (const topic of faqs) parts.push(section(topic.topic[i], topic.items.map(({ q, a }) => `<h3>${esc(q[i])}</h3>${p(a[i])}`).join("")));
   if (path === "/blog") parts.push(links(articles.map((a) => ({ to: `/blog/${a.slug}`, label: a.title[i] }))));
-  if (path === "/portfolio" || path === "/sitemap") parts.push(links(portfolioPages.map((w) => ({ to: portfolioPath(w), label: w.title[i] }))));
+  if (path === "/portfolio" || path === "/sitemap") parts.push(links(allPortfolio.map((w) => ({ to: portfolioPath(w), label: w.title[i] }))));
   const work = getPortfolioPage(path);
   if (work) {
+    const ideas = work.from ? designs.filter((d) => work.from.includes(d.service)).slice(0, 24) : [];
+    if (ideas.length) parts.push(section(i ? "أفكار وتصاميم ثلاثية الأبعاد" : "Design ideas in 3D", pictures(ideas)));
+    if (work.services) parts.push(section(i ? "الخدمات" : "Services", `<ul>${work.services.map((to) => { const s = i ? getArabicSeo(to) : seoPages[to]; return `<li><a href="${href(to)}">${esc(s.title)}</a>: ${esc(s.description)}</li>`; }).join("")}</ul>`));
     parts.push(gallery.filter((g) => g.category === work.category).map((g) => `<figure><img src="${g.thumb}" alt="${esc(g.caption[i])}" loading="lazy" /><figcaption>${esc(g.caption[i])}</figcaption></figure>`).join(""));
     parts.push(`<ul>${[...work.choose, ...work.send].map((x) => `<li>${esc(x[i])}</li>`).join("")}</ul>`);
   }
-  const legal = { "/terms": terms, "/privacy-policy": privacy }[path];
+  const legal = policyText[path];
   if (legal) for (const s of legal) parts.push(section(s.title[i], [...(s.text || []), ...(s.list || [])].map((x) => p(x[i])).join("")));
   if (path === "/updates") for (const u of updates) parts.push(section(u.title[i], p(u.date) + p(u.text[i])));
   const article = getArticleByPath(path);

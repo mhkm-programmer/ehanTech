@@ -1,14 +1,33 @@
-import { Link } from "react-router-dom";
+import { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import ContactCta from "../reusable/ContactCta";
-import { legalDate } from "../../data/legal";
+import { legalDate, policyText } from "../../data/legal";
+import { policies } from "../../data/policies";
+import { normalizePath } from "../../data/seo";
+import { plainButton } from "../../tools/ui";
 import { lang, t } from "../../i18n";
 
 const day = (date) => new Intl.DateTimeFormat(lang === "ar" ? "ar-QA-u-nu-latn" : "en-GB", { dateStyle: "long" }).format(new Date(`${date}T12:00:00Z`));
 
-/** A legal text with its contents list beside it. */
-const LegalPage = ({ sections, other }) => (
+/** Deletes what the site keeps in this browser: choices, lists, maps and designs. */
+const DeleteKept = () => {
+  const [done, setDone] = useState(false);
+  const drop = () => {
+    if (!window.confirm(t(["Delete everything this site keeps in this browser, including designs you have not saved?", "هل تريد حذف كل ما يحفظه الموقع في هذا المتصفح، بما في ذلك التصاميم غير المحفوظة؟"]))) return;
+    for (const store of [localStorage, sessionStorage]) for (const key of Object.keys(store)) if (key.startsWith("ehan")) store.removeItem(key);
+    indexedDB.deleteDatabase("ehan-designs");
+    setDone(true);
+  };
+  return <p className="mt-4">{done ? <strong role="status" className="text-maroon">{t(["Deleted from this browser.", "تم الحذف من هذا المتصفح."])}</strong> : <button type="button" onClick={drop} className={plainButton}>{t(["Delete what is kept here", "احذف ما هو محفوظ هنا"])}</button>}</p>;
+};
+
+/** One of the policies, with its contents list and the other policies beside it. */
+const LegalPage = () => {
+  const path = normalizePath(useLocation().pathname);
+  const sections = policyText[path];
+  return (
   <>
     <PageTitle />
     <PageHero />
@@ -22,7 +41,8 @@ const LegalPage = ({ sections, other }) => (
             ))}
           </ul>
           <p className="mt-6 text-sm text-gray-600">{t(["Last changed:", "آخر تعديل:"])} <time dateTime={legalDate}>{day(legalDate)}</time></p>
-          <Link to={other.to} className="mt-2 inline-block font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(other.label)}</Link>
+          <h2 className="mt-6 text-lg font-semibold text-ink">{t(["Our other policies", "سياساتنا الأخرى"])}</h2>
+          <ul className="mt-2">{policies.filter(([to]) => to !== path).map(([to, name]) => <li key={to}><Link to={to} className="inline-block py-1.5 font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(name)}</Link></li>)}</ul>
         </div>
       </nav>
       <div className="lg:col-span-8 max-w-[68ch] space-y-10">
@@ -35,12 +55,14 @@ const LegalPage = ({ sections, other }) => (
                 {s.list.map((p) => <li key={p[0]}>{t(p)}</li>)}
               </ul>
             )}
+            {path === "/cookie-policy" && s.id === "delete" && <DeleteKept />}
           </section>
         ))}
       </div>
     </div>
     <ContactCta title={["A question about this?", "هل لديك سؤال؟"]} text={["Message or call us and a person will answer.", "راسلنا أو اتصل بنا وسيرد عليك أحد موظفينا."]} />
   </>
-);
+  );
+};
 
 export default LegalPage;

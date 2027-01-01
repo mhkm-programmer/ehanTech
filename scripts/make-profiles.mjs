@@ -9,7 +9,7 @@
  * the photos. Set CHROME to the browser's path if it is not found.
  */
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -17,6 +17,7 @@ import { areasServed, navGroups } from "../src/data/navigation.js";
 import { getPageMedia } from "../src/data/media.js";
 import { registration, steps } from "../src/data/company.js";
 import { gallery } from "../src/data/gallery.js";
+import { designGroups, designs, sizeOfDesign } from "../src/data/designs.js";
 import { profiles } from "../src/data/profiles.js";
 import { site } from "../src/data/site.js";
 import { services, words } from "../src/i18n/ar.js";
@@ -142,14 +143,52 @@ function html(profile, lang) {
   return `<!doctype html><html lang="${lang}" dir="${i ? "rtl" : "ltr"}"><meta charset="utf-8"><title>${esc(`${title} | ${site.shortName}`)}</title><style>${css}</style><body>${pages.join("")}<script>${toJpeg}</script></body></html>`;
 }
 
+/** The Design Book: a cover, the list of chapters, then twelve designs on each page, each with a link to change it. */
+function bookHtml(profile, lang, pictures) {
+  const [i, w] = [lang === "ar" ? 1 : 0, say[lang]];
+  const at = (path) => `${site.url}${i ? "/ar" : ""}${path}`;
+  const pic = (d) => pathToFileURL(join(pictures, `${d.key}.webp`)).href;
+  const chapters = designGroups.map(([key, name]) => [name[i], designs.filter((d) => d.group === key)]).filter(([, list]) => list.length);
+  let count = 2;
+  const pages = [], index = [];
+  for (const [name, list] of chapters) {
+    index.push([name, list.length, count + 1, list[Math.min(2, list.length - 1)]]);
+    for (let k = 0; k < list.length; k += 12) {
+      count += 1;
+      const cells = list.slice(k, k + 12).map((d) => `<a class="design" href="${esc(at(d.path))}"><img src="${pic(d)}" alt=""><b>${esc(d.name[i])}</b><span dir="ltr">${d.home ? `${Math.round(d.size[0] / 10000)} m²` : `${sizeOfDesign(d)} cm`}</span></a>`);
+      pages.push(`<section class="page"${k ? "" : ` id="c${index.length}"`}><div class="in" style="padding-top:13mm"><h2 style="font-size:18pt">${esc(name)}</h2><div class="designs">${cells.join("")}</div></div><p class="no"><span>${ltr(site.domain)}</span><span>${ltr(site.phoneDisplay)}</span><span>${count}</span></p></section>`);
+    }
+  }
+  const note = i ? "هذه تصاميم ثلاثية الأبعاد وليست صور أعمال منفذة. يمكن تغيير كل مقاس ولون وخامة. اضغط على أي تصميم لفتحه وتعديله وطلب السعر." : "These are 3D designs, not photos of finished jobs. Every size, colour and material can change. Press a design to open it, change it and ask for a price.";
+  const front = ["set-library", "kitchengreen", "home-beach", "karakstand", "villadoor", "set-family"].map((key) => designs.find((d) => d.key === key)).filter(Boolean);
+  const styles = `.designs{margin-top:5mm;display:grid;grid-template-columns:repeat(3,1fr);gap:8mm 5mm}.design{display:block;color:inherit;text-decoration:none;font-size:8.6pt;line-height:1.35}.design img{width:100%;height:42mm;border:.25mm solid #e5e0d8;margin-bottom:1.2mm}.design b{display:block;font-weight:600}.design span{color:#6b6460}.front{display:grid;grid-template-columns:1fr 1fr;height:190mm}.front img{width:105mm;height:63.4mm}.list{margin-top:8mm;display:grid;grid-template-columns:1fr 1fr;gap:4mm 9mm}.list a{display:grid;grid-template-columns:24mm 1fr auto;gap:4mm;align-items:center;color:inherit;text-decoration:none;border-bottom:.25mm solid #d9d4cb;padding-bottom:3mm}.list img{width:24mm;height:18mm}.list span{color:#6b6460;font-size:9pt}`;
+  return `<!doctype html><html lang="${lang}" dir="${i ? "rtl" : "ltr"}"><meta charset="utf-8"><title>${esc(`${profile.title[i]} | ${site.shortName}`)}</title><style>${css}${styles}</style><body>
+    <section class="page cover"><div class="front">${front.map((d) => `<img src="${pic(d)}" alt="">`).join("")}</div><div class="in" style="padding-top:12mm;display:flex;gap:10mm;align-items:center"><img src="${asset("logo.svg")}" alt="" style="width:28mm;height:28mm"><div><h1>${esc(profile.title[i])}</h1><p style="margin-top:3mm;font-size:12.5pt">${esc(i ? site.arabicName : site.name)}</p></div></div><p class="in" style="margin-top:8mm;font-size:11pt">${ltr(site.domain)} &nbsp; ${ltr(site.phoneDisplay)}</p></section>
+    <section class="page"><div class="in" style="padding-top:18mm"><h2>${esc(i ? "المحتويات" : "Contents")}</h2><p class="lead" style="font-size:10.5pt">${esc(note)}</p><div class="list">${index.map(([name, n, page, d], k) => `<a href="#c${k + 1}"><img src="${pic(d)}" alt=""><div><h3>${esc(name)}</h3><span>${i ? `عدد التصاميم: ${n}` : `${n} designs`}</span></div><b>${page}</b></a>`).join("")}</div></div><p class="no"><span>${esc(site.name)}</span><span>2</span></p></section>
+    ${pages.join("")}
+    <section class="page end"><div class="in" style="padding-top:34mm"><img src="${asset("logo.svg")}" alt="" style="width:30mm;height:30mm"><h1 style="margin-top:14mm">${esc(w.contact)}</h1><p class="lead">${esc(w.quote)}</p><dl>${[[w.call, ltr(site.phoneDisplay)], [w.email, ltr(site.email)], [w.address, esc(i ? addressAr : `${site.address.street}, Doha - Qatar`)], [w.web, ltr(site.domain)]].map(([a, b]) => `<div><dt>${esc(a)}</dt><dd>${b}</dd></div>`).join("")}</dl></div></section>
+    <script>${toJpeg.replace("c.width = ", "").replace("width: img.naturalWidth, height: img.naturalHeight", "width: 480, height: 360").replace("drawImage(img, 0, 0)", "drawImage(img, 0, 0, 480, 360)").replace("0.82", "0.74")}</script></body></html>`;
+}
+/** Takes the pictures of the designs out of their pack. */
+const unpack = (into) => {
+  mkdirSync(into, { recursive: true });
+  const pack = readFileSync(join(root, "scripts/designs.pack"));
+  let at = 4 + pack.readUInt32LE(0);
+  for (const [name, size] of JSON.parse(pack.subarray(4, at))) { writeFileSync(join(into, name), pack.subarray(at, at + size)); at += size; }
+  return into;
+};
+
 const folder = join(root, "public/downloads");
 mkdirSync(folder, { recursive: true });
 const temp = mkdtempSync(join(tmpdir(), "profiles-"));
-for (const profile of profiles)
+const pictures = unpack(join(temp, "designs"));
+// `npm run profiles -- book` makes only the files with that word in their name.
+const only = process.argv[2];
+for (const profile of profiles.filter((p) => !only || p.file.en.includes(only)))
   for (const lang of ["en", "ar"]) {
     const source = join(temp, "page.html");
     const out = join(root, "public", profile.file[lang]);
-    writeFileSync(source, html(profile, lang));
+    writeFileSync(source, profile.book ? bookHtml(profile, lang, pictures) : html(profile, lang));
     execFileSync(browser, ["--headless=new", "--disable-gpu", "--allow-file-access-from-files", `--user-data-dir=${join(temp, "chrome")}`, "--no-pdf-header-footer", "--virtual-time-budget=20000", `--print-to-pdf=${out}`, pathToFileURL(source).href], { stdio: "ignore", timeout: 120000 });
     console.log(profile.file[lang], `${Math.round(statSync(out).size / 1024)} KB`);
   }

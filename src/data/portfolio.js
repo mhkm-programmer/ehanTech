@@ -1,3 +1,5 @@
+import { ideaPages } from "./portfolioIdeas.js";
+
 // The portfolio pages: one for each kind of work we have our own photos of (see
 // gallery.js, `category`). Texts are [english, arabic] pairs. Say only what we do;
 // `films` are 3D example designs (tools/modelLibrary.js), and the page calls them that.
@@ -60,5 +62,7 @@ export const portfolioPages = [
   },
 ];
 
+/** All portfolio pages: our own photos first, then design ideas for the other services. */
+export const allPortfolio = [...portfolioPages, ...ideaPages];
 export const portfolioPath = (p) => `/portfolio/${p.slug}`;
-export const getPortfolioPage = (path) => portfolioPages.find((p) => portfolioPath(p) === path) || null;
+export const getPortfolioPage = (path) => allPortfolio.find((p) => portfolioPath(p) === path) || null;

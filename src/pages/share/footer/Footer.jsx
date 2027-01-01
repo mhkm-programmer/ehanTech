@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { FaChevronDown, FaClock, FaEnvelope, FaFacebookF, FaGoogle, FaInstagram, FaMapMarkerAlt, FaPhoneAlt, FaWhatsapp } from "react-icons/fa";
 import { site } from "../../../data/site";
 import { mainServices } from "../../../data/navigation";
+import { policies } from "../../../data/policies";
 import { quickHelp } from "../../../data/tools";
 import { t } from "../../../i18n";
 import AccessMenu from "../AccessMenu";
@@ -58,14 +59,15 @@ const Footer = () => {
           </div>
           <nav aria-label={t(["Footer", "روابط التذييل"])} className="md:col-span-7 lg:col-span-8 border-t border-white/15 md:border-0 grid md:grid-cols-3 md:gap-x-8 content-start">
             <Column title={t(["Services", "الخدمات"])} links={mainServices.slice(0, 8)} />
-            <Column title={t(["Free help", "خدمات مجانية"])} links={[...quickHelp.slice(0, 7).map(([to, label]) => ({ to, label })), { to: "/tools", label: ["All free tools", "كل الأدوات المجانية"] }]} />
+            <Column title={t(site.helpName)} links={[...quickHelp.slice(0, 7).map(([to, label]) => ({ to, label })), { to: "/tools", label: ["All free tools", "كل الأدوات المجانية"] }]} />
             <Column title={t("Company")} links={company} />
           </nav>
         </div>
+        <nav aria-label={t(["Policies", "السياسات"])} className="py-5 border-t border-white/15">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">{policies.map(([to, name]) => <li key={to}><Link to={to} className={`${linkClass} inline-block py-1.5`}>{t(name)}</Link></li>)}</ul>
+        </nav>
         <div className="py-5 md:pe-44 border-t border-white/15 flex flex-wrap gap-x-6 gap-y-3 items-center text-sm text-white/85">
           <p className="me-auto">© {new Date().getFullYear()} {t(site.name)}</p>
-          <Link to="/privacy-policy" className={linkClass}>{t(["Privacy", "الخصوصية"])}</Link>
-          <Link to="/terms" className={linkClass}>{t(["Terms", "الشروط"])}</Link>
           <Link to="/sitemap" className={linkClass}>{t(["Sitemap", "خريطة الموقع"])}</Link>
           <div className="flex gap-1">{social.map(([name, Icon, url]) => <a key={name} href={url} target="_blank" rel="noopener noreferrer" aria-label={`${site.shortName} ${name}`} className="w-11 h-11 grid place-items-center rounded-md hover:bg-white hover:text-maroon-deep transition-colors"><Icon size={17} aria-hidden="true" /></a>)}</div>
           <AccessMenu up />

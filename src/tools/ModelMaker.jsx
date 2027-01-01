@@ -24,7 +24,8 @@ import DesignConnect from "./DesignConnect";
 import DesignStrip from "./DesignStrip";
 import ModelQuick from "./ModelQuick";
 import PartsBar from "./PartsBar";
-import { boxes, moveLine, openLine } from "./grid";
+import { moveLine } from "./grid";
+import { cellBox, cellOn, lineOn, placeOn } from "./unitFront";
 import { useGridEdit } from "./useGridEdit";
 import { useDesigns } from "./useDesigns";
 import { smallPicture } from "./designStore";
@@ -55,15 +56,6 @@ const thingsOf = (parts) => {
   return [...all.entries()];
 };
 const first = () => { const [, , name, make] = library.find(([key]) => key === "wardrobe"); return productOf(make(), name); };
-
-/** The front of some cells of a unit, as a box the stage can colour. */
-const cellBox = (unit, { size: [uw, uh], grid }, { c, r, cs, rs }) => {
-  const sum = (list) => list.reduce((a, b) => a + b, 0), { cols, rows } = grid, [min, max] = boundsOfAll(unit), turn = unit[0].turn, a = (turn * Math.PI) / 180;
-  const [wide, high] = [sum(cols), sum(rows)], x = ((sum(cols.slice(0, c)) + sum(cols.slice(c, c + cs)) / 2) / wide - 0.5) * uw;
-  const ch = (sum(rows.slice(r, r + rs)) / high) * uh, low = uh - (sum(rows.slice(0, r)) / high) * uh - ch;
-  const deep = Math.max(...unit.map((p) => p.size[2])) + 4;
-  return [{ size: [(sum(cols.slice(c, c + cs)) / wide) * uw, ch, deep], at: [(min[0] + max[0]) / 2 + x * Math.cos(a), min[1] + low, (min[2] + max[2]) / 2 - x * Math.sin(a)], turn }, 2, 1];
-};
 
 /** Undo and redo; edits in a row with the same key count as one. */
 const reducer = (state, action) => {
@@ -268,24 +260,7 @@ const ModelMaker = () => {
   const onFront = (e, one) => {
     const hit = stage.current.pick(e), found = hit && one.some((p) => p.id === hit.id) ? hit.point : null;
     if (!found) return null;
-    const [min, max] = boundsOfAll(one), turn = (one[0].turn * Math.PI) / 180, { size: [uw, uh] } = planOf(one);
-    const x = (found.x - (min[0] + max[0]) / 2) * Math.cos(turn) - (found.z - (min[2] + max[2]) / 2) * Math.sin(turn);
-    return [Math.min(Math.max(x / uw + 0.5, 0.001), 0.999), Math.min(Math.max(1 - (found.y - min[1]) / uh, 0.001), 0.999)];
-  };
-  const cellOn = (grid, [x, y]) => boxes(grid, [0, 0, 1, 1]).find((q) => x >= q.x && x < q.x + q.w && y >= q.y && y < q.y + q.h);
-  /** The line between two columns or rows under the finger, or nothing. */
-  const lineOn = (grid, [x, y], [uw, uh]) => {
-    for (const [way, at, across, long] of [["cols", x, y, uw], ["rows", y, x, uh]]) {
-      const sizes = grid[way], other = grid[way === "cols" ? "rows" : "cols"], all = sizes.reduce((a, b) => a + b), rest = other.reduce((a, b) => a + b);
-      let sum = 0;
-      for (let i = 1; i < sizes.length; i += 1) {
-        sum += sizes[i - 1];
-        if (Math.abs(sum / all - at) * long > Math.max(2, long * 0.012)) continue;
-        const edge = (k) => other.slice(0, k).reduce((a, b) => a + b, 0) / rest;
-        if (openLine(grid, way, i).some(([a, b]) => across >= edge(a) && across <= edge(b))) return { way, i };
-      }
-    }
-    return null;
+    return placeOn(one, found);
   };
   const onCells = (e, hit, touched) => {
     const s = stage.current, whole = touched.group ? parts.filter((p) => p.group === touched.group) : [touched], one = unitOf(whole.filter((p) => !p.locked), parts);

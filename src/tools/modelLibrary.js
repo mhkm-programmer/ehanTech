@@ -4,6 +4,7 @@
 
 import { lookOf, newPart } from "./modelParts";
 import { more } from "./modelLibraryMore";
+import { extra } from "./modelLibraryExtra";
 import { tables } from "./modelLibraryTables";
 
 /** Names used again and again. */
@@ -384,4 +385,5 @@ export const library = [
   ["homespeaker", "digital", ["TV and speakers", "تلفاز وسماعات"], () => [box("screen", [146, 83, 3.5], [0, 46, 0], "darkglass", paint("#0E1013")), box("base", [60, 1.6, 26], [0, 40, 0], "steel"), box("pole", [30, 6, 4], [0, 41, -2], "steel"), ...cabinet([190, 32, 40], [0, 8, 0], "oak", { cols: 3 }), ...doors([190, 32], [0, 8, 20], 3, "white", { grip: "" }), ...legs([180, 34], 8, 4, "oak"), box(["Sound bar", "مكبر صوت"], [90, 6, 9], [0, 41.6, 14], "black"), ...each([-116, 116], (x) => [box("body", [24, 100, 28], [x, 0, 0], "black"), ...each([14, 42, 70], (y) => part(["Sound cone", "مخروط الصوت"], "ring", [18, 18, 1.4], [x, y, 14.4], "steel"))])]],
 ];
 
-library.push(...more({ part, box, each, corners, spread, along, paint, cabinet, doors, drawers, legs, plant, chair }), ...tables);
+const helpers = { part, box, each, corners, spread, along, paint, cabinet, doors, drawers, legs, plant, chair };
+library.push(...more(helpers), ...extra(helpers), ...tables);

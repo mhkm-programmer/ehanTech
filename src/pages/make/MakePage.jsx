@@ -14,6 +14,7 @@ import { t } from "../../i18n";
 const OrderBuilder = lazy(() => import("../../tools/OrderBuilder"));
 /** The free tool beside a service we also do by hand: [component, its own page]. */
 const live = {
+  memory: [lazy(() => import("../../tools/MemoryBook"))],
   letter: [lazy(() => import("../../tools/LetterMaker")), "/letter-maker-qatar"], cv: [lazy(() => import("../../tools/CvMaker")), "/cv-maker-qatar"], language: [lazy(() => import("../../tools/LanguageTools")), "/language-converter-qatar"],
   pdf: [lazy(() => import("../../tools/PdfEditor")), "/pdf-editor-qatar"], convert: [lazy(() => import("../../tools/FileConverter")), "/pdf-word-converter-qatar"], images: [lazy(() => import("../../tools/ImageTools")), "/image-resize-pdf-tools-qatar"],
   passport: [lazy(() => import("../../tools/PassportPhoto")), "/passport-photo-maker-qatar"], lab: [lazy(() => import("../../tools/ImageLab")), "/image-tools-qatar"], restore: [lazy(() => import("../../tools/PhotoRestore")), "/photo-restoration-qatar"], background: [lazy(() => import("../../tools/BackgroundRemover")), "/background-remover-qatar"],
@@ -47,8 +48,8 @@ const MakePage = () => {
           <p className="mt-3 max-w-3xl text-lg text-gray-700 leading-relaxed">{t(page.about)}</p>
           {Tool && (
             <div data-still className="mt-8">
-              <h2 className="text-2xl font-bold text-ink">{t(["Do it yourself, free", "أنجزها بنفسك مجاناً"])}</h2>
-              <p className="mt-1 mb-6 text-gray-700"><Link to={toolTo} className="font-semibold text-maroon underline underline-offset-4">{t(getToolPage(toolTo).label)}</Link></p>
+              {toolTo && <><h2 className="text-2xl font-bold text-ink">{t(["Do it yourself, free", "أنجزها بنفسك مجاناً"])}</h2>
+              <p className="mt-1 mb-6 text-gray-700"><Link to={toolTo} className="font-semibold text-maroon underline underline-offset-4">{t(getToolPage(toolTo).label)}</Link></p></>}
               <Suspense fallback={<div className="min-h-[640px]" />}><Tool /></Suspense>
             </div>
           )}

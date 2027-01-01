@@ -91,12 +91,12 @@ const base64 = (file) => new Promise((resolve, reject) => {
 /** Stores the files in Firestore and gives back the one page that shows them all. */
 async function uploadFree(number, files) {
   const order = `${number}-${crypto.randomUUID()}`;
-  await Promise.all(files.map(async (whole, i) => {
+  const send = async (whole, i) => {
     const file = await shrink(whole);
     const answer = await fetch(`${store()}/${order}/pictures?documentId=${i}&key=${env.VITE_APIKEY}&mask.fieldPaths=name`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      signal: AbortSignal.timeout?.(25000),
+      signal: AbortSignal.timeout?.(60000),
       body: JSON.stringify({ fields: {
         name: { stringValue: file.name },
         type: { stringValue: file.type },
@@ -105,7 +105,10 @@ async function uploadFree(number, files) {
       } }),
     });
     if (!answer.ok) throw new Error(`upload ${answer.status}`);
-  }));
+  };
+  // A few at a time: a Memory Book has many pages, and a phone line is narrow.
+  const waiting = files.map((file, i) => [file, i]);
+  await Promise.all(Array.from({ length: 4 }, async () => { while (waiting.length) await send(...waiting.shift()); }));
   return [`${window.location.origin}/order-pictures?o=${order}&n=${files.length}`];
 }
 

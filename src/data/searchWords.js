@@ -1,7 +1,7 @@
 // What people type when they do not use our names for things: everyday English, Gulf and
 // standard Arabic, and spellings common in Qatar. [words, addresses they belong to].
 export const everyday = [
-  ["مساعدة مجانية خدمات مجانية free help helpful useful living expat guide", /free-help/],
+  ["مساعدة مجانية خدمات مجانية دليل hub free help helpful useful living expat guide", /free-help/],
   ["طوارئ شرطة إسعاف إطفاء رقم أرقام هاتف emergency police ambulance fire number numbers phone call 999 hotline helpline taxi metro", /important-numbers/],
   ["تجديد انتهاء إقامة بطاقة جواز استمارة تذكير renewal renew expiry expire reminder qid passport istimara license alarm", /renewal-reminders/],
   ["عملة عملات صرف تحويل ريال روبية دولار تاكا currency exchange rate money remittance rupee taka peso dollar riyal qar inr bdt pkr npr php", /currency-converter/],

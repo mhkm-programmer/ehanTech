@@ -1,0 +1,10 @@
+// The legal pages: [address, name, description]. Their text is in legal.js, which only those pages load.
+export const policies = [
+  ["/privacy-policy", ["Privacy Policy", "سياسة الخصوصية"], ["How Ehan Tech Construction and Trading Services uses the information you send, what stays on your device, and your rights in Qatar.", "كيف تستخدم إيهان تيك المعلومات التي ترسلها، وما يبقى على جهازك، وحقوقك في قطر."]],
+  ["/terms", ["Terms & Conditions", "الشروط والأحكام"], ["Prices, orders, made-to-measure products, delivery, payment and use of the free tools at Ehan Tech in Qatar.", "الأسعار والطلبات والمنتجات حسب المقاس والتوصيل والدفع واستخدام الأدوات المجانية لدى إيهان تيك في قطر."]],
+  ["/cookie-policy", ["Cookie Policy", "سياسة ملفات الارتباط"], ["What the Ehan Tech website keeps in your browser, why, and how to delete it. No advertising or tracking cookies.", "ما يحفظه موقع إيهان تيك في متصفحك ولماذا وكيف تحذفه. دون ملفات ارتباط للإعلان أو التتبع."]],
+  ["/refund-cancellation-policy", ["Refunds and Cancellation", "الإرجاع والإلغاء"], ["Cancelling an order, made-to-order products, faulty goods and how money is returned at Ehan Tech in Qatar.", "إلغاء الطلب والمنتجات حسب الطلب والمنتجات المعيبة وطريقة إرجاع المبلغ لدى إيهان تيك في قطر."]],
+  ["/delivery-policy", ["Delivery and Installation", "التوصيل والتركيب"], ["Where Ehan Tech delivers in Qatar, what it costs, when it comes and what to prepare for installation.", "أين توصل إيهان تيك في قطر وكم التكلفة ومتى يصل الطلب وما تجهزه قبل التركيب."]],
+  ["/disclaimer", ["Disclaimer", "إخلاء المسؤولية"], ["Ehan Tech is a private company, not a government office. How to use our forms, jobs, visa and calculator pages safely.", "إيهان تيك شركة خاصة وليست جهة حكومية. كيف تستخدم صفحات النماذج والوظائف والتأشيرات والحاسبات بأمان."]],
+  ["/accessibility", ["Accessibility", "إمكانية الوصول"], ["Larger text, stronger contrast, reading aloud and keyboard use on the Ehan Tech website, and how to ask for help.", "نص أكبر وتباين أقوى وقراءة بصوت واستخدام لوحة المفاتيح في موقع إيهان تيك وكيف تطلب المساعدة."]],
+];

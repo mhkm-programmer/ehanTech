@@ -29,6 +29,7 @@ const tools = {
   scan: ["images", ["Turn photos of your papers into one tidy PDF here, or bring them to us to scan.", "حوّل صور أوراقك إلى ملف PDF مرتب هنا، أو أحضرها إلينا للمسح."]],
   lamination: ["images", ["Prepare the page as a PDF, then send it to us to print and laminate.", "جهّز الصفحة بصيغة PDF ثم أرسلها إلينا للطباعة والتغليف."]],
   "passport-photos": ["passport", ["Take or upload a photo, choose the country and size, change the background and clothes, and get a sheet ready to print.", "التقط أو ارفع صورة واختر الدولة والمقاس وغيّر الخلفية والملابس واحصل على ورقة جاهزة للطباعة."]],
+  "memory-book": ["memory", ["Add up to 80 photos at once. They are laid out on pages for you. Write under each photo, add stories and a title, choose the cover and size, then send the book to us to print.", "أضف حتى 80 صورة دفعة واحدة لترتب على الصفحات تلقائياً. اكتب تحت كل صورة وأضف قصصاً وعنواناً واختر الغلاف والمقاس ثم أرسل الكتاب إلينا للطباعة."], ["Memory Book: Make a Photo Book with Text in Qatar", "كتاب الذكريات: اصنع كتاب صور مع كلماتك في قطر"], ["Turn your photos into a printed Memory Book with your own words. Add up to 80 photos, see every page, and order on WhatsApp in Doha.", "حوّل صورك إلى كتاب ذكريات مطبوع بكلماتك. أضف حتى 80 صورة وشاهد كل صفحة واطلبه على واتساب في الدوحة."]],
   editing: ["lab", ["Correct light and colour, cut, clean up and add words to your photo, then save it or send it to us.", "عدّل الإضاءة والألوان وقص الصورة ونظفها وأضف كلمات، ثم احفظها أو أرسلها إلينا."]],
   restoration: ["restore", ["Upload the old photo and repair scratches, faded colour and blur. Send it to us for fine handwork.", "ارفع الصورة القديمة وأصلح الخدوش والألوان الباهتة والتشويش، وأرسلها إلينا للترميم اليدوي الدقيق."]],
   background: ["background", ["Take away the background and put a colour or another picture behind you.", "أزل الخلفية وضع لوناً أو صورة أخرى خلفك."]],
@@ -46,10 +47,10 @@ const made = Object.keys(homes).flatMap((shop) => shops[shop].flatMap((g) => g.i
   const choices = said(item);
   return {
     id: item.id, picture: itemPicture(item.id), shop, item, to: `/make/${item.id}-qatar`, home: homes[shop], group: g.label, label: item.label, studio, tool: tools[item.id]?.[0], choices,
-    title: studio ? [`${en}: Design Online in Qatar`, `${ar}: صمّم أونلاين في قطر`] : [`${en} in Qatar: Do It Live`, `${ar} في قطر: مباشرة`],
-    description: studio
+    title: tools[item.id]?.[2] || (studio ? [`${en}: Design Online in Qatar`, `${ar}: صمّم أونلاين في قطر`] : [`${en} in Qatar: Do It Live`, `${ar} في قطر: مباشرة`]),
+    description: tools[item.id]?.[3] || (studio
       ? [`Design ${inside(en)} live: ready layouts, your logo, photos and colours${two ? ", front and back" : ""}. See it finished, then send it to print in Doha.`, `صمّم ${ar} مباشرة: تصاميم جاهزة وشعارك وصورك وألوانك${two ? "، للوجهين" : ""}. شاهد الشكل النهائي ثم أرسله للطباعة في الدوحة.`]
-      : [`${tools[item.id][1][0]}`.slice(0, 150), tools[item.id][1][1]],
+      : [`${tools[item.id][1][0]}`.slice(0, 150), tools[item.id][1][1]]),
     about: studio
       ? [`Pick a ready layout, type your details once and they appear in every place. Tap any word, picture or shape to move, resize, recolour or remove it. ${two ? "Do the front and the back, then see it finished. " : "Then see it finished. "}We print it in Doha and deliver across Qatar.`, `اختر تصميماً جاهزاً واكتب بياناتك مرة واحدة لتظهر في كل مكان. اضغط على أي كلمة أو صورة أو شكل لتحريكه أو تغيير حجمه ولونه أو حذفه. ${two ? "صمّم الوجه الأمامي والخلفي ثم شاهد الشكل النهائي. " : "ثم شاهد الشكل النهائي. "}نطبعه في الدوحة ونوصله إلى جميع أنحاء قطر.`]
       : tools[item.id][1],

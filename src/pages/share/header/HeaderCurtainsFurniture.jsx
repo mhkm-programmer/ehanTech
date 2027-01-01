@@ -73,7 +73,7 @@ const menus = [
       { label: ["Ready 3D designs", "تصاميم جاهزة"], to: "/designs", items: designLinks },
     ],
   },
-  { label: ["Free help", "خدمات مجانية"], all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" }, parts: helpGroups.map((g) => ({ label: g.label, tiles: g.tools.map(toolLink) })) },
+  { label: site.helpName, all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" }, parts: helpGroups.map((g) => ({ label: g.label, tiles: g.tools.map(toolLink) })) },
   { label: "Company", links: [...companyLinks.filter((l) => l.to !== "/designs" && l.to !== "/service"), { label: "Contact Us", to: "/contact" }] },
 ];
 
@@ -222,7 +222,7 @@ const HeaderCurtainsFurniture = () => {
             <span className="hidden xl:flex items-center gap-2"><FaClock size={12} aria-hidden="true" /> {t(site.hours)}</span>
           </div>
           <div className="flex items-center gap-5">
-            <nav aria-label={t(["Free help", "خدمات مجانية"])} className="flex items-center gap-5 pe-5 border-e border-white/25">
+            <nav aria-label={t(site.helpName)} className="flex items-center gap-5 pe-5 border-e border-white/25">
               {quickHelp.slice(0, 5).map(([to, label]) => <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className="hover:text-white aria-[current]:text-white aria-[current]:font-semibold">{t(label)}</Link>)}
             </nav>
             <div role="group" aria-label={t(["Language", "اللغة"])} dir="ltr" className="flex items-center gap-3">

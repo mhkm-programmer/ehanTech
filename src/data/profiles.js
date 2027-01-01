@@ -1,8 +1,17 @@
 // The PDF company profiles on the Portfolio page. scripts/make-profiles.mjs
 // writes the files (npm run profiles). Every text is an [english, arabic] pair.
+import { designs } from "./designs.js";
+
 const file = (name) => ({ en: `/downloads/ehan-tech-${name}.pdf`, ar: `/downloads/ehan-tech-${name}-ar.pdf` });
 
 export const profiles = [
+  {
+    // Every ready 3D design, by kind; made from designs.js and scripts/designs.pack.
+    book: true,
+    file: file("design-book"),
+    title: ["Design Book", "كتاب التصاميم"],
+    text: [`${designs.length} designs in one PDF: kitchens, wardrobes, majlis, doors, gates, tents, shops, signs, gifts, flats and villas, each with its size and a link to change it.`, `${designs.length} تصميماً في ملف PDF واحد: مطابخ وخزائن ومجالس وأبواب وبوابات وخيام ومحلات ولافتات وهدايا وشقق وفلل، مع المقاس ورابط لتعديل كل تصميم.`],
+  },
   {
     file: file("construction-interiors"),
     title: ["Construction and interiors", "البناء والديكور الداخلي"],

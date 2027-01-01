@@ -509,6 +509,44 @@ export const templates = [
     holes.push(["passage", 300, 560, 180], ["passage", 600, 850, 140], ["door", 1150, 560, 80], ["door", 1450, 560, 80], ["window", 300, 980, 200], ["window", 800, 980], ["highwindow", 1150, 980]);
     return home(["Staff accommodation", "سكن عمال"], [[rooms, holes], [rooms.map((r) => (["dining", "kitchen"].includes(r[0]) ? ["maid", r[1]] : r)), holes.map((q) => (q[0] === "passage" ? ["door", q[1], q[2]] : q)).filter((q) => q[2] !== 850)]], { ground: "paving", look: { outside: ["paint", "#E9E1D2"], roof: ["stone", "#A9A6A0"], frame: ["steel", "#CDD1D5"] } })();
   }],
+  ["penthouse", ["Penthouse with terrace", "بنتهاوس مع تراس"], home(["Penthouse", "بنتهاوس"], [[
+    [["living", [0, 420, 760, 900]], ["dining", [760, 420, 1160, 900]], ["kitchen", [1160, 420, 1560, 900]], ["bedroom", [0, 0, 520, 420], ["Main bedroom", "غرفة النوم الرئيسية"]], ["dressing", [520, 0, 780, 420]], ["bath", [780, 0, 1060, 420]], ["kids", [1060, 0, 1560, 420]], ["balcony", [0, 900, 1560, 1240], ["Terrace", "التراس"]]],
+    [["double", 1360, 900], ["door", 440, 420], ["door", 520, 120, 80], ["door", 780, 330, 80], ["door", 1120, 420], ["passage", 760, 640, 220], ["passage", 1160, 640, 160], ["sliding", 380, 900, 320], ["glasswall", 960, 900, 300], ["window", 0, 200, 200], ["window", 0, 660, 220], ["window", 1310, 0, 200], ["highwindow", 920, 0], ["window", 1560, 660, 180]],
+  ]], { roof: "none", height: 320 })],
+  ["townhouse", ["Townhouse, two floors", "تاون هاوس من طابقين"], home(["Townhouse", "تاون هاوس"], [
+    [
+      [["living", [0, 500, 600, 980]], ["stairs", [0, 180, 300, 500]], ["bath", [0, 0, 300, 180]], ["kitchen", [300, 0, 600, 500]], ["garden", [0, 980, 600, 1380]]],
+      [["double", 140, 980], ["passage", 150, 500, 160], ["passage", 440, 500, 180], ["door", 300, 90, 80], ["glasswall", 420, 980, 260], ["window", 450, 0], ["highwindow", 130, 0], ["window", 0, 760, 200]],
+    ],
+    [
+      [["bedroom", [0, 540, 600, 980], ["Main bedroom", "غرفة النوم الرئيسية"]], ["hall", [[300, 180], [600, 180], [600, 540], [0, 540], [0, 500], [300, 500]], ["Upper hall", "الصالة العلوية"]], ["void", [0, 180, 300, 500]], ["bath", [0, 0, 240, 180]], ["kids", [240, 0, 600, 180]]],
+      [["door", 450, 540], ["door", 480, 180], ["glasswall", 300, 980, 320], ["window", 420, 0], ["highwindow", 120, 0], ["window", 600, 380], ["door", 240, 130, 80]],
+    ],
+  ], { ground: "paving", look: { outside: ["stone", "#D9CDB8"], roof: ["stone", "#B9B6B0"], frame: ["darkmetal", "#2E3033"] } })],
+  ["courtyard", ["Courtyard house", "بيت بفناء داخلي"], home(["Courtyard house", "بيت الفناء"], [[
+    [["majlis", [0, 900, 620, 1400]], ["hall", [620, 900, 940, 1400], ["Entrance", "المدخل"]], ["dining", [940, 900, 1500, 1400]], ["living", [0, 420, 420, 900]], ["garden", [420, 420, 1080, 900], ["Courtyard", "الفناء"]], ["kitchen", [1080, 420, 1500, 900]], ["bedroom", [0, 0, 500, 420]], ["bath", [500, 0, 760, 420]], ["bedroom", [760, 0, 1240, 420]], ["laundry", [1240, 0, 1500, 420]]],
+    [["double", 780, 1400, 180], ["double", 620, 1150], ["passage", 940, 1150, 200], ["double", 750, 900], ["sliding", 420, 660, 260], ["sliding", 1080, 660, 220], ["door", 200, 420], ["door", 500, 300, 80], ["door", 1000, 420], ["door", 1370, 420], ["door", 1300, 900], ["door", 200, 900], ["tallwindow", 160, 1400], ["tallwindow", 440, 1400], ["window", 1220, 1400, 220], ["window", 250, 0], ["window", 1000, 0], ["highwindow", 630, 0], ["window", 0, 660, 200]],
+  ]], { height: 340, ground: "sand", roof: "none", look: { outside: ["stone", "#E2D6C0"], roof: ["stone", "#B9B6B0"], frame: ["walnut", "#77543A"] } })],
+  ["beach", ["Beach house", "شاليه على البحر"], home(["Beach house", "شاليه"], [[
+    [["living", [0, 0, 620, 520]], ["kitchen", [620, 0, 960, 300]], ["bath", [620, 300, 960, 520]], ["bedroom", [960, 0, 1400, 520]], ["balcony", [0, 520, 1400, 820], ["Deck", "الشرفة"]], ["garden", [0, 820, 1400, 1560]]],
+    [["sliding", 310, 520, 360], ["passage", 620, 160, 140], ["door", 960, 420], ["door", 700, 520, 80], ["sliding", 1180, 520, 240], ["glasswall", 0, 260, 300], ["window", 790, 0, 140], ["window", 1180, 0, 200], ["highwindow", 860, 520]],
+  ]], { height: 320, ground: "sand", roof: "gable", look: { outside: ["white", "#F5F3EE"], roof: ["teak", "#A4703F"], frame: ["white", "#F3F2EE"] } })],
+  ["gym", ["Gym and prayer room", "صالة رياضية مع مصلى"], home(["Gym", "صالة رياضية"], [[
+    [["hall", [0, 0, 900, 700], ["Training floor", "صالة التدريب"]], ["waiting", [0, 700, 460, 1000]], ["prayer", [460, 700, 900, 1000]], ["bath", [900, 0, 1200, 340], ["Changing room", "غرفة تبديل"]], ["bath", [900, 340, 1200, 700], ["Showers", "الحمامات"]], ["store", [900, 700, 1200, 1000]]],
+    [["double", 230, 1000], ["passage", 230, 700, 200], ["door", 680, 700], ["door", 900, 170], ["door", 900, 520], ["door", 900, 850], ["glasswall", 250, 0, 360], ["glasswall", 650, 0, 360], ["window", 0, 350, 260], ["window", 680, 1000]],
+  ]], { roof: "none", height: 360 })],
+  ["supermarket", ["Supermarket", "سوبرماركت"], home(["Supermarket", "سوبرماركت"], [[
+    [["shop", [0, 0, 1000, 800]], ["store", [1000, 0, 1400, 420], ["Stock room", "المخزن"]], ["office", [1000, 420, 1400, 800]], ["parking", [0, 800, 1400, 1300]]],
+    [["sliding", 300, 800, 260], ["glasswall", 720, 800, 360], ["door", 1000, 220, 100], ["door", 1000, 620], ["window", 1400, 620], ["double", 1200, 0]],
+  ]], { roof: "flat", height: 380, ground: "paving", look: { outside: ["white", "#F4F4F4"], roof: ["stone", "#A9A6A0"], frame: ["paint", "#8A1538"] } })],
+  ["nursery", ["Nursery", "حضانة"], home(["Nursery", "حضانة"], [[
+    [["kids", [0, 0, 560, 480], ["Class 1", "فصل 1"]], ["kids", [560, 0, 1120, 480], ["Class 2", "فصل 2"]], ["hall", [0, 480, 1120, 620], ["Corridor", "الممر"]], ["waiting", [0, 620, 520, 960]], ["bath", [520, 620, 780, 960]], ["office", [780, 620, 1120, 960]], ["garden", [1120, 0, 1760, 960], ["Play area", "ساحة اللعب"]]],
+    [["double", 260, 960], ["passage", 260, 620, 180], ["door", 460, 480], ["door", 680, 480], ["door", 650, 620, 80], ["door", 940, 620], ["double", 1120, 550], ["window", 280, 0, 240], ["window", 840, 0, 240], ["window", 940, 960], ["highwindow", 650, 960]],
+  ]], { roof: "none", height: 320, ground: "grass" })],
+  ["warehouse", ["Warehouse with office", "مستودع مع مكتب"], home(["Warehouse", "مستودع"], [[
+    [["store", [0, 0, 1500, 1000], ["Warehouse", "المستودع"]], ["office", [1500, 0, 1900, 420]], ["waiting", [1500, 420, 1900, 760]], ["bath", [1500, 760, 1900, 1000]], ["parking", [0, 1000, 1900, 1500]]],
+    [["double", 400, 1000, 300], ["double", 1050, 1000, 300], ["door", 1500, 300], ["door", 1700, 420], ["door", 1560, 760, 80], ["double", 1900, 590], ["window", 1700, 0, 180], ["highwindow", 300, 0], ["highwindow", 900, 0], ["highwindow", 1700, 1000]],
+  ]], { roof: "gable", height: 500, ground: "paving", look: { outside: ["steel", "#CDD1D5"], roof: ["steel", "#A9B2B8"], frame: ["darkmetal", "#2E3033"] } })],
   ["empty", ["Empty: draw it yourself", "فارغ: ارسمه بنفسك"], () => ({ ...home(["My home", "منزلي"], [[[], []]])(), roof: "none" })],
 ];
 

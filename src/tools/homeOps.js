@@ -269,9 +269,11 @@ export const repeatThing = (thing, { columns = 1, rows = 1, lines = 1, gap = 0 }
 };
 /** The space things take, as simple boxes: for lining up and for standing on each other. */
 export const boxesOf = (things) => things.map((q) => ({ ...newPart("box", sizeOf(q), [q.x, q.y, q.z], { turn: q.turn }), id: q.id }));
+/** A place in the storey as a place among the parts of a piece of furniture. */
+export const placeIn = (thing, at) => spin([{ at: [at[0] - thing.x, at[1] - thing.y, at[2] - thing.z], turn: 0 }], -thing.turn, [0, 0])[0];
 /** The part under the finger: `at` is the place in the storey. */
 export const partAt = (thing, at) => {
-  const [local] = spin([{ at: [at[0] - thing.x, at[1] - thing.y, at[2] - thing.z], turn: 0 }], -thing.turn, [0, 0]);
+  const local = placeIn(thing, at);
   let best = null;
   for (const p of partsOf(thing)) {
     if (p.hidden) continue;

@@ -4,6 +4,7 @@
 /** Tool pages. Texts are [english, arabic] pairs; photoOf borrows a banner. */
 import { furniturePages } from "./furniturePages.js";
 import { businessGroup } from "./businessList.js";
+import { site } from "./site.js";
 
 export const toolPages = [
   {
@@ -36,7 +37,7 @@ export const toolPages = [
   {
     to: "/3d-model-maker-qatar",
     steps: [
-      ["Start from a whole room or choose from more than 300 products. Press play on one to see it in 3D; the one you choose takes the place of the last, or stands beside it if you like.", "ابدأ من غرفة كاملة أو اختر من أكثر من 300 منتج. اضغط زر التشغيل لمعاينة المنتج بعرض ثلاثي الأبعاد، ويحل ما تختاره محل السابق أو يوضع بجانبه."],
+      ["Start from a whole room or choose from more than 400 products. Press play on one to see it in 3D; the one you choose takes the place of the last, or stands beside it if you like.", "ابدأ من غرفة كاملة أو اختر من أكثر من 400 منتج. اضغط زر التشغيل لمعاينة المنتج بعرض ثلاثي الأبعاد، ويحل ما تختاره محل السابق أو يوضع بجانبه."],
       ["Drag to place, push or pull any side to size, add rows and columns, cut or merge parts, and add shelves, doors, handles, legs or your own shapes.", "اسحب لتحديد المكان، وادفع أو اسحب أي جانب لتغيير المقاس، وأضف الصفوف والأعمدة، وقسّم القطع أو ادمجها، وأضف رفوفاً وأبواباً ومقابض وأرجلاً أو أشكالك الخاصة."],
       ["Choose a colour style, materials and a background, then make a realistic picture. Below the design, choose how it moves and save your 3D video.", "اختر نمط الألوان والخامات والخلفية، ثم أنشئ صورة واقعية. وأسفل التصميم اختر طريقة الحركة واحفظ الفيديو."],
       ["Send the pictures, sizes and parts list to us on WhatsApp for a price.", "أرسل الصور والمقاسات وقائمة القطع إلينا على واتساب للحصول على السعر."],
@@ -54,7 +55,7 @@ export const toolPages = [
     steps: [
       ["Start from a ready room, flat, villa or building, or draw your own rooms on the plan.", "ابدأ من غرفة أو شقة أو فيلا أو مبنى جاهز، أو ارسم غرفك على المخطط."],
       ["Add doors, windows and furniture: beds, tables, chairs, cabinets, carpets, dressing tables, kitchens and more. Change every size, material and colour.", "أضف الأبواب والنوافذ والأثاث: الأسرّة والطاولات والكراسي والخزائن والسجاد والتسريحات والمطابخ وغيرها، وغيّر كل مقاس وخامة ولون."],
-      ["Split or merge rooms, change one wall at a time, and tap furniture twice to change, cut or copy a single part of it. Add walls, columns, stairs or your own shapes.", "قسّم الغرف أو ادمجها، وغيّر كل جدار وحده، واضغط على الأثاث مرتين لتغيير جزء منه أو قصّه أو نسخه. وأضف جدراناً وأعمدة وأدراجاً أو أشكالك الخاصة."],
+      ["Tap a room, door or window and use the buttons over the picture: split it, merge it, make it wider, copy it. Tap a cabinet and press “Columns and rows” to add, split, merge and drag its parts.", "اضغط على غرفة أو باب أو نافذة واستخدم الأزرار فوق الصورة للتقسيم والدمج والتوسيع والنسخ. واضغط على خزانة ثم «الأعمدة والصفوف» لإضافة أجزائها وتقسيمها ودمجها وسحبها."],
       ["See it in 3D, walk through the rooms, and save a 3D video.", "شاهده بعرض ثلاثي الأبعاد وتجوّل في الغرف واحفظ فيديو ثلاثي الأبعاد."],
       ["Save the plans as a PDF, or send the design to us on WhatsApp or email for a price.", "احفظ المخططات بصيغة PDF أو أرسل التصميم إلينا على واتساب أو بالبريد لمعرفة السعر."],
     ],
@@ -459,14 +460,14 @@ export const toolPages = [
   {
     to: "/qatar-map-places-visited",
     steps: [
-      ["Choose a type, such as shopping, mosques, historical or tourist places. Its colour fills the map by itself.", "اختر نوعاً مثل التسوق أو المساجد أو الأماكن التاريخية أو السياحية، فيمتلئ لونه على الخريطة تلقائياً."],
-      ["Zoom in and tap single places. Add your own photos, text and stickers, drag them where you like, and rub out what you do not want.", "كبّر الخريطة واضغط على الأماكن. أضف صورك ونصوصك وملصقاتك واسحبها حيث تريد، وامسح ما لا تريده بالممحاة."],
+      ["Choose a colour: I went, I am preparing, I plan to go, or one of your own. Then tap the places.", "اختر لوناً: ذهبت، أجهّز للذهاب، أخطط للذهاب، أو لوناً خاصاً بك، ثم اضغط على الأماكن."],
+      ["Give each place its own colour and trip photo, or fill the whole area with the photo. Add text, stickers and your own pins.", "امنح كل مكان لونه وصورة رحلتك، أو املأ المنطقة كلها بالصورة. وأضف نصوصاً وملصقات وأماكنك الخاصة."],
       ["Share the picture on Instagram, Facebook, TikTok or WhatsApp, or send a link that opens your map.", "شارك الصورة على إنستغرام أو فيسبوك أو تيك توك أو واتساب، أو أرسل رابطاً يفتح خريطتك."],
     ],
     photoOf: "/contact",
-    label: ["My Map of Qatar", "خريطتي في قطر"],
-    title: ["My Map of Qatar: Places Visited and To Visit", "خريطتي في قطر: أماكن زرتها وأريد زيارتها"],
-    description: ["Choose shopping, mosques, historical, tourist places or an area name, and the map of Qatar colours itself. Add photos, text and stickers, then share it. Free.", "اختر التسوق أو المساجد أو الأماكن التاريخية والسياحية أو اسم منطقة فتتلون خريطة قطر تلقائياً. أضف صوراً ونصوصاً وملصقات ثم شاركها. مجاناً."],
+    label: ["My Qatar Map", "خريطتي لقطر"],
+    title: ["My Qatar Map: Places Visited and To Visit", "خريطتي لقطر: أماكن زرتها وأريد زيارتها"],
+    description: ["Colour the places you visited in Qatar, each in its own colour and with its own trip photo. Add text and stickers, then share the picture. Free.", "لوّن الأماكن التي زرتها في قطر، لكل مكان لونه وصورة رحلتك. أضف نصوصاً وملصقات ثم شارك الصورة. مجاناً."],
   },
   {
     to: "/address-finder-qatar",
@@ -512,15 +513,15 @@ export const toolPages = [
       ["Tap the star to keep the ones you use, and send your list on WhatsApp.", "اضغط النجمة لحفظ ما تستخدمه وأرسل قائمتك عبر واتساب."],
     ],
     photoOf: "/government-services-qatar",
-    label: ["Forms and Links", "نماذج وروابط"],
-    title: ["Where to Find Forms in Qatar: Government and Banks", "أين تجد النماذج في قطر: الحكومة والبنوك"],
+    label: ["Qatar Official Forms", "النماذج الرسمية في قطر"],
+    title: ["Qatar Official Forms: Government and Banks", "النماذج الرسمية في قطر: الحكومة والبنوك"],
     description: ["Government, bank, electricity, health, labour and company forms in Qatar, in one list. Every link opens the official website.", "نماذج الحكومة والبنوك والكهرباء والصحة والعمل والشركات في قطر في قائمة واحدة، وكل رابط يفتح الموقع الرسمي."],
   },
   {
     to: "/free-help-qatar",
     photoOf: "/contact",
-    label: ["Free Help in Qatar", "خدمات مجانية في قطر"],
-    title: ["Free Help for Everyone in Qatar", "خدمات مجانية للجميع في قطر"],
+    label: site.helpName,
+    title: [`${site.helpName[0]}: Free Help for Everyone in Qatar`, `${site.helpName[1]}: خدمات مجانية للجميع`],
     description: ["Jobs, forms, addresses, important numbers, renewal reminders, currency, CVs and more. Free from Ehan Tech in Doha, with no sign-up.", "وظائف ونماذج وعناوين وأرقام مهمة وتذكير بالتجديد وعملات وسير ذاتية والمزيد. مجاناً من إيهان تيك في الدوحة ودون تسجيل."],
   },
   {
@@ -597,9 +598,9 @@ export const toolGroups = [
 /** The free help shown in the line under the header, on every page: [address, short name]. */
 export const quickHelp = [
   ["/jobs-careers-qatar", ["Jobs in Qatar", "وظائف في قطر"]],
-  ["/qatar-map-places-visited", ["My map", "خريطتي"]],
+  ["/qatar-map-places-visited", ["My Qatar Map", "خريطتي لقطر"]],
   ["/embassies-visas-qatar", ["Embassies and visas", "السفارات والتأشيرات"]],
-  ["/official-forms-links-qatar", ["Forms", "نماذج"]],
+  ["/official-forms-links-qatar", ["Qatar Official Forms", "النماذج الرسمية"]],
   ["/address-finder-qatar", ["Find an address", "ابحث عن عنوان"]],
   ["/important-numbers-qatar", ["Important numbers", "أرقام مهمة"]],
   ["/renewal-reminders-qatar", ["Renewal reminders", "تذكير التجديد"]],
