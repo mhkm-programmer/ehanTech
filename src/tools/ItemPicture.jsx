@@ -1,4 +1,4 @@
-import { itemPicture } from "../data/shop";
+import { itemPicture } from "../data/paths";
 
 /** The studio picture of a product of the shops. The words beside it say what it is. */
 const ItemPicture = ({ item }) => (

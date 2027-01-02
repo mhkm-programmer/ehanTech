@@ -1,7 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
 import { gallery } from "../../data/gallery";
 import { getPageMedia } from "../../data/media";
-import { getTrail, navGroups } from "../../data/navigation";
+import { navGroups } from "../../data/light";
+import { getTrail } from "../../data/trail";
 import { workPhotos } from "../../data/workPhotos";
 import { t } from "../../i18n";
 

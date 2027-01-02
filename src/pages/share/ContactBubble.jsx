@@ -44,7 +44,7 @@ const ContactBubble = () => {
       </nav>
 
       {/* Tablet and desktop */}
-      <div className="hidden md:flex fixed bottom-6 end-6 z-50 flex-col items-end gap-3">
+      <div className="contact-float hidden md:flex fixed bottom-6 end-6 z-50 flex-col items-end gap-3">
         {showTop && (
           <button
             type="button"
@@ -62,7 +62,7 @@ const ContactBubble = () => {
           onClick={openChat}
           className="ringing h-14 px-5 rounded-full bg-[#157A3C] text-white font-semibold shadow-lg flex items-center gap-2.5 hover:bg-[#11642F] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#157A3C]"
         >
-          <FaWhatsapp size={24} aria-hidden="true" /> {t(["Chat with us", "تحدث معنا"])}
+          <FaWhatsapp size={24} aria-hidden="true" /> <span>{t(["Chat with us", "تحدث معنا"])}</span>
         </button>
       </div>
 

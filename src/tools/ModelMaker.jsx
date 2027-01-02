@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo } from "react-icons/fa";
+import { FaCamera, FaClone, FaDoorOpen, FaDownload, FaExpand, FaExpandArrowsAlt, FaFolderOpen, FaImage, FaMinus, FaObjectGroup, FaPlus, FaRedo, FaSave, FaThLarge, FaTimes, FaTrash, FaUndo, FaVideo, FaWhatsapp } from "react-icons/fa";
 import { createModelStage, places } from "./modelStage";
 import { looks, MOST, boundsOfAll, copyParts, cutList, lookOf, newId, newPart, kinds, pushPull, readModel, snapBy, stretch, turnAll, wholeSize } from "./modelParts";
 import { partActions, tooMany } from "./partTools";
@@ -38,7 +38,7 @@ const ModelFilm = lazy(() => import("./ModelFilm"));
 const ModelPreview = lazy(() => import("./ModelPreview"));
 
 const views = [["corner", ["3D", "ثلاثي الأبعاد"], [0.75, 0.55, 1]], ["front", ["Front", "أمام"], [0, 0.02, 1]], ["side", ["Side", "جانب"], [1, 0.02, 0.01]], ["back", ["Back", "خلف"], [-0.6, 0.4, -1]], ["top", ["Top", "أعلى"], [0, 1, 0.01]]];
-const tabs = [["add", ["Products", "المنتجات"]], ["shape", ["Shapes", "الأشكال"]], ["edit", ["Change", "تعديل"]], ["layers", ["Layers", "الطبقات"]], ["show", ["Picture", "الصورة"]], ["order", ["Order", "الطلب"]]];
+const tabs = [["add", ["Products", "المنتجات"]], ["fit", ["Fittings", "الإكسسوارات"]], ["shape", ["Shapes", "الأشكال"]], ["edit", ["Change", "تعديل"]], ["layers", ["Layers", "الطبقات"]], ["show", ["Picture", "الصورة"]], ["order", ["Order", "الطلب"]]];
 const chip = (on) => `min-h-[44px] inline-flex items-center gap-2 px-3.5 rounded-md border text-sm font-semibold transition-colors ${on ? "bg-maroon border-maroon text-white" : "bg-white border-gray-300 text-gray-800 hover:border-maroon hover:text-maroon"}`;
 /** A product from the library: its parts merged, with its name on them. */
 const productOf = (parts, name, by) => copyParts(parts, by, name ? newId("g") : undefined).map((p) => (name ? { ...p, of: name } : p));
@@ -202,6 +202,16 @@ const ModelMaker = () => {
     look(views[0][2]);
   };
   /** Another product takes the place of the chosen one, or of the only one there is. */
+  /** A fitting. Handles and locks leave the board they are shown on and go to the front of the product. */
+  const fitOn = (made, name, item) => {
+    const on = free.length ? parts.filter((p) => free.some((q) => (q.group || q.id) === (p.group || p.id))) : parts;
+    if (!/^(handle|knob|lockset|smartlock)/.test(item?.key || "") || !on.length) { add(made, name); return; }
+    const piece = made.slice(1);
+    const [from, to] = [boundsOfAll(on), boundsOfAll(piece)];
+    const by = [(from[0][0] + from[1][0] - to[0][0] - to[1][0]) / 2, (from[0][1] + from[1][1] - to[0][1] - to[1][1]) / 2, from[1][2] - to[0][2]].map(round);
+    const next = productOf(piece, name, by);
+    if (insert(next)) setIds(next.map((p) => p.id));
+  };
   const pick = (made, name, item) => {
     // The whole design makes room, with everything that was added to it. "Only the chosen one" changes one of several.
     const old = beside === true || item?.kind ? [] : beside === "one" && free.length ? parts.filter((p) => free.some((q) => (q.group || q.id) === (p.group || p.id))) : parts;
@@ -565,9 +575,9 @@ const ModelMaker = () => {
     <>
     <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: nameAll() }} onOpen={designs.open} onNew={() => { begin(first()); setBeside(false); setTab("add"); }} onRemove={(id) => designs.remove(id, () => { const next = first(); fresh.current = next; screen(next); })} />
     <div ref={root} className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
-      <div className="contents lg:block lg:col-span-7 xl:col-span-8 lg:bg-limestone lg:p-5 min-w-0">
+      <div className="contents lg:block lg:col-span-7 xl:col-span-8 2xl:col-span-9 lg:bg-limestone lg:p-4 min-w-0">
         <div className="stay lg:sticky lg:top-24 min-w-0 bg-limestone p-2 sm:p-3 lg:p-0">
-          <div className="flex gap-2 mb-2 relative overflow-x-auto no-scrollbar lg:flex-wrap [&>*]:shrink-0">
+          <div className="tool-row mb-2">
             <button type="button" disabled={!seen.length || busy} onClick={openPreview} className={`${primaryButton} !px-3.5 text-sm`}><FaExpand size={13} aria-hidden="true" /> {t(["Preview", "معاينة"])}</button>
             <button type="button" aria-label={t(["Undo", "تراجع"])} disabled={!history.past.length} onClick={() => travel("undo")} className={small}><FaUndo size={13} aria-hidden="true" /></button>
             <button type="button" aria-label={t(["Redo", "إعادة"])} disabled={!history.future.length} onClick={() => travel("redo")} className={small}><FaRedo size={13} aria-hidden="true" /></button>
@@ -576,6 +586,7 @@ const ModelMaker = () => {
             {picked.length > 1 && <button type="button" onClick={merge} className={small}>{t(["Merge", "دمج"])}</button>}
             <button type="button" aria-pressed={several} onClick={() => setSeveral(!several)} className={chip(several)}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Choose several", "اختيار عدة قطع"])}</button>
             <ToolRow tool={tool} onTool={(key) => (key === "parts" ? rowsAndColumns() : setTool(key))} />
+            <button type="button" disabled={!seen.length} onClick={() => setTab("order")} className="inline-flex items-center rounded-md border bg-[#157A3C] text-white font-semibold hover:bg-[#11642F] lg:ms-auto"><FaWhatsapp size={17} aria-hidden="true" /> {t(["Get the price", "اعرف السعر"])}</button>
           </div>
           {tool === "paint" && <PaintRow paint={paint} onPaint={setPaint} />}
           {inside && <PartBar parts={family} part={chosen.length === 1 ? chosen[0] : null} rest={rest} onRest={setRest} onPart={(id) => { setIds([id]); setTab("edit"); }} onWhole={() => setIds(family.map((p) => p.id))} />}
@@ -591,7 +602,7 @@ const ModelMaker = () => {
               onPointerUp={onUp}
               onPointerCancel={onUp}
               onKeyDown={onKey}
-              className={`w-full h-[38dvh] lg:h-[62vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${{ lift: "cursor-ns-resize", open: "cursor-pointer", rect: "cursor-crosshair", circle: "cursor-crosshair", line: "cursor-crosshair", tape: "cursor-crosshair", paint: "cursor-pointer", erase: "cursor-pointer" }[tool] || "cursor-grab"}`}
+              className={`w-full stage-area h-[42dvh] lg:h-[60vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${{ lift: "cursor-ns-resize", open: "cursor-pointer", rect: "cursor-crosshair", circle: "cursor-crosshair", line: "cursor-crosshair", tape: "cursor-crosshair", paint: "cursor-pointer", erase: "cursor-pointer" }[tool] || "cursor-grab"}`}
             />
             {!seen.length && <p className="absolute inset-0 grid place-items-center text-gray-700 pointer-events-none">{parts.length ? t(["Everything is hidden. Show it again in Layers.", "كل العناصر مخفية. أظهرها من الطبقات."]) : t(["Choose a product to begin.", "اختر منتجاً للبدء."])}</p>}
           </div>
@@ -620,9 +631,9 @@ const ModelMaker = () => {
         {narrow && bar && <div className="bg-limestone px-2 pb-2">{bar}</div>}
       </div>
 
-      <div className="lg:col-span-5 xl:col-span-4 min-w-0 lg:border-s border-gray-200">
+      <div className="lg:col-span-5 xl:col-span-4 2xl:col-span-3 min-w-0 lg:border-s border-gray-200">
         <div className="flex border-b border-gray-200 relative overflow-x-auto no-scrollbar">
-          {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`flex-1 shrink-0 min-h-[48px] px-3 text-sm font-semibold whitespace-nowrap border-b-2 ${tab === key ? "border-maroon text-maroon" : "border-transparent text-gray-700 hover:text-maroon"}`}>{t(label)}</button>)}
+          {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`flex-1 shrink-0 min-h-[48px] px-2 text-[13px] font-semibold whitespace-nowrap border-b-2 ${tab === key ? "border-maroon text-maroon" : "border-transparent text-gray-700 hover:text-maroon"}`}>{t(label)}</button>)}
         </div>
         {problem && <p role="alert" className="mx-4 sm:mx-5 mt-4 text-red-700">{t(problem)}</p>}
 
@@ -639,6 +650,16 @@ const ModelMaker = () => {
               <div className="my-3 flex flex-wrap gap-1.5">{kinds.map(([key, name]) => <button key={key} type="button" onClick={() => addPart(key)} className={`${small} !min-h-[38px]`}>{t(name)}</button>)}</div>
             </details>
             <ProductShelf onPick={pick} />
+          </div>
+        )}
+
+        {tab === "fit" && (
+          <div className="p-4 sm:p-5 flex flex-col gap-3">
+            <div>
+              <h3 className="font-bold text-ink">{t(["Add handles, sinks, lights and more", "أضف مقابض وأحواضاً وإضاءة وغيرها"])}</h3>
+              <p className="mt-1 text-sm text-gray-700">{t(["Handles and locks go on the front of the chosen product. Everything else stands beside it. Drag it into place and change its size and colour.", "توضع المقابض والأقفال على واجهة المنتج المحدد، وتوضع القطع الأخرى بجانبه. اسحبها إلى مكانها وغيّر مقاسها ولونها."])}</p>
+            </div>
+            <ProductShelf key="fit" start="fit" onPick={fitOn} />
           </div>
         )}
 

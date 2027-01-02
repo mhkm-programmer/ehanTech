@@ -5,9 +5,10 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import NextSteps from "./NextSteps";
 import ServiceLine from "./ServiceLine";
+import StudioPage, { isStudio } from "./StudioPage";
 import ToolList from "../reusable/ToolList";
 import { getToolPage } from "../../data/tools";
-import { normalizePath } from "../../data/seo";
+import { normalizePath } from "../../data/paths";
 import { calculators } from "../../tools/calculators";
 import { SelectField } from "../../tools/ui";
 import { t } from "../../i18n";
@@ -140,16 +141,32 @@ const ToolPage = () => {
   const page = getToolPage(path);
   const Tool = content[path];
 
+  // A link to another ready design opens it clean, also when this tool is open already.
+  const tool = <Tool key={/[?&](design|home|product)=/.test(search) ? key : path} />;
+  if (isStudio(path)) return (
+    <>
+      <PageTitle />
+      <StudioPage key={path} page={page}>{tool}</StudioPage>
+      <NextSteps tool={page} />
+    </>
+  );
+  // These pages have their own top, with the search in it.
+  if (path === "/jobs-careers-qatar" || path === "/embassies-visas-qatar") return (
+    <>
+      <PageTitle />
+      {tool}
+      <NextSteps tool={page} />
+    </>
+  );
   return (
     <>
       <PageTitle />
       <PageHero slim title={page.title} subtitle={page.description} />
-      {path !== "/jobs-careers-qatar" && <ServiceLine tool={page} />}
+      <ServiceLine tool={page} />
       <section className="py-6 md:py-14">
         <h2 className="sr-only">{t(page.label)}</h2>
         <div data-still className="max-w-7xl mx-auto px-5 sm:px-8">
-          {/* A link to another ready design opens it clean, also when this tool is open already. */}
-          <Tool key={/[?&](design|home|product)=/.test(search) ? key : path} />
+          {tool}
         </div>
       </section>
       <NextSteps tool={page} />

@@ -289,6 +289,7 @@ Khatib and Alami|خطيب وعلمي|khatibalami.com|https://careers.khatibalami
 Dar Al Handasah|دار الهندسة|dar.com|https://www.dar.com/careers
 Arab Engineering Bureau|المكتب العربي للشؤون الهندسية
 CEG International|سي إي جي إنترناشونال
+Al Shirawi Qatar||alshirawi.com
 AECOM||aecom.com|https://aecom.jobs/
 Jacobs||jacobs.com|https://careers.jacobs.com/
 Parsons||parsons.com|https://jobs.parsons.com/

@@ -1,4 +1,4 @@
-import { fullTitle, getSeo, normalizePath } from "../data/seo";
+import { fullTitle, normalizePath } from "../data/paths";
 
 /**
  * Language support. Arabic lives under /ar (for example /ar/contact), so each
@@ -30,9 +30,8 @@ export async function loadLanguage() {
 export const t = (text) =>
   Array.isArray(text) ? text[isArabic ? 1 : 0] : ar?.words[text] ?? text;
 
-/** Title and description of a route in the current language. */
-export const getLocalSeo = (pathname) =>
-  (isArabic && ar?.getArabicSeo(normalizePath(pathname))) || getSeo(pathname);
+/** Arabic title and description of a route, or null. See localSeo.js for both languages. */
+export const arabicSeo = (pathname) => (isArabic && ar?.getArabicSeo(normalizePath(pathname))) || null;
 
 /** Browser-tab title with the brand name added. */
 export const getFullTitle = (title) =>

@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { quickHelp } from "../../data/tools";
+import { quickHelp } from "../../data/light";
 import { site } from "../../data/site";
 import LinkPicture from "../reusable/LinkPicture";
 import { t } from "../../i18n";

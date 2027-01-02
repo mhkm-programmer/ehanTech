@@ -13,6 +13,7 @@
 // Prices: put them in src/data/rates.js as "shop:<id>": [price, "pc"]. An item without
 // one says "Price on WhatsApp".
 
+import { itemPicture } from "./paths.js";
 import { furniturePages } from "./furniturePages.js";
 import { businessGroup } from "./businessList.js";
 import * as real from "./realModels.js";
@@ -477,7 +478,7 @@ export const shops = {
 };
 
 /** The picture of a product, 640 by 640. */
-export const itemPicture = (id) => `/photos/real/${id}.webp`;
+export { itemPicture };
 
 // Which shop each page shows. A page can show more than one.
 export const pageShops = {

@@ -5,7 +5,7 @@ import PageHero from "../reusable/PageHero";
 import ContactCta from "../reusable/ContactCta";
 import { legalDate, policyText } from "../../data/legal";
 import { policies } from "../../data/policies";
-import { normalizePath } from "../../data/seo";
+import { normalizePath } from "../../data/paths";
 import { plainButton } from "../../tools/ui";
 import { lang, t } from "../../i18n";
 

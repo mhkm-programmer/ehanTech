@@ -63,10 +63,10 @@ VN|||||25.36033,51.50186|https://evisa.gov.vn/
 JP||||||https://www.evisa.mofa.go.jp/
 KR||||||https://www.visa.go.kr/
 GR||||||https://www.mfa.gr/en/
-ES||||||https://www.exteriores.gob.es/
-HU||||||https://visa.vfsglobal.com/one-pager/hungary/qatar/english/
+ES|Zone 66, Wadi Umm Sarma (Street 563), Villa 9, P.O. Box 24616|+974 4429 0555||https://www.exteriores.gob.es/Embajadas/doha/en/||https://qatar.blsspainvisa.com/
+HU||||https://doha.mfa.gov.hu/||https://visa.vfsglobal.com/qat/en/hun/
 AT||||||https://visa.vfsglobal.com/one-pager/germany/qatar/english/
-FI||||||https://visa.vfsglobal.com/one-pager/germany/qatar/english/
+FI||||||https://visa.vfsglobal.com/one-pager/finland/qatar/english/
 SE||||||https://www.migrationsverket.se/
 AZ||||||https://evisa.gov.az/
 AM||||||https://evisa.mfa.am/
@@ -84,13 +84,34 @@ AE||||||https://icp.gov.ae/`;
 const more = "AF AL AO AR BY BJ BN BG BF BI CF TD CO CD CR HR CU CY CZ DO EC SV ER SZ GM GT GW GY HT HN CI LR LY MW ML MT MR MX MD MZ NE PA RO SN RS SL SO SS TG TM VE YE ZM".split(" ");
 
 const [english, arabic] = ["en", "ar"].map((l) => new Intl.DisplayNames([l], { type: "region" }));
+const shortNames = { PS: ["Palestine", "فلسطين"], CD: ["DR Congo", "الكونغو الديمقراطية"] };
 export const embassies = [...lines.trim().split("\n"), ...more].map((line) => {
   const [code, address = "", phone = "", email = "", web = "", at = "", visa = ""] = line.split("|");
-  return { code, names: [english.of(code), arabic.of(code)], address, phone, email, web, at, visa, page: `https://mofa.gov.qa/en/qatar-and-the-world?country=${code.toLowerCase()}` };
+  return { code, names: shortNames[code] || [english.of(code), arabic.of(code)], address, phone, email, web, at, visa, page: `https://mofa.gov.qa/en/qatar-and-the-world?country=${code.toLowerCase()}` };
 });
+
+/* Countries without an embassy in Doha that we know of, and who takes the visa application here. */
+const away = { DK: "https://visa.vfsglobal.com/qat/en/hun/", LV: "https://visa.vfsglobal.com/qat/en/hun/", SI: "https://visa.vfsglobal.com/one-pager/germany/qatar/english/", SK: "https://visa.vfsglobal.com/one-pager/netherlands/qatar/english/", NO: "https://visa.vfsglobal.com/one-pager/norway/qatar/english/", IE: "https://www.irishimmigration.ie/", NZ: "https://www.immigration.govt.nz/" };
+export const countries = [...embassies, ...Object.entries(away).map(([code, visa]) => ({ code, names: [english.of(code), arabic.of(code)], away: true, address: "", phone: "", email: "", web: "", at: "", visa }))];
 
 /** Countries one Schengen visa covers, so that the papers below fit. */
 export const schengen = "AT BE BG HR CZ DK EE FI FR DE GR HU IS IT LV LI LT LU MT NL NO PL PT RO SK SI ES SE CH".split(" ");
+
+/** Parts of the world, for the filters. A country that is in none of them belongs to Africa. */
+export const regions = [
+  ["arab", ["Arab countries", "الدول العربية"], "AE BH DJ DZ EG IQ JO KW LB LY MA MR OM PS SA SD SO SY TN YE"],
+  ["asia", ["Asia", "آسيا"], "AF AM AZ BD BN CN GE ID IN IR JP KG KR KZ LK MV MY NP PH PK SG TH TJ TM TR UZ VN"],
+  ["europe", ["Europe", "أوروبا"], `${schengen.join(" ")} AL BA BY CY GB IE MD MK RS RU UA XK`],
+  ["africa", ["Africa", "أفريقيا"], ""],
+  ["america", ["America, Australia and New Zealand", "أمريكا وأستراليا ونيوزيلندا"], "AR AU BR CA CO CR CU DO EC GT GY HN HT MX NZ PA PE PY SV US UY VE"],
+].map(([key, label, codes]) => ({ key, label, codes: codes.split(" ") }));
+export const regionOf = (code) => (regions.find((r) => r.codes.includes(code)) || regions[3]).key;
+
+/** Other names people type: [words, country codes]. */
+export const otherNames = [
+  ["usa america united states امريكا أمريكا", ["US"]], ["uk england britain london scotland بريطانيا انجلترا إنجلترا لندن", ["GB"]], ["uae dubai emirates abu dhabi دبي ابوظبي أبوظبي", ["AE"]], ["turkey istanbul اسطنبول إسطنبول", ["TR"]],
+  ["ksa riyadh jeddah umrah عمرة الرياض جدة", ["SA"]], ["holland هولندا", ["NL"]], ["korea كوريا", ["KR"]], ["czech republic", ["CZ"]], ["ivory coast", ["CI"]], ["burma", []], ["schengen europe شنغن أوروبا اوروبا", schengen],
+];
 
 /** What people living in Qatar usually need. The embassy's own list decides. */
 export const visaPapers = [

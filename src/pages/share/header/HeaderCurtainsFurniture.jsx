@@ -5,9 +5,8 @@ import {
   FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaClock,
   FaWhatsapp, FaArrowRight, FaChevronLeft, FaChevronRight,
 } from "react-icons/fa";
-import { companyLinks, designLinks, mainServices, navGroups } from "../../../data/navigation";
-import { getToolPage, helpGroups, quickHelp } from "../../../data/tools";
-import { productLinks } from "../../../data/products";
+import { companyLinks, designLinks, helpGroups, mainServices, navGroups, quickHelp } from "../../../data/light";
+import { toolAt } from "../../../data/trail";
 import { site } from "../../../data/site";
 import { isArabic, pathIn, t } from "../../../i18n";
 import Phone from "../../reusable/Phone";
@@ -59,13 +58,13 @@ const LanguageSwitch = () => {
 // it on the right: { label, parts: [{ label, to, items, heading, more }] }.
 const services = navGroups.filter((g) => g.label !== "Shops");
 const shops = navGroups.find((g) => g.label === "Shops");
-const toolLink = (to) => { const p = getToolPage(to); return { label: p.label, to: p.to, text: p.description }; };
+const toolLink = (to) => { const p = toolAt(to); return { label: p.label, to: p.to, text: p.description }; };
 const design = ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"];
 
 const menus = [
   { label: ["Services", "الخدمات"], all: { label: ["All services", "كل الخدمات"], to: "/service" }, parts: services.flatMap((g) => g.divisions.map((d, i) => ({ ...d, heading: i ? null : g.label }))) },
   // A product opens the order form of its shop with it chosen.
-  { label: ["Shops", "المحلات"], parts: shops.divisions.flatMap((d) => d.items.map((page, i) => ({ ...page, heading: i ? null : d.label, items: productLinks(page.to), order: `${page.to}#order` }))) },
+  { label: ["Shops", "المحلات"], parts: shops.divisions.flatMap((d) => d.items.map((page, i) => ({ ...page, heading: i ? null : d.label, items: [], order: `${page.to}#order` }))) },
   {
     label: ["Design in 3D", "صمّم بأبعاد ثلاثية"], all: { label: ["All 3D designs", "كل التصاميم ثلاثية الأبعاد"], to: "/designs" },
     parts: [
@@ -76,6 +75,10 @@ const menus = [
   { label: site.helpName, all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" }, parts: helpGroups.map((g) => ({ label: g.label, tiles: g.tools.map(toolLink) })) },
   { label: "Company", links: [...companyLinks.filter((l) => l.to !== "/designs" && l.to !== "/service"), { label: "Contact Us", to: "/contact" }] },
 ];
+
+// The products come when a menu is opened for the first time.
+let products = null;
+const loadProducts = () => (products ||= import("../../../data/shopMenu").then(({ shopMenu }) => menus[1].parts.forEach((p) => { p.items = shopMenu[p.to] || []; }), () => { products = null; }));
 
 /* ─────────────────────── Desktop menu ─────────────────────── */
 const askAbout = (name) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t([`Hello Ehan Tech, I would like a quote for ${name}.`, `مرحباً إيهان تيك، أرغب في عرض سعر بخصوص: ${name}`]))}`;
@@ -166,6 +169,8 @@ const HeaderCurtainsFurniture = () => {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  const [, setProductsHere] = useState(false);
+  useEffect(() => { if (openMenu || drawerOpen) loadProducts().then(() => setProductsHere(true)); }, [openMenu, drawerOpen]);
   useEffect(() => { drawerList.current?.scrollTo(0, 0); }, [phone]);
   useEffect(() => { if (!drawerOpen) setPhone([]); }, [drawerOpen]);
 
@@ -207,7 +212,7 @@ const HeaderCurtainsFurniture = () => {
   const hoverClose = () => { closeTimer.current = setTimeout(() => setOpenMenu(null), 150); };
 
   const here = (to) => to?.split(/[?#]/)[0] === pathname;
-  const isActive = (m) => (m.links ? m.links.some((l) => l.to !== "/designs" && here(l.to)) : m.parts.some((d) => here(d.to) || (d.items || d.tiles).some((i) => here(i.to))));
+  const isActive = (m) => (m === menus[1] && /^\/(make|shop)\//.test(pathname)) || (m.links ? m.links.some((l) => l.to !== "/designs" && here(l.to)) : m.parts.some((d) => here(d.to) || (d.items || d.tiles).some((i) => here(i.to))));
   const nameOf = (m) => (Array.isArray(m.label) ? m.label[0] : m.label);
   const [openPhone, part] = [menus[phone[0]], menus[phone[0]]?.parts?.[phone[1]]];
 

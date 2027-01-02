@@ -2,18 +2,14 @@
 // All photos are free-licence Unsplash images (https://unsplash.com/license).
 // Swap any entry for a real project photo when one is available.
 
-import { getArticleByPath } from "./articles.js";
-import { getPortfolioPage } from "./portfolio.js";
 import { site } from "./site.js";
-import { getFurniturePage } from "./furniturePages.js";
-import { getBusinessPage } from "./businessList.js";
-import { getToolPage } from "./tools.js";
+import { borrowed, ownPictures, toolMenu } from "./light.js";
 
 const u = (id, w = 1920) =>
   `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${w}&q=75`;
 
 /** A card in public/og, made for each tool and the home page. A new tool needs one, 1200 by 630. */
-const card = (path) => (path === "/" ? `${site.url}/og/home.jpg` : getToolPage(path) ? `${site.url}/og/${path.slice(1)}.jpg` : null);
+const card = (path) => (path === "/" ? `${site.url}/og/home.jpg` : toolMenu.some((p) => p.to === path) ? `${site.url}/og/${path.slice(1)}.jpg` : null);
 
 /** The banner photo in several widths, so a phone does not download the desktop one. */
 export const bannerSizes = "(min-width: 768px) 56vw, 100vw";
@@ -136,15 +132,12 @@ const photos = {
 };
 
 /** Banners made from our own 3D designs, in public/photos/pages: 1600 by 900 and a small one, 800 by 600. */
-const ours = (f) => { const at = `/photos/pages/${f.picture}`; return { image: `${at}.webp`, srcSet: `${at}-s.webp 800w, ${at}.webp 1600w`, thumb: `${at}-s.webp`, share: `${site.url}${at}.jpg`, alt: `${f.label[0]} by Ehan Tech Qatar, 3D design`, altAr: `${f.label[1]} من إيهان تيك قطر، تصميم ثلاثي الأبعاد` }; };
+const ours = ([picture, label, business]) => { const at = `/photos/pages/${picture}`; return { image: `${at}.webp`, srcSet: `${at}-s.webp 800w, ${at}.webp 1600w`, thumb: `${at}-s.webp`, share: `${site.url}${at}.jpg`, alt: business ? `${label[0]}, Ehan Tech Qatar` : `${label[0]} by Ehan Tech Qatar, 3D design`, altAr: business ? `${label[1]}، إيهان تيك قطر` : `${label[1]} من إيهان تيك قطر، تصميم ثلاثي الأبعاد` }; };
 
 export function getPageMedia(pathname) {
   const key = pathname.replace(/\/+$/, "") || "/";
-  const own = getFurniturePage(key);
-  if (own) return ours(own);
-  const business = getBusinessPage(key);
-  if (business) return { ...ours(business), alt: `${business.label[0]}, Ehan Tech Qatar`, altAr: `${business.label[1]}، إيهان تيك قطر` };
-  const entry = photos[key] || photos[(getArticleByPath(key) || getToolPage(key) || getPortfolioPage(key))?.photoOf] || photos["/"];
+  if (ownPictures[key]) return ours(ownPictures[key]);
+  const entry = photos[key] || photos[borrowed[key]] || photos["/"];
   return {
     image: u(entry[0]),
     srcSet: srcSet(entry[0]),

@@ -3,7 +3,7 @@
 // shop page as "/page?item=product". Say only what we really offer: no prices here.
 import { pageShops, shops } from "./shop.js";
 import { getMakePage } from "./makePages.js";
-import { getTrail } from "./navigation.js";
+import { getTrail } from "./trail.js";
 
 const print = (id) => `/printing-services-qatar?item=${id}`;
 const photo = (id) => `/photo-studio-qatar?item=${id}`;

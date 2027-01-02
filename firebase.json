@@ -40,7 +40,7 @@
         "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }]
       },
       {
-        "source": "/@(logo|favicon|favicon-96|apple-touch-icon|logo-192|logo-512|maskable-192|maskable-512|mstile-150|safari-pinned-tab).@(svg|png|ico)",
+        "source": "/@(logo|favicon|favicon-96|apple-touch-icon|logo-192|logo-512|maskable-192|maskable-512|flags|mstile-150|safari-pinned-tab).@(svg|png|ico)",
         "headers": [
           {
             "key": "Cache-Control",
@@ -54,6 +54,10 @@
           { "key": "X-Content-Type-Options", "value": "nosniff" },
           { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
         ]
+      },
+      {
+        "source": "/jobs-now.json",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }]
       },
       {
         "source": "/feed.xml",

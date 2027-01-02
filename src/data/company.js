@@ -1,4 +1,4 @@
-import { navGroups } from "./navigation.js";
+import { navGroups } from "./light.js";
 import { site } from "./site.js";
 
 // Company facts shared by Home, About and the Arabic service pages.
@@ -6,7 +6,7 @@ import { site } from "./site.js";
 const divisions = navGroups.flatMap((g) => g.divisions);
 
 export const figures = [
-  { value: site.founded.slice(0, 4), label: ["registered in Doha, 23 February", "سنة التسجيل في الدوحة، 23 فبراير"] },
+  { value: site.founded.slice(0, 4), from: 1990, label: ["registered in Doha, 23 February", "سنة التسجيل في الدوحة، 23 فبراير"] },
   { value: String(divisions.length), label: ["divisions in one company", "قسماً في شركة واحدة"] },
   { value: String(divisions.reduce((n, d) => n + d.items.length, 0)), label: ["services across Qatar", "خدمة في أنحاء قطر"] },
 ];

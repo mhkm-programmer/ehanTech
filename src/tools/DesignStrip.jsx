@@ -10,19 +10,20 @@ import { t } from "../i18n";
 const DesignStrip = ({ designs, active, fresh, onOpen, onNew, onRemove, newLabel = ["New design", "تصميم جديد"], title = ["My designs", "تصاميمي"], note = ["Saved by itself. Tap one to open it.", "تُحفظ تلقائياً. اضغط على تصميم لفتحه."] }) => {
   const shown = designs.some((d) => d.id === active) || !fresh ? designs : [...designs, { id: active, title: fresh.title, picture: fresh.picture }];
   return (
-    <section aria-label={t(title)} data-designs className="mb-3 rounded-md border border-gray-200 bg-limestone px-3 py-2.5">
-      <p className="mb-2 flex flex-wrap items-baseline gap-x-3"><strong className="text-ink">{t(title)}{designs.length > 0 && ` (${designs.length})`}</strong>{designs.length > 0 && <span className="text-sm text-gray-700">{t(note)}</span>}</p>
-      <ul className="flex gap-2 relative overflow-x-auto no-scrollbar py-1">
-        <li className="shrink-0"><button type="button" onClick={onNew} className={`w-[5.5rem] h-[6.1rem] rounded-md border-2 border-dashed border-maroon bg-white text-maroon text-xs font-semibold leading-snug flex flex-col items-center justify-center gap-1.5 px-1 hover:bg-maroon hover:text-white ${classes.focus}`}><FaPlus size={16} aria-hidden="true" /> {t(newLabel)}</button></li>
+    <section aria-label={t(title)} data-designs className="mb-3 rounded-md border border-gray-200 bg-white px-2 py-1.5 flex items-center gap-2 sm:gap-3">
+      <p className="hidden md:block shrink-0 ps-1.5 pe-1 leading-tight"><strong className="block text-sm text-ink">{t(title)}{designs.length > 0 && ` (${designs.length})`}</strong><span className="text-xs text-gray-600">{t(note)}</span></p>
+      <button type="button" onClick={onNew} className={`shrink-0 h-12 px-3 inline-flex items-center gap-2 rounded-md border-2 border-dashed border-maroon text-maroon text-sm font-semibold hover:bg-maroon hover:text-white ${classes.focus}`}><FaPlus size={13} aria-hidden="true" /> {t(newLabel)}</button>
+      <ul className="min-w-0 flex-1 flex gap-2 relative overflow-x-auto no-scrollbar py-0.5">
         {[...shown].reverse().map((d) => {
           const on = d.id === active;
+          const kept = designs.some((q) => q.id === d.id);
           return (
-            <li key={d.id} className="relative shrink-0">
-              <button type="button" aria-pressed={on} onClick={() => onOpen(d.id)} className={`w-[5.5rem] h-[6.1rem] overflow-hidden rounded-md border-2 bg-white text-start ${classes.focus} ${on ? "border-maroon" : "border-gray-300 hover:border-maroon"}`}>
-                <span className="grid place-items-center h-[3.6rem] bg-white text-gray-400">{d.picture ? <img src={d.picture} alt="" className="w-full h-[3.6rem] object-contain" /> : <FaPen size={18} aria-hidden="true" />}</span>
-                <span className={`block px-1.5 pt-0.5 text-xs font-semibold leading-tight line-clamp-2 ${on ? "text-maroon" : "text-ink"}`}>{on && <FaCheck size={9} aria-hidden="true" className="inline me-1" />}{t(d.title)}</span>
+            <li key={d.id} className={`relative shrink-0 flex items-center rounded-md border-2 bg-white ${on ? "border-maroon" : "border-gray-200 hover:border-maroon"}`}>
+              <button type="button" aria-pressed={on} onClick={() => onOpen(d.id)} className={`h-11 ps-1 pe-2 flex items-center gap-2 text-start ${classes.focus}`}>
+                <span className="w-12 h-10 grid place-items-center text-gray-400">{d.picture ? <img src={d.picture} alt="" className="w-12 h-10 object-contain" /> : <FaPen size={14} aria-hidden="true" />}</span>
+                <span className={`block max-w-[8.5rem] text-[13px] font-semibold leading-tight line-clamp-2 ${on ? "text-maroon" : "text-ink"}`}>{on && <FaCheck size={9} aria-hidden="true" className="inline me-1" />}{t(d.title)}</span>
               </button>
-              {designs.some((q) => q.id === d.id) && <button type="button" aria-label={t([`Delete ${d.title[0]}`, `حذف ${d.title[1]}`])} onClick={() => onRemove(d.id)} className={`absolute top-0.5 end-0.5 w-8 h-8 grid place-items-start justify-items-end p-1 ${classes.focus}`}><span className="w-5 h-5 grid place-items-center rounded-full bg-ink/75 text-white"><FaTimes size={10} aria-hidden="true" /></span></button>}
+              {kept && <button type="button" aria-label={t([`Delete ${d.title[0]}`, `حذف ${d.title[1]}`])} onClick={() => onRemove(d.id)} className={`w-8 h-11 grid place-items-center text-gray-500 hover:text-maroon ${classes.focus}`}><FaTimes size={11} aria-hidden="true" /></button>}
             </li>
           );
         })}

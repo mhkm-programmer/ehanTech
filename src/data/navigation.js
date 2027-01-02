@@ -221,6 +221,7 @@ export const designLinks = [
   ["sets", "Whole rooms and shops", "غرف ومحلات كاملة"], ["runs", "L and U shape kitchens", "مطابخ L وU"], ["homes", "Flats, villas and plans", "شقق وفلل ومخططات"], ["living", "Living room and majlis", "المعيشة والمجلس"],
   ["bedroom", "Bedroom", "غرفة النوم"], ["kitchen", "Kitchen and dining", "المطبخ والطعام"], ["bath", "Bathroom", "الحمام"], ["office", "Office and school", "المكتب والمدرسة"], ["kids", "Children", "الأطفال"],
   ["doors", "Doors, windows and gates", "الأبواب والنوافذ"], ["building", "Stairs and building", "السلالم والبناء"], ["outdoor", "Garden, tents and shades", "الحديقة والخيام"], ["shop", "Shop and restaurant", "المحل والمطعم"],
+  ["chef", "Restaurant kitchen", "مطبخ المطعم"], ["care", "Prayer room, clinic and gym", "المصلى والعيادة والنادي"], ["fit", "Handles, sinks and lights", "المقابض والأحواض والإضاءة"],
   ["signs", "Signs and events", "اللافتات والفعاليات"], ["gifts", "Printing and gifts", "الطباعة والهدايا"], ["digital", "Phones and electronics", "الإلكترونيات"],
 ].map(([key, en, ar]) => ({ label: [en, ar], to: `/designs?group=${key}` }));
 
@@ -255,26 +256,6 @@ export const areasServed = [
   "Doha", "Lusail", "Al Rayyan", "Al Wakrah", "The Pearl", "West Bay",
   "Al Sadd", "Umm Salal", "Al Khor", "Mesaieed", "Al Daayen", "Industrial Area",
 ];
-
-/**
- * Where a route sits in the menus, as breadcrumb steps after Home:
- * division pages give [division], item pages give [division, item].
- */
-export function getTrail(pathname) {
-  const path = pathname.replace(/\/+$/, "") || "/";
-  if (path === "/") return [];
-  for (const group of navGroups) {
-    for (const div of group.divisions) {
-      if (div.to === path) return [{ label: div.label, to: div.to }];
-      const item = div.items.find((i) => i.to === path);
-      if (item) return [{ label: div.label, to: div.to }, { label: item.label, to: item.to }];
-    }
-  }
-  const work = allPortfolio.find((p) => portfolioPath(p) === path);
-  if (work) return [{ label: "Portfolio", to: "/portfolio" }, { label: work.title, to: path }];
-  const company = [...toolLinks, ...companyLinks, { label: "Contact Us", to: "/contact" }].find((l) => l.to === path);
-  return company ? [{ label: company.label, to: company.to }] : [];
-}
 
 /** The services people order most, with a short name: Home, the phone menu and the line under the phone header. */
 export const mainServices = [

@@ -3,9 +3,9 @@ import { FaCheck } from "react-icons/fa";
 import PageHero from "./PageHero";
 import PageTitle from "./PageTitle";
 import ProcessSteps from "./ProcessSteps";
-import { navGroups } from "../../data/navigation";
+import { navGroups } from "../../data/light";
+import { normalizePath } from "../../data/paths";
 import { getPageMedia } from "../../data/media";
-import { normalizePath } from "../../data/seo";
 import { getArabicService, t } from "../../i18n";
 
 const divisions = navGroups.flatMap((g) => g.divisions);

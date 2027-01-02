@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && node scripts/prerender.mjs",
-    "deploy": "npm run build && firebase deploy --only hosting && npm run photos-on && npm run indexnow",
+    "jobs": "node scripts/jobs.mjs",
+    "deploy": "npm run jobs && npm run build && firebase deploy --only hosting && npm run photos-on && npm run indexnow",
     "photos-on": "node scripts/photos.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "profiles": "node scripts/make-profiles.mjs",

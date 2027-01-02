@@ -5,13 +5,19 @@ import KeyFigures from "../reusable/KeyFigures";
 import ContactCta from "../reusable/ContactCta";
 import ProcessSteps from "../reusable/ProcessSteps";
 import { registration, leadership } from "../../data/company";
-import { quickHelp } from "../../data/tools";
+import { designs } from "../../data/designs";
+import { employers } from "../../data/employers";
 import { gallery } from "../../data/gallery";
-import { navGroups } from "../../data/navigation";
+import { navGroups, quickHelp, toolMenu } from "../../data/light";
 import { site } from "../../data/site";
 import { updates } from "../../data/updates";
 import { t } from "../../i18n";
 
+const more = [
+  { value: String(designs.length), label: ["ready designs to open and change", "تصميماً جاهزاً للفتح والتعديل"] },
+  { value: String(toolMenu.length), label: ["free tools on this website", "أداة مجانية في هذا الموقع"] },
+  { value: String(employers.length), label: ["employers in our Qatar jobs list", "جهة عمل في قائمة وظائف قطر"] },
+];
 const principles = [
   {
     title: ["Mission", "رسالتنا"],
@@ -75,7 +81,7 @@ const AboutMePage = () => (
             </p>
           </div>
         </div>
-        <KeyFigures className="mt-14 border border-gray-200" />
+        <KeyFigures more={more} className="mt-14 border border-gray-200" />
       </div>
     </section>
 

@@ -6,7 +6,7 @@ import ToolList from "../../reusable/ToolList";
 import { DIGITAL, GOVERNMENT, businessGroup, getBusinessPage } from "../../../data/businessList";
 import { businessWords, steps } from "../../../data/businessWords";
 import { getPageMedia } from "../../../data/media";
-import { normalizePath } from "../../../data/seo";
+import { normalizePath } from "../../../data/paths";
 import { t } from "../../../i18n";
 
 const h2 = "text-2xl sm:text-4xl font-bold text-ink tracking-tight text-balance";

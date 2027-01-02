@@ -25,11 +25,12 @@ import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { keywordsFor, seoPages, fullTitle } from "../src/data/seo.js";
 import { bannerSizes, getPageMedia } from "../src/data/media.js";
-import { embassies, visaPapers } from "../src/data/embassies.js";
+import { countries, embassies, visaPapers } from "../src/data/embassies.js";
+import { jobSiteOf, visaCentres, workAbroad } from "../src/data/travelLinks.js";
 import { levels } from "../src/data/professions.js";
 import { mainServices, navGroups, companyLinks, toolLinks, areasServed } from "../src/data/navigation.js";
 import { site } from "../src/data/site.js";
-import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/ar.js";
+import { words, services, getArabicSeo, fullArabicTitle } from "../src/i18n/arSource.js";
 import { faqs } from "../src/data/faqs.js";
 import { employers, sectors } from "../src/data/employers.js";
 import { linkGroups } from "../src/data/officialLinks.js";
@@ -44,6 +45,7 @@ import { getPortfolioPage, allPortfolio, portfolioPath } from "../src/data/portf
 import { policyText } from "../src/data/legal.js";
 import { updates } from "../src/data/updates.js";
 import { designGroups, designKeywords, designs, designsFor, getDesign, groupOf, similar, wordsAbout } from "../src/data/designs.js";
+import { heroSizes, heroText, heroWork } from "../src/data/homeNeeds.js";
 import { getMakePage, makeFor, makePages } from "../src/data/makePages.js";
 import { getFurniturePage } from "../src/data/furniturePages.js";
 import { getBusinessPage } from "../src/data/businessList.js";
@@ -80,12 +82,19 @@ const neededBy = (path) => {
   const files = [inManifest(pageFiles[name])];
   const guide = path.startsWith("/blog/") && getArticleByPath(path);
   if (guide?.guide) files.push(inManifest(`src/pages/blogs/guides/${guide.group}.js`));
-  // The 3D tools are large, so their parts wait until the page itself is there.
   const tool = getToolPage(path) && toolText.match(new RegExp(`"${path}": (\\w+)`))?.[1];
   if (tool && !["ModelMaker", "HomeDesigner"].includes(tool)) files.push(inManifest(toolFiles[tool]));
   const found = new Set();
   files.filter(Boolean).forEach((key) => filesOf(key, found));
   return [...found].filter((f) => !/assets\/(react)-/.test(f));
+};
+
+/** The large parts of the 3D tools: fetched at once, but after everything the page itself needs. */
+const neededLater = (path) => {
+  const tool = getToolPage(path) && toolText.match(new RegExp(`"${path}": (\\w+)`))?.[1];
+  if (!["ModelMaker", "HomeDesigner"].includes(tool)) return [];
+  const first = new Set(neededBy(path));
+  return [...filesOf(inManifest(toolFiles[tool]))].filter((f) => !/assets\/(react)-/.test(f) && !first.has(f));
 };
 
 const esc = (s) =>
@@ -323,8 +332,11 @@ function headFor(path, seo, lang) {
   const url = urlFor(path, lang);
   const tags = [
     ...neededBy(path).map((file) => `<link rel="modulepreload" crossorigin href="/${file}" />`),
+    ...neededLater(path).map((file) => `<link rel="modulepreload" crossorigin fetchpriority="low" href="/${file}" />`),
     ...(lang === "ar" ? [`<link rel="modulepreload" crossorigin href="/${manifest["src/i18n/ar.js"].file}" />`] : []),
-    `<link rel="preload" as="image" imagesrcset="${esc(media.srcSet)}" imagesizes="${bannerSizes}" fetchpriority="high" />`,
+    ...(studios.includes(path) ? [] : path === "/"
+      ? [`<link rel="preload" as="image" imagesrcset="/photos/${heroWork[0][0]}-s.webp 560w, /photos/${heroWork[0][0]}.webp 1080w" imagesizes="${heroSizes}" fetchpriority="high" />`]
+      : [`<link rel="preload" as="image" imagesrcset="${esc(media.srcSet)}" imagesizes="${bannerSizes}" fetchpriority="high" />`]),
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(seo.description)}" />`,
     `<meta name="keywords" content="${esc(getDesign(path) ? designKeywords(getDesign(path)) : getMakePage(path) ? makeKeywords(getMakePage(path)) : keywordsFor(path))}" />`,
@@ -358,6 +370,28 @@ function headFor(path, seo, lang) {
   return `${START}\n    ${tags.join("\n    ")}\n    ${END}`;
 }
 
+/** Tools that open under a short white bar instead of a banner (src/pages/tools/StudioPage.jsx). */
+const studios = ["/3d-model-maker-qatar", "/home-design-3d-qatar", "/design-your-product-qatar", "/redesign-photo-qatar", "/floor-plan-drawing-qatar"];
+
+/** The top of the page before the scripts are there, in the look of the page itself. */
+function topFor(path, seo, i) {
+  const h1 = esc(seo.title), text = esc(seo.description);
+  if (path === "/") return `<section class="bg-white"><div class="max-w-7xl mx-auto px-5 sm:px-8 pt-8 pb-8 lg:py-12 grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div class="lg:col-span-5"><h1 class="text-[2.15rem] leading-[1.1] sm:text-5xl xl:text-[3.4rem] font-bold tracking-tight text-ink">${esc(heroText.title[i])}</h1><p class="mt-4 text-lg text-gray-700 leading-relaxed max-w-xl">${esc(heroText.text[i])}</p><div class="mt-6 max-w-xl h-12 rounded-md border border-gray-300"></div>
+        <p class="mt-4 grid sm:flex gap-3"><a href="https://wa.me/${site.whatsapp}" class="inline-flex items-center justify-center min-h-[52px] px-6 rounded-md font-semibold whitespace-nowrap bg-maroon text-white">${i ? "عرض سعر مجاني" : "Get a free quote"}</a><a href="tel:${site.phone}" dir="ltr" class="inline-flex items-center justify-center min-h-[52px] px-6 rounded-md font-semibold whitespace-nowrap border border-gray-300 text-ink">${site.phone}</a></p></div>
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3">${heroWork.map(([name, label], n) => `<span class="relative block overflow-hidden rounded-lg bg-limestone ${n ? "aspect-[4/3] sm:aspect-auto" : "col-span-2 row-span-2 aspect-[5/4] sm:aspect-square"}"><img src="/photos/${name}-s.webp"${n ? ' loading="lazy"' : ` srcset="/photos/${name}-s.webp 560w, /photos/${name}.webp 1080w" sizes="${heroSizes}" fetchpriority="high"`} alt="${esc(label[i])}" width="560" height="560" class="absolute inset-0 w-full h-full object-cover" /></span>`).join("")}</div>
+      </div></section>`;
+  if (studios.includes(path)) return `<div class="bg-white border-b border-gray-200" style="padding:14px 20px"><h1 class="text-lg leading-tight sm:text-2xl font-bold tracking-tight text-ink">${h1}</h1><p class="text-gray-700" style="margin-top:6px">${text}</p></div><div class="bg-limestone" style="min-height:70vh"></div>`;
+  const board = { "/jobs-careers-qatar": ["Jobs in Qatar", "وظائف في قطر"], "/embassies-visas-qatar": ["Embassies and visas", "السفارات والتأشيرات"] }[path];
+  if (board) return `<section class="bg-maroon-deep text-white"><div class="max-w-[1440px] mx-auto px-5 sm:px-8 pt-8 pb-7 md:pt-11 md:pb-9"><h1 class="text-3xl sm:text-5xl font-bold tracking-tight">${board[i]}</h1><p class="mt-3 text-lg text-white/90 max-w-2xl leading-relaxed">${text}</p><div class="mt-6 max-w-3xl min-h-[54px] rounded-md bg-white"></div></div></section><div class="bg-limestone" style="min-height:70vh"></div>`;
+  if (getDesign(path)) return `<div class="max-w-7xl mx-auto px-5 sm:px-8" style="padding-top:70px"><h1 class="text-3xl sm:text-4xl font-bold text-ink tracking-tight leading-tight">${h1}</h1><p class="mt-4 text-lg text-gray-700 leading-relaxed">${text}</p></div>`;
+  return `<div class="pre-hero" style="background:#8A1538;color:#fff;padding:56px 8% 60px">
+        <h1 style="font-size:2.4rem;font-weight:700;line-height:1.15;max-width:34rem">${h1}</h1>
+        <p style="margin-top:1rem;font-size:1.1rem;max-width:34rem">${text}</p>
+        <p style="margin-top:1rem"><a href="tel:${site.phone}" dir="ltr">${site.phone}</a></p>
+      </div>`;
+}
+
 // Plain content for the empty page, styled inline to match the real banner.
 function bodyFor(path, seo, lang) {
   const i = lang === "ar" ? 1 : 0;
@@ -366,7 +400,8 @@ function bodyFor(path, seo, lang) {
     `<ul>${list.map((l) => `<li><a href="${href(l.to)}">${esc(word(l.label, lang))}</a></li>`).join("")}</ul>`;
   const section = (title, html) => `<h2>${esc(title)}</h2>${html}`;
   const p = (text) => `<p>${esc(text)}</p>`;
-  const pictures = (list) => `<ul>${list.map((d) => `<li><a href="${href(d.path)}"><img src="${d.picture}" alt="" width="200" height="150" loading="lazy" /> ${esc(d.name[i])}</a></li>`).join("")}</ul>`;
+  // Only the names: the pictures themselves are in the sitemap, and here they would hold up the page.
+  const pictures = (list) => `<ul>${list.map((d) => `<li><a href="${href(d.path)}">${esc(d.name[i])}</a></li>`).join("")}</ul>`;
   const parts = [];
 
   const divisions = navGroups.flatMap((g) => g.divisions);
@@ -433,6 +468,10 @@ function bodyFor(path, seo, lang) {
   if (path === "/jobs-careers-qatar") for (const l of levels) parts.push(section(l.label[i], p(l.jobs.map((j) => j.label[i]).join(i ? "، " : ", "))));
   if (path === "/embassies-visas-qatar") {
     parts.push(section(i ? "السفارات في الدوحة" : "Embassies in Doha", `<ul>${embassies.map((e) => `<li>${esc([e.names[i], e.address && `${e.address}, Doha`, e.phone].filter(Boolean).join(". "))}${e.visa ? ` <a href="${esc(e.visa)}" rel="noopener">${i ? "موقع التأشيرة" : "Visa website"}</a>` : ""}</li>`).join("")}</ul>`));
+    const out = (name, url) => `<li><a href="${esc(url)}" rel="noopener">${esc(name)}</a></li>`;
+    const nameOf = (c) => countries.find((e) => e.code === c)?.names[i];
+    parts.push(section(i ? "مراكز التأشيرات في الدوحة" : "Visa centres in Doha", `<ul>${Object.entries(visaCentres).map(([c, [who, url]]) => out(`${nameOf(c)}: ${who}`, url)).join("")}</ul>`));
+    parts.push(section(i ? "مواقع الوظائف الرسمية" : "Official job sites", `<ul>${countries.filter((e) => jobSiteOf(e.code)).map((e) => out(e.names[i], jobSiteOf(e.code))).join("")}${Object.entries(workAbroad).map(([c, [who, url]]) => out(`${nameOf(c)}: ${who}`, url)).join("")}</ul>`));
     for (const g of visaPapers) parts.push(section(g.label[i], `<ul>${g.items.map((x) => `<li>${esc(x[i])}</li>`).join("")}</ul>`));
   }
   if (path === "/jobs-careers-qatar") for (const [key, label] of Object.entries(sectors)) parts.push(section(label[i], p(employers.filter((e) => e.sector === key).map((e) => (i && e.ar) || e.name).join(i ? "، " : ", "))));
@@ -451,12 +490,8 @@ function bodyFor(path, seo, lang) {
     <div class="bg-white"><a href="${href("/")}" class="pre-bar text-ink"><img src="${site.logo}" alt="" width="48" height="48" /><strong style="font-size:1.25rem">${esc(lang === "ar" ? "إيهان تيك" : site.shortName)}</strong></a></div>
     <div class="bg-limestone pre-line" style="display:none;height:48px;overflow:hidden;white-space:nowrap;padding:12px 16px;border-bottom:1px solid #e5e7eb">${mainServices.map(({ to, label }) => `<a href="${href(to)}" style="margin-inline-end:20px">${esc(label[i])}</a>`).join("")}</div>
     <main>
-      <div class="pre-hero" style="background:#8A1538;color:#fff;padding:56px 8% 60px">
-        <h1 style="font-size:2.4rem;font-weight:700;line-height:1.15;max-width:34rem">${esc(seo.title)}</h1>
-        <p style="margin-top:1rem;font-size:1.1rem;max-width:34rem">${esc(seo.description)}</p>
-        <p style="margin-top:1rem"><a href="tel:${site.phone}" dir="ltr">${site.phone}</a></p>
-      </div>
-      <div style="padding:40px 8%">${parts.join("")}${links([{ label: "Home", to: "/" }, ...otherLinks])}</div>
+      ${topFor(path, seo, i)}
+      <div style="padding:40px 8%;content-visibility:auto;contain-intrinsic-size:auto 3000px">${parts.join("")}${links([{ label: "Home", to: "/" }, ...otherLinks])}</div>
     </main></div>`;
 }
 const emptyRoot = '<div id="root"></div>';

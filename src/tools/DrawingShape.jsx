@@ -1,4 +1,4 @@
-import { memo } from "react";
+import { memo, useEffect, useState } from "react";
 import { format } from "./calculators";
 import { symbols } from "./drawingSymbols";
 import { t } from "../i18n";
@@ -37,6 +37,32 @@ const Mark = ({ mark, k, color, thick }) => {
   return <path d={n[0]} transform={`scale(${k})`} {...look} strokeWidth={thick / k} strokeDasharray={last === "d" ? `${7 / k} ${5 / k}` : undefined} />;
 };
 
+/** Things that are kept by their middle, width and height, and can be turned. */
+export const isSolid = (s) => ["item", "own", "plan", "picture"].includes(s?.type);
+export const lettersOf = (s) => `${s.bold === false ? 500 : 700} ${s.size || 24}px ${s.font === "serif" ? "Georgia, serif" : s.font === "hand" ? "'Segoe Script', 'Bradley Hand', cursive" : "'Readex Pro', sans-serif"}`;
+let pen = null;
+/** Width and height of a text, in pixels of the drawing. */
+export const textBox = (s) => {
+  pen ||= document.createElement("canvas").getContext("2d");
+  pen.font = lettersOf(s);
+  const rows = (s.text || " ").split("\n");
+  return { w: Math.max(20, ...rows.map((r) => pen.measureText(r).width)), h: rows.length * (s.size || 24) * 1.3 };
+};
+/** A product of the customer's own. Its painter is fetched when there is one. */
+const OwnPicture = ({ make, w, h }) => {
+  const [url, setUrl] = useState(null);
+  useEffect(() => {
+    let here = true;
+    import("./ownProduct").then(({ pictureOf }) => here && setUrl(pictureOf(make)));
+    return () => { here = false; };
+  }, [make]);
+  return url ? <image href={url} width={w} height={h} preserveAspectRatio="none" /> : <rect width={w} height={h} fill="#F3EFE8" />;
+};
+const planPath = ({ w, h, deep: d, form }) => ({
+  l: `M0 0H${w}V${d}H${d}V${h}H0Z`, u: `M0 0H${w}V${h}H${w - d}V${d}H${d}V${h}H0Z`,
+  half: `M0 0H${w}A${w / 2} ${h} 0 0 1 0 0Z`, round: `M0 ${h / 2}A${w / 2} ${h / 2} 0 0 1 ${w} ${h / 2}A${w / 2} ${h / 2} 0 0 1 0 ${h / 2}Z`,
+}[form] || `M0 0H${w}V${h}H0Z`);
+
 /** One shape of the drawing. Shapes are kept in metres and drawn at `k` pixels per metre. */
 const DrawingShape = memo(({ s, k, small }) => {
   const line = s.thick || 4;
@@ -54,6 +80,26 @@ const DrawingShape = memo(({ s, k, small }) => {
       </g>
     );
   }
+  if (isSolid(s)) {
+    const [w, h] = [s.w * k, s.h * k];
+    return (
+      <g transform={`translate(${s.x * k} ${s.y * k}) rotate(${s.turn || 0})`}>
+        <g transform={`scale(${s.flip ? -1 : 1} 1) translate(${-w / 2} ${-h / 2})`} opacity={s.fade || 1}>
+          {s.type === "own" && <OwnPicture make={s.make} w={w} h={h} />}
+          {s.type === "picture" && <image href={s.href} width={w} height={h} preserveAspectRatio="none" style={s.round ? { clipPath: "ellipse(50% 50%)" } : undefined} />}
+          {s.type === "picture" && s.frame && <rect width={w} height={h} rx={s.round ? w / 2 : 0} ry={s.round ? h / 2 : 0} fill="none" stroke={s.color} strokeWidth="6" />}
+          {s.type === "plan" && <path d={planPath({ ...s, w, h, deep: s.deep * k })} fill={s.fill} stroke="#3A362F" strokeWidth="3" strokeLinejoin="round" />}
+          {s.type === "plan" && !["half", "round"].includes(s.form) && (s.cols || []).map((at) => <line key={at} x1={at * w} x2={at * w} y1="0" y2={Math.min(s.deep * k, h)} stroke="#3A362F" strokeOpacity="0.45" strokeWidth="1.5" />)}
+        </g>
+        {s.type !== "picture" && (
+          <>
+            <text {...label} fontSize="17" y={-h / 2 - 10}>{size(s.w)}</text>
+            <text {...label} fontSize="17" transform={`translate(${-w / 2 - 10} 0) rotate(-90)`}>{size(s.h)}</text>
+          </>
+        )}
+      </g>
+    );
+  }
   if (s.type === "pen") {
     const points = s.points.map(([x, y]) => `${x * k},${y * k}`).join(" ");
     return (
@@ -63,7 +109,15 @@ const DrawingShape = memo(({ s, k, small }) => {
       </>
     );
   }
-  if (s.type === "text") return <text {...label} fontSize={s.size || 24} fontWeight="600" x={s.x1 * k} y={s.y1 * k}>{s.text}</text>;
+  if (s.type === "text") {
+    const { w, h } = textBox(s), high = (s.size || 24) * 1.3;
+    return (
+      <g transform={`translate(${s.x1 * k} ${s.y1 * k}) rotate(${s.turn || 0})`}>
+        <rect x={-w / 2 - 12} y={-h / 2 - 6} width={w + 24} height={h + 12} rx="8" fill={s.back || "transparent"} />
+        {s.text.split("\n").map((row, i) => <text key={i} {...label} style={{ font: lettersOf(s) }} stroke={s.back ? "none" : label.stroke} x="0" y={-h / 2 + high * (i + 0.78)}>{row}</text>)}
+      </g>
+    );
+  }
 
   const mid = [((s.x1 + s.x2) / 2) * k, ((s.y1 + s.y2) / 2) * k];
   const r = lengthOf(s) * k;

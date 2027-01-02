@@ -1,52 +1,52 @@
-import { Suspense, lazy } from "react";
-import { Link } from "react-router-dom";
-import { FaRedo, FaWhatsapp } from "react-icons/fa";
+import { Suspense, lazy, useEffect, useState } from "react";
+import { useRouteError } from "react-router-dom";
+import { FaHome, FaRedo, FaWhatsapp } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
-import LinkPicture from "../reusable/LinkPicture";
-import { Ready } from "../reusable/Loader";
-import { popular } from "../../data/navigation";
+import Loader, { Ready } from "../reusable/Loader";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 
-const SiteSearch = lazy(() => import("../share/SiteSearch"));
-const button = "inline-flex items-center justify-center gap-2.5 min-h-[48px] px-5 rounded-md font-semibold";
+const NotFound = lazy(() => import("./NotFound"));
+const button = "inline-flex items-center justify-center gap-2.5 min-h-[50px] px-5 rounded-md font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon";
 
-/** Unknown addresses, inside the normal page. `broken`: the page itself failed, so it stands alone. */
-const ErrorPage = ({ broken = false }) => {
-  const Box = broken ? "main" : "div";
+/** A part of the page could not be fetched: the site was updated while this window was open, or the connection dropped. */
+const missingPart = (error) => /dynamically imported module|Importing a module script|preload CSS|module script failed|ChunkLoad/i.test(String(error?.message || error));
+const MARK = "ehan-reloaded";
+/** Reloads once by itself. A second failure within a minute is shown to the visitor. */
+const reloadOnce = () => {
+  try {
+    if (Date.now() - Number(sessionStorage.getItem(MARK) || 0) < 60000) return false;
+    sessionStorage.setItem(MARK, String(Date.now()));
+  } catch { return false; }
+  window.location.reload();
+  return true;
+};
+
+const Broken = () => {
+  const error = useRouteError();
+  const [waiting] = useState(() => missingPart(error) && navigator.onLine !== false && reloadOnce());
+  useEffect(() => { if (error) console.error(error); }, [error]);
+  if (waiting) return <Loader />;
+  const offline = navigator.onLine === false;
   return (
-    <Box>
+    <main className="min-h-screen bg-white grid place-items-center px-5 py-12">
       <Ready />
-      <PageTitle title={t(broken ? ["Something went wrong", "حدث خطأ"] : ["Page not found", "الصفحة غير موجودة"])} />
-      <section className="relative bg-maroon text-white">
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 py-14 md:py-24">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">{broken ? t(["This page did not open", "لم تُفتح هذه الصفحة"]) : t(["We cannot find that page", "لم نجد هذه الصفحة"])}</h1>
-          <p className="mt-4 text-lg text-white/90 max-w-xl leading-relaxed">
-            {broken
-              ? t(["Reload to try again. If it stays like this, message us and tell us which page it was.", "أعد التحميل للمحاولة مرة أخرى. وإذا استمرت المشكلة فأخبرنا بالصفحة التي كنت تفتحها."])
-              : t(["The address may have a typing mistake, or the page has moved. Search for what you need, or pick one of these.", "قد يكون في العنوان خطأ أو أن الصفحة نُقلت. ابحث عما تحتاجه أو اختر مما يلي."])}
-          </p>
-          {!broken && <div className="mt-8 max-w-xl"><Suspense fallback={null}><SiteSearch /></Suspense></div>}
-          <div className="mt-6 flex flex-wrap gap-3">
-            {broken && <button type="button" onClick={() => window.location.reload()} className={`${button} bg-white text-maroon`}><FaRedo size={14} aria-hidden="true" /> {t(["Reload the page", "أعد تحميل الصفحة"])}</button>}
-            <a href={t(["/", "/ar"])} className={`${button} border border-white/50`}>{t("Home")}</a>
-            <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className={`${button} border border-white/50 hover:bg-white/10`}><FaWhatsapp size={18} aria-hidden="true" /> {t(["Ask us on WhatsApp", "اسألنا على واتساب"])}</a>
-          </div>
+      <PageTitle title={t(["Something went wrong", "حدث خطأ"])} />
+      <div className="max-w-xl">
+        <img src={site.logo} alt="Ehan Tech" width="64" height="64" />
+        <h1 className="mt-6 text-3xl sm:text-4xl font-bold text-ink tracking-tight">{offline ? t(["You are offline", "لا يوجد اتصال بالإنترنت"]) : t(["This page did not open", "لم تُفتح هذه الصفحة"])}</h1>
+        <p className="mt-3 text-lg text-gray-700 leading-relaxed">{offline ? t(["Check your internet, then open it again.", "تحقق من الإنترنت ثم افتحها مرة أخرى."]) : t(["Open it again. Designs you saved here are still on your device. If it stays like this, tell us which page it was.", "افتحها مرة أخرى. التصاميم التي حفظتها ما زالت على جهازك. وإذا استمرت المشكلة فأخبرنا بالصفحة."])}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <button type="button" onClick={() => window.location.reload()} className={`${button} bg-maroon text-white hover:bg-maroon-dark`}><FaRedo size={14} aria-hidden="true" /> {t(["Open it again", "افتحها مرة أخرى"])}</button>
+          <a href={t(["/", "/ar"])} className={`${button} border border-gray-300 text-ink hover:border-maroon hover:text-maroon`}><FaHome size={16} aria-hidden="true" /> {t("Home")}</a>
+          <a href={`https://wa.me/${site.whatsapp}?text=${encodeURIComponent(`${t(["Hello Ehan Tech, this page does not open:", "مرحباً إيهان تيك، هذه الصفحة لا تفتح:"])} ${window.location.href}`)}`} target="_blank" rel="noopener noreferrer" className={`${button} border border-gray-300 text-ink hover:border-maroon hover:text-maroon`}><FaWhatsapp size={18} aria-hidden="true" className="text-[#1DA851]" /> {t(["Tell us", "أخبرنا"])}</a>
         </div>
-      </section>
-      {!broken && (
-        <section className="max-w-7xl mx-auto px-5 sm:px-8 py-16 md:py-20" aria-labelledby="popular-heading">
-          <h2 id="popular-heading" className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">{t(["Often looked for", "الأكثر طلباً"])}</h2>
-          <ul className="mt-8 grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-8">
-            {popular.map((l) => (
-              <li key={l.to}><Link to={l.to} className="group block font-semibold text-ink hover:text-maroon"><LinkPicture to={l.to} className="rounded mb-3" />{t(l.label)}</Link></li>
-            ))}
-          </ul>
-          <Link to="/sitemap" className="mt-10 inline-block font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["All pages of the site", "جميع صفحات الموقع"])}</Link>
-        </section>
-      )}
-    </Box>
+      </div>
+    </main>
   );
 };
+
+/** Unknown addresses, inside the normal page. `broken`: the page itself failed, so it stands alone. */
+const ErrorPage = ({ broken = false }) => (broken ? <Broken /> : <Suspense fallback={<Loader />}><NotFound /></Suspense>);
 
 export default ErrorPage;

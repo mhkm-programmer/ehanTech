@@ -1,4 +1,4 @@
-import { getTrail } from "../../data/navigation";
+import { getTrail } from "../../data/trail";
 
 // How the photo at the top of a page is uncovered, by what the page is about:
 // curtains are drawn, a glass door slides, tiles turn, a screen comes on.

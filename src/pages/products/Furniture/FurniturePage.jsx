@@ -8,7 +8,7 @@ import { TAWLA, getFurniturePage, officePages } from "../../../data/furniturePag
 import { morePages } from "../../../data/morePages";
 import { designs } from "../../../data/designs";
 import { getPageMedia } from "../../../data/media";
-import { normalizePath } from "../../../data/seo";
+import { normalizePath } from "../../../data/paths";
 import { workPhotos } from "../../../data/workPhotos";
 import { t } from "../../../i18n";
 

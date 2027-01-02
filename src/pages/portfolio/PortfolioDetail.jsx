@@ -10,7 +10,7 @@ import DesignCard from "../designs/DesignCard";
 import { gallery } from "../../data/gallery";
 import { allPortfolio } from "../../data/portfolio";
 import { getPageMedia } from "../../data/media";
-import { getLocalSeo } from "../../i18n";
+import { getLocalSeo } from "../../i18n/localSeo";
 import { stepLink } from "../../data/nextSteps";
 import { site } from "../../data/site";
 import { primaryButton } from "../../tools/ui";

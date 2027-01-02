@@ -1,4 +1,5 @@
 import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
@@ -29,6 +30,19 @@ const ownIcons = () => {
   };
 };
 
+/** Files that begin with "// @baked" hold lists made from other files. The build works them out and keeps only the result. */
+const baked = () => ({
+  name: "baked",
+  apply: "build",
+  enforce: "pre",
+  async load(id) {
+    if (!/\/src\/.*\.js$/.test(id) || !readFileSync(id, "utf8").startsWith("// @baked")) return null;
+    const all = await import(`${pathToFileURL(id).href}?${Date.now()}`);
+    const plain = (key, value) => { if (typeof value === "function" || value instanceof RegExp) this.error(`${id}: ${key} is not plain data`); return value; };
+    return { code: Object.entries(all).map(([name, value]) => `export const ${name} = ${JSON.stringify(value, plain)};`).join("\n"), map: null };
+  },
+});
+
 /** The files pdf.js fetches for scans, Asian letters and usual fonts, at /pdfjs/. */
 const pdfFiles = () => ({
   name: "pdf-files",
@@ -51,7 +65,7 @@ const packed = (file, place) => {
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [ownIcons(), pdfFiles(), packed("scripts/designs.pack", "designs"), packed("scripts/shop.pack", "photos/real"), packed("scripts/pages.pack", "photos/pages"), react()],
+  plugins: [ownIcons(), baked(), pdfFiles(), packed("scripts/designs.pack", "designs"), packed("scripts/shop.pack", "photos/real"), packed("scripts/pages.pack", "photos/pages"), react()],
   build: {
     manifest: true, // scripts/prerender.mjs reads which file each page needs
     chunkSizeWarningLimit: 700, // the 3D library; it is only fetched by the 3D tools

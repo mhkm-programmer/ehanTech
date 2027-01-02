@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { getPageMedia } from "../../data/media";
-import { itemPicture } from "../../data/shop";
-import { getToolPage } from "../../data/tools";
+import { itemPicture } from "../../data/paths";
+import { toolAt } from "../../data/trail";
 
 // The small picture beside a link in the menus, the search, the footer and the tools:
 // a drawing of the product, a photo of the service, or an icon where neither exists.
 
-const groupPicture = { sets: "set-living", runs: "run-kitchen-l", homes: "home-villa", living: "sofa3", bedroom: "tuftedbed", kitchen: "islandmarble", bath: "ledvanity", office: "executivel", kids: "housebed", doors: "archdoor", building: "stairs", outdoor: "pergola", shop: "cashdesk", signs: "entrancearch", gifts: "mug", digital: "gamingdesk" };
+const groupPicture = { sets: "set-living", runs: "run-kitchen-l", homes: "home-villa", living: "sofa3", bedroom: "tuftedbed", kitchen: "islandmarble", bath: "ledvanity", office: "executivel", kids: "housebed", doors: "archdoor", building: "stairs", outdoor: "pergola", shop: "cashdesk", signs: "entrancearch", gifts: "mug", digital: "gamingdesk", chef: "cookerrange", care: "minbar", fit: "sinkdouble" };
 
 let drawings = null; // linkIcons.js, once it is here
 let coming = null;
@@ -32,7 +32,7 @@ const pictureOf = (to, width) => {
   }
   // Ready 3D designs show themselves; a group shows one of its own.
   if (path === "/designs") return { src: `/designs/${groupPicture[/group=(\w+)/.exec(rest)?.[1]] || "set-majlis"}.webp` };
-  if (getToolPage(path)) return { icon: (all) => all.paperIcons[rest] || all.toolIcons[path] || all.FaTools };
+  if (toolAt(path)) return { icon: (all) => all.paperIcons[rest] || all.toolIcons[path] || all.FaTools };
   return { src: getPageMedia(path).thumb.replace("w=800", `w=${width}`).replace("h=600", `h=${width}`) };
 };
 

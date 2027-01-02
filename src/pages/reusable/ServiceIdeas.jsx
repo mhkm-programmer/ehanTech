@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import FilterBar from "./FilterBar";
 import { getPageMedia } from "../../data/media";
-import { navGroups } from "../../data/navigation";
+import { navGroups } from "../../data/light";
 import { t } from "../../i18n";
 
 const divisions = navGroups.flatMap((g) => g.divisions);

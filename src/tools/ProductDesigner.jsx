@@ -562,8 +562,8 @@ const ProductDesigner = ({ product: given, style }) => {
     <>
     <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: layers.length ? layerNames(layers) : ["Empty design", "تصميم فارغ"] }} onOpen={designs.open} onNew={newDesign} onRemove={(id) => designs.remove(id, () => { const { scene } = products[product]; const next = { scene, photo: null, layers: [productLayer(product, style, sceneCanvas(scene))] }; fresh.current = next; show(next); })} />
     <div className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
-      <div className="contents lg:block lg:col-span-8 bg-limestone lg:p-6 min-w-0">
-        <div className="flex lg:flex-wrap gap-2 p-3 lg:p-0 lg:mb-3 relative overflow-x-auto no-scrollbar [&>*]:shrink-0">
+      <div className="contents lg:block lg:col-span-8 bg-limestone lg:p-4 min-w-0">
+        <div className="tool-row m-2 lg:m-0 lg:mb-2">
           <div role="group" aria-label={t(["View", "العرض"])} className="inline-flex rounded-md border border-gray-300 bg-white overflow-hidden">
             {views.map(([key, label]) => (
               <button key={key} type="button" aria-pressed={key === showing} disabled={(key === "3d" && !model) || (key === "room" && inside.length < 2)} onClick={() => { setView(key); setCut(null); }} className={`min-h-[44px] px-4 font-semibold disabled:opacity-40 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-maroon ${key === showing ? "bg-maroon text-white" : "text-ink hover:text-maroon"}`}>
@@ -615,7 +615,7 @@ const ProductDesigner = ({ product: given, style }) => {
         ) : (
           <>
             <div className="stay bg-limestone p-3 pt-2 lg:p-0">
-            <div className="flex lg:flex-wrap gap-2 mb-2 lg:mb-4 relative overflow-x-auto no-scrollbar pb-1 min-h-[52px] [&>*]:shrink-0">
+            <div className="tool-row mb-2 min-h-[60px]">
               {cut ? (
                 <>
                   {cutModes.map(([mode, label]) => (

@@ -5,6 +5,7 @@
 import { lookOf, newPart } from "./modelParts";
 import { more } from "./modelLibraryMore";
 import { extra } from "./modelLibraryExtra";
+import { fit } from "./modelLibraryFit";
 import { tables } from "./modelLibraryTables";
 
 /** Names used again and again. */
@@ -86,6 +87,7 @@ const chair = ([x, z], turn, look = "oak", seat = "fabric", seatColour) => {
 
 /** Groups for the list: [key, name]. */
 export const shelves = [
+  ["fit", ["Handles, sinks, lights and fittings", "المقابض والأحواض والإضاءة"]],
   ["living", ["Living room and majlis", "غرفة المعيشة والمجلس"]],
   ["bedroom", ["Bedroom", "غرفة النوم"]],
   ["kitchen", ["Kitchen and dining", "المطبخ والطعام"]],
@@ -96,6 +98,8 @@ export const shelves = [
   ["building", ["Building and stairs", "البناء والسلالم"]],
   ["outdoor", ["Garden, tents and shades", "الحديقة والخيام والمظلات"]],
   ["shop", ["Shop and restaurant", "المحل والمطعم"]],
+  ["chef", ["Restaurant kitchen", "مطبخ المطعم"]],
+  ["care", ["Prayer room, clinic and gym", "المصلى والعيادة والنادي"]],
   ["signs", ["Signs and events", "اللافتات والفعاليات"]],
   ["gifts", ["Printing and gifts", "الطباعة والهدايا"]],
   ["digital", ["Phones and electronics", "الهواتف والإلكترونيات"]],
@@ -386,4 +390,4 @@ export const library = [
 ];
 
 const helpers = { part, box, each, corners, spread, along, paint, cabinet, doors, drawers, legs, plant, chair };
-library.push(...more(helpers), ...extra(helpers), ...tables);
+library.push(...more(helpers), ...extra(helpers), ...fit(helpers), ...tables);

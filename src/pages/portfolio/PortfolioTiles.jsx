@@ -4,6 +4,7 @@ import { portfolioPages, portfolioPath } from "../../data/portfolio";
 import { ideaPages } from "../../data/portfolioIdeas";
 import { designs } from "../../data/designs";
 import { getPageMedia } from "../../data/media";
+import { Counted } from "../reusable/CountUp";
 import { t } from "../../i18n";
 
 /** The ready 3D designs of a page of ideas, one of each service first. */
@@ -19,7 +20,7 @@ const PortfolioTiles = ({ without }) => (
           <Link to={portfolioPath(p)} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon">
             <img src={photos[0].thumb} alt="" loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded bg-limestone" />
             <span className="mt-3 block text-lg font-semibold text-ink group-hover:text-maroon">{t(p.title)}</span>
-            <span className="block text-gray-600">{t([`${photos.length} photos`, `عدد الصور: ${photos.length}`])}</span>
+            <span className="block text-gray-600"><Counted>{t([`${photos.length} photos`, `عدد الصور: ${photos.length}`])}</Counted></span>
           </Link>
         </li>
       );
@@ -37,7 +38,7 @@ export const IdeaTiles = ({ without }) => (
           <Link to={portfolioPath(p)} className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-maroon">
             <img src={(designs.find((d) => d.key === p.cover) || own[0])?.picture || getPageMedia(p.photoOf).image} alt="" loading="lazy" decoding="async" className="w-full aspect-[4/3] object-cover rounded bg-limestone" />
             <span className="mt-3 block text-lg font-semibold text-ink group-hover:text-maroon">{t(p.title)}</span>
-            <span className="block text-gray-600">{own.length > 3 ? t([`${own.length} designs`, `عدد التصاميم: ${own.length}`]) : t([`${p.services.length} services`, `عدد الخدمات: ${p.services.length}`])}</span>
+            <span className="block text-gray-600"><Counted>{own.length > 3 ? t([`${own.length} designs`, `عدد التصاميم: ${own.length}`]) : t([`${p.services.length} services`, `عدد الخدمات: ${p.services.length}`])}</Counted></span>
           </Link>
         </li>
       );

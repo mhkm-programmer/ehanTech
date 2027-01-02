@@ -6,7 +6,7 @@ import PageHero from "../reusable/PageHero";
 import OfficeMap from "../reusable/OfficeMap";
 import Phone from "../reusable/Phone";
 import { sendMail } from "../share/contact";
-import { mainServices } from "../../data/navigation";
+import { mainServices } from "../../data/light";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 

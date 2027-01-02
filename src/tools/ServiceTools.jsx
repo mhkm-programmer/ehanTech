@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import ToolList from "../pages/reusable/ToolList";
-import { normalizePath } from "../data/seo";
+import { normalizePath } from "../data/paths";
 import { pageShops } from "../data/shop";
 import { getBusinessPage } from "../data/businessList";
 import { t } from "../i18n";
@@ -14,15 +14,6 @@ const ServiceRequest = lazy(() => import("./ServiceRequest"));
 
 const textLink =
   "font-semibold text-maroon underline underline-offset-4 hover:no-underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon";
-
-/** A thin strip above a service page's banner that leads to its tools. */
-export const ServiceToolsLink = ({ product }) => (
-  <a href="#planner" className="block bg-limestone text-center text-sm font-semibold text-maroon px-5 py-2.5 underline-offset-4 hover:underline focus-visible:underline">
-    {product
-      ? t(["See it on your own photo and work out quantities", "شاهده على صورتك واحسب الكميات"])
-      : t(["Work out quantities for this service", "احسب الكميات لهذه الخدمة"])}
-  </a>
-);
 
 /**
  * The tools at the end of every service page. `tools` is the page's entry in

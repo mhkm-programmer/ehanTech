@@ -5,9 +5,9 @@ import PageTitle from "../reusable/PageTitle";
 import LinkPicture from "../reusable/LinkPicture";
 import ErrorPage from "../errorPage/ErrorPage";
 import { getMakePage, makePages } from "../../data/makePages";
-import { getTrail } from "../../data/navigation";
-import { getToolPage } from "../../data/tools";
-import { normalizePath } from "../../data/seo";
+import { getTrail } from "../../data/trail";
+import { normalizePath } from "../../data/paths";
+import { toolAt } from "../../data/trail";
 import { site } from "../../data/site";
 import { t } from "../../i18n";
 
@@ -49,7 +49,7 @@ const MakePage = () => {
           {Tool && (
             <div data-still className="mt-8">
               {toolTo && <><h2 className="text-2xl font-bold text-ink">{t(["Do it yourself, free", "أنجزها بنفسك مجاناً"])}</h2>
-              <p className="mt-1 mb-6 text-gray-700"><Link to={toolTo} className="font-semibold text-maroon underline underline-offset-4">{t(getToolPage(toolTo).label)}</Link></p></>}
+              <p className="mt-1 mb-6 text-gray-700"><Link to={toolTo} className="font-semibold text-maroon underline underline-offset-4">{t(toolAt(toolTo).label)}</Link></p></>}
               <Suspense fallback={<div className="min-h-[640px]" />}><Tool /></Suspense>
             </div>
           )}

@@ -1,23 +1,22 @@
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Outlet, ScrollRestoration, useLocation } from "react-router-dom";
 import { getArabicService, t } from "../i18n";
-import { getBusinessPage } from "../data/businessList";
-import { normalizePath } from "../data/seo";
-import { navGroups } from "../data/navigation";
+import { businessPaths, navGroups, relatedTools, serviceTools } from "../data/light";
+import { normalizePath } from "../data/paths";
 import { useMotion } from "./useMotion";
 import { pageFilms } from "../data/films";
 import Designs3D from "../pages/reusable/Designs3D";
-import { relatedTools, serviceTools } from "../data/tools";
 import Header from "../pages/share/header/HeaderCurtainsFurniture";
 import ServicesLine from "../pages/share/header/ServicesLine";
 import Loader, { Ready } from "../pages/reusable/Loader";
-import ServiceTools, { ServiceToolsLink } from "../tools/ServiceTools";
+import ServiceToolsLink from "../tools/ServiceToolsLink";
 
 // Lazy-loaded layout components
 const Footer = lazy(() => import("../pages/share/footer/Footer"));
 const ArabicServicePage = lazy(() => import("../pages/reusable/ArabicServicePage"));
 const ReadAloud = lazy(() => import("../pages/share/ReadAloud"));
 const QuickEnquiry = lazy(() => import("../pages/share/QuickEnquiry"));
+const ServiceTools = lazy(() => import("../tools/ServiceTools"));
 const ServiceMore = lazy(() => import("../pages/reusable/ServiceMore"));
 const ContactBubble = lazy(() => import("../pages/share/ContactBubble"));
 
@@ -58,8 +57,8 @@ const Main = () => {
       <main id="main" ref={main} tabIndex={-1} className="flex-grow outline-none scroll-mt-20">
         <Suspense fallback={<Loader />}>
           <Ready />
-          {tools && !getBusinessPage(normalizePath(pathname)) && <ServiceToolsLink product={tools[1]} />}
-          {getArabicService(pathname) && !getBusinessPage(normalizePath(pathname)) ? <ArabicServicePage /> : <Outlet />}
+          {tools && !businessPaths.includes(normalizePath(pathname)) && <ServiceToolsLink product={tools[1]} />}
+          {getArabicService(pathname) && !businessPaths.includes(normalizePath(pathname)) ? <ArabicServicePage /> : <Outlet />}
           {films && (
             <Designs3D
               key={`3d ${pathname}`}
@@ -68,7 +67,7 @@ const Main = () => {
               text={["Example designs, playing in 3D. Change the size, material and colour, then send it to us for a price.", "تصاميم توضيحية بعرض ثلاثي الأبعاد. غيّر المقاس والخامة واللون ثم أرسلها إلينا للحصول على السعر."]}
             />
           )}
-          {tools && <ServiceTools key={pathname} tools={tools} related={relatedTools[normalizePath(pathname)]} />}
+          {tools && <Suspense fallback={<div id="planner" className="min-h-[480px]" />}><ServiceTools key={pathname} tools={tools} related={relatedTools[normalizePath(pathname)]} /></Suspense>}
           {servicePaths.has(normalizePath(pathname)) && <ServiceMore key={`more ${pathname}`} path={normalizePath(pathname)} />}
         </Suspense>
       </main>

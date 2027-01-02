@@ -3,7 +3,7 @@ import PageTitle from "../reusable/PageTitle";
 import PageHero from "../reusable/PageHero";
 import ProcessSteps from "../reusable/ProcessSteps";
 import ContactCta from "../reusable/ContactCta";
-import { navGroups } from "../../data/navigation";
+import { navGroups } from "../../data/light";
 import { groupIntros } from "../../data/company";
 import { getPageMedia } from "../../data/media";
 import { isArabic, t } from "../../i18n";

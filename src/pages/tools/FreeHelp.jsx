@@ -1,6 +1,7 @@
+import { helpGroups } from "../../data/light";
 import { Link } from "react-router-dom";
 import { FaPhoneAlt } from "react-icons/fa";
-import { getToolPage, helpGroups } from "../../data/tools";
+import { toolAt } from "../../data/trail";
 import { site } from "../../data/site";
 import LinkPicture from "../reusable/LinkPicture";
 import Phone from "../reusable/Phone";
@@ -22,7 +23,7 @@ const FreeHelp = () => (
       <section key={g.label[0]} className="mt-10">
         <h2 className="text-2xl font-bold text-ink">{t(g.label)}</h2>
         <ul className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {g.tools.map(getToolPage).map((p) => (
+          {g.tools.map(toolAt).map((p) => (
             <li key={p.to}>
               <Link to={p.to} className="group h-full p-4 flex gap-4 rounded-lg border border-gray-200 hover:border-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">
                 <LinkPicture to={p.to} size={52} className="rounded-md" />

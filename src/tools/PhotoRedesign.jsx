@@ -9,6 +9,8 @@ import SendOrder from "./SendOrder";
 import { FileButton, TextField, download, photoError, photoToCanvas, plainButton, primaryButton, toBlob } from "./ui";
 import { t } from "../i18n";
 
+/** Empty places to try things in, in public/photos/pages: [file, name]. */
+const samples = [["majlis", ["Majlis", "مجلس"]], ["kitchen", ["Kitchen", "مطبخ"]], ["bedroom", ["Bedroom", "غرفة نوم"]], ["room", ["Room", "غرفة"]], ["office", ["Office", "مكتب"]], ["shopfront", ["Shop front", "واجهة محل"]], ["gate", ["Villa gate", "بوابة فيلا"]], ["yard", ["Yard", "فناء"]]];
 const SAMPLE = "/photos/redesign-room.webp";
 /** The areas of the sample room, to try the tool with. */
 const sampleAreas = [
@@ -115,13 +117,13 @@ const PhotoRedesign = () => {
       setAreas(made); setChosen(made.at(-1)?.id || null);
     } catch { setProblem(photoError); }
   };
-  const trySample = async () => {
+  const trySample = async (place) => {
     const image = new Image();
-    image.src = SAMPLE;
+    image.src = place ? `/photos/pages/place-${place}.webp` : SAMPLE;
     try { await image.decode(); } catch { setProblem(photoError); return; }
     const c = Object.assign(document.createElement("canvas"), { width: image.naturalWidth, height: image.naturalHeight });
     c.getContext("2d").drawImage(image, 0, 0);
-    open(c, sampleAreas);
+    open(c, place ? null : sampleAreas);
   };
   const add = (job, quad) => { const made = start(job, quad); change([...areas, made]); setChosen(made.id); setFound(null); setBrush(null); return made; };
   /** Another kind of change for the chosen parts. They keep their shape. */
@@ -294,9 +296,15 @@ const PhotoRedesign = () => {
       <div className="flex flex-wrap justify-center gap-3">
         <FileButton accept="image/*,application/pdf" onFile={(f) => open(f)} className={primaryButton}><FaImage size={15} aria-hidden="true" /> {t(["Open a photo or PDF", "افتح صورة أو PDF"])}</FileButton>
         <FileButton capture="environment" onFile={(f) => open(f)}><FaCamera size={15} aria-hidden="true" /> {t(["Take a photo", "التقط صورة"])}</FileButton>
-        <button type="button" onClick={trySample} className={plainButton}><FaMagic size={14} aria-hidden="true" /> {t(["Try our sample room", "جرّب غرفة نموذجية"])}</button>
+        <button type="button" onClick={() => trySample()} className={plainButton}><FaMagic size={14} aria-hidden="true" /> {t(["Try our sample room", "جرّب غرفة نموذجية"])}</button>
       </div>
       {problem && <p role="alert" className="text-red-700">{t(problem)}</p>}
+      <div className="w-full max-w-4xl mt-2 pt-5 border-t border-gray-200">
+        <h4 className="font-semibold text-ink">{t(["No photo yet? Begin with one of these places", "لا توجد لديك صورة؟ ابدأ بأحد هذه الأماكن"])}</h4>
+        <ul className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          {samples.map(([key, name]) => <li key={key}><button type="button" onClick={() => trySample(key)} className="group w-full rounded-md overflow-hidden border border-gray-200 text-sm font-semibold text-ink hover:border-maroon hover:text-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon"><img src={`/photos/pages/place-${key}-s.webp`} alt="" width="400" height="300" loading="lazy" className="w-full aspect-[4/3] object-cover" /><span className="block py-2">{t(name)}</span></button></li>)}
+        </ul>
+      </div>
     </div>
   );
 
@@ -309,7 +317,7 @@ const PhotoRedesign = () => {
     <div className="border border-gray-200 rounded bg-white">
       <div className="flex flex-col lg:grid lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="stay lg:sticky lg:top-24 lg:self-start min-w-0 bg-limestone p-2 sm:p-4">
-          <div className="mb-2 flex gap-1.5 overflow-x-auto no-scrollbar relative [&>*]:shrink-0">
+          <div className="tool-row mb-2">
             <button type="button" aria-label={t(["Undo", "تراجع"])} disabled={!past.length} onClick={() => step(past, setPast, setFuture)} className={icon}><FaUndo size={14} aria-hidden="true" /></button>
             <button type="button" aria-label={t(["Redo", "إعادة"])} disabled={!future.length} onClick={() => step(future, setFuture, setPast)} className={icon}><FaRedo size={14} aria-hidden="true" /></button>
             <button type="button" aria-pressed={before} onClick={() => setBefore(!before)} className={`${plainButton} !px-3 ${before ? "!border-maroon !text-maroon" : ""}`}>{before ? <FaEyeSlash size={15} aria-hidden="true" /> : <FaEye size={15} aria-hidden="true" />} {before ? t(["Show the new one", "اعرض الجديد"]) : t(["Show before", "اعرض الأصل"])}</button>

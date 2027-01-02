@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { getTrail } from "../data/navigation";
+import { getTrail } from "../data/trail";
 import { site } from "../data/site";
 import { t } from "../i18n";
 import FloatPreview from "./FloatPreview";

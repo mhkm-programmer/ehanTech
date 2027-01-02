@@ -8,7 +8,8 @@
 import { articles } from "./articles.js";
 import { policies } from "./policies.js";
 import { allPortfolio, portfolioPath } from "./portfolio.js";
-import { getTrail } from "./navigation.js";
+import { getTrail } from "./trail.js";
+import { TITLE_SUFFIX, fullTitle, normalizePath } from "./paths.js";
 import { toolPages } from "./tools.js";
 import { furniturePages } from "./furniturePages.js";
 import { businessPages } from "./businessList.js";
@@ -41,7 +42,7 @@ export const seoPages = {
   },
   "/designs": {
     title: "3D Designs in Qatar: Kitchens, Majlis, Shops, Villas",
-    description: "Browse nearly 500 ready 3D designs of kitchens, wardrobes, majlis, doors, tents, shops, signs, flats and villas. Change any of them free and ask for a price.",
+    description: "Browse more than 550 ready 3D designs: kitchens, wardrobes, majlis, doors, tents, shops, fittings, flats and villas. Change any of them free and ask for a price.",
   },
   "/blog": {
     title: "Guides for Homes, Offices and Shops",
@@ -462,16 +463,7 @@ for (const p of toolPages) {
   seoPages[p.to] = { title: p.title[0], description: p.description[0] };
 }
 
-export const TITLE_SUFFIX = " | Ehan Tech Qatar";
-
-export function normalizePath(pathname = "/") {
-  return pathname.replace(/\.html$/, "").replace(/\/+$/, "") || "/";
-}
-
-// Full browser-tab title, with the brand suffix added only once.
-export function fullTitle(title) {
-  return /ehan tech/i.test(title) ? title : `${title}${TITLE_SUFFIX}`;
-}
+export { TITLE_SUFFIX, fullTitle, normalizePath };
 
 export function getSeo(pathname) {
   return seoPages[normalizePath(pathname)] || null;

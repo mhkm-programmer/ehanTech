@@ -7,10 +7,12 @@ import DesignCard from "../designs/DesignCard";
 import SocialPosts from "./SocialPosts";
 import { articles } from "../../data/articles";
 import { designsFor } from "../../data/designs";
-import { getTrail } from "../../data/navigation";
-import { getToolPage, relatedTools } from "../../data/tools";
+import { relatedTools } from "../../data/light";
+import { getTrail } from "../../data/trail";
+import { getToolPage } from "../../data/tools";
 import { bodies } from "./articleBodies";
-import { getLocalSeo, isArabic, t } from "../../i18n";
+import { isArabic, t } from "../../i18n";
+import { getLocalSeo } from "../../i18n/localSeo";
 
 const files = import.meta.glob("./guides/*.js");
 const loaded = {};
@@ -38,7 +40,7 @@ const ArticlePage = () => {
   const link = "font-semibold text-maroon underline underline-offset-4 hover:no-underline";
   return (
     <>
-      <PageTitle />
+      <PageTitle title={t(article.title)} description={t(article.summary)} />
       <PageHero title={article.title} subtitle={article.summary} />
 
       <div className="max-w-7xl mx-auto px-5 sm:px-8 py-20 md:py-24 grid lg:grid-cols-12 gap-14">

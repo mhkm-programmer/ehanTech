@@ -19,6 +19,9 @@ export const designGroups = [
   ["building", ["Building and stairs", "البناء والسلالم"], ["staircase and building design", "تصميم سلالم ومبانٍ"]],
   ["outdoor", ["Garden, tents and shades", "الحديقة والخيام والمظلات"], ["tent, pergola and shade design", "تصميم خيام وبرجولات ومظلات"]],
   ["shop", ["Shop and restaurant", "المحل والمطعم"], ["shop fitting and counter design", "تصميم محلات وكاونترات"]],
+  ["chef", ["Restaurant kitchen", "مطبخ المطعم"], ["restaurant kitchen equipment and steel tables", "تجهيز مطابخ المطاعم وطاولات ستيل"]],
+  ["care", ["Prayer room, clinic and gym", "المصلى والعيادة والنادي"], ["prayer room, clinic and gym furniture", "أثاث مصليات وعيادات ونوادٍ"]],
+  ["fit", ["Handles, sinks, lights and fittings", "المقابض والأحواض والإضاءة"], ["cabinet handles, sinks, lights and fittings", "مقابض خزائن وأحواض وإضاءة وإكسسوارات"]],
   ["signs", ["Signs and events", "اللافتات والفعاليات"], ["sign board and event stand design", "تصميم لافتات وأجنحة فعاليات"]],
   ["gifts", ["Printing and gifts", "الطباعة والهدايا"], ["printed gifts and branding", "هدايا مطبوعة ودعاية"]],
   ["digital", ["Phones and electronics", "الهواتف والإلكترونيات"], ["phones and electronics", "هواتف وإلكترونيات"]],
@@ -26,6 +29,8 @@ export const designGroups = [
 
 /** The service page a design belongs to: the first of these that its key matches, else its group's. */
 const services = [
+  [/^(sink|basintap|showerset|towelset|dishwasher)/, "/plumbing-services-qatar"], [/^(lightstrip|spotlights|walllights|pendantset|sockets)$/, "/lighting-work-qatar"], [/^acgrille$/, "/ac-maintenance-qatar"], [/^(wallmoulding|slatpanel)$/, "/wall-panels-qatar"], [/^mirrorround$/, "/mirror-installation-qatar"],
+  [/^(hobgas|ovenbuilt|microwave|platerack|drawertray|pulloutbasket)$/, "/custom-kitchens-qatar"], [/^(lockset|smartlock)$/, "/wooden-doors-qatar"], [/^(monitorarm|cabletray|clinicdesk)$/, "/office-tables-qatar"], [/^prayerrows$/, "/carpet-installation-qatar"], [/^(legframe|leghairpin)$/, "/custom-tawla-tables-qatar"],
   [/^(karakstand|sushibelt|vegshelf|coldroom|salonreception)$|^unit-(shop|display|pharmacy)$|^set-(juice|supermarket|salon)$|^home-supermarket$/, "/shop-fit-out-qatar"], [/^(neonsign|directory|pylon|backlitwall)$/, "/sign-boards-qatar"],
   [/^(kosha|set-kosha|buffetline|eventgate)$/, "/wedding-decoration-qatar"], [/^(majliswood|set-family)$/, "/majlis-furniture-qatar"], [/^(tentmajlis4|villatent|cabanapool)$/, "/tents-outdoor-works-qatar"], [/^bed(arch|wallpanel)$|^set-(hotel|girls)$/, "/custom-beds-qatar"],
   [/^unit-(shoes|entrance|bedroomwall|sliding|books|sideboard|laundry|kids)$|^(bookladder|tvarch|dressisland)$/, "/wardrobes-cabinets-qatar"], [/^(spicerack|unit-kitchen|unit-pantry|barcounter)$/, "/custom-kitchens-qatar"], [/^(libraryoffice|unit-office|unit-lockers)$/, "/office-storage-cabinets-qatar"],
@@ -47,7 +52,7 @@ const services = [
   [/laptop|computer|printer|gamingdesk|projector|headphones/, "/computer-accessories-shop-qatar"], [/repairbench/, "/mobile-computer-repair-qatar"], [/perfume/, "/perfume-attar-qatar"], [/watch/, "/watches-qatar"], [/sunglasses|glasseswall/, "/sunglasses-qatar"],
   [/home-(villa|duplex|farm|building|tower|labour)/, "/construction-work-qatar"], [/home-(office|clinic|shop|cafe|restaurant|salon|classroom)/, "/office-renovation-qatar"],
 ];
-const usual = { sets: "/furniture-qatar", runs: "/furniture-qatar", homes: "/villa-renovation-qatar", living: "/home-furniture-qatar", bedroom: "/home-furniture-qatar", kitchen: "/home-furniture-qatar", bath: "/plumbing-services-qatar", office: "/office-furniture-qatar", kids: "/home-furniture-qatar", doors: "/aluminium-glass-metal-works-qatar", building: "/construction-work-qatar", outdoor: "/outdoor-seating-qatar", shop: "/furniture-qatar", signs: "/printing-services-qatar", gifts: "/printing-services-qatar", digital: "/mobile-accessories-shop-qatar" };
+const usual = { sets: "/furniture-qatar", runs: "/furniture-qatar", homes: "/villa-renovation-qatar", living: "/home-furniture-qatar", bedroom: "/home-furniture-qatar", kitchen: "/home-furniture-qatar", bath: "/plumbing-services-qatar", office: "/office-furniture-qatar", kids: "/home-furniture-qatar", doors: "/aluminium-glass-metal-works-qatar", building: "/construction-work-qatar", outdoor: "/outdoor-seating-qatar", shop: "/furniture-qatar", signs: "/printing-services-qatar", gifts: "/printing-services-qatar", digital: "/mobile-accessories-shop-qatar", chef: "/stainless-steel-fabrication-qatar", care: "/furniture-qatar", fit: "/wardrobes-cabinets-qatar" };
 
 export const designs = rows.map(([key, group, slug, en, ar, size, made, opens, parts]) => ({
   key, group, slug, name: [en, ar], home: group === "homes", size, made, opens, parts, path: `/designs/${slug}`, picture: `/designs/${key}.webp`,

@@ -20,7 +20,7 @@ import { gallery } from "../src/data/gallery.js";
 import { designGroups, designs, sizeOfDesign } from "../src/data/designs.js";
 import { profiles } from "../src/data/profiles.js";
 import { site } from "../src/data/site.js";
-import { services, words } from "../src/i18n/ar.js";
+import { services, words } from "../src/i18n/arSource.js";
 import { intros, points } from "./profileText.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");

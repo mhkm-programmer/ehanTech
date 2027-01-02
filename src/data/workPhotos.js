@@ -3,7 +3,7 @@
 // has no photo of its own work yet: it shows related services instead.
 // When you have photos of a job, add them to gallery.js and list them here.
 export const workPhotos = {
-  "/": ["majlis1", "cabinet-5", "tv-wall3", "curtain5"],
+  "/": ["cabinet-5", "curtain5", "office-1", "door4"],
 
   "/construction-maintenance-qatar": ["project-2", "project-4", "door4", "tv-wall5"],
   "/construction-work-qatar": ["project-2", "project-4", "project-1", "door4"],

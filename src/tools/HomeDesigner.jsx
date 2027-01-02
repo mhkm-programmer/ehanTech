@@ -1,5 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useReducer, useRef, useState } from "react";
-import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowUp, FaBuilding, FaClone, FaCube, FaCut, FaDownload, FaExpand, FaFilePdf, FaFolderOpen, FaMinus, FaObjectGroup, FaPencilAlt, FaPlus, FaRedo, FaSave, FaThLarge, FaDoorOpen, FaTrash, FaUndo, FaVideo, FaWalking } from "react-icons/fa";
+import { FaArrowDown, FaArrowLeft, FaArrowRight, FaArrowUp, FaBuilding, FaClone, FaCube, FaCut, FaDownload, FaExpand, FaFilePdf, FaFolderOpen, FaMinus, FaObjectGroup, FaPencilAlt, FaPlus, FaRedo, FaSave, FaThLarge, FaDoorOpen, FaTrash, FaUndo, FaWhatsapp, FaVideo, FaWalking } from "react-icons/fa";
 import HomePlan from "./HomePlan";
 import ProductShelf from "./ProductShelf";
 import ShapeBuilder from "./ShapeBuilder";
@@ -554,9 +554,9 @@ const HomeDesigner = () => {
     <>
     <DesignStrip designs={designs.list} active={designs.active} fresh={{ title: nameOfHome(home) }} onOpen={designs.open} onNew={() => { start(make("flat2")); setTab("start"); }} onRemove={(id) => designs.remove(id, () => { const next = make("flat2"); fresh.current = next; screen(next); })} />
       <div onKeyDown={onKey} onKeyUp={(e) => { const way = walkKeys[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (way) steps.current.delete(way); }} className="flex flex-col lg:grid lg:grid-cols-12 border border-gray-200 rounded overflow-clip bg-white">
-        <div className="contents lg:block lg:col-span-7 xl:col-span-8 lg:bg-limestone lg:p-5 min-w-0">
+        <div className="contents lg:block lg:col-span-7 xl:col-span-8 2xl:col-span-9 lg:bg-limestone lg:p-4 min-w-0">
           <div className="stay lg:sticky lg:top-24 min-w-0 bg-limestone p-2 sm:p-3 lg:p-0">
-            <div className="flex gap-2 mb-2 relative overflow-x-auto no-scrollbar lg:flex-wrap [&>*]:shrink-0">
+            <div className="tool-row mb-2">
               <button type="button" aria-pressed={view === "plan"} onClick={() => setView("plan")} className={chip(view === "plan")}><FaExpand size={13} aria-hidden="true" /> {t(["Plan", "المخطط"])}</button>
               <button type="button" disabled={failed} aria-pressed={view === "3d"} onClick={() => { setView("3d"); setTool(""); }} className={chip(view === "3d")}><FaCube size={13} aria-hidden="true" /> {t(["3D", "ثلاثي الأبعاد"])}</button>
               <button type="button" disabled={failed || !floor.rooms.length} aria-pressed={inWalk} onClick={() => { setView("walk"); setTool(""); setWhole(false); }} className={chip(inWalk)}><FaWalking size={14} aria-hidden="true" /> {t(["Walk inside", "تجوّل في الداخل"])}</button>
@@ -567,18 +567,19 @@ const HomeDesigner = () => {
               <button type="button" aria-pressed={many} onClick={() => setMany(!many)} className={chip(many)}><FaObjectGroup size={13} aria-hidden="true" /> {t(["Choose several", "اختيار عدة قطع"])}</button>
               {several.length > 1 && <button type="button" onClick={onSeveral.merge} className={small}>{t(["Merge", "دمج"])}</button>}
               {thing && several.length === 1 && !partIds && <button type="button" onClick={copyThing} className={small}><FaClone size={13} aria-hidden="true" /> {t(["Copy", "نسخ"])}</button>}
+              <button type="button" disabled={!floor.rooms.length} onClick={() => setTab("order")} className="inline-flex items-center rounded-md border bg-[#157A3C] text-white font-semibold hover:bg-[#11642F] lg:ms-auto"><FaWhatsapp size={17} aria-hidden="true" /> {t(["Get the price", "اعرف السعر"])}</button>
             </div>
             <div className="relative">
               <div
                 ref={host} dir="ltr" role="application" tabIndex={0}
                 aria-label={inWalk ? t(["Inside the home. Arrow keys walk and turn.", "داخل المنزل. استخدم الأسهم للمشي والالتفاف."]) : t(["3D view of the home. Drag to turn it; arrow keys move the chosen furniture.", "عرض المنزل ثلاثي الأبعاد. اسحب لتدويره، والأسهم تحرك الأثاث المحدد."])}
                 onPointerDownCapture={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-                className={`w-full h-[44dvh] lg:h-[64vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${view === "plan" ? "invisible absolute inset-0" : ""} ${inWalk ? "cursor-move" : "cursor-grab"}`}
+                className={`w-full stage-area h-[44dvh] lg:h-[60vh] rounded overflow-hidden touch-none focus:outline-none focus-visible:ring-2 focus-visible:ring-maroon ${view === "plan" ? "invisible absolute inset-0" : ""} ${inWalk ? "cursor-move" : "cursor-grab"}`}
               />
               {view === "plan" && (
                 <HomePlan
                   floor={floor} below={home.floors[active - 1]} height={home.height} tool={tool} kind={kind} selected={selected}
-                  onSelect={choose} onEdit={editFloor} onTool={setTool} {...draw} guide={guide} className="w-full h-[44dvh] lg:h-[64vh] rounded overflow-hidden border border-gray-300"
+                  onSelect={choose} onEdit={editFloor} onTool={setTool} {...draw} guide={guide} className="w-full stage-area h-[44dvh] lg:h-[60vh] rounded overflow-hidden border border-gray-300"
                 />
               )}
               {view === "3d" && whole && <p className="absolute inset-x-0 top-2 mx-auto w-fit max-w-[92%] px-4 py-2 rounded-full bg-ink/85 text-white text-sm font-medium text-center pointer-events-none">{t(["Tap a floor to open it and change what is inside.", "اضغط على طابق لفتحه وتعديل ما بداخله."])}</p>}
@@ -628,7 +629,7 @@ const HomeDesigner = () => {
           {!wideEnough && bar && <div className="bg-limestone px-2 pb-2">{bar}</div>}
         </div>
 
-        <div className="lg:col-span-5 xl:col-span-4 min-w-0 lg:border-s border-gray-200">
+        <div className="lg:col-span-5 xl:col-span-4 2xl:col-span-3 min-w-0 lg:border-s border-gray-200">
           <div className="flex border-b border-gray-200 relative overflow-x-auto no-scrollbar">
             {tabs.map(([key, label]) => <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)} className={`flex-1 shrink-0 min-h-[48px] px-2.5 text-sm font-semibold whitespace-nowrap border-b-2 ${tab === key ? "border-maroon text-maroon" : "border-transparent text-gray-700 hover:text-maroon"}`}>{t(label)}</button>)}
           </div>

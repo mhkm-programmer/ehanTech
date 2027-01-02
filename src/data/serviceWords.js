@@ -1,8 +1,9 @@
 // Short answers and links to related services, for the end of each service page and for the
 // HTML that search engines read (scripts/prerender.mjs). Only things that are true of the company.
 
+import { navGroups } from "./light.js";
 import { getBusinessPage } from "./businessList.js";
-import { areasServed, navGroups } from "./navigation.js";
+import { areasServed } from "./navigation.js";
 import { site } from "./site.js";
 
 const divisions = navGroups.flatMap((g) => g.divisions);

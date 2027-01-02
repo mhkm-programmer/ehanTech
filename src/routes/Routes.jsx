@@ -1,9 +1,7 @@
 import { lazy } from "react";
 import { Navigate, createBrowserRouter } from "react-router-dom";
 import { basename } from "../i18n";
-import { toolPages } from "../data/tools";
-import { furniturePages } from "../data/furniturePages";
-import { businessPages } from "../data/businessList";
+import { businessPaths, furniturePaths, toolMenu } from "../data/light";
 import { policies } from "../data/policies";
 
 /** A page that downloads when it is first needed. `preload` starts that early (see prefetch.js). */
@@ -21,7 +19,7 @@ import ErrorPage from "../pages/errorPage/ErrorPage";
 // ============================================================================
 // 01. CORE CORPORATE PAGES
 // ============================================================================
-import Home from "../pages/Home/Home";
+const Home = page(() => import("../pages/Home/Home"));
 const ToolPage = page(() => import("../pages/tools/ToolPage"));
 const AboutMePage = page(() => import("../pages/about/AboutMePage"));
 const ContactPage = page(() => import("../pages/contact/ContactPage"));
@@ -182,7 +180,7 @@ const router = createBrowserRouter([
       // --- CORE PAGES ---
       { path: "/", element: <Home /> },
       { path: "/about-us", element: <AboutMePage /> },
-      ...toolPages.map(({ to }) => ({ path: to, element: <ToolPage /> })),
+      ...toolMenu.map(({ to }) => ({ path: to, element: <ToolPage /> })),
       { path: "/contact", element: <ContactPage /> },
       { path: "/service", element: <ServicePage /> },
       { path: "/portfolio", element: <PortfolioPage /> },
@@ -277,7 +275,7 @@ const router = createBrowserRouter([
       { path: "/wardrobes-cabinets-qatar", element: <Wardrobes_Cabinets /> },
       { path: "/office-tables-qatar", element: <Office_Tables /> },
       { path: "/office-chairs-qatar", element: <Office_Chairs /> },
-      ...furniturePages.map(({ to }) => ({ path: to, element: <FurniturePage /> })),
+      ...furniturePaths.map((to) => ({ path: to, element: <FurniturePage /> })),
 
       // --- HOSPITALITY & CLEANING ---
       { path: "/hospitality-cleaning-qatar", element: <Hospitality_Cleaning /> },
@@ -308,7 +306,7 @@ const router = createBrowserRouter([
       { path: "/stage-setup-qatar", element: <Stage_Setup /> },
 
       // --- DIGITAL SERVICES, GOVERNMENT AND COMPANY PAPERS ---
-      ...businessPages.map(({ to }) => ({ path: to, element: <BusinessPage /> })),
+      ...businessPaths.map((to) => ({ path: to, element: <BusinessPage /> })),
 
       // Retail & business services
       { path: "/mobile-computer-qatar", element: <RetailServicePage slug="mobile-computer-qatar" /> },

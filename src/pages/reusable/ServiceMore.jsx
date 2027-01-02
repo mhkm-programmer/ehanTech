@@ -3,7 +3,8 @@ import { FaChevronDown } from "react-icons/fa";
 import DesignCard from "../designs/DesignCard";
 import { designsFor } from "../../data/designs";
 import { answersFor, neighbours } from "../../data/serviceWords";
-import { getTrail, navGroups } from "../../data/navigation";
+import { navGroups } from "../../data/light";
+import { getTrail } from "../../data/trail";
 import { guidesFor } from "../../data/articles";
 import { t } from "../../i18n";
 

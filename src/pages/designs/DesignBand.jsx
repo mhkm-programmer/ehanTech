@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { Counted } from "../reusable/CountUp";
 import DesignCard from "./DesignCard";
 import { designs } from "../../data/designs";
 import { t } from "../../i18n";
@@ -13,7 +14,7 @@ const DesignBand = ({ title = ["Ready 3D designs", "تصاميم ثلاثية ا
       <div className="max-w-7xl mx-auto px-5 sm:px-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h2 id="band-heading" className="text-3xl sm:text-4xl font-bold text-ink tracking-tight">{t(title)}</h2>
-          <p className="mt-3 text-lg text-gray-700">{t(text)}</p>
+          <p className="mt-3 text-lg text-gray-700"><Counted>{t(text)}</Counted></p>
         </div>
         <Link to="/designs" className="min-h-[48px] px-5 inline-flex items-center rounded-md bg-maroon text-white font-semibold hover:bg-maroon-deep">{t(["See all designs", "شاهد كل التصاميم"])}</Link>
       </div>

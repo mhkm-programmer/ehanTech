@@ -145,8 +145,8 @@ export const toolPages = [
   {
     to: "/floor-plan-drawing-qatar",
     steps: [
-      ["Start from a ready drawing, draw rooms and walls, or open your own plan: a picture, PDF or DXF.", "ابدأ من رسم جاهز أو ارسم الغرف والجدران أو افتح مخططك: صورة أو PDF أو DXF."],
-      ["Change any wall, door, window or floor, and add from over 230 things in the library.", "غيّر أي جدار أو باب أو نافذة أو أرضية، وأضف من أكثر من 230 عنصراً في المكتبة."],
+      ["Make your own product: choose the type, shape and size, then rows, columns, shelves, sink and colours, and drag it anywhere.", "اصنع منتجك: اختر النوع والشكل والمقاس ثم الصفوف والأعمدة والرفوف والحوض والألوان، واسحبه إلى أي مكان."],
+      ["Or draw rooms and walls, open your own plan (picture, PDF or DXF), and add pictures, text and over 230 things.", "أو ارسم الغرف والجدران أو افتح مخططك (صورة أو PDF أو DXF)، وأضف صوراً ونصوصاً وأكثر من 230 عنصراً."],
       ["Save the picture, or send the drawing to us for a price.", "احفظ الصورة أو أرسل الرسم إلينا لعرض سعر."],
     ],
     photoOf: "/blog",
@@ -484,26 +484,26 @@ export const toolPages = [
   {
     to: "/jobs-careers-qatar",
     steps: [
-      ["Choose the work you want. You see today's openings and the companies that often need it.", "اختر العمل الذي تريده لتظهر وظائف اليوم والشركات التي تحتاج إليه عادة."],
-      ["“Apply on their jobs page” opens the company's own page.", "زر «قدّم في صفحة وظائفهم» يفتح صفحة الشركة نفسها."],
-      ["Need help? Our typing center makes your CV and fills in the form with you.", "تحتاج إلى مساعدة؟ مركز الطباعة لدينا يعد سيرتك ويملأ الطلب معك."],
+      ["Search the open jobs, or filter by work, employer and date.", "ابحث في الوظائف المتاحة، أو صفّها حسب العمل والجهة والتاريخ."],
+      ["Press a job to read the advert, then apply on the employer's own site. No vacancy? Send your CV for a future job.", "اضغط على الوظيفة لقراءة الإعلان ثم قدّم في موقع جهة العمل. لا توجد وظيفة؟ أرسل سيرتك لفرصة قادمة."],
+      ["The application guide writes your cover letter and emails. Our typing center can do it with you.", "دليل التقديم يكتب لك خطاب التقديم والرسائل، ويمكن لمركز الطباعة لدينا مساعدتك."],
     ],
     photoOf: "/group-work-qatar",
     label: ["Jobs in Qatar", "وظائف في قطر"],
     title: ["Jobs in Qatar: 860+ Employers, Entry Level to Manager", "وظائف في قطر: أكثر من 860 جهة عمل لكل المستويات"],
-    description: ["Choose your work, from cleaner and driver to engineer and manager, see today's jobs in Qatar and apply on the company's own jobs page.", "اختر عملك من عامل وسائق إلى مهندس ومدير، وشاهد وظائف اليوم في قطر وقدّم في صفحة وظائف الشركة نفسها."],
+    description: ["Open jobs in Qatar read from the employers' own systems, 860+ companies, and a free cover letter, email texts and steps to apply.", "وظائف متاحة في قطر من أنظمة جهات العمل نفسها، وأكثر من 860 شركة، مع خطاب تقديم ونصوص بريد وخطوات التقديم مجاناً."],
   },
   {
     to: "/embassies-visas-qatar",
     steps: [
-      ["Type the country. You see its embassy in Doha with address, phone and map.", "اكتب اسم الدولة لتظهر سفارتها في الدوحة مع العنوان والهاتف والخريطة."],
-      ["Press “Visa website” to apply on the country's own site, and “Papers needed” for the list.", "اضغط «موقع التأشيرة» للتقديم في موقع الدولة نفسها و«الأوراق المطلوبة» لعرض القائمة."],
-      ["Tick what you have. Our typing center can prepare the rest.", "ضع علامة على ما لديك، ويجهّز مركز الطباعة لدينا الباقي."],
+      ["Search the country, or filter by part of the world and how to apply.", "ابحث عن الدولة، أو صفّ حسب المنطقة وطريقة التقديم."],
+      ["Open the form, papers, insurance, flight, hotel and appointment one by one, and tick each when done.", "افتح النموذج والأوراق والتأمين والطيران والفندق والموعد واحداً تلو الآخر، وضع علامة عند الانتهاء."],
+      ["Save the country and your travel date to follow it under My visas. Our typing center can prepare the papers.", "احفظ الدولة وتاريخ سفرك لمتابعتها في «تأشيراتي». ويجهّز مركز الطباعة لدينا الأوراق."],
     ],
     photoOf: "/government-services-qatar",
     label: ["Embassies and Visas", "السفارات والتأشيرات"],
-    title: ["Embassies in Qatar: Addresses, Visas and Papers", "السفارات في قطر: العناوين والتأشيرات والأوراق"],
-    description: ["Embassies in Doha with address, phone and map, the official visa website of each country and a checklist of the papers needed. Free.", "السفارات في الدوحة مع العنوان والهاتف والخريطة وموقع التأشيرة الرسمي لكل دولة وقائمة بالأوراق المطلوبة. مجاناً."],
+    title: ["Embassies in Qatar: Visa Steps, VFS, Papers, Jobs", "السفارات في قطر: خطوات التأشيرة وVFS والأوراق"],
+    description: ["Embassies in Doha and how to apply: visa form, VFS appointment, papers, insurance, flight, hotel, official jobs and events for each country.", "السفارات في الدوحة وطريقة التقديم: النموذج وموعد VFS والأوراق والتأمين والطيران والفندق والوظائف الرسمية والفعاليات لكل دولة."],
   },
   {
     to: "/official-forms-links-qatar",

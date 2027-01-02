@@ -1,6 +1,7 @@
 import { Suspense, lazy, useState } from "react";
 import { Link } from "react-router-dom";
 import { FaPlay } from "react-icons/fa";
+import { Counted } from "./CountUp";
 import { t } from "../../i18n";
 
 const load = () => import("../../tools/FilmShow");
@@ -22,7 +23,7 @@ const Designs3D = ({ films, title, text, className = "bg-white" }) => {
         </span>
       </button>
       <div className="lg:col-span-4 min-w-0 self-center">
-        <p className="text-lg text-gray-700 leading-relaxed">{films.length > 1 ? t([`${films.length} designs to look at from every side, with doors and drawers that open.`, `${films.length} تصاميم تشاهدها من كل الجهات مع فتح الأبواب والأدراج.`]) : t(["Look at it from every side, with doors and drawers that open.", "شاهده من كل الجهات مع فتح الأبواب والأدراج."])}</p>
+        <p className="text-lg text-gray-700 leading-relaxed"><Counted>{films.length > 1 ? t([`${films.length} designs to look at from every side, with doors and drawers that open.`, `${films.length} تصاميم تشاهدها من كل الجهات مع فتح الأبواب والأدراج.`]) : t(["Look at it from every side, with doors and drawers that open.", "شاهده من كل الجهات مع فتح الأبواب والأدراج."])}</Counted></p>
         <Link to="/3d-model-maker-qatar" className="mt-4 inline-block font-semibold text-maroon underline underline-offset-4">{t(["Make your own design", "أنشئ تصميمك الخاص"])}</Link>
       </div>
     </div>

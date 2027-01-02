@@ -1,9 +1,9 @@
+import { normalizePath } from "../../data/paths";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { site } from "../../data/site";
-import { keywordsFor, normalizePath } from "../../data/seo";
 import { getPageMedia } from "../../data/media";
-import { getFullTitle, getLocalSeo, lang, pathIn } from "../../i18n";
+import { getFullTitle, lang, pathIn } from "../../i18n";
 
 const DEFAULT_DESCRIPTION =
   "Ehan Tech Construction and Trading Services: construction, aluminium & glass, tents, interiors, furniture, cleaning, group work, events, digital and retail services in Qatar.";
@@ -36,17 +36,23 @@ const PageTitle = ({ title, description, keywords, image }) => {
 
   useEffect(() => {
     const path = normalizePath(pathname);
-    const seo = getLocalSeo(path);
-    const media = getPageMedia(path);
+    let here = true;
+    // The texts of all pages are fetched on their own, after the page is there.
+    import("../../i18n/localSeo").then(({ getLocalSeo }) => {
+      if (!here) return;
+      show(path, getLocalSeo(path));
+    }, () => show(path, null));
+    const show = (at, seo) => {
+    const media = getPageMedia(at);
 
     const pageTitle = getFullTitle(seo?.title || title || site.shortName);
     const pageDescription = seo?.description || description || DEFAULT_DESCRIPTION;
     const pageImage = image || media.share;
-    const pageUrl = `${site.url}${pathIn(lang, path)}`;
+    const pageUrl = `${site.url}${pathIn(lang, at)}`;
 
     document.title = pageTitle;
     setMeta("description", pageDescription);
-    setMeta("keywords", keywords || keywordsFor(path));
+    if (keywords) setMeta("keywords", keywords);
 
     setMeta("og:title", pageTitle, "property");
     setMeta("og:description", pageDescription, "property");
@@ -61,6 +67,8 @@ const PageTitle = ({ title, description, keywords, image }) => {
     setMeta("twitter:image:alt", media.alt);
 
     setLink("canonical", pageUrl);
+    };
+    return () => { here = false; };
   }, [pathname, title, description, keywords, image]);
 
   return null;

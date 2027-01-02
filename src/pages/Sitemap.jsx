@@ -6,7 +6,7 @@ import SiteSearch from "./share/SiteSearch";
 import { articles } from "../data/articles";
 import { makePages } from "../data/makePages";
 import { shopNames } from "../data/shop";
-import { companyLinks, navGroups } from "../data/navigation";
+import { companyLinks, navGroups } from "../data/light";
 import { policies } from "../data/policies";
 import { allPortfolio, portfolioPath } from "../data/portfolio";
 import { getToolPage, toolGroups } from "../data/tools";

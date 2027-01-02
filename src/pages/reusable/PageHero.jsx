@@ -4,10 +4,12 @@ import HeroReveal from "./HeroReveal";
 import BackgroundVideo from "./BackgroundVideo";
 import PanelEdge from "./PanelEdge";
 import { getPageMedia, getPageVideo } from "../../data/media";
-import { getTrail } from "../../data/navigation";
+import { getTrail } from "../../data/trail";
 import { site } from "../../data/site";
-import { getLocalSeo, isArabic, t } from "../../i18n";
+import { isArabic, t } from "../../i18n";
+import { getLocalSeo } from "../../i18n/localSeo";
 import Phone from "./Phone";
+import { Counted } from "./CountUp";
 
 // The banner at the top of every inner page: a maroon panel with a
 // slanted edge, the page photo (or clip) beside it, breadcrumbs,
@@ -81,7 +83,7 @@ const PageHero = ({
               {title}
             </h1>
             {subtitle && (
-              <p className={`text-white/85 leading-relaxed max-w-lg ${slim ? "mt-2.5 text-[15px] sm:text-base" : "mt-4 text-base sm:text-lg"}`}>{subtitle}</p>
+              <p className={`text-white/85 leading-relaxed max-w-lg ${slim ? "mt-2.5 text-[15px] sm:text-base" : "mt-4 text-base sm:text-lg"}`}><Counted>{subtitle}</Counted></p>
             )}
 
             {!slim && <div className="mt-8 flex flex-col sm:flex-row sm:flex-wrap gap-3">

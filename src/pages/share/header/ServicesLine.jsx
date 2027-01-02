@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { mainServices } from "../../../data/navigation";
+import { mainServices } from "../../../data/light";
 import { t } from "../../../i18n";
 
 /** Phones and tablets: our regular services, one tap away on every page. Slides sideways. */

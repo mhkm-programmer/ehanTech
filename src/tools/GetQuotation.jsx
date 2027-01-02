@@ -6,7 +6,7 @@ import SendOrder from "./SendOrder";
 import { paperFonts } from "./paper";
 import { today } from "./dates";
 import { NumberField, SelectField, TextField, plainButton, remember } from "./ui";
-import { navGroups } from "../data/navigation";
+import { navGroups } from "../data/light";
 import { isArabic, t } from "../i18n";
 
 const language = isArabic ? "ar" : "en";

@@ -3,8 +3,9 @@ import { Link, useLocation } from "react-router-dom";
 import { FaCheck, FaEnvelope, FaFacebookF, FaLink, FaLinkedinIn, FaTwitter, FaWhatsapp } from "react-icons/fa";
 import { site } from "../../data/site";
 import { policies } from "../../data/policies";
-import { normalizePath } from "../../data/seo";
-import { getLocalSeo, lang, pathIn, t } from "../../i18n";
+import { normalizePath } from "../../data/paths";
+import { lang, pathIn, t } from "../../i18n";
+import { getLocalSeo } from "../../i18n/localSeo";
 import { mailLink, sendMail } from "./contact";
 
 // Above the footer of every page: ask us about what is on the page, by WhatsApp or by email,

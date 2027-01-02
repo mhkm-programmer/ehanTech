@@ -190,6 +190,12 @@ npm run deploy
 This builds the site, puts it online and tells Bing, Yandex and other search engines about every page. (The three steps are
 `npm run build`, `firebase deploy --only hosting` and `npm run indexnow`.) Google does not take part in it.
 
+## Open jobs
+
+The jobs page reads some employers' systems in the visitor's browser at every visit (`feeds` in `src/data/jobFeeds.js`). The others do not
+allow that, so `npm run jobs` reads them on this computer into `public/jobs-now.json`. `npm run deploy` does it every time. Double-click
+`AUTO-JOBS.cmd` to have Windows do it every day at 10:00. Once a week it also looks for a CV email on the employers' own careers pages.
+
 ## Getting found
 
 The address of the site is `url` in `src/data/site.js` and once in `index.html`. The build writes the sitemap, `robots.txt`,
