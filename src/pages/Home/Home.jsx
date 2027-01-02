@@ -1,126 +1,62 @@
-import React, { memo } from "react";
-import {
-  FaHardHat, FaTrophy, FaUsers, FaHandshake,
-  FaBuilding, FaWhatsapp,
-} from "react-icons/fa";
-import { NavLink } from "react-router-dom";
-
-// Components
+import { memo, useState } from "react";
+import { Link } from "react-router-dom";
+import { FaChevronDown, FaMapMarkerAlt } from "react-icons/fa";
 import PageTitle from "../reusable/PageTitle";
-import HeroSlider from "./heroBanner.jsx/HeroSlider";
-import PopularServices from "./PopularServices";
-import NewServices from "./newServices";
-import WhyChoose from "./WhyChoose";
-import OurClient from "./OurClient";
-import CustomerReviews from "./CustomerReviews";
-import SubscribeContact from "../contact/SubscreibeContact";
-import AnimatedCounter from "../reusable/AnimatedCounter";
+import KeyFigures from "../reusable/KeyFigures";
+import ProcessSteps from "../reusable/ProcessSteps";
+import OfficeMap from "../reusable/OfficeMap";
+import WorkPhotos from "../reusable/WorkPhotos";
+import HomeHero from "./HomeHero";
+import HomeServices from "./HomeServices";
+import HomeDesign from "./HomeDesign";
+import HomeCompanies from "./HomeCompanies";
+import FreeHelpRow from "./FreeHelpRow";
+import { faqs } from "../../data/faqs";
+import { toolMenu } from "../../data/light";
+import { site } from "../../data/site";
+import { t } from "../../i18n";
 
+const wanted = ["What do I get before the work starts?", "How do I order?", "Do your products come with warranty?", "What payment options do you accept?"];
+const asked = faqs.flatMap((topic) => topic.items).filter(({ q }) => wanted.includes(q[0]));
 
 const Home = () => {
+  const [map, setMap] = useState(false); // Google's map is heavy, so it comes when it is asked for
   return (
     <>
-      <PageTitle title="Ehan Tech Construction and Trading Services | Home" />
-
-      {/* ════════════════════════════════════════ */}
-      {/*  1. HERO                                */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <HeroSlider />
+      <PageTitle title="Construction, Interiors & Trading Company in Doha, Qatar" />
+      <HomeHero />
+      <HomeServices />
+      <WorkPhotos className="bg-white" />
+      <ProcessSteps />
+      <HomeDesign />
+      <HomeCompanies />
+      <section className="bg-white py-10 md:py-16" aria-label={t(["Ehan Tech in numbers", "إيهان تيك بالأرقام"])}>
+        <div className="max-w-7xl mx-auto px-5 sm:px-8"><KeyFigures more={[{ value: String(toolMenu.length), label: ["free tools on this website", "أداة مجانية في هذا الموقع"] }]} className="border border-gray-200" /></div>
       </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  2. LIVE STATS COUNTER                  */}
-      {/* ════════════════════════════════════════ */}
-      <section className="relative z-20 -mt-12 md:-mt-16 mb-12 md:mb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 bg-white rounded-xl md:rounded-2xl shadow-xl md:shadow-2xl border border-gray-100 overflow-hidden">
-            <div className="p-5 sm:p-6 md:p-8 text-center border-b md:border-b-0 md:border-r border-gray-100">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaHardHat size={24} /></div>
-              <AnimatedCounter value="250" suffix="+" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Projects Completed</div>
+      <FreeHelpRow />
+      <section className="bg-white py-10 md:py-16">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 grid lg:grid-cols-2 gap-10 lg:gap-16">
+          <div>
+            <h2 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Before you ask", "أسئلة قبل أن تطلب"])}</h2>
+            <div className="mt-5 border-t border-gray-200">
+              {asked.map(({ q, a }) => (
+                <details key={q[0]} className="group border-b border-gray-200">
+                  <summary className="min-h-[58px] py-2 flex items-center justify-between gap-4 cursor-pointer list-none text-lg font-semibold text-ink hover:text-maroon">{t(q)} <FaChevronDown size={12} aria-hidden="true" className="shrink-0 transition-transform group-open:rotate-180" /></summary>
+                  <p className="pb-4 text-gray-700 leading-relaxed">{t(a)}</p>
+                </details>
+              ))}
             </div>
-            <div className="p-5 sm:p-6 md:p-8 text-center border-b md:border-b-0 md:border-r border-gray-100">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaTrophy size={24} /></div>
-              <AnimatedCounter value="15" suffix="+" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Years of Excellence</div>
-            </div>
-            <div className="p-5 sm:p-6 md:p-8 text-center border-b md:border-b-0 md:border-r border-gray-100 md:border-r-0">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaUsers size={24} /></div>
-              <AnimatedCounter value="120" suffix="+" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Skilled Workforce</div>
-            </div>
-            <div className="p-5 sm:p-6 md:p-8 text-center">
-              <div className="text-[#8A1538] mb-1 md:mb-2 flex justify-center"><FaHandshake size={24} /></div>
-              <AnimatedCounter value="98" suffix="%" />
-              <div className="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-gray-500">Client Satisfaction</div>
-            </div>
+            <Link to="/faq" className="mt-4 min-h-[44px] inline-flex items-center font-semibold text-maroon underline underline-offset-4 hover:no-underline">{t(["All questions", "كل الأسئلة"])}</Link>
+          </div>
+          <div>
+            <h2 className="text-2xl sm:text-4xl font-bold text-ink tracking-tight">{t(["Visit us in Najma", "زرنا في نجمة"])}</h2>
+            <address className="mt-4 not-italic text-lg text-gray-700 leading-relaxed">{t(site.address.street)}{t([", Doha, Qatar", "، الدوحة، قطر"])}<br />{t(site.hours)}<br />{t(site.friday)}</address>
+            {map ? <OfficeMap className="mt-5" /> : (
+              <button type="button" onClick={() => setMap(true)} className="mt-5 w-full min-h-[200px] rounded-lg bg-limestone border border-gray-200 flex flex-col items-center justify-center gap-3 font-semibold text-ink hover:border-maroon hover:text-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon"><FaMapMarkerAlt size={30} aria-hidden="true" className="text-maroon" /> {t(["Show the map", "اعرض الخريطة"])}</button>
+            )}
           </div>
         </div>
       </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  3. ABOUT BRIEF                         */}
-      {/* ════════════════════════════════════════ */}
-      <section className="py-8 md:py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="text-center max-w-3xl mx-auto">
-            <span className="text-[#8A1538] text-[10px] sm:text-xs font-bold uppercase tracking-[0.25em]">About Ehan Tech</span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-gray-900 mt-3 md:mt-4 mb-3 md:mb-4 leading-tight">
-              Premier Contracting & Trading <span className="text-[#8A1538]">Enterprise in Qatar</span>
-            </h2>
-            <p className="text-sm sm:text-base text-gray-500 leading-relaxed px-2">
-              A Doha-based multi-disciplinary company delivering end-to-end solutions across civil engineering,
-              interior fit-outs, aluminium & glass works, tentage, furniture, cleaning, manpower supply,
-              events, and digital services. Licensed by <strong className="text-gray-700">MME</strong>, Qatar Civil Defence, and ISO certified.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  4. POPULAR SERVICES                    */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <PopularServices />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  5. NEW SERVICES                        */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <NewServices />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  6. WHY CHOOSE US                       */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <WhyChoose />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  7. OUR CLIENTS                         */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <OurClient />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  8. CUSTOMER REVIEWS                    */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <CustomerReviews />
-      </section>
-
-      {/* ════════════════════════════════════════ */}
-      {/*  9. CONTACT / SUBSCRIBE                 */}
-      {/* ════════════════════════════════════════ */}
-      <section>
-        <SubscribeContact />
-      </section>
-
-
     </>
   );
 };

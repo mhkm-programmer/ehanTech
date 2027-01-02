@@ -1,684 +1,409 @@
-import { NavLink } from "react-router-dom";
-import Typed from "react-typed";
-import { useState, useEffect } from "react";
+import { NavLink, Link, useLocation } from "react-router-dom";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
-  FaTimes, FaSearch, FaBars, FaChevronDown, FaChevronRight,
-  FaPhoneAlt, FaEnvelope, FaClock, FaLinkedinIn, FaFacebookF,
-  FaInstagram, FaWhatsapp, FaBuilding, FaHome, FaImages,
-  FaInfoCircle, FaPhone, FaGlobe
+  FaTimes, FaSearch, FaBars, FaChevronDown, FaPhoneAlt, FaClock,
+  FaWhatsapp, FaArrowRight, FaChevronLeft, FaChevronRight,
 } from "react-icons/fa";
+import { companyLinks, designLinks, helpGroups, mainServices, navGroups, quickHelp } from "../../../data/light";
+import { toolAt } from "../../../data/trail";
+import { site } from "../../../data/site";
+import { isArabic, pathIn, t } from "../../../i18n";
+import Phone from "../../reusable/Phone";
+import LinkPicture from "../../reusable/LinkPicture";
+import AccessMenu from "../AccessMenu";
+import ThemeMenu from "../ThemeMenu";
 
-const menuItems = [
-  { label: "Home", to: "/" },
-  {
-    label: "Construction & Maintenance",
-    to: "/construction-maintenance-qatar",
-    submenu: [
-      {
-        label: "Construction & Renovation",
-        to: "#",
-        submenu: [
-          { label: "Construction Work", to: "/construction-work-qatar" },
-          { label: "Villa Renovation", to: "/villa-renovation-qatar" },
-          { label: "Office Renovation", to: "/office-renovation-qatar" },
-          { label: "Tile & Marble Works", to: "/tile-marble-works-qatar" },
-          { label: "Waterproofing", to: "/waterproofing-qatar" },
-        ],
-      },
-      {
-        label: "Maintenance & Repairs",
-        to: "#",
-        submenu: [
-          { label: "Building Maintenance", to: "/building-maintenance-qatar" },
-          { label: "Painting Services", to: "/painting-services-qatar" },
-          { label: "Plumbing Services", to: "/plumbing-services-qatar" },
-          { label: "Electrical Services", to: "/electrical-services-qatar" },
-          { label: "Handyman Services", to: "/handyman-services-qatar" },
-        ],
-      },
-      {
-        label: "Cooling & AC",
-        to: "#",
-        submenu: [
-          { label: "AC Maintenance", to: "/ac-maintenance-qatar" },
-          { label: "HVAC Services", to: "/hvac-services-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Aluminium, Glass & Metal Works",
-    to: "/aluminium-glass-metal-works-qatar",
-    submenu: [
-      {
-        label: "Aluminium & Glass",
-        to: "#",
-        submenu: [
-          { label: "Aluminium Doors", to: "/aluminium-doors-qatar" },
-          { label: "Aluminium Windows", to: "/aluminium-windows-qatar" },
-          { label: "Glass Partitions", to: "/glass-partitions-qatar" },
-          { label: "Glass Doors", to: "/glass-doors-qatar" },
-          { label: "Shower Glass", to: "/shower-glass-qatar" },
-          { label: "Mirror Works", to: "/mirror-installation-qatar" },
-        ],
-      },
-      {
-        label: "Metal Works & Gates",
-        to: "#",
-        submenu: [
-          { label: "Steel Gates", to: "/steel-gates-qatar" },
-          { label: "Sliding Gates", to: "/sliding-gates-qatar" },
-          { label: "Automatic Gates", to: "/automatic-gates-qatar" },
-          { label: "Stair Railings", to: "/stair-railings-qatar" },
-          { label: "Balustrades", to: "/balustrades-qatar" },
-        ],
-      },
-      {
-        label: "Outdoor Structures",
-        to: "#",
-        submenu: [
-          { label: "Pergola Works", to: "/pergola-works-qatar" },
-          { label: "Car Parking Shades", to: "/car-parking-shades-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Tents & Outdoor Works",
-    to: "/tents-outdoor-works-qatar",
-    submenu: [
-      {
-        label: "Tents & Canopies",
-        to: "#",
-        submenu: [
-          { label: "Tent Making & Installation", to: "/tent-making-installation-qatar" },
-          { label: "Majlis Tents", to: "/majlis-tents-qatar" },
-          { label: "Event Tents", to: "/event-tents-qatar" },
-          { label: "Warehouse Tents", to: "/warehouse-tents-qatar" },
-        ],
-      },
-      {
-        label: "Outdoor Additions",
-        to: "#",
-        submenu: [
-          { label: "Parking Shades", to: "/parking-shades-qatar" },
-          { label: "Pergola Installation", to: "/pergola-installation-qatar" },
-          { label: "Outdoor Seating", to: "/outdoor-seating-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Flooring & Interior",
-    to: "/flooring-interior-qatar",
-    submenu: [
-      {
-        label: "Flooring Solutions",
-        to: "#",
-        submenu: [
-          { label: "SPC Flooring", to: "/spc-flooring-qatar" },
-          { label: "Vinyl Flooring", to: "/vinyl-flooring-qatar" },
-          { label: "Parquet Flooring", to: "/parquet-flooring-qatar" },
-          { label: "Carpet Installation", to: "/carpet-installation-qatar" },
-        ],
-      },
-      {
-        label: "Walls & Ceilings",
-        to: "#",
-        submenu: [
-          { label: "Wallpaper Installation", to: "/wallpaper-installation-qatar" },
-          { label: "Gypsum Ceiling", to: "/gypsum-ceiling-qatar" },
-          { label: "Gypsum Partition", to: "/gypsum-partition-qatar" },
-          { label: "False Ceiling", to: "/false-ceiling-qatar" },
-          { label: "Wall Panels", to: "/wall-panels-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Curtains & Blinds",
-    to: "/curtains-blinds-qatar",
-    submenu: [
-      {
-        label: "Premium Curtains",
-        to: "#",
-        submenu: [
-          { label: "Blackout Curtains", to: "/blackout-curtains-qatar" },
-          { label: "Bedroom Curtains", to: "/bedroom-curtains-qatar" },
-          { label: "Living Room Curtains", to: "/living-room-curtains-qatar" },
-          { label: "Office Curtains", to: "/office-curtains-qatar" },
-          { label: "Hotel Curtains", to: "/hotel-curtains-qatar" },
-          { label: "Wave Curtains", to: "/wave-curtains-qatar" },
-        ],
-      },
-      {
-        label: "Window Blinds",
-        to: "#",
-        submenu: [
-          { label: "Roller Blinds", to: "/roller-blinds-qatar" },
-          { label: "Vertical Blinds", to: "/vertical-blinds-qatar" },
-          { label: "Venetian Blinds", to: "/venetian-blinds-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Furniture",
-    to: "/furniture-qatar",
-    submenu: [
-      {
-        label: "Home & Custom Furniture",
-        to: "#",
-        submenu: [
-          { label: "Home Furniture", to: "/home-furniture-qatar" },
-          { label: "Sofa Sets", to: "/sofa-sets-qatar" },
-          { label: "Custom Beds", to: "/custom-beds-qatar" },
-          { label: "Wardrobes & Cabinets", to: "/wardrobes-cabinets-qatar" },
-        ],
-      },
-      {
-        label: "Office Furniture",
-        to: "#",
-        submenu: [
-          { label: "Office Furniture", to: "/office-furniture-qatar" },
-          { label: "Office Tables", to: "/office-tables-qatar" },
-          { label: "Office Chairs", to: "/office-chairs-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Hospitality & Cleaning",
-    to: "/hospitality-cleaning-qatar",
-    submenu: [
-      {
-        label: "Cleaning Services",
-        to: "#",
-        submenu: [
-          { label: "Housekeeping Services", to: "/housekeeping-services-qatar" },
-          { label: "Office Cleaning", to: "/office-cleaning-qatar" },
-          { label: "Deep Cleaning", to: "/deep-cleaning-qatar" },
-          { label: "Villa Cleaning", to: "/villa-cleaning-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Manpower Supply",
-    to: "/manpower-supply-qatar",
-    submenu: [
-      {
-        label: "Labor & Skilled Workers",
-        to: "#",
-        submenu: [
-          { label: "General Labor Supply", to: "/general-labor-supply-qatar" },
-          { label: "Skilled Workers", to: "/skilled-workers-qatar" },
-          { label: "Carpenters", to: "/carpenters-qatar" },
-          { label: "Electricians", to: "/electricians-qatar" },
-          { label: "Plumbers", to: "/plumbers-qatar" },
-          { label: "Painters", to: "/painters-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Events & Exhibitions",
-    to: "/events-exhibitions-qatar",
-    submenu: [
-      {
-        label: "Exhibitions & Kiosks",
-        to: "#",
-        submenu: [
-          { label: "Exhibition Booth Design", to: "/exhibition-booth-design-qatar" },
-          { label: "Exhibition Stall Fabrication", to: "/exhibition-stall-fabrication-qatar" },
-          { label: "Kiosk Fabrication", to: "/kiosk-fabrication-qatar" },
-        ],
-      },
-      {
-        label: "Events & Stages",
-        to: "#",
-        submenu: [
-          { label: "Wedding Decoration", to: "/wedding-decoration-qatar" },
-          { label: "Stage Setup", to: "/stage-setup-qatar" },
-        ],
-      },
-    ],
-  },
-  {
-    label: "Digital Services",
-    to: "/digital-services-qatar",
-    submenu: [
-      {
-        label: "Web & Marketing",
-        to: "#",
-        submenu: [
-          { label: "Website Development", to: "/website-development-qatar" },
-          { label: "Digital Marketing", to: "/digital-marketing-qatar" },
-          { label: "SEO Services", to: "/seo-services-qatar" },
-          { label: "Online Ads Services", to: "/online-ads-services-qatar" },
-        ],
-      },
-    ],
-  },
+// The search knows every product, so it is fetched when someone wants to search.
+const SiteSearch = lazy(() => import("../SiteSearch"));
 
-  { label: "About Us", to: "/about-us" },
-  { label: "Contact Us", to: "/contact" },
+/* ────────────────────────── Language ────────────────────────── */
+// Opens the same page in the other language. Arabic pages live under /ar and
+// read right to left. Plain links, because the whole page has to reload.
+const languages = [
+  { code: "en", name: "English", short: "EN", active: !isArabic },
+  { code: "ar", name: "العربية", short: "ع", active: isArabic },
 ];
 
-const HeaderCurtainsFurniture = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [searchResults, setSearchResults] = useState([]);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [openMobileMenus, setOpenMobileMenus] = useState({});
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 30);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const scrollToTop = () => window.scrollTo(0, 0);
-
-  const toggleMobileMenu = (key) => {
-    setOpenMobileMenus((prev) => ({ ...prev, [key]: !prev[key] }));
-  };
-
-  const handleSearch = () => {
-    const query = searchQuery.trim().toLowerCase();
-    if (!query) return;
-
-    const matches = Array.from(document.querySelectorAll("h1, h2, h3, p, a")).filter(
-      (el) => el.textContent?.toLowerCase().includes(query)
-    );
-
-    if (matches.length) {
-      matches.forEach((el, i) => {
-        el.id = `search-res-${i}`;
-        el.style.backgroundColor = "#fbe29f";
-        el.style.color = "#8A1538";
-        el.style.transition = "all 0.5s ease";
-        setTimeout(() => {
-          el.style.backgroundColor = "transparent";
-          el.style.color = "";
-        }, 3000);
-      });
-
-      setSearchResults(
-        matches.map((el, i) => ({
-          text: el.textContent.substring(0, 50) + "...",
-          id: `search-res-${i}`,
-        }))
-      );
-    } else {
-      alert("No results found on this page.");
-    }
-    setSearchQuery("");
-  };
-
+const LanguageSwitch = () => {
+  const { pathname } = useLocation();
   return (
-    <header className="sticky top-0 z-50 bg-white text-gray-900 shadow-xl">
-      {/* ══════════════════════════════════════════════════════════ */}
-      {/*  1. EXECUTIVE TOP BAR (Desktop Only)                      */}
-      {/* ══════════════════════════════════════════════════════════ */}
-      <div className="hidden lg:block bg-[#0b0c10] text-gray-400 border-b border-gray-800 text-[11px] font-semibold tracking-wider uppercase">
-        <div className="max-w-[1500px] mx-auto px-6 py-2 flex justify-between items-center">
-          <div className="flex gap-6">
-            <a href="tel:+97450755702" className="flex items-center gap-2 hover:text-[#fbe29f] transition-colors">
-              <FaPhoneAlt className="text-[#8A1538]" /> +974 5075 5702
-            </a>
-            <a href="mailto:info.etcts@gmail.com" className="flex items-center gap-2 hover:text-[#fbe29f] transition-colors">
-              <FaEnvelope className="text-[#8A1538]" /> info.etcts@gmail.com
-            </a>
-            <span className="flex items-center gap-2">
-              <FaClock className="text-[#8A1538]" /> Sat - Thu: 8:00 AM - 6:00 PM
-            </span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-gray-600 mr-2">Connect:</span>
-            <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors"><FaLinkedinIn size={14} /></a>
-            <a href="https://facebook.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors"><FaFacebookF size={14} /></a>
-            <a href="https://instagram.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors"><FaInstagram size={14} /></a>
-          </div>
-        </div>
-      </div>
+    <div
+      role="group"
+      aria-label={t(["Language", "اللغة"])}
+      dir="ltr"
+      className="flex shrink-0 p-0.5 rounded-md border border-gray-300 text-sm font-semibold"
+    >
+      {languages.map((l) => (
+        <a
+          key={l.code}
+          href={pathIn(l.code, pathname)}
+          lang={l.code}
+          hrefLang={l.code}
+          aria-label={l.name}
+          aria-current={l.active ? "true" : undefined}
+          className={`min-w-[2rem] h-9 px-1.5 sm:px-2 flex items-center justify-center rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-maroon ${
+            l.active ? "bg-maroon text-white" : "text-gray-700 hover:text-maroon"
+          }`}
+        >
+          {l.short}
+        </a>
+      ))}
+    </div>
+  );
+};
 
-      {/* ══════════════════════════════════════════════════════════ */}
-      {/*  2. BRAND & ACTION BAR                                    */}
-      {/* ══════════════════════════════════════════════════════════ */}
-      <div className="bg-white">
-        <div className={`max-w-[1500px] mx-auto px-6 flex items-center justify-between transition-all duration-300 ${isScrolled ? "py-3" : "py-5"}`}>
-          <NavLink to="/" onClick={scrollToTop} className="flex items-center gap-3 shrink-0 group">
-            <div className="w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded-lg flex items-center justify-center shadow-lg group-hover:shadow-xl transition-shadow border border-gray-100">
-              <FaBuilding className="text-white text-xl md:text-2xl" />
-            </div>
-            <div className="hidden sm:block">
-              <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-none uppercase">
-                Ehan Tech
-              </h1>
-              <p className="text-[#8A1538] text-[10px] font-bold uppercase tracking-[0.15em] mt-0.5">
-                Trading & Contracting
-              </p>
-            </div>
-          </NavLink>
+/* ─────────────────────── Menu data ─────────────────────── */
+// Five menus. Each has parts on the left and, for the part that is pointed at, everything in
+// it on the right: { label, parts: [{ label, to, items, heading, more }] }.
+const services = navGroups.filter((g) => g.label !== "Shops");
+const shops = navGroups.find((g) => g.label === "Shops");
+const toolLink = (to) => { const p = toolAt(to); return { label: p.label, to: p.to, text: p.description }; };
+const design = ["/home-design-3d-qatar", "/3d-model-maker-qatar", "/redesign-photo-qatar", "/design-your-product-qatar", "/floor-plan-drawing-qatar"];
 
-          <div className="hidden xl:flex flex-col items-center justify-center flex-1 px-8 text-center">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">Delivering Excellence</span>
-            <div className="text-sm font-bold text-[#8A1538]">
-              <Typed
-                strings={[
-                  "Civil Engineering & General Contracting",
-                  "Premium Interior Fit-outs & Furnishing",
-                  "Facility Management & Manpower Supply",
-                  "Comprehensive Digital & Event Solutions",
-                ]}
-                typeSpeed={40}
-                backSpeed={20}
-                loop
-              />
-            </div>
-          </div>
+const menus = [
+  { label: ["Services", "الخدمات"], all: { label: ["All services", "كل الخدمات"], to: "/service" }, parts: services.flatMap((g) => g.divisions.map((d, i) => ({ ...d, heading: i ? null : g.label }))) },
+  // A product opens the order form of its shop with it chosen.
+  { label: ["Shops", "المحلات"], parts: shops.divisions.flatMap((d) => d.items.map((page, i) => ({ ...page, heading: i ? null : d.label, items: [], order: `${page.to}#order` }))) },
+  {
+    label: ["Design in 3D", "صمّم بأبعاد ثلاثية"], all: { label: ["All 3D designs", "كل التصاميم ثلاثية الأبعاد"], to: "/designs" },
+    parts: [
+      { label: ["Design it yourself", "صمّم بنفسك"], to: "/tools", tiles: design.map(toolLink) },
+      { label: ["Ready 3D designs", "تصاميم جاهزة"], to: "/designs", items: designLinks },
+    ],
+  },
+  { label: site.helpName, all: { label: ["All free tools", "كل الأدوات المجانية"], to: "/tools" }, parts: helpGroups.map((g) => ({ label: g.label, tiles: g.tools.map(toolLink) })) },
+  { label: "Company", links: [...companyLinks.filter((l) => l.to !== "/designs" && l.to !== "/service"), { label: "Contact Us", to: "/contact" }] },
+];
 
-          <div className="flex items-center gap-4 lg:gap-6 w-full lg:w-auto justify-end">
-            <div className="hidden md:flex relative w-64 lg:w-80 group">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSearch()}
-                placeholder="Search divisions..."
-                className="w-full pl-4 pr-12 py-2.5 text-sm font-medium text-gray-700 bg-gray-50 border border-gray-200 rounded-full focus:outline-none focus:border-[#8A1538] focus:ring-2 focus:ring-[#8A1538]/20 transition-all shadow-inner"
-              />
-              {searchQuery && (
-                <button onClick={() => setSearchQuery("")} className="absolute right-12 top-1/2 -translate-y-1/2 text-gray-400 hover:text-red-500">
-                  <FaTimes size={12} />
-                </button>
-              )}
-              <button
-                onClick={handleSearch}
-                className="absolute right-1 top-1 bottom-1 w-10 bg-[#8A1538] hover:bg-[#6b102b] transition-colors rounded-full text-white flex items-center justify-center shadow-md"
-              >
-                <FaSearch size={14} />
-              </button>
-            </div>
+// The products come when a menu is opened for the first time.
+let products = null;
+const loadProducts = () => (products ||= import("../../../data/shopMenu").then(({ shopMenu }) => menus[1].parts.forEach((p) => { p.items = shopMenu[p.to] || []; }), () => { products = null; }));
 
-            <a
-              href="https://wa.me/97450755702"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden lg:flex items-center gap-2 bg-gray-900 text-white px-6 py-2.5 rounded-full font-bold uppercase text-xs tracking-wider hover:bg-[#8A1538] transition-all duration-300 shadow-lg hover:-translate-y-0.5"
-            >
-              <FaWhatsapp className="text-[#25D366] text-lg" /> Get Quote
-            </a>
+/* ─────────────────────── Desktop menu ─────────────────────── */
+const askAbout = (name) => `https://wa.me/${site.whatsapp}?text=${encodeURIComponent(t([`Hello Ehan Tech, I would like a quote for ${name}.`, `مرحباً إيهان تيك، أرغب في عرض سعر بخصوص: ${name}`]))}`;
 
-            <button
-              className="lg:hidden w-12 h-12 flex items-center justify-center rounded-lg bg-gray-50 text-[#8A1538] border border-gray-200 hover:bg-gray-100 transition-colors"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? <FaTimes size={20} /> : <FaBars size={20} />}
+const MegaMenu = ({ menu, onNavigate }) => {
+  const [at, setAt] = useState(0);
+  const timer = useRef(null);
+  const part = menu.parts[at];
+  // A moment's wait, so the way from the left side to the right one does not open what it crosses.
+  const point = (i) => { clearTimeout(timer.current); timer.current = setTimeout(() => setAt(i), 90); };
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (
+    <div className="max-w-[1400px] mx-auto grid grid-cols-[290px_minmax(0,1fr)]">
+      <ul className="py-4 ps-6 pe-3 bg-limestone max-h-[74vh] overflow-y-auto">
+        {menu.parts.map((p, i) => (
+          <li key={p.to || t(p.label)}>
+            {p.heading && <p className="px-3 pt-3 pb-1 text-xs font-semibold text-gray-600">{t(p.heading)}</p>}
+            <button type="button" aria-expanded={i === at} onPointerEnter={() => point(i)} onPointerLeave={() => clearTimeout(timer.current)} onFocus={() => setAt(i)} onClick={() => setAt(i)} className={`w-full min-h-[44px] px-3 py-1.5 flex items-center gap-3 rounded-md text-start text-[15px] font-medium transition-colors ${i === at ? "bg-white text-maroon shadow-sm" : "text-gray-800 hover:text-maroon"}`}>
+              {p.to && <LinkPicture to={p.to} size={32} />}
+              <span className="flex-1">{t(p.label)}</span>
+              <FaChevronRight size={9} aria-hidden="true" className={`rtl:rotate-180 transition-opacity ${i === at ? "opacity-100" : "opacity-30"}`} />
             </button>
-          </div>
+          </li>
+        ))}
+        {menu.all && <li className="mt-2 pt-2 border-t border-gray-300"><Link to={menu.all.to} onClick={onNavigate} className="px-3 min-h-[44px] flex items-center gap-2 text-[15px] font-semibold text-maroon hover:underline">{t(menu.all.label)} <FaArrowRight size={10} aria-hidden="true" className="rtl:rotate-180" /></Link></li>}
+      </ul>
+      <div key={at} className="menu-part py-6 ps-8 pe-6 max-h-[74vh] overflow-y-auto relative">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-4 mb-4 border-b border-gray-200">
+          {part.to ? (
+            <Link to={part.to} onClick={onNavigate} className="group inline-flex items-center gap-2.5 text-xl font-bold text-ink hover:text-maroon">{t(part.label)} <FaArrowRight size={12} aria-hidden="true" className="text-maroon transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" /></Link>
+          ) : <p className="text-xl font-bold text-ink">{t(part.label)}</p>}
+          <a href={askAbout(t(part.label))} target="_blank" rel="noopener noreferrer" className="min-h-[44px] px-4 inline-flex items-center gap-2 rounded-md bg-[#157A3C] text-white text-sm font-semibold hover:bg-[#11642F]"><FaWhatsapp size={17} aria-hidden="true" /> {t(["Ask us about it", "اسألنا عنه"])}</a>
         </div>
-      </div>
-
-      {/* ══════════════════════════════════════════════════════════ */}
-      {/*  3. DESKTOP NAVIGATION                                    */}
-      {/* ══════════════════════════════════════════════════════════ */}
-      <nav className="hidden lg:flex justify-center items-center bg-[#8A1538] border-t border-[#6b102b]">
-        <div className="flex flex-wrap justify-center max-w-[1500px] mx-auto text-[13px] xl:text-[14px] font-semibold tracking-wide">
-          {menuItems.map((item, i) => (
-            <div key={i} className="group/level1 relative">
-              <NavLink
-                to={item.to}
-                onClick={scrollToTop}
-                className={({ isActive }) =>
-                  `flex items-center gap-1.5 px-3 xl:px-4 py-3.5 transition-colors duration-200 ${
-                    isActive
-                      ? "text-[#fbe29f] bg-[#6b102b]"
-                      : "text-white hover:text-[#fbe29f] hover:bg-[#6b102b]"
-                  }`
-                }
-              >
-                {item.label}
-                {item.submenu && <FaChevronDown className="text-[10px] opacity-80" />}
-              </NavLink>
-
-              {item.submenu && (
-                <div className="absolute left-0 top-full pt-1 opacity-0 invisible group-hover/level1:opacity-100 group-hover/level1:visible transition-all duration-300 z-50">
-                  <div className="bg-white min-w-[260px] shadow-2xl border-t-[3px] border-[#8A1538]">
-                    {item.submenu.map((sub, j) => (
-                      <div key={j} className="group/level2 relative">
-                        <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-100 text-gray-800 cursor-default hover:bg-gray-50 hover:text-[#8A1538] transition-colors font-semibold">
-                          {sub.label}
-                          {sub.submenu && <FaChevronRight className="text-[10px] text-[#8A1538]" />}
-                        </div>
-
-                        {sub.submenu && (
-                          <div className="absolute left-full top-0 pl-1 opacity-0 invisible group-hover/level2:opacity-100 group-hover/level2:visible transition-all duration-300 z-50">
-                            <div className="bg-white min-w-[260px] shadow-2xl border-l-[3px] border-[#8A1538]">
-                              {sub.submenu.map((child, k) => (
-                                <NavLink
-                                  key={k}
-                                  to={child.to}
-                                  onClick={scrollToTop}
-                                  className="block px-6 py-3 border-b border-gray-100 text-gray-700 hover:bg-[#8A1538] hover:text-white transition-colors font-medium whitespace-nowrap"
-                                >
-                                  {child.label}
-                                </NavLink>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          ))}
-        </div>
-      </nav>
-
-      {/* ══════════════════════════════════════════════════════════ */}
-      {/*  4. MOBILE NAVIGATION — CORPORATE REDESIGN                */}
-      {/* ══════════════════════════════════════════════════════════ */}
-      {isMobileMenuOpen && (
-        <div className="lg:hidden bg-white border-t border-gray-200 max-h-[80vh] overflow-y-auto shadow-2xl">
-
-          {/* Mobile Search + Contact Strip */}
-          <div className="bg-[#fafafa] border-b border-gray-200">
-            <div className="p-4 flex relative">
-              <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search services..."
-                className="w-full pl-4 pr-12 py-3 text-gray-900 border border-gray-200 rounded-lg focus:border-[#8A1538] focus:outline-none text-sm bg-white"
-              />
-              <button onClick={handleSearch} className="absolute right-7 top-1/2 -translate-y-1/2 text-[#8A1538] hover:text-[#6b102b]">
-                <FaSearch size={16} />
-              </button>
-            </div>
-            {/* Quick contact strip */}
-            <div className="flex items-center justify-around px-4 pb-4 text-[11px] font-semibold text-gray-500 uppercase tracking-wider">
-              <a href="tel:+97450755702" className="flex items-center gap-1.5 hover:text-[#8A1538] transition-colors">
-                <FaPhoneAlt size={10} className="text-[#8A1538]" /> Call
-              </a>
-              <a href="mailto:info.etcts@gmail.com" className="flex items-center gap-1.5 hover:text-[#8A1538] transition-colors">
-                <FaEnvelope size={10} className="text-[#8A1538]" /> Email
-              </a>
-              <a href="https://wa.me/97450755702" target="_blank" rel="noreferrer" className="flex items-center gap-1.5 hover:text-[#8A1538] transition-colors">
-                <FaWhatsapp size={10} className="text-green-500" /> WhatsApp
-              </a>
-            </div>
-          </div>
-
-          {/* Navigation Accordion */}
-          <div className="flex flex-col">
-            {menuItems.map((item, i) => (
-              <div key={i} className="border-b border-gray-100">
-                {/* Level 1 Row */}
-                <div className="flex items-center justify-between px-5 py-4 hover:bg-gray-50 transition-colors">
-                  {item.submenu ? (
-                    <button
-                      onClick={() => toggleMobileMenu(`menu-${i}`)}
-                      className={`flex-1 text-left bg-transparent border-none cursor-pointer focus:outline-none font-bold text-sm tracking-wide ${
-                        openMobileMenus[`menu-${i}`] ? "text-[#8A1538]" : "text-gray-800"
-                      }`}
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="w-1 h-1 bg-[#8A1538] rounded-full" />
-                        {item.label}
-                      </span>
-                    </button>
-                  ) : (
-                    <NavLink
-                      to={item.to}
-                      onClick={() => {
-                        scrollToTop();
-                        setIsMobileMenuOpen(false);
-                      }}
-                      className="flex-1 text-gray-800 font-bold text-sm tracking-wide"
-                    >
-                      <span className="flex items-center gap-3">
-                        <span className="w-1 h-1 bg-gray-300 rounded-full" />
-                        {item.label}
-                      </span>
-                    </NavLink>
-                  )}
-                  {item.submenu && (
-                    <button
-                      onClick={() => toggleMobileMenu(`menu-${i}`)}
-                      className="p-2 -mr-2 text-gray-400 hover:text-[#8A1538] transition-colors focus:outline-none"
-                    >
-                      {openMobileMenus[`menu-${i}`] ? <FaChevronDown size={12} /> : <FaChevronRight size={12} />}
-                    </button>
-                  )}
-                </div>
-
-                {/* Level 2 Submenu */}
-                {item.submenu && openMobileMenus[`menu-${i}`] && (
-                  <div className="bg-gray-50 border-t border-gray-100 animate-fadeIn">
-                    {item.submenu.map((sub, j) => (
-                      <div key={j}>
-                        <div className="flex items-center justify-between pl-10 pr-5 py-3 border-b border-gray-100/80">
-                          {sub.submenu ? (
-                            <button
-                              onClick={() => toggleMobileMenu(`sub-${i}-${j}`)}
-                              className={`flex-1 text-left bg-transparent border-none cursor-pointer focus:outline-none text-xs font-bold uppercase tracking-wider ${
-                                openMobileMenus[`sub-${i}-${j}`] ? "text-[#8A1538]" : "text-gray-600"
-                              }`}
-                            >
-                              {sub.label}
-                            </button>
-                          ) : (
-                            <span className="flex-1 text-xs font-bold uppercase tracking-wider text-gray-600">
-                              {sub.label}
-                            </span>
-                          )}
-                          {sub.submenu && (
-                            <button
-                              onClick={() => toggleMobileMenu(`sub-${i}-${j}`)}
-                              className="p-1.5 -mr-2 text-gray-400 hover:text-[#8A1538] transition-colors focus:outline-none"
-                            >
-                              {openMobileMenus[`sub-${i}-${j}`] ? <FaChevronDown size={10} /> : <FaChevronRight size={10} />}
-                            </button>
-                          )}
-                        </div>
-
-                        {/* Level 3 Children */}
-                        {sub.submenu && openMobileMenus[`sub-${i}-${j}`] && (
-                          <div className="bg-white border-l-[3px] border-[#8A1538] ml-10 mr-4 mb-2 rounded-r-md shadow-sm overflow-hidden">
-                            {sub.submenu.map((child, k) => (
-                              <NavLink
-                                key={k}
-                                to={child.to}
-                                onClick={() => {
-                                  scrollToTop();
-                                  setIsMobileMenuOpen(false);
-                                }}
-                                className="flex items-center gap-2 px-4 py-3 text-sm text-gray-600 hover:text-[#8A1538] hover:bg-gray-50 border-b border-gray-50 last:border-0 transition-colors font-medium"
-                              >
-                                <span className="w-1 h-1 bg-gray-300 rounded-full" />
-                                {child.label}
-                              </NavLink>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-
-          {/* Bottom Corporate Footer in Drawer */}
-          <div className="bg-[#0b0c10] px-5 py-6">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-br from-[#8A1538] to-[#5a0e24] rounded flex items-center justify-center">
-                <FaBuilding className="text-white text-sm" />
-              </div>
-              <div>
-                <p className="text-white text-xs font-bold uppercase tracking-wider">Ehan Tech</p>
-                <p className="text-gray-500 text-[9px] uppercase tracking-[0.15em]">Trading & Contracting</p>
-              </div>
-            </div>
-            <div className="flex gap-4 text-gray-500">
-              <NavLink to="/about-us" onClick={() => { scrollToTop(); setIsMobileMenuOpen(false); }} className="text-[10px] font-semibold uppercase tracking-wider hover:text-white transition-colors flex items-center gap-1">
-                <FaInfoCircle size={10} /> About
-              </NavLink>
-              <NavLink to="/gallery" onClick={() => { scrollToTop(); setIsMobileMenuOpen(false); }} className="text-[10px] font-semibold uppercase tracking-wider hover:text-white transition-colors flex items-center gap-1">
-                <FaImages size={10} /> Gallery
-              </NavLink>
-              <NavLink to="/contact" onClick={() => { scrollToTop(); setIsMobileMenuOpen(false); }} className="text-[10px] font-semibold uppercase tracking-wider hover:text-white transition-colors flex items-center gap-1">
-                <FaPhone size={10} /> Contact
-              </NavLink>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ══════════════════════════════════════════════════════════ */}
-      {/*  5. SEARCH RESULTS OVERLAY                                */}
-      {/* ══════════════════════════════════════════════════════════ */}
-      {searchResults.length > 0 && (
-        <div className="absolute top-full right-4 mt-2 w-[90%] md:w-96 max-w-sm bg-white shadow-[0_10px_40px_rgba(138,21,56,0.15)] rounded-lg overflow-hidden border-2 border-[#8A1538] z-[60]">
-          <div className="flex justify-between items-center bg-[#8A1538] text-white px-5 py-3 border-b">
-            <span className="font-bold text-sm tracking-wide">Search Results ({searchResults.length})</span>
-            <button onClick={() => setSearchResults([])} className="text-white hover:text-[#fbe29f] transition-colors">
-              <FaTimes size={18} />
-            </button>
-          </div>
-          <ul className="max-h-72 overflow-y-auto">
-            {searchResults.map((r, i) => (
-              <li key={i} className="border-b border-gray-100 last:border-b-0 hover:bg-red-50 transition-colors">
-                <a
-                  href={`#${r.id}`}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    document.getElementById(r.id)?.scrollIntoView({ behavior: "smooth", block: "center" });
-                    setSearchResults([]);
-                  }}
-                  className="block px-5 py-3.5 text-sm text-gray-700 font-medium"
-                >
-                  {r.text}
-                </a>
-              </li>
+        {part.tiles ? (
+          <ul className="grid grid-cols-2 gap-4">
+            {part.tiles.map((l) => (
+              <li key={l.to}><Link to={l.to} onClick={onNavigate} className="h-full p-4 flex gap-4 rounded-md border border-gray-200 hover:border-maroon group"><LinkPicture to={l.to} size={64} /><span><span className="block text-base font-semibold text-ink group-hover:text-maroon">{t(l.label)}</span><span className="block mt-1 text-sm text-gray-600 leading-snug line-clamp-3">{t(l.text)}</span></span></Link></li>
             ))}
           </ul>
+        ) : (
+          <ul className="grid grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-1">
+            {part.items.map((l) => (
+              <li key={l.to}><Link to={l.to} onClick={onNavigate} className="group flex items-center gap-3 py-1.5 text-[15px] text-gray-800 hover:text-maroon"><LinkPicture to={l.to} size={44} className="rounded transition-transform duration-200 group-hover:scale-105" /> {t(l.label)}</Link></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+};
+
+/* ────────────────────────── Header ────────────────────────── */
+const iconButton =
+  "w-11 h-11 shrink-0 flex items-center justify-center rounded-md text-gray-700 hover:text-maroon hover:bg-gray-100 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon";
+
+const Brand = ({ onClick }) => (
+  <Link to="/" onClick={onClick} className="flex items-center gap-2.5 min-w-0 sm:shrink-0" aria-label={t(["Ehan Tech home", "إيهان تيك - الرئيسية"])}>
+    <img src={site.logo} alt="" width="48" height="48" className="shrink-0 w-10 h-10 lg:w-12 lg:h-12" />
+    <span className="min-w-0">
+      <span className="block text-lg lg:text-xl font-bold text-gray-900 leading-tight whitespace-nowrap">{t(site.shortName)}</span>
+      <span className="tagline block text-[10.5px] sm:text-xs text-gray-600 leading-tight">{t(site.tagline)}</span>
+    </span>
+  </Link>
+);
+
+const HeaderCurtainsFurniture = () => {
+  const [openMenu, setOpenMenu] = useState(null); // desktop menu label
+  const [searching, setSearching] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [phone, setPhone] = useState([]); // phone menu: the menu that is open, and the part of it
+  const [slim, setSlim] = useState(false); // further down the page the bar gets a shadow
+  const closeTimer = useRef(null);
+  const drawerList = useRef(null);
+  const closeButton = useRef(null);
+  const menuButton = useRef(null);
+  const { pathname } = useLocation();
+
+  // Close menus whenever the page changes.
+  useEffect(() => {
+    setOpenMenu(null);
+    setDrawerOpen(false);
+    setSearching(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    const onScroll = () => setSlim(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const [, setProductsHere] = useState(false);
+  useEffect(() => { if (openMenu || drawerOpen) loadProducts().then(() => setProductsHere(true)); }, [openMenu, drawerOpen]);
+  useEffect(() => { drawerList.current?.scrollTo(0, 0); }, [phone]);
+  useEffect(() => { if (!drawerOpen) setPhone([]); }, [drawerOpen]);
+
+  // Escape closes menus; lock page scroll while the phone menu is open.
+  useEffect(() => {
+    const onKey = (e) => e.key === "Escape" && (setOpenMenu(null), setDrawerOpen(false), setSearching(false));
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = drawerOpen ? "hidden" : "";
+    // Everything behind the open menu is out of reach, for the keyboard and for screen readers.
+    const page = document.getElementById("root");
+    page.inert = drawerOpen;
+    const opener = menuButton.current;
+    if (drawerOpen) closeButton.current?.focus();
+    return () => {
+      page.inert = false;
+      if (drawerOpen) opener?.focus({ preventScroll: true });
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [drawerOpen]);
+
+  // Links to a part of a page (#…) do their own scrolling.
+  const afterNavigate = (e) => {
+    if (!e?.currentTarget?.getAttribute?.("href")?.includes("#")) window.scrollTo(0, 0);
+    setOpenMenu(null);
+    setDrawerOpen(false);
+    setSearching(false);
+  };
+
+  const hoveredAt = useRef(0);
+  const hoverOpen = (label) => {
+    clearTimeout(closeTimer.current);
+    if (openMenu !== label) hoveredAt.current = Date.now();
+    setSearching(false);
+    setOpenMenu(label);
+  };
+  // A click right after the pointer opened the menu keeps it open instead of closing it.
+  const toggle = (label) => setOpenMenu(openMenu === label && Date.now() - hoveredAt.current > 500 ? null : label);
+  const hoverClose = () => { closeTimer.current = setTimeout(() => setOpenMenu(null), 150); };
+
+  const here = (to) => to?.split(/[?#]/)[0] === pathname;
+  const isActive = (m) => (m === menus[1] && /^\/(make|shop)\//.test(pathname)) || (m.links ? m.links.some((l) => l.to !== "/designs" && here(l.to)) : m.parts.some((d) => here(d.to) || (d.items || d.tiles).some((i) => here(i.to))));
+  const nameOf = (m) => (Array.isArray(m.label) ? m.label[0] : m.label);
+  const [openPhone, part] = [menus[phone[0]], menus[phone[0]]?.parts?.[phone[1]]];
+
+  return (
+    <header className="sticky top-0 lg:-top-9 z-50 text-gray-900">
+      <span aria-hidden="true" className="read-line" />
+      {/* ── 1. Contact line: scrolls away, the main bar stays ── */}
+      <div className="hidden lg:block relative z-10 h-9 bg-maroon-deep text-white/80 text-[13px] whitespace-nowrap">
+        <div className="h-full max-w-[1400px] mx-auto px-6 flex justify-between items-center">
+          <div className="flex items-center gap-6">
+            <a href={`tel:${site.phone}`} className="flex items-center gap-2 hover:text-white"><FaPhoneAlt size={11} aria-hidden="true" /> <Phone /></a>
+            <span className="hidden xl:flex items-center gap-2"><FaClock size={12} aria-hidden="true" /> {t(site.hours)}</span>
+          </div>
+          <div className="flex items-center gap-5">
+            <nav aria-label={t(site.helpName)} className="flex items-center gap-5 pe-5 border-e border-white/25">
+              {quickHelp.slice(0, 5).map(([to, label]) => <Link key={to} to={to} aria-current={pathname === to ? "page" : undefined} className="hover:text-white aria-[current]:text-white aria-[current]:font-semibold">{t(label)}</Link>)}
+            </nav>
+            <div role="group" aria-label={t(["Language", "اللغة"])} dir="ltr" className="flex items-center gap-3">
+              {languages.map((l) => (
+                <a key={l.code} href={pathIn(l.code, pathname)} lang={l.code} hrefLang={l.code} aria-current={l.active ? "true" : undefined} className={l.active ? "font-semibold text-white" : "hover:text-white"}>{l.name}</a>
+              ))}
+            </div>
+            <AccessMenu slim />
+            <ThemeMenu slim />
+          </div>
         </div>
+      </div>
+
+      {/* ── 2. Main bar: brand, menus and actions in one row ── */}
+      <div className={`relative bg-white border-b border-gray-200 transition-shadow duration-300 ${slim ? "shadow-lg shadow-ink/10" : "shadow-sm"}`}>
+        <div className="max-w-[1400px] h-16 lg:h-[72px] mx-auto px-4 sm:px-6 flex items-center justify-between gap-2 xl:gap-4">
+          <Brand onClick={afterNavigate} />
+
+          <nav aria-label={t(["Main", "القائمة الرئيسية"])} className="hidden xl:block self-stretch" onMouseLeave={hoverClose}>
+            <ul className="h-full flex">
+              {menus.map((m) => {
+                const isOpen = openMenu === nameOf(m);
+                return (
+                  <li key={nameOf(m)} className={`h-full ${m.links ? "relative" : ""}`} onMouseEnter={() => hoverOpen(nameOf(m))}>
+                    <button
+                      type="button"
+                      aria-haspopup="true"
+                      aria-expanded={isOpen}
+                      onClick={() => toggle(nameOf(m))}
+                      className={`h-full px-2.5 min-[1360px]:px-3 2xl:px-4 flex items-center gap-1.5 text-[15px] font-semibold whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-maroon ${
+                        isOpen || isActive(m) ? "border-b-maroon text-maroon" : "border-b-transparent text-gray-800 hover:text-maroon"
+                      }`}
+                    >
+                      {t(m.label)}
+                      <FaChevronDown size={9} aria-hidden="true" className={`opacity-60 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    </button>
+
+                    {/* Company: small list */}
+                    {m.links && isOpen && (
+                      <ul className="absolute end-0 top-full w-64 bg-white border border-gray-200 shadow-xl rounded-b-md py-2 z-50 animate-menuIn">
+                        {m.links.map((l) => (
+                          <li key={l.to}>
+                            <NavLink
+                              to={l.to}
+                              onClick={afterNavigate}
+                              className={({ isActive: a }) => `flex items-center gap-3 px-4 py-2 text-[15px] ${a ? "text-maroon font-semibold" : "text-gray-700 hover:bg-gray-50 hover:text-maroon"}`}
+                            >
+                              <LinkPicture to={l.to} size={36} /> {t(l.label)}
+                            </NavLink>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {/* The other menus use the full width */}
+                    {!m.links && isOpen && (
+                      <div className="absolute inset-x-0 top-full bg-white border-b border-gray-200 shadow-xl z-50 animate-menuIn"><MegaMenu menu={m} onNavigate={afterNavigate} /></div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+
+          <div className="flex items-center shrink-0 gap-1 sm:gap-2">
+            <button type="button" onClick={() => { setOpenMenu(null); setSearching(!searching); }} aria-expanded={searching} className="hidden min-[1440px]:flex items-center gap-2.5 h-11 w-52 2xl:w-64 px-3.5 rounded-md border border-gray-300 bg-limestone text-[15px] text-gray-700 hover:border-maroon focus-visible:outline focus-visible:outline-2 focus-visible:outline-maroon">
+              <FaSearch size={14} aria-hidden="true" className="text-maroon" /> {t(["What do you need?", "ماذا تحتاج؟"])}
+            </button>
+            <button type="button" aria-label={t(["Search", "بحث"])} aria-expanded={searching} onClick={() => { setOpenMenu(null); setSearching(!searching); }} className={`min-[1440px]:!hidden ${iconButton}`}>
+              {searching ? <FaTimes size={17} aria-hidden="true" /> : <FaSearch size={16} aria-hidden="true" />}
+            </button>
+            <div className="lg:hidden"><LanguageSwitch /></div>
+            <Link
+              to="/get-quotation-qatar"
+              onClick={afterNavigate}
+              className="hidden md:flex items-center min-h-[44px] whitespace-nowrap bg-maroon text-white px-5 rounded-md font-semibold text-[15px] hover:bg-maroon-dark transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-maroon"
+            >
+              {t(["Get a quote", "اطلب عرض سعر"])}
+            </Link>
+            <button ref={menuButton} type="button" aria-label={t(["Open menu", "فتح القائمة"])} aria-expanded={drawerOpen} onClick={() => setDrawerOpen(true)} className={`xl:hidden ${iconButton}`}>
+              <FaBars size={20} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+
+        {searching && (
+          <div className="absolute inset-x-0 top-full bg-white border-b border-gray-200 shadow-xl z-50 animate-menuIn">
+            <div className="max-w-3xl mx-auto px-4 sm:px-6 py-5"><Suspense fallback={<div className="h-12" />}><SiteSearch focus onNavigate={afterNavigate} /></Suspense></div>
+          </div>
+        )}
+      </div>
+
+      {/* ── 3. Phone and tablet menu (rendered on <body> so it sits above floating buttons) ── */}
+      {createPortal(
+        <div className={`xl:hidden fixed inset-0 z-[1000] transition-opacity duration-300 ${drawerOpen ? "opacity-100 visible" : "opacity-0 invisible"}`} aria-hidden={!drawerOpen}>
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDrawerOpen(false)} />
+          <aside
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(["Menu", "القائمة"])}
+            className={`absolute end-0 top-0 h-[100dvh] w-full max-w-md bg-white text-gray-900 shadow-2xl flex flex-col transition-transform duration-300 ${drawerOpen ? "translate-x-0" : "ltr:translate-x-full rtl:-translate-x-full"}`}
+          >
+            <div className="h-16 shrink-0 px-4 flex items-center justify-between gap-2 border-b border-gray-200">
+              <Brand onClick={afterNavigate} />
+              <div className="flex items-center gap-1">
+                <AccessMenu onRead={() => setDrawerOpen(false)} />
+                <ThemeMenu />
+                <button ref={closeButton} type="button" aria-label={t(["Close menu", "إغلاق القائمة"])} onClick={() => setDrawerOpen(false)} className={iconButton}>
+                  <FaTimes size={20} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <nav ref={drawerList} aria-label={t(["Menu", "القائمة"])} className="flex-1 overflow-y-auto overscroll-contain">
+              {drawerOpen && !openPhone && (
+                <div className="menu-part">
+                  <div className="p-4 border-b border-gray-200">
+                    <Suspense fallback={<div className="h-12" />}><SiteSearch onNavigate={afterNavigate} /></Suspense>
+                    <p className="mt-5 mb-3 text-base font-bold text-ink">{t(["Our services", "خدماتنا"])}</p>
+                    <ul className="grid grid-cols-3 gap-x-3 gap-y-4">
+                      {mainServices.map((l) => (
+                        <li key={l.to}><Link to={l.to} onClick={afterNavigate} className="block text-center text-[13px] font-medium leading-tight text-gray-800"><LinkPicture to={l.to} className="rounded-md mb-1.5" />{t(l.label)}</Link></li>
+                      ))}
+                    </ul>
+                  </div>
+                  <NavLink to="/" end onClick={afterNavigate} className={({ isActive: a }) => `flex items-center px-5 min-h-[56px] text-[17px] font-semibold border-b border-gray-200 ${a ? "text-maroon" : ""}`}>{t("Home")}</NavLink>
+                  {menus.map((m, i) => (
+                    <button key={nameOf(m)} type="button" onClick={() => setPhone([i])} className={`w-full flex items-center justify-between px-5 min-h-[56px] text-[17px] font-semibold text-start border-b border-gray-200 ${isActive(m) ? "text-maroon" : ""}`}>
+                      {t(m.label)} <FaChevronRight size={12} aria-hidden="true" className="opacity-50 rtl:rotate-180" />
+                    </button>
+                  ))}
+                </div>
+              )}
+              {openPhone && (
+                <div key={phone.join()} className="menu-part pb-4">
+                  <button type="button" onClick={() => setPhone(part ? [phone[0]] : [])} className="sticky top-0 z-10 w-full px-4 min-h-[56px] flex items-center gap-3 bg-limestone border-b border-gray-200 text-[17px] font-bold text-start">
+                    <FaChevronLeft size={13} aria-hidden="true" className="text-maroon rtl:rotate-180" /> {t(part ? part.label : openPhone.label)}
+                    <span className="sr-only">{t(["Go back", "رجوع"])}</span>
+                  </button>
+                  {!part && openPhone.links?.map((l) => (
+                    <Link key={l.to} to={l.to} onClick={afterNavigate} className={`flex items-center gap-3 px-5 min-h-[56px] text-base border-b border-gray-100 ${here(l.to) ? "text-maroon font-semibold" : "text-gray-800"}`}><LinkPicture to={l.to} size={40} /> {t(l.label)}</Link>
+                  ))}
+                  {!part && openPhone.parts?.map((p, i) => (
+                    <div key={p.to || t(p.label)}>
+                      {p.heading && <p className="px-5 pt-4 pb-1 text-sm font-semibold text-gray-600">{t(p.heading)}</p>}
+                      <button type="button" onClick={() => setPhone([phone[0], i])} className="w-full flex items-center gap-3 px-5 min-h-[56px] text-base font-medium text-start border-b border-gray-100">
+                        {p.to && <LinkPicture to={p.to} size={40} />}<span className="flex-1">{t(p.label)}</span><FaChevronRight size={11} aria-hidden="true" className="opacity-40 rtl:rotate-180" />
+                      </button>
+                    </div>
+                  ))}
+                  {!part && openPhone.all && <Link to={openPhone.all.to} onClick={afterNavigate} className="flex items-center px-5 min-h-[56px] font-semibold text-maroon">{t(openPhone.all.label)}</Link>}
+                  {part && (
+                    <>
+                      {part.to && <Link to={part.to} onClick={afterNavigate} className="flex items-center px-5 min-h-[52px] font-semibold text-maroon border-b border-gray-100">{t(["See the whole page", "افتح الصفحة كاملة"])}</Link>}
+                      {(part.items || part.tiles).map((l) => <Link key={l.to} to={l.to} onClick={afterNavigate} className={`flex items-center gap-3 px-5 min-h-[56px] text-base border-b border-gray-100 ${l.to === pathname ? "text-maroon font-semibold" : "text-gray-800"}`}><LinkPicture to={l.to} size={40} /> {t(l.label)}</Link>)}
+                    </>
+                  )}
+                </div>
+              )}
+            </nav>
+
+            <div className="shrink-0 p-4 border-t border-gray-200 grid grid-cols-2 gap-3 text-[15px] font-semibold">
+              <Link to="/get-quotation-qatar" onClick={afterNavigate} className="col-span-2 min-h-[48px] flex items-center justify-center rounded-md bg-maroon text-white">{t(["Get a quote", "اطلب عرض سعر"])}</Link>
+              <a href={`tel:${site.phone}`} className="min-h-[48px] flex items-center justify-center gap-2 rounded-md border border-gray-300"><FaPhoneAlt size={14} aria-hidden="true" /> {t(["Call", "اتصل"])}</a>
+              <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noreferrer" className="min-h-[48px] flex items-center justify-center gap-2 rounded-md border border-gray-300"><FaWhatsapp size={18} className="text-[#1DA851]" aria-hidden="true" /> {t(["WhatsApp", "واتساب"])}</a>
+            </div>
+          </aside>
+        </div>,
+        document.body
       )}
 
-      {/* Add animation keyframes — add this to your global CSS */}
       <style>{`
-        @keyframes fadeIn {
-          from { opacity: 0; transform: translateY(-4px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fadeIn {
-          animation: fadeIn 0.2s ease-out;
-        }
+        @keyframes menuIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+        @keyframes menuPart { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+        .animate-menuIn { animation: menuIn .18s ease-out; }
+        .menu-part { animation: menuPart .2s ease-out; }
+        @media (prefers-reduced-motion: reduce) { .animate-menuIn, .menu-part { animation: none; } }
       `}</style>
     </header>
   );

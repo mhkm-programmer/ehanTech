@@ -1,4 +1,12 @@
 {
+  "firestore": {
+    "database": "(default)",
+    "location": "me-central1",
+    "rules": "firestore.rules"
+  },
+  "storage": {
+    "rules": "storage.rules"
+  },
   "hosting": {
     "public": "dist",
     "ignore": [
@@ -6,10 +14,115 @@
       "**/.*",
       "**/node_modules/**"
     ],
-    "rewrites": [
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "headers": [
+      {
+        "source": "/assets/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=31536000, immutable"
+          }
+        ]
+      },
+      {
+        "source": "/@(fonts|photos|og|ocr|pdfjs|person-cutout|person-pose)/**",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=2592000, stale-while-revalidate=604800"
+          }
+        ]
+      },
+      {
+        "source": "/designs/*.webp",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=2592000, stale-while-revalidate=604800" }]
+      },
+      {
+        "source": "/@(logo|favicon|favicon-96|apple-touch-icon|logo-192|logo-512|maskable-192|maskable-512|flags|mstile-150|safari-pinned-tab).@(svg|png|ico)",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "public, max-age=604800"
+          }
+        ]
+      },
       {
         "source": "**",
-        "destination": "/index.html"
+        "headers": [
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        ]
+      },
+      {
+        "source": "/jobs-now.json",
+        "headers": [{ "key": "Cache-Control", "value": "public, max-age=600" }]
+      },
+      {
+        "source": "/feed.xml",
+        "headers": [{ "key": "Content-Type", "value": "application/rss+xml; charset=utf-8" }]
+      },
+      {
+        "source": "**/*.html",
+        "headers": [
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
+          }
+        ]
+      }
+    ],
+    "redirects": [
+      {
+        "source": "/services-in-your-language-qatar",
+        "destination": "/",
+        "type": 301
+      },
+      {
+        "source": "/ar/services-in-your-language-qatar",
+        "destination": "/ar",
+        "type": 301
+      },
+      {
+        "source": "/manpower-supply-qatar",
+        "destination": "/group-work-qatar",
+        "type": 301
+      },
+      {
+        "source": "/ar/manpower-supply-qatar",
+        "destination": "/ar/group-work-qatar",
+        "type": 301
+      },
+      {
+        "source": "/general-labor-supply-qatar",
+        "destination": "/general-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/ar/general-labor-supply-qatar",
+        "destination": "/ar/general-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/skilled-workers-qatar",
+        "destination": "/skilled-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/ar/skilled-workers-qatar",
+        "destination": "/ar/skilled-work-team-qatar",
+        "type": 301
+      },
+      {
+        "source": "/blog/hiring-general-labour-qatar",
+        "destination": "/blog/group-work-job-checklist",
+        "type": 301
+      },
+      {
+        "source": "/ar/blog/hiring-general-labour-qatar",
+        "destination": "/ar/blog/group-work-job-checklist",
+        "type": 301
       }
     ]
   }

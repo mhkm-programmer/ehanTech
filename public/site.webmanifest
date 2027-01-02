@@ -1,0 +1,64 @@
+{
+  "id": "/",
+  "name": "Ehan Tech Construction and Trading Services",
+  "short_name": "Ehan Tech",
+  "description": "Construction, interiors, group work, events and retail services in Qatar, with free design, document and photo tools.",
+  "lang": "en-QA",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#8A1538",
+  "categories": [
+    "business",
+    "shopping",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Get a quotation",
+      "url": "/get-quotation-qatar"
+    },
+    {
+      "name": "3D Home Designer",
+      "url": "/home-design-3d-qatar"
+    },
+    {
+      "name": "PDF Editor",
+      "url": "/pdf-editor-qatar"
+    },
+    {
+      "name": "Contact us",
+      "url": "/contact"
+    }
+  ]
+}
